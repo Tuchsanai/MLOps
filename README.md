@@ -36,4 +36,4 @@
 
 🚧 สัปดาห์ถัดไปอยู่ระหว่างจัดทำ
 
-> 📦 เนื้อหาของปีที่แล้ว (2568) เก็บไว้ที่ [Archive_2568](Archive_2568/README.md)
+> 📦 เนื้อหาของปีที่แล้ว (2568) เก็บไว้ที่ [Archive_2568](https://github.com/tuchsanaikm/MLOps/tree/main/Archive_2568)
