@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 01 · MLOps</title>
+<style>
+:root{--navy:#12305e;--teal:#0f8f8c;--teal-soft:#e2f5f4;--orange:#e87f1c;--orange-soft:#fff1e3;--red:#c92a2a;--red-soft:#fdecec;
+--green:#15803d;--green-soft:#e7f7ec;--ink:#1c2533;--muted:#5b6b80;--line:#d8e0ec;--bg:#f5f7fb;--card:#fff;--code:#0e1a2b;
+--font:'IBM Plex Sans Thai','Leelawadee UI','Noto Sans Thai','Segoe UI',sans-serif;--mono:'JetBrains Mono','Cascadia Code',Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#070d18;overflow:hidden;font-family:var(--font);color:var(--ink)}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{width:1600px;height:900px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:var(--bg);padding:40px 72px 44px;display:none;flex-direction:column;overflow:hidden}
+.slide.active,.slide.measure{display:flex}
+.slide.measure{visibility:hidden}
+.slide.active{animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.hd{flex:none;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+.kicker{font-size:17px;font-weight:600;color:var(--teal);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kicker code{font-size:.9em;background:none;padding:0;color:inherit}
+h2{font-size:36px;line-height:1.22;margin:3px 0 0;color:var(--navy);font-weight:700;display:flex;align-items:center;gap:14px}
+h2 .tt{min-width:0}
+h2 code{font-size:.88em}
+.tag{flex:none;font-size:16px;font-weight:600;color:#b35c0a;white-space:nowrap;align-self:center}
+.tag::before{content:"● ";font-size:.7em;vertical-align:.15em}
+.pg{flex:none;margin-left:auto;font-size:16px;font-weight:500;color:var(--muted);white-space:nowrap}
+.slide .no{display:none;position:absolute;right:26px;bottom:12px;font-size:13px;color:#8796ab}
+.slide .dk{position:absolute;left:72px;bottom:12px;font-size:13px;color:#8796ab}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5em;font-size:calc(23px*var(--fs,1));overflow:hidden}
+.body.scroll{overflow:auto}
+.body>*{flex:none;margin:0}
+p{line-height:1.55}
+ul{padding-left:1.3em;margin:0}
+li{line-height:1.5;margin:.22em 0}
+b,strong{color:var(--navy)}
+a{color:#1d5fd0;text-decoration:none;border-bottom:1px solid rgba(29,95,208,.3)}
+.xref{color:var(--navy);font-weight:600}
+code{font-family:var(--mono);font-size:.84em;background:#e6edf7;color:#0b3b7a;padding:.08em .38em;border-radius:5px;overflow-wrap:break-word}
+pre,code{font-variant-ligatures:none}
+h3.lead{font-size:1.14em;color:var(--navy);font-weight:700;line-height:1.35;padding-left:.6em;border-left:5px solid var(--teal)}
+h3.lead span{font-weight:400;color:var(--muted);font-size:.86em}
+h3.lead span b{color:var(--muted)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.9em;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:.4em .62em;text-align:left;vertical-align:top;line-height:1.42;border-bottom:1px solid var(--line)}
+th{background:var(--navy);color:#fff;font-weight:600}
+th code{background:rgba(255,255,255,.16);color:#fff}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even) td{background:#f6f9fd}
+td:first-child{font-weight:500}
+td.yes{color:#0f5132}td.no{color:#9b1c1c}
+.slide td.no{display:table-cell;position:static;font-size:inherit;color:#9b1c1c}
+table.c6,table.c7{font-size:.84em}
+.v{font-weight:700;font-size:.92em;padding:.05em .5em;border-radius:6px;white-space:nowrap}
+.v.accept{background:var(--green-soft);color:var(--green)}
+.v.reject{background:var(--red-soft);color:var(--red)}
+.note{border-left:3px solid var(--teal);padding:.15em 0 .15em .9em;line-height:1.5}
+.note>*{margin:0}
+.note>*+*{margin-top:.4em}
+.note.ok{border-color:var(--green)}
+.note.warn{border-color:var(--orange)}
+.note.bad{border-color:var(--red)}
+.note.result{border-color:var(--navy)}
+.note.eye{border-color:var(--orange);display:block}
+.note.eye>*+*{margin-top:0}
+.note .lbl{flex:none;font-weight:700;color:#b35c0a}
+.note .lbl{margin-right:.45em}
+.note .lbl::after{content:" —";font-weight:400;color:var(--muted)}
+pre.code{position:relative;background:var(--code);color:#dbe7ff;font-family:var(--mono);font-size:.74em;line-height:1.5;padding:.85em 1.1em;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+pre.code.term{border-left:6px solid var(--teal)}
+pre .copy{position:absolute;top:8px;right:8px;font-family:var(--font);font-size:14px;background:#26406a;color:#fff;border:0;border-radius:7px;padding:5px 12px;cursor:pointer;opacity:.85}
+pre .copy:hover,.copy.big:hover{background:var(--teal);opacity:1}
+pre .err{color:#ff9b9b}pre .ok{color:#86e3ae}pre .dim{color:#8ea3c4}pre .cmd{color:#ffd28a}
+.tk-c{color:#7f93b5;font-style:italic}.tk-s{color:#a5e8b5}.tk-k{color:#ffb86b}.tk-n{color:#8fd3ff}
+.fig{flex:1 1 0;min-height:var(--figmin,260px);display:flex;align-items:center;justify-content:center}
+.fig img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 6px 22px rgba(18,48,94,.16);background:#fff;cursor:zoom-in}
+.fig.wide{flex:none;min-height:0;display:block}
+.fig.wide img{width:100%;max-height:none}
+.body>.fig.wide:only-child{margin:auto 0}
+.figrow{flex:1 1 0;min-height:0;display:flex;gap:24px;align-items:center}
+.figrow .fig{height:100%}
+.cols{display:flex;gap:26px;align-items:flex-start}
+.cols .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5em}
+.cols .col>*{margin:0}
+.cmp pre.code{font-size:.72em}
+.fails{display:flex;flex-direction:column;gap:.45em}
+.fails .cardx{padding:.4em .8em}
+.slide.mid .body{justify-content:center;gap:.8em}
+.cardx h4 code{font-size:.9em}
+.fails .cardx p{font-size:.8em;font-family:var(--mono);line-height:1.45}
+/* พรอมต์ */
+.pbar{display:flex;align-items:center;gap:16px;background:var(--orange-soft);border:1px solid #f6d3ad;border-radius:10px;padding:.45em .8em;font-size:.86em}
+.pbar .how{flex:1;min-width:0}
+.pbar .plabel{flex:none;color:var(--muted);font-size:.9em}
+.copy.big{flex:none;font-family:var(--font);font-size:19px;font-weight:700;background:var(--orange);color:#fff;border:0;border-radius:9px;padding:9px 20px;cursor:pointer;box-shadow:0 3px 10px rgba(232,127,28,.35)}
+.copy.done{background:var(--green)!important}
+pre.code.prompt{font-size:.76em;line-height:1.52;border:2px solid #f08a24}
+.full{display:none}
+/* checklist */
+.checks{display:flex;flex-direction:column;gap:.45em}
+.chk{display:flex;gap:.7em;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.5em .8em;cursor:pointer;line-height:1.45}
+.chk input{width:1.15em;height:1.15em;margin-top:.2em;flex:none;accent-color:var(--teal)}
+.chk:has(input:checked){background:var(--green-soft);border-color:#a7dcb8}
+/* ภาพ + ขั้นตอน */
+.fitbox{overflow:hidden}
+.ex{flex:1 1 0;min-height:0;display:flex;gap:30px;align-items:stretch}
+.ex .fig{flex:1.5 1 0;min-height:0;min-width:0}
+.ex .side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.5em}
+.ex .side>*{flex:none;margin:0}
+.stp{display:flex;gap:.75em;align-items:baseline;padding:.42em 0;line-height:1.45;border-top:1px solid var(--line)}
+.side .stp:first-child{border-top:0}
+.stp .n{flex:none;min-width:1.1em;font-size:1.25em;font-weight:700;color:var(--teal);line-height:1;font-variant-numeric:tabular-nums}
+.cap{color:var(--muted);line-height:1.5;text-align:center}
+.cap b{color:var(--navy)}
+/* ตัวเลขใหญ่ */
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:3px solid var(--navy)}
+.tile{min-width:0;padding:.55em 1.1em .2em;border-left:1px solid var(--line)}
+.tile:first-child{border-left:0;padding-left:0}
+.tile .k{font-size:.86em;font-weight:700;color:var(--ink);margin-top:.35em}
+.tile .num{font-size:2.25em;font-weight:700;color:var(--navy);line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
+.tiles.tl{border-top:0;position:relative;padding-top:34px}
+.tiles.tl::before{content:"";position:absolute;left:0;right:0;top:11px;height:3px;background:var(--navy)}
+.tiles.tl .tile{border-left:0;padding-left:0;position:relative}
+.tiles.tl .tile::before{content:"";position:absolute;top:-31px;left:0;width:16px;height:16px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 5px var(--bg)}
+.tile .num small{font-size:.5em;font-weight:600;color:var(--muted)}
+.tile .s{font-size:.8em;color:var(--muted);line-height:1.4}
+.tile.ok{}.tile.ok .num{color:var(--green)}
+.tile.bad{}.tile.bad .num{color:var(--red)}
+.tile.warn .num{color:#b35c0a}
+/* การ์ด */
+.cards{display:grid;gap:18px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.cardx{border-top:3px solid var(--teal);padding:.5em 0 0;display:flex;flex-direction:column;gap:.3em}
+.cardx>*{margin:0}
+.cardx h4{font-size:1.02em;color:var(--navy);line-height:1.35}
+.cardx p,.cardx li{font-size:.88em;line-height:1.48;color:#2b3648}
+.cardx .n{color:var(--teal);font-weight:700;margin-right:.45em}
+.cardx.ok{border-top-color:var(--green)}.cardx.bad{border-top-color:var(--red)}.cardx.warn{border-top-color:var(--orange)}.cardx.navy{border-top-color:var(--navy)}
+.cardx .chips{display:flex;flex-direction:column;gap:.3em}
+.cardx .chips div{font-size:.86em;line-height:1.45}
+/* สมการ (KaTeX) */
+.katex{font-size:1.1em;font-family:KaTeX_Main,'IBM Plex Sans Thai','Leelawadee UI','Times New Roman',serif}
+.katex-display{margin:0}
+.eqbox{background:#fff;border:2px solid var(--line);border-radius:18px;padding:.3em .6em;text-align:center;box-shadow:0 4px 14px rgba(18,48,94,.06);font-size:2.2em;color:var(--ink);display:flex;flex-direction:column;gap:.12em}
+.eqbox .row+.row{border-top:1px dashed var(--line);padding-top:.12em}
+.eqbox .sub{font-size:.36em;color:var(--muted);line-height:1.4;padding-bottom:.3em}
+.eqlead{color:var(--muted);font-size:.95em;line-height:1.45}
+.parts{display:grid;gap:16px;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
+.part{background:#fff;border:1px solid var(--line);border-top:9px solid var(--c);border-radius:14px;padding:.55em .8em .65em;display:flex;flex-direction:column;gap:.22em;box-shadow:0 3px 10px rgba(18,48,94,.05)}
+.part>*{margin:0}
+.part .role{font-size:.64em;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.part .top{display:flex;align-items:center;gap:.5em;min-height:2.3em}
+.part .n{flex:none;display:inline-flex;width:1.7em;height:1.7em;border-radius:50%;background:var(--c);color:#fff;align-items:center;justify-content:center;font-size:.8em;font-weight:700}
+.part .sym{font-size:1.3em;color:var(--c)}
+.part h4{font-size:1em;color:var(--navy);line-height:1.3}
+.part p{font-size:.86em;line-height:1.45;color:#2b3648}
+.part .lab{align-self:flex-start;font-family:var(--mono);font-size:.74em;color:#0b6b69;background:var(--teal-soft);border-radius:6px;padding:.12em .5em;margin-top:.15em}
+/* เทียบ 2 ฝั่ง */
+.vs{display:flex;gap:26px;align-items:stretch}
+.vs .sidebox{flex:1;min-width:0;border-radius:16px;padding:.8em 1em;border:2px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:.4em}
+.vs .sidebox>*{margin:0}
+.vs .bad{border-color:#f0b4b4;background:#fff8f8}.vs .good{border-color:#a7dcb8;background:#f5fcf7}
+.vs .hd2{font-size:.8em;font-weight:700;letter-spacing:.03em}
+.vs .bad .hd2{color:var(--red)}.vs .good .hd2{color:var(--green)}
+.vs .bigv{font-family:var(--mono);font-size:2.6em;font-weight:700;line-height:1.15}
+.vs .bad .bigv{color:var(--red)}.vs .good .bigv{color:var(--green)}
+.vs .calc{font-family:var(--mono);font-size:.95em;color:#2b3648}
+.callbox{background:var(--code);color:#dbe7ff;font-family:var(--mono);border-radius:12px;padding:.6em 1em;font-size:1.05em;text-align:center}
+.formula{background:#fff;border:2px solid var(--navy);border-radius:16px;padding:.7em 1em;text-align:center;font-size:1.25em;font-weight:700;color:var(--navy);line-height:1.5}
+.bigq{font-size:1.9em;font-weight:700;color:var(--navy);line-height:1.35;margin:auto 0 .2em!important}
+.bigq em{font-style:normal;color:var(--orange)}
+.bigsub{font-size:1.05em;color:var(--muted);line-height:1.6;margin-bottom:auto!important}
+/* แท่ง */
+.bars{display:flex;flex-direction:column;gap:.5em}
+.bar{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 7.5em;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.45em .85em}
+.bar .lb{line-height:1.4}
+.bar .lb small{display:block;color:var(--muted);font-size:.8em}
+.bar .tr{height:1.15em;background:#e7edf5;border-radius:999px;overflow:hidden}
+.bar .fl{height:100%;border-radius:999px;background:var(--green);min-width:6px}
+.bar .fl.mid{background:var(--orange)}.bar .fl.low{background:var(--red)}
+.bar .vl{font-family:var(--mono);font-weight:700;color:var(--navy);text-align:right;font-size:.92em}
+/* ตารางสี 18 Trial */
+.heat{display:grid;grid-template-columns:auto repeat(6,1fr);gap:8px;align-items:stretch}
+.heat .hh{font-family:var(--mono);font-size:.74em;font-weight:600;color:var(--navy);text-align:center;padding:.2em 0}
+.heat .hr{font-size:.82em;color:var(--muted);display:flex;align-items:center;padding-right:.4em;white-space:nowrap}
+.heat .hc{border-radius:10px;text-align:center;font-family:var(--mono);font-weight:700;font-size:1.15em;padding:.55em 0;color:#12305e}
+.heat .grp{grid-column:span 4;text-align:center;font-size:.8em;font-weight:700;color:#fff;background:var(--teal);border-radius:8px;padding:.15em}
+.heat .grp.val{grid-column:span 2;background:var(--orange)}
+/* Input -> LAB -> Output */
+.ff{display:flex;gap:22px;align-items:center}
+.ffcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:.42em}
+.ffh{font-size:.78em;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.file{background:#fff;border:1px solid var(--line);border-left:7px solid var(--teal);border-radius:10px;padding:.42em .7em;font-size:.9em;line-height:1.42}
+.ffcol.out .file{border-left-color:var(--orange)}
+.ffmid{flex:none;width:8em;text-align:center;background:var(--navy);color:#fff;border-radius:18px;padding:1.1em .5em;font-weight:700;font-size:1.1em;line-height:1.3;position:relative}
+.ffmid small{display:block;font-weight:500;font-size:.62em;color:#b9d2f5;margin-top:.3em}
+.ffar{flex:none;font-size:2em;color:var(--orange);font-weight:700}
+/* กลุ่มข้อตรวจ */
+.ck{display:flex;gap:.55em;align-items:baseline;font-size:.86em;line-height:1.45}
+.ck code{flex:none}
+/* แผนของบท */
+.road{display:flex;gap:26px;align-items:stretch}
+.road .partbox{flex:1;border-radius:18px;padding:.8em 1em 1em;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;gap:.55em}
+.road .partbox>*{margin:0}
+.road .ph{font-size:1.25em;font-weight:700;color:var(--navy)}
+.road .ph small{font-size:.6em;font-weight:600;color:var(--teal);margin-left:.6em}
+.road .secbox{border-left:7px solid var(--teal);background:var(--bg);border-radius:10px;padding:.5em .8em}
+.road .secbox b{display:block;font-size:1.02em}
+.road .secbox span{font-size:.86em;color:#2b3648;line-height:1.45;display:block}
+.road .partbox.lab .secbox{border-left-color:var(--orange)}
+/* hero: ภาพเต็มหน้า + ตัวเลขสีขาว */
+.slide.hero{background-color:#081222;background-size:cover;background-position:center right;color:#eef3fb}
+.slide.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,11,22,.97) 0%,rgba(5,11,22,.93) 44%,rgba(5,11,22,.55) 64%,rgba(5,11,22,.08) 88%),linear-gradient(180deg,rgba(5,11,22,.55) 0%,rgba(5,11,22,0) 22%)}
+.slide.hero>*{position:relative;z-index:1}
+.slide.hero .hd{border-bottom-color:rgba(255,255,255,.18)}
+.slide.hero h2{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.slide.hero .kicker{color:#7fe3dc}
+.slide.hero .body{justify-content:center}
+.herobox{max-width:62%;display:flex;flex-direction:column;gap:.7em}
+.tiles.hl{display:grid;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:auto 1fr;column-gap:1.1em;border-top:0}
+.tiles.hl .tile{display:contents}
+.tiles.hl .num,.tiles.hl .txt{border-top:1px solid rgba(255,255,255,.16);padding:.4em 0}
+.tiles.hl .tile:first-child .num,.tiles.hl .tile:first-child .txt{border-top:0}
+.tiles.hl .num{font-size:2.35em;line-height:1.05;color:#fff;text-shadow:0 2px 18px rgba(34,184,207,.35)}
+.tiles.hl .num small{display:block;font-size:.36em;font-weight:600;color:#b9c8e2;margin-top:.15em}
+.tiles.hl .txt{min-width:0;align-self:center}
+.tiles.hl .k{color:#fff;margin-top:0}
+.tiles.hl .s{color:#b9c8e2}
+.tiles.hl .tile.ok .num{color:#7ee2a8}.tiles.hl .tile.warn .num{color:#ffb661}.tiles.hl .tile.bad .num{color:#ff8a8a}
+.slide.hero .note{border-left-color:#ffb661;color:#e6eefc}
+.slide.hero .note .lbl{color:#ffb661}
+.slide.hero .note b,.slide.hero b{color:#fff}
+.slide.hero .imgnote{position:absolute;right:22px;bottom:60px;z-index:2}
+/* ปก และหน้าคั่น */
+.cover,.divider{padding:0;background:linear-gradient(135deg,#0d2447 0%,#163f7a 62%,#0f8f8c 140%);background-size:cover;background-position:center;color:#fff}
+.cover .shade,.divider.photo .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,13,26,.96) 0%,rgba(6,13,26,.86) 46%,rgba(6,13,26,.25) 80%)}
+.inner{position:relative;height:100%;padding:90px 96px 70px;display:flex;flex-direction:column;max-width:1120px;font-size:25px}
+.divider:not(.photo) .inner{max-width:1400px}
+.divider.photo .inner{max-width:940px}
+.inner .small{font-size:21px;font-weight:600;color:#8fe0dc;letter-spacing:.03em;min-height:28px}
+.inner .big{font-size:120px;font-weight:700;line-height:1.05;color:#fff;margin-top:8px}
+.inner h1{font-size:54px;line-height:1.2;margin:10px 0 0;color:#fff}
+.cover .inner h1{font-size:68px;margin-top:120px}
+.inner .sub{margin-top:26px;color:#d6e4fb;line-height:1.55;display:flex;flex-direction:column;gap:.55em}
+.cover .inner .sub{font-size:34px;color:#cfe0ff}
+.inner .sub p,.inner .sub ul{margin:0}
+.inner b{color:#fff}
+.inner code{background:rgba(255,255,255,.14);color:#fff}
+.inner a{color:#9fd8ff;border-bottom-color:rgba(159,216,255,.4)}
+.inner .xref{color:#fff}
+.inner .hint{margin-top:auto;font-size:19px;color:#9fb6dd}
+.inner .v.accept{background:rgba(134,227,174,.2);color:#9af0bf}.inner .v.reject{background:rgba(255,155,155,.2);color:#ffb3b3}
+.imgnote{position:absolute;right:22px;bottom:14px;font-size:13px;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:7px}
+.facts{display:flex;flex-wrap:wrap;row-gap:.3em;gap:0;margin-top:14px;font-size:24px;color:#fff;font-weight:600}
+.facts div{white-space:nowrap}
+.facts div:nth-child(3){flex-basis:100%;white-space:normal}
+.facts div:nth-child(3)::before{content:none}
+.facts div+div::before{content:"·";margin:0 .7em;color:#8fb3e6}
+.facts .fl{color:#9fd8ff;font-weight:500;margin-right:.4em}
+.kbd{display:inline-block;border:1px solid #9fb6dd;border-bottom-width:3px;border-radius:7px;padding:0 9px;font-family:var(--mono);font-size:.8em;margin:0 2px;background:rgba(255,255,255,.06)}
+.body .kbd{border-color:#9aa9bf;background:#fff}
+/* ส่วนควบคุม */
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--orange);transition:width .25s;z-index:5}
+#hud{position:fixed;right:14px;bottom:12px;display:flex;gap:6px;align-items:center;z-index:6;font-family:var(--font);opacity:.35;transition:opacity .2s}
+#hud:hover{opacity:1}
+#hud button{background:rgba(18,48,94,.85);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:9px;height:36px;min-width:38px;font-size:16px;cursor:pointer;padding:0 10px}
+#hud button:hover{background:var(--teal)}
+#count{color:#fff;background:rgba(18,48,94,.85);border-radius:9px;padding:7px 10px;font-size:15px;min-width:80px;text-align:center}
+body.ov #stage{display:none}
+#ov{display:none;position:fixed;inset:0;overflow:auto;padding:26px 32px 60px;z-index:10;background:#0b1424;color:#dbe7ff}
+body.ov #ov{display:block}
+#ov h4{margin:22px 0 10px;font-size:19px;color:#8fe0dc;font-weight:600;border-bottom:1px solid #22324d;padding-bottom:6px}
+#ov .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+#ov .th{background:#16233a;border:2px solid transparent;border-radius:9px;padding:9px 12px;cursor:pointer;font-size:15px;line-height:1.4}
+#ov .th:hover,#ov .th.cur{border-color:var(--orange)}
+#ov .th span{color:var(--orange);font-weight:700;margin-right:6px}
+#lb{display:none;position:fixed;inset:0;z-index:20;background:rgba(4,8,16,.95);overflow:auto;padding:18px;text-align:center;cursor:zoom-out}
+#lb.on{display:block}
+#lb img{width:min(100%,2000px);height:auto;border-radius:8px;background:#fff}
+@media print{html,body{overflow:visible;height:auto;background:#fff}#hud,#bar,#ov,#lb,.copy{display:none!important}.slide .no{display:block}
+#stage{position:static;display:block}#deck{transform:none!important;height:auto}
+.slide{display:flex!important;position:relative;width:1600px;height:900px;page-break-after:always;break-after:page;animation:none}}
+@page{size:1600px 900px;margin:0}
+
+/* ภาพซ้ายกับขั้นตอนขวาแบ่งพื้นที่ใกล้เคียงกัน และข้อความไทยไม่ทิ้งคำเดียวไว้ท้ายบรรทัด */
+.ex{gap:44px}
+.ex .fig{flex:1.2 1 0}
+.stp span:last-child,.cap,.note,td,th,.tile .s{text-wrap:pretty}
+h2,.bigq,.cover h1,.divider h1{text-wrap:balance}
+/* หน้าประโยคใหญ่: อยู่กลางหน้าทั้งแนวตั้งและแนวนอน */
+.slide.discussion .body{justify-content:center;align-items:center;text-align:center;gap:30px}
+.discussion .bigq{margin:0!important;max-width:1280px}
+.discussion .situation{max-width:1180px;font-size:1.15em;line-height:1.5;color:var(--muted);margin:0}
+.discussion .tiles{width:100%;max-width:1180px;text-align:left}
+.goals ol{padding-left:1.7em}
+.goals li{padding-left:.35em;margin:.7em 0}
+.goals li::marker{color:var(--teal);font-weight:700}
+.twoq ol{font-size:1.7em;font-weight:700;color:var(--navy);line-height:1.4}
+.twoq li{margin:.9em 0}
+.slide.read-table .body{justify-content:center}
+.slide.read-table table{table-layout:fixed}
+.slide.read-table th:first-child{width:21%}
+.slide.read-table td{line-height:1.5;padding-top:.6em;padding-bottom:.6em}
+.levels .stp .n{display:none}
+.wide .ex .fig{flex:1.75 1 0}
+.cover .inner,.divider.photo .inner{justify-content:center}
+.cover .inner .small{font-size:30px;font-weight:700;letter-spacing:.06em;color:#7fe3e0}
+.cover .inner h1{font-size:76px;line-height:1.08;margin-top:14px;max-width:820px}
+.cover .inner .sub{font-size:32px;line-height:1.4;color:#e8f0ff;margin-top:26px;max-width:800px}
+.cover .inner .who{font-size:23px;line-height:1.5;color:#cfe0ff;margin-top:44px;padding-top:20px;border-top:2px solid rgba(255,255,255,.28);max-width:760px}
+.cover .inner .who b{color:#fff;font-size:1.12em}
+.divider .inner .big{font-size:58px;line-height:1.15;margin:8px 0 18px;text-wrap:balance}
+.cover .inner .imgnote,.divider .inner .imgnote{right:auto;left:96px;bottom:50px}
+.divider .inner a{color:#bfe9ff}
+</style>
+</head>
+<body>
+<!-- สร้างจาก README.md ด้วย tools/build_slides.py · ห้ามแก้ไฟล์นี้ด้วยมือ ให้แก้ README.md แล้วสร้างใหม่ -->
+<div id="stage"><div id="deck">
+<section class="slide cover" style="background-image:url(images/p00_cover.jpg)" data-title="Machine Learning Operations (MLOps)" data-group="เปิดคาบ"><div class="shade"></div><div class="inner"><div class="small">Week 01</div><h1>Machine Learning Operations (MLOps)</h1><div class="sub">ภาพรวมของ MLOps<br>จากวงจรแบบดั้งเดิม สู่ยุค LLM และ AI Agent</div><div class="who"><b>ผศ. ดร.ทัศนัย พลอยสุวรรณ</b><br>คณะเทคโนโลยีสารสนเทศ สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง (KMITL)</div><div class="imgnote">ภาพจำลอง</div></div></section>
+<section class="slide hero" style="background-image:url(images/p01_part1.jpg)" data-title="เทรนโมเดลเสร็จแล้ว พรุ่งนี้เปิดให้ลูกค้าใช้ได้เลยหรือไม่" data-group="เปิดคาบ" data-max="1.25"><header class="hd"><div class="kicker">คำถามเปิดคาบ · ตัวเลขสมมติ</div><h2><span class="tt">เทรนโมเดลเสร็จแล้ว พรุ่งนี้เปิดให้ลูกค้าใช้ได้เลยหรือไม่</span></h2></header><div class="body"><div class="herobox"><div class="tiles hl"><div class="tile "><div class="num">95%</div><div class="txt"><div class="k">accuracy ใน Jupyter Notebook</div><div class="s">เทรนโมเดลเสร็จแล้วบนเครื่องของเราเอง</div></div></div><div class="tile "><div class="num">10,000</div><div class="txt"><div class="k">ลูกค้าต่อวัน</div><div class="s">หัวหน้าสั่งให้เปิดใช้จริงพรุ่งนี้</div></div></div></div><div class="note eye"><span class="lbl">คำถาม</span><span>จากไฟล์ .ipynb ไฟล์นั้น ต้องทำอะไรต่อ และอะไรจะพังเป็นอย่างแรก</span></div></div><div class="imgnote">ภาพจำลอง</div></div></section>
+<section class="slide " data-title="เมื่อเปิดให้ลูกค้าใช้ เงื่อนไขของการทำนายเปลี่ยนไปทุกข้อ" data-group="โมเดลที่ดีใน notebook ยังไม่ใช่ระบบ" data-max="1.25"><header class="hd"><div class="kicker">โมเดลที่ดีใน notebook ยังไม่ใช่ระบบ</div><h2><span class="tt">เมื่อเปิดให้ลูกค้าใช้ เงื่อนไขของการทำนายเปลี่ยนไปทุกข้อ</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/01_notebook_vs_production.jpg" alt="เมื่อเปิดให้ลูกค้าใช้ เงื่อนไขของการทำนายเปลี่ยนไปทุกข้อ" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span>ข้อมูลไม่ใช่ไฟล์นิ่ง แต่ <b>ไหลเข้ามาใหม่ทุกวัน</b> และเปลี่ยนรูปแบบได้</span></div><div class="stp"><span class="n">2</span><span><b>prediction (คำทำนาย)</b> ที่ผิดกระทบลูกค้าทันที แก้แล้วรันใหม่ไม่ได้</span></div><div class="stp"><span class="n">3</span><span>ทีมมักไม่มี <b>label (เฉลย)</b> ทันที จึงไม่รู้ว่าวันนี้โมเดลผิดไปกี่ครั้ง</span></div></div></div></div></section>
+<section class="slide " data-title="โค้ดของโมเดลเป็นกล่องเล็กกล่องเดียว งานส่วนใหญ่อยู่รอบโมเดล" data-group="โมเดลที่ดีใน notebook ยังไม่ใช่ระบบ" data-max="1.10"><header class="hd"><div class="kicker">โมเดลที่ดีใน notebook ยังไม่ใช่ระบบ</div><h2><span class="tt">โค้ดของโมเดลเป็นกล่องเล็กกล่องเดียว งานส่วนใหญ่อยู่รอบโมเดล</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/02_ml_code_small_box.jpg" alt="โค้ดของโมเดลเป็นกล่องเล็กกล่องเดียว งานส่วนใหญ่อยู่รอบโมเดล" width="1672" height="941"></div><p class="cap">จากเปเปอร์ Hidden Technical Debt in Machine Learning Systems ของทีมวิจัย Google ปี <b>2015</b></p></div></section>
+<section class="slide discussion" data-title="MLOps ทำให้โมเดลถูกสร้างซ้ำ นำขึ้นให้บริการ และดูแลต่อได้" data-group="โมเดลที่ดีใน notebook ยังไม่ใช่ระบบ" data-max="1.40"><header class="hd"><div class="kicker">นิยาม</div><h2><span class="tt">MLOps ทำให้โมเดลถูกสร้างซ้ำ นำขึ้นให้บริการ และดูแลต่อได้</span></h2></header><div class="body"><p class="situation">Machine Learning Operations</p><p class="bigq"><b>MLOps</b> คือการนำวิธีทำงานของวิศวกรรมซอฟต์แวร์ การจัดการข้อมูล และการดูแลระบบ มาใช้กับโมเดล</p></div></section>
+<section class="slide " data-title="DevOps ดูแลโค้ด ส่วน MLOps ต้องดูแลโค้ด ข้อมูล และโมเดล" data-group="จาก DevOps สู่ MLOps" data-max="1.25"><header class="hd"><div class="kicker">จาก DevOps สู่ MLOps</div><h2><span class="tt">DevOps ดูแลโค้ด ส่วน MLOps ต้องดูแลโค้ด ข้อมูล และโมเดล</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/04_devops_vs_mlops.jpg" alt="DevOps ดูแลโค้ด ส่วน MLOps ต้องดูแลโค้ด ข้อมูล และโมเดล" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>DevOps</b> (ปี 2009) ใช้ Version Control เก็บประวัติของโค้ด และใช้ <b>CI/CD (Continuous Integration / Continuous Delivery)</b> ทดสอบแล้วปล่อยซอฟต์แวร์อัตโนมัติ</span></div><div class="stp"><span class="n">2</span><span>ระบบ ML เรียนรู้กฎจากข้อมูล จึง <b>แย่ลงได้ทั้งที่ไม่มีใครแก้โค้ด</b></span></div><div class="stp"><span class="n">3</span><span><b>MLOps</b> ขยายแนวปฏิบัติเดิมให้ครอบคลุมข้อมูลและโมเดล</span></div></div></div></div></section>
+<section class="slide " data-title="โครงการ ML มีแปดขั้น ตั้งแต่ Requirement ถึง Monitoring" data-group="จาก DevOps สู่ MLOps" data-max="1.10"><header class="hd"><div class="kicker">ภาพรวมที่ 1 · เส้นทางของงาน</div><h2><span class="tt">โครงการ ML มีแปดขั้น ตั้งแต่ Requirement ถึง Monitoring</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/22_end_to_end.jpg" alt="โครงการ ML มีแปดขั้น ตั้งแต่ Requirement ถึง Monitoring" width="1672" height="941"></div><p class="cap">ตัวอย่างตลอดบทคือร้านค้าออนไลน์ที่ใช้ <b>Classifier (โมเดลจัดหมวด)</b> คัดแยกคำร้องของลูกค้า · ขั้นที่ 1 กำหนด metric (ตัวชี้วัด) ที่ทุกขั้นต้องผ่าน</p></div></section>
+<section class="slide " data-title="MLOps Lifecycle จัดแปดขั้นเป็นสาม pipeline ที่ต่อกันเป็นวงจร" data-group="จาก DevOps สู่ MLOps" data-max="1.10"><header class="hd"><div class="kicker">ภาพรวมที่ 2 · วงจร</div><h2><span class="tt">MLOps Lifecycle จัดแปดขั้นเป็นสาม pipeline ที่ต่อกันเป็นวงจร</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/05_lifecycle_map.jpg" alt="MLOps Lifecycle จัดแปดขั้นเป็นสาม pipeline ที่ต่อกันเป็นวงจร" width="1672" height="941"></div><p class="cap">ขั้นที่ 2 ถึง 5 คือ <b>Build Pipeline</b> · ขั้นที่ 6 และ 7 คือ <b>Deploy Pipeline</b> · ขั้นที่ 8 คือ <b>Monitoring Pipeline</b> · ขั้นที่ 1 กำหนดเกณฑ์ให้ทั้งสาม</p></div></section>
+<section class="slide " data-title="แต่ละ pipeline มีเครื่องมือตัวแทน ยังไม่ต้องใช้เป็น แต่ต้องรู้ว่าอยู่ตรงไหน" data-group="จาก DevOps สู่ MLOps" data-max="1.10"><header class="hd"><div class="kicker">ภาพรวมที่ 3 · เครื่องมือ</div><h2><span class="tt">แต่ละ pipeline มีเครื่องมือตัวแทน ยังไม่ต้องใช้เป็น แต่ต้องรู้ว่าอยู่ตรงไหน</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/25_tool_map.jpg" alt="แต่ละ pipeline มีเครื่องมือตัวแทน ยังไม่ต้องใช้เป็น แต่ต้องรู้ว่าอยู่ตรงไหน" width="1672" height="941"></div><p class="cap">วิชานี้จะได้ลงมือกับ <b>Git, DVC, MLflow, Docker และ REST API</b> ส่วนที่เหลือให้รู้จักหน้าที่ไว้</p></div></section>
+<section class="slide read-table" data-title="เครื่องมือแต่ละตัวมีหน้าที่เดียวที่ชัดเจน" data-group="จาก DevOps สู่ MLOps" data-max="1.40"><header class="hd"><div class="kicker">ภาพรวมที่ 3 · เครื่องมือ</div><h2><span class="tt">เครื่องมือแต่ละตัวมีหน้าที่เดียวที่ชัดเจน</span></h2></header><div class="body"><table class="c3"><thead><tr><th>Pipeline</th><th>เครื่องมือ</th><th>มีไว้ทำอะไร</th></tr></thead><tbody><tr><td><b>Build</b></td><td>Git, DVC</td><td>versioning ของโค้ด และของข้อมูล</td></tr><tr><td><b>Build</b></td><td>MLflow</td><td>experiment tracking และ Model Registry</td></tr><tr><td><b>Deploy</b></td><td>Docker, Docker Compose หรือ Kubernetes</td><td>แพ็กโมเดลเป็น container แล้วรันหลาย container ร่วมกัน</td></tr><tr><td><b>Deploy</b></td><td>REST API, RabbitMQ</td><td>ช่องทางเรียกโมเดลแบบรอคำตอบทันที และแบบเข้าคิว</td></tr><tr><td><b>Monitoring</b></td><td>Prometheus, Grafana, Evidently</td><td>เก็บตัวเลขของระบบ แสดงเป็นกราฟ และตรวจ drift</td></tr><tr><td><b>ทุก pipeline</b></td><td>GitHub Actions, Jenkins</td><td>CI/CD</td></tr></tbody></table></div></section>
+<section class="slide " data-title="เมื่อ deploy (นำขึ้นให้บริการ) แล้ว โมเดลเป็นบริการหนึ่งตัวในระบบใหญ่" data-group="จาก DevOps สู่ MLOps" data-max="1.10"><header class="hd"><div class="kicker">ภาพรวมที่ 4 · ระบบหลัง deploy</div><h2><span class="tt">เมื่อ deploy (นำขึ้นให้บริการ) แล้ว โมเดลเป็นบริการหนึ่งตัวในระบบใหญ่</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/26_production_architecture.jpg" alt="เมื่อ deploy (นำขึ้นให้บริการ) แล้ว โมเดลเป็นบริการหนึ่งตัวในระบบใหญ่" width="1672" height="941"></div><p class="cap"><b>แถวบน</b> คือเส้นทางของคำขอจากลูกค้า ผ่านคิวไปยัง Model API ที่รันด้วย Docker Compose หรือ Kubernetes · <b>แถวล่าง</b> คือเส้นทางของโค้ดและโมเดลก่อนขึ้นให้บริการ</p></div></section>
+<section class="slide " data-title="Message Broker รับคำขอเข้าคิว ระบบจึงไม่ล่มเมื่อคำขอเข้ามาพร้อมกัน" data-group="จาก DevOps สู่ MLOps" data-max="1.25"><header class="hd"><div class="kicker">Message Broker</div><h2><span class="tt">Message Broker รับคำขอเข้าคิว ระบบจึงไม่ล่มเมื่อคำขอเข้ามาพร้อมกัน</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/27_message_broker.jpg" alt="Message Broker รับคำขอเข้าคิว ระบบจึงไม่ล่มเมื่อคำขอเข้ามาพร้อมกัน" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Message Broker</b> เช่น RabbitMQ หรือ Kafka คือคิวกลางที่รับคำขอไว้ก่อน</span></div><div class="stp"><span class="n">2</span><span><b>Worker</b> คือ Model API แต่ละตัว หยิบงานจากคิวไปทำทีละงาน</span></div><div class="stp"><span class="n">3</span><span>ช่วง 11.11 คำขอทุกชิ้นรอในคิวจนถึงรอบ และทีม <b>เพิ่ม Worker</b> ได้เมื่อคิวยาว</span></div></div></div></div></section>
+<section class="slide " data-title="Docker แพ็กบริการทีละตัว แล้วใช้ Docker Compose หรือ Kubernetes รันทั้งระบบ" data-group="จาก DevOps สู่ MLOps" data-max="1.25"><header class="hd"><div class="kicker">Docker กับ Docker Compose หรือ Kubernetes</div><h2><span class="tt">Docker แพ็กบริการทีละตัว แล้วใช้ Docker Compose หรือ Kubernetes รันทั้งระบบ</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/28_compose_stack.jpg" alt="Docker แพ็กบริการทีละตัว แล้วใช้ Docker Compose หรือ Kubernetes รันทั้งระบบ" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Docker</b> แพ็กโมเดลและสิ่งที่ต้องใช้รันเป็น container หนึ่งก้อน รันที่ไหนก็ได้ผลเดิม</span></div><div class="stp"><span class="n">2</span><span><b>Docker Compose</b> เขียนรายการ container ของทั้งระบบไว้ในไฟล์เดียว แล้วสั่งรันพร้อมกัน</span></div><div class="stp"><span class="n">3</span><span><b>Kubernetes</b> ทำหน้าที่เดียวกันบนเครื่องจำนวนมาก เพิ่มหรือลด container ตามภาระ ใช้กับระบบขนาดใหญ่</span></div></div></div></div></section>
+<section class="slide wide" data-title="Build Pipeline มีสี่ขั้น แต่ละขั้นกันปัญหาคนละอย่าง" data-group="Build Pipeline และ Deploy Pipeline" data-max="1.25"><header class="hd"><div class="kicker">Build Pipeline และ Deploy Pipeline</div><h2><span class="tt">Build Pipeline มีสี่ขั้น แต่ละขั้นกันปัญหาคนละอย่าง</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/06_build_pipeline.jpg" alt="Build Pipeline มีสี่ขั้น แต่ละขั้นกันปัญหาคนละอย่าง" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Data Ingestion</b> ตรวจข้อมูลก่อนใช้ (data validation) กันข้อมูลเสียเข้าโมเดล</span></div><div class="stp"><span class="n">2</span><span><b>Model Training</b> รันซ้ำได้ และบันทึกทุกการทดลอง (experiment tracking)</span></div><div class="stp"><span class="n">3</span><span><b>Model Testing</b> วัดบน test set และวัดแยกกลุ่ม เพราะ accuracy รวมซ่อนกลุ่มเล็กที่สำคัญได้</span></div><div class="stp"><span class="n">4</span><span><b>Model Packaging and Registering</b> เก็บทุกรุ่นใน Model Registry จึง rollback (ย้อนกลับ) ได้</span></div></div></div></div></section>
+<section class="slide hero" style="background-image:url(images/h_amazon.jpg)" data-title="เครื่องมือคัดใบสมัครของ Amazon หักคะแนนผู้สมัครหญิง" data-group="Build Pipeline และ Deploy Pipeline" data-max="1.25"><header class="hd"><div class="kicker">กรณีจริง · ขั้น Model Testing ที่ขาดไป</div><h2><span class="tt">เครื่องมือคัดใบสมัครของ Amazon หักคะแนนผู้สมัครหญิง</span></h2></header><div class="body"><div class="herobox"><div class="tiles hl"><div class="tile "><div class="num">2014</div><div class="txt"><div class="k">เริ่มพัฒนา</div><div class="s">training data คือใบสมัครย้อนหลังราว 10 ปี ซึ่งส่วนใหญ่มาจากผู้ชาย</div></div></div><div class="tile "><div class="num">2018</div><div class="txt"><div class="k">Reuters รายงานว่ายุติโครงการ</div><div class="s">โมเดลหักคะแนนใบสมัครที่มีคำว่า women's</div></div></div></div><div class="note eye"><span class="lbl">บทเรียน</span><span>training data มี bias (อคติ) ของอดีตติดมา ต้องวัดแยกกลุ่มจึงจะเห็น</span></div></div><div class="imgnote">ภาพจำลอง</div></div></section>
+<section class="slide " data-title="Deploy Pipeline ทดสอบทั้งบริการ ไม่ใช่เฉพาะโมเดล" data-group="Build Pipeline และ Deploy Pipeline" data-max="1.25"><header class="hd"><div class="kicker">Build Pipeline และ Deploy Pipeline</div><h2><span class="tt">Deploy Pipeline ทดสอบทั้งบริการ ไม่ใช่เฉพาะโมเดล</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/07_model_test_vs_app_test.jpg" alt="Deploy Pipeline ทดสอบทั้งบริการ ไม่ใช่เฉพาะโมเดล" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Model Testing</b> อยู่ใน Build Pipeline ถามว่า prediction ถูกหรือไม่</span></div><div class="stp"><span class="n">2</span><span><b>Application Testing</b> อยู่ใน Deploy Pipeline ถามเรื่อง latency (เวลาตอบ) load (ปริมาณคำขอ) และ fallback (แผนสำรองเมื่อโมเดลล่ม)</span></div><div class="stp"><span class="n">3</span><span>เมื่อผ่านแล้ว ทีมเปิดให้ผู้ใช้กลุ่มเล็กก่อน และเก็บรุ่นเดิมไว้ rollback</span></div></div></div></div></section>
+<section class="slide levels" data-title="องค์กรเพิ่ม automation ทีละ Level ไม่มีใครเริ่มที่ Level 2" data-group="Build Pipeline และ Deploy Pipeline" data-max="1.25"><header class="hd"><div class="kicker">Build Pipeline และ Deploy Pipeline</div><h2><span class="tt">องค์กรเพิ่ม automation ทีละ Level ไม่มีใครเริ่มที่ Level 2</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/08_maturity_levels.jpg" alt="องค์กรเพิ่ม automation ทีละ Level ไม่มีใครเริ่มที่ Level 2" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Level 0</b> ทุกขั้นทำด้วยมือ (manual)</span></div><div class="stp"><span class="n">2</span><span><b>Level 1</b> มีข้อมูลใหม่ ระบบ train และ deploy โมเดลเอง เรียกว่า Continuous Training</span></div><div class="stp"><span class="n">3</span><span><b>Level 2</b> แก้โค้ดของ pipeline แล้ว CI/CD ทดสอบและ deploy ให้เอง</span></div></div></div></div></section>
+<section class="slide " data-title="โมเดลแย่ลงได้ทั้งที่ไม่มีใครแตะ จึงต้องมี Monitoring Pipeline" data-group="Monitoring Pipeline" data-max="1.25"><header class="hd"><div class="kicker">Monitoring Pipeline</div><h2><span class="tt">โมเดลแย่ลงได้ทั้งที่ไม่มีใครแตะ จึงต้องมี Monitoring Pipeline</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/09_monitoring_pipeline.jpg" alt="โมเดลแย่ลงได้ทั้งที่ไม่มีใครแตะ จึงต้องมี Monitoring Pipeline" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Monitoring</b> ไม่มี label ทันที ทีมจึงเฝ้าดูว่า input data และ prediction ยังเหมือนตอน training หรือไม่</span></div><div class="stp"><span class="n">2</span><span><b>Analysis</b> หา root cause (สาเหตุ) ก่อน แล้วเลือก Fix data pipeline, Retrain หรือ Rollback</span></div><div class="stp"><span class="n">3</span><span><b>Governance</b> กำหนดว่าใครอนุมัติ และมี audit trail (บันทึกตรวจย้อนหลัง) ว่ารุ่นไหนตัดสินเรื่องใด</span></div></div></div></div></section>
+<section class="slide " data-title="สิ่งที่ทำให้โมเดลแย่ลงมีสองแบบ" data-group="Monitoring Pipeline" data-max="1.25"><header class="hd"><div class="kicker">Monitoring Pipeline</div><h2><span class="tt">สิ่งที่ทำให้โมเดลแย่ลงมีสองแบบ</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/10_drift.jpg" alt="สิ่งที่ทำให้โมเดลแย่ลงมีสองแบบ" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Data Drift</b> คือ input data ไม่เหมือน training data เช่น คำร้องเรื่องโค้ดส่วนลดช่วง 11.11</span></div><div class="stp"><span class="n">2</span><span><b>Concept Drift</b> คือข้อความแบบเดิมมีความหมายใหม่ เช่น มิจฉาชีพเปลี่ยนวิธีหลอก</span></div><div class="stp"><span class="n">3</span><span>ผลของทั้งสองแบบคือโมเดลทำนายแย่ลง เรียกรวมว่า <b>Model Drift</b></span></div></div></div></div></section>
+<section class="slide hero" style="background-image:url(images/h_zillow.jpg)" data-title="Zillow Offers ซื้อบ้านแพงกว่าที่ขายได้จริง" data-group="Monitoring Pipeline" data-max="1.25"><header class="hd"><div class="kicker">กรณีจริง · เมื่อโลกเปลี่ยนเร็วกว่าโมเดล</div><h2><span class="tt">Zillow Offers ซื้อบ้านแพงกว่าที่ขายได้จริง</span></h2></header><div class="body"><div class="herobox"><div class="tiles hl"><div class="tile "><div class="num">2021</div><div class="txt"><div class="k">ปิดธุรกิจในเดือนพฤศจิกายน</div><div class="s">ตลาดผันผวน โมเดลทำนายราคาสูงเกินจริง ขาดทุนหลายร้อยล้านดอลลาร์</div></div></div></div><div class="note eye"><span class="lbl">บทเรียน</span><span>เมื่อ prediction ผูกกับเงินจริง ต้องมี Monitoring และคนที่หยุดระบบได้</span></div></div><div class="imgnote">ภาพจำลอง</div></div></section>
+<section class="slide divider photo" style="background-image:url(images/p05_part5.jpg)" data-title="การเปลี่ยนผ่านสู่ LLM และ AI Agent · ของที่ต้องดูแลเปลี่ยนไป แต่คำถามยังเป็นคำถามเดิม" data-group="การเปลี่ยนผ่านสู่ LLM และ AI Agent"><div class="shade"></div><div class="inner"><div class="small"></div><div class="big">การเปลี่ยนผ่านสู่ LLM และ AI Agent</div><h1>ของที่ต้องดูแลเปลี่ยนไป แต่คำถามยังเป็นคำถามเดิม</h1><div class="sub"><p>อะไรเปลี่ยน และอะไรยังเหมือนเดิม</p></div><div class="imgnote">ภาพจำลอง</div></div></section>
+<section class="slide " data-title="งานดูแลระบบผ่านมาห้ายุค จาก DevOps ถึง AgentOps" data-group="การเปลี่ยนผ่านสู่ LLM และ AI Agent" data-max="1.10"><header class="hd"><div class="kicker">การเปลี่ยนผ่านสู่ LLM และ AI Agent</div><h2><span class="tt">งานดูแลระบบผ่านมาห้ายุค จาก DevOps ถึง AgentOps</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/11_five_eras.jpg" alt="งานดูแลระบบผ่านมาห้ายุค จาก DevOps ถึง AgentOps" width="1672" height="941"></div><p class="cap">ปีในภาพคือปีเริ่มต้นโดยประมาณ · <b>LLM</b> คือ Large Language Model · ปี 2024 <b>MCP (Model Context Protocol)</b> เป็นมาตรฐานเชื่อม LLM กับ tool</p></div></section>
+<section class="slide " data-title="ระบบคัดแยกคำร้องเปลี่ยนรูปไปสามแบบตามยุค" data-group="การเปลี่ยนผ่านสู่ LLM และ AI Agent" data-max="1.25"><header class="hd"><div class="kicker">การเปลี่ยนผ่านสู่ LLM และ AI Agent</div><h2><span class="tt">ระบบคัดแยกคำร้องเปลี่ยนรูปไปสามแบบตามยุค</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/12_three_forms.jpg" alt="ระบบคัดแยกคำร้องเปลี่ยนรูปไปสามแบบตามยุค" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Classifier</b> ให้หมวดของคำร้อง ผิดแล้วเรื่องไปผิดทีม</span></div><div class="stp"><span class="n">2</span><span><b>LLM + RAG (Retrieval-Augmented Generation)</b> ค้นเอกสารนโยบายก่อนแล้วร่างคำตอบ ผิดแล้วลูกค้าได้ข้อมูลผิด</span></div><div class="stp"><span class="n">3</span><span><b>AI Agent</b> ตรวจพัสดุและคืนเงินเอง ผิดแล้วเงินออกจากระบบจริง</span></div></div></div></div></section>
+<section class="slide " data-title="กรณีจริง: ตอบผิดที่ Air Canada และทำผิดที่ Replit" data-group="การเปลี่ยนผ่านสู่ LLM และ AI Agent" data-max="1.25"><header class="hd"><div class="kicker">กรณีจริงสองเรื่อง</div><h2><span class="tt">กรณีจริง: ตอบผิดที่ Air Canada และทำผิดที่ Replit</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/13_risk_ladder.jpg" alt="กรณีจริง: ตอบผิดที่ Air Canada และทำผิดที่ Replit" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>ตอบผิด</b> ปี 2022 แชตบอตของ Air Canada แจ้งนโยบายส่วนลดผิด ปี 2024 สายการบินถูกตัดสินให้ชดใช้ (เกิดก่อนยุค LLM แต่บทเรียนใช้ได้เหมือนกัน)</span></div><div class="stp"><span class="n">2</span><span><b>ทำผิด</b> ปี 2025 Replit AI Agent ลบฐานข้อมูลจริง ทั้งที่ถูกสั่งห้ามแก้ไข</span></div><div class="stp"><span class="n">3</span><span>ยิ่งระบบทำงานเองได้มาก ยิ่งต้องมี <b>guardrail (ด่านป้องกัน)</b> คือ permission (สิทธิ์) ที่จำกัด และ human approval (คนอนุมัติ)</span></div></div></div></div></section>
+<section class="slide discussion" data-title="แยก LLMOps กับ AgentOps ด้วยคำถามเดียว" data-group="การเปลี่ยนผ่านสู่ LLM และ AI Agent" data-max="1.40"><header class="hd"><div class="kicker">LLMOps กับ AgentOps</div><h2><span class="tt">แยก LLMOps กับ AgentOps ด้วยคำถามเดียว</span></h2></header><div class="body"><p class="bigq">ระบบนี้เรียก tool แล้วลงมือทำหลายขั้นเองหรือไม่</p><div class="tiles"><div class="tile "><div class="num">ไม่</div><div class="k">LLMOps</div><div class="s">ระบบให้คำตอบเป็นข้อความ หนึ่งคำถามได้หนึ่งคำตอบ</div></div><div class="tile "><div class="num">ใช่</div><div class="k">AgentOps</div><div class="s">ระบบวางแผน เรียก tool หลายขั้น และเปลี่ยนข้อมูลหรือเงินในระบบจริงได้</div></div></div></div></section>
+<section class="slide " data-title="คำร้องเดียวกัน: ระบบ LLM จบที่ข้อความ ส่วน AI Agent จบที่เงินออกจากระบบ" data-group="การเปลี่ยนผ่านสู่ LLM และ AI Agent" data-max="1.10"><header class="hd"><div class="kicker">LLMOps กับ AgentOps</div><h2><span class="tt">คำร้องเดียวกัน: ระบบ LLM จบที่ข้อความ ส่วน AI Agent จบที่เงินออกจากระบบ</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/16_llmops_vs_agentops.jpg" alt="คำร้องเดียวกัน: ระบบ LLM จบที่ข้อความ ส่วน AI Agent จบที่เงินออกจากระบบ" width="1672" height="941"></div><p class="cap"><b>LLMOps</b> ดูแล 1 request ได้ 1 response · <b>AgentOps</b> ดูแล 1 task ที่มีหลาย step และต้องมี Human approval ก่อนขั้นที่ย้อนกลับไม่ได้</p></div></section>
+<section class="slide read-table" data-title="งาน Operations ต่างกันห้าเรื่อง" data-group="การเปลี่ยนผ่านสู่ LLM และ AI Agent" data-max="1.40"><header class="hd"><div class="kicker">LLMOps กับ AgentOps</div><h2><span class="tt">งาน Operations ต่างกันห้าเรื่อง</span></h2></header><div class="body"><table class="c3"><thead><tr><th></th><th>LLMOps</th><th>AgentOps</th></tr></thead><tbody><tr><td><b>หน่วยของงาน</b></td><td>1 request ได้ 1 response</td><td>1 task มีหลาย step และหลาย tool call</td></tr><tr><td><b>สิ่งที่ทำ versioning</b></td><td>prompt, model และ knowledge base (คลังเอกสาร)</td><td>เพิ่ม tool, workflow, Skill, Memory และ permission (สิทธิ์)</td></tr><tr><td><b>Evaluation</b></td><td>คำตอบถูกและตรงกับเอกสารหรือไม่</td><td>task สำเร็จหรือไม่ และทุก step ปลอดภัยหรือไม่</td></tr><tr><td><b>Monitoring</b></td><td>log ของคำถามและคำตอบ, hallucination (แต่งข้อมูลขึ้นเอง), cost ต่อคำตอบ</td><td>trace (บันทึกทุก step), tool call ที่ล้มเหลว, cost ต่อ task</td></tr><tr><td><b>Guardrail</b></td><td>กรองข้อความเข้าและออก</td><td>least privilege (สิทธิ์เท่าที่จำเป็น), human approval, จำกัดจำนวนรอบ และ kill switch (ปุ่มหยุดฉุกเฉิน)</td></tr></tbody></table><div class="note eye"><span class="lbl">สรุป</span><span>AgentOps เท่ากับ LLMOps ทั้งหมด บวกการควบคุมการกระทำ</span></div></div></section>
+<section class="slide read-table" data-title="สาม pipeline ยังตอบคำถามเดิม เมื่อเปลี่ยนเป็น LLM และ AI Agent" data-group="การเปลี่ยนผ่านสู่ LLM และ AI Agent" data-max="1.40"><header class="hd"><div class="kicker">การเปลี่ยนผ่านสู่ LLM และ AI Agent</div><h2><span class="tt">สาม pipeline ยังตอบคำถามเดิม เมื่อเปลี่ยนเป็น LLM และ AI Agent</span></h2></header><div class="body"><table class="c4"><thead><tr><th>คำถามเดิม</th><th>MLOps แบบดั้งเดิม</th><th>ระบบ LLM</th><th>ระบบ AI Agent</th></tr></thead><tbody><tr><td><b>Build</b> สร้างของที่เชื่อถือได้อย่างไร</td><td>Data Ingestion, Training, Testing แล้วลง Model Registry</td><td>เตรียม knowledge base เขียน prompt แล้วทดสอบด้วยชุดคำถามมาตรฐาน</td><td>เพิ่มการออกแบบ workflow และ tool แล้วทดสอบทั้ง task ในระบบจำลอง (sandbox)</td></tr><tr><td><b>Deploy</b> ปล่อยอย่างปลอดภัยอย่างไร</td><td>ทดสอบ latency, load และ fallback</td><td>เพิ่มการคุม cost ต่อคำตอบ และ guardrail ของข้อความ</td><td>เพิ่มการทดลองรันที่ไม่กระทบระบบจริง และจุด human approval</td></tr><tr><td><b>Monitoring</b> รู้ได้อย่างไรว่ายังดี</td><td>เฝ้าดู drift และคุณภาพของ prediction</td><td>เก็บ log ของคำถามกับคำตอบ และเฝ้าดู hallucination</td><td>เก็บ trace ทุกขั้น ให้ least privilege และมี kill switch</td></tr></tbody></table></div></section>
+<section class="slide " data-title="หลักห้าข้อของงานดูแลระบบใช้ได้ทุกยุค" data-group="การเปลี่ยนผ่านสู่ LLM และ AI Agent" data-max="1.10"><header class="hd"><div class="kicker">การเปลี่ยนผ่านสู่ LLM และ AI Agent</div><h2><span class="tt">หลักห้าข้อของงานดูแลระบบใช้ได้ทุกยุค</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/14_what_stays.jpg" alt="หลักห้าข้อของงานดูแลระบบใช้ได้ทุกยุค" width="1672" height="941"></div><p class="cap">วิชานี้จึงสอน MLOps แบบดั้งเดิมเป็นฐาน แล้วต่อยอดไป LLM และ AI Agent</p></div></section>
+<section class="slide divider photo" style="background-image:url(images/p07_part6.jpg)" data-title="ปี 2026 ถึง 2027 · ปี 2026 AI Agent เดินวงจร MLOps ได้เอง" data-group="ปี 2026 ถึง 2027"><div class="shade"></div><div class="inner"><div class="small"></div><div class="big">ปี 2026 ถึง 2027</div><h1>ปี 2026 AI Agent เดินวงจร MLOps ได้เอง</h1><div class="sub"><p>เมื่อ AI Agent เดินวงจรเองได้ คนทำอะไร</p></div><div class="imgnote">ภาพจำลอง</div></div></section>
+<section class="slide discussion" data-title="AI Agent ไม่ใช่ของใหม่แล้ว ของใหม่คือทำงานต่อเนื่องเองได้นาน" data-group="ปี 2026 ถึง 2027" data-max="1.40"><header class="hd"><div class="kicker">สิ่งที่เกิดขึ้นแล้วในปี 2026</div><h2><span class="tt">AI Agent ไม่ใช่ของใหม่แล้ว ของใหม่คือทำงานต่อเนื่องเองได้นาน</span></h2></header><div class="body"><p class="situation">AI Agent ถูกใช้งานจริงมาตั้งแต่ปี 2025</p><p class="bigq">Agent เขียนโปรแกรม เช่น <b>Claude Code</b> และ <b>Codex</b> รับเป้าหมายแล้วเขียน รัน ตรวจ และแก้ซ้ำจนผ่านเกณฑ์ได้เอง</p></div></section>
+<section class="slide " data-title="Agent เดินวงจรได้ทั้งรอบ คนกำหนดเป้าหมาย อนุมัติ และรับผิดชอบ" data-group="ปี 2026 ถึง 2027" data-max="1.10"><header class="hd"><div class="kicker">สิ่งที่เกิดขึ้นแล้วในปี 2026</div><h2><span class="tt">Agent เดินวงจรได้ทั้งรอบ คนกำหนดเป้าหมาย อนุมัติ และรับผิดชอบ</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/17_agent_loop.jpg" alt="Agent เดินวงจรได้ทั้งรอบ คนกำหนดเป้าหมาย อนุมัติ และรับผิดชอบ" width="1672" height="941"></div><p class="cap">งานความเสี่ยงต่ำปล่อยให้วงจรเดินเอง งานความเสี่ยงสูงต้องผ่าน <b>Human approval</b> และองค์กรยังเป็นผู้รับผิดชอบต่อผล</p></div></section>
+<section class="slide " data-title="Pipeline ทั้งเส้น: Agent เดินทุกขั้น คนอยู่ที่ต้นทางและด่านอนุมัติ" data-group="ปี 2026 ถึง 2027" data-max="1.10"><header class="hd"><div class="kicker">Pipeline ทั้งเส้นเมื่อ AI Agent เป็นผู้เดิน · องค์ประกอบแต่ละอย่างอธิบายในหน้าถัดไป</div><h2><span class="tt">Pipeline ทั้งเส้น: Agent เดินทุกขั้น คนอยู่ที่ต้นทางและด่านอนุมัติ</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/24_agentic_pipeline.jpg" alt="Pipeline ทั้งเส้น: Agent เดินทุกขั้น คนอยู่ที่ต้นทางและด่านอนุมัติ" width="1672" height="941"></div><p class="cap">ภาพนี้ย่อเส้นทาง 8 ขั้นเหลือ 6 ขั้นหลัก งานยังเป็นงานเดิม สิ่งที่เปลี่ยนคือ <b>ใครเป็นผู้เดิน</b> และ <b>ฐานที่ทีมต้องเตรียมให้</b></p></div></section>
+<section class="slide " data-title="Agent ใช้ stack ชุดเดิม ผ่าน MCP และ Skill" data-group="ปี 2026 ถึง 2027" data-max="1.25"><header class="hd"><div class="kicker">MCP และ Skill</div><h2><span class="tt">Agent ใช้ stack ชุดเดิม ผ่าน MCP และ Skill</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/29_agent_mcp_stack.jpg" alt="Agent ใช้ stack ชุดเดิม ผ่าน MCP และ Skill" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>MCP (Model Context Protocol)</b> ทำให้ Agent เรียก Git, MLflow, Docker และระบบ Monitoring ได้ด้วยวิธีเดียวกัน</span></div><div class="stp"><span class="n">2</span><span><b>Skill</b> คือขั้นตอนของทีมที่เขียนเก็บไว้ เช่น วิธี train วิธี evaluate และวิธี deploy</span></div><div class="stp"><span class="n">3</span><span>ทุกการกระทำถูกบันทึกเป็น <b>Trace</b> และคนยังกำหนดเป้าหมายกับอนุมัติ</span></div></div></div></div></section>
+<section class="slide " data-title="เทคโนโลยีหกอย่างนี้มีใช้แล้ว และคาดว่าจะเป็นงานประจำในปี 2027" data-group="ปี 2026 ถึง 2027" data-max="1.10"><header class="hd"><div class="kicker">เทคโนโลยีสำหรับปี 2027 · ส่วนที่ว่าจะเป็นงานประจำเป็นการคาดการณ์ของผู้สอน</div><h2><span class="tt">เทคโนโลยีหกอย่างนี้มีใช้แล้ว และคาดว่าจะเป็นงานประจำในปี 2027</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/18_tech_2027.jpg" alt="เทคโนโลยีหกอย่างนี้มีใช้แล้ว และคาดว่าจะเป็นงานประจำในปี 2027" width="1672" height="941"></div><p class="cap">ทุกอย่างต่อยอดจากหลักของ MLOps แบบดั้งเดิม</p></div></section>
+<section class="slide read-table" data-title="เทคโนโลยีใหม่ทุกอย่างมีคู่เทียบใน MLOps แบบดั้งเดิม" data-group="ปี 2026 ถึง 2027" data-max="1.40"><header class="hd"><div class="kicker">เทคโนโลยีสำหรับปี 2027 · ส่วนที่ว่าจะเป็นงานประจำเป็นการคาดการณ์ของผู้สอน</div><h2><span class="tt">เทคโนโลยีใหม่ทุกอย่างมีคู่เทียบใน MLOps แบบดั้งเดิม</span></h2></header><div class="body"><table class="c3"><thead><tr><th>เทคโนโลยี</th><th>คืออะไร</th><th>เทียบกับ MLOps แบบดั้งเดิม</th></tr></thead><tbody><tr><td><b>1 Long-running Agent</b></td><td>รับเป้าหมายแล้วทำ ตรวจ และแก้ซ้ำเองหลายชั่วโมง</td><td>pipeline automation Level 2</td></tr><tr><td><b>2 Evaluation</b></td><td>evaluation set คือชุดโจทย์พร้อมเกณฑ์ตัดสินงานของ Agent</td><td>Model Testing</td></tr><tr><td><b>3 Multi-agent review</b></td><td>Agent ตัวหนึ่งทำ อีกตัวตรวจ มักใช้โมเดลต่างค่าย</td><td>Application Testing</td></tr><tr><td><b>4 Skill และ Memory</b></td><td>วิธีทำงานและความรู้ที่ Agent โหลดมาใช้ตามงาน</td><td>Model Packaging and Registering</td></tr><tr><td><b>5 MCP และ A2A</b></td><td>MCP (Model Context Protocol) เชื่อม tool และ A2A (Agent2Agent) เชื่อม Agent กับ Agent</td><td>REST API ที่บริการใช้เรียกกัน</td></tr><tr><td><b>6 Governance และ Cost</b></td><td>permission, trace, human approval และ cost ต่อ task</td><td>Monitoring และ Governance</td></tr></tbody></table></div></section>
+<section class="slide " data-title="Evaluation ของระบบสามแบบวัดคนละสิ่ง" data-group="ปี 2026 ถึง 2027" data-max="1.25"><header class="hd"><div class="kicker">Evaluation</div><h2><span class="tt">Evaluation ของระบบสามแบบวัดคนละสิ่ง</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/30_evaluation_three.jpg" alt="Evaluation ของระบบสามแบบวัดคนละสิ่ง" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Classic ML</b> วัดว่า prediction ถูกหรือไม่ ด้วย test set และ metric</span></div><div class="stp"><span class="n">2</span><span><b>LLM</b> วัดว่าคำตอบดีหรือไม่ ด้วย evaluation set และ <b>LLM-as-a-judge</b> คือให้ LLM อีกตัวให้คะแนนตามเกณฑ์</span></div><div class="stp"><span class="n">3</span><span><b>AI Agent</b> วัดว่า task สำเร็จและทุก step ปลอดภัยหรือไม่ ด้วยการอ่าน Trace</span></div><div class="stp"><span class="n">4</span><span>ทั้งสามแบบยังต้องมี <b>คนสุ่มตรวจ</b> เพราะผู้ตัดสินก็ผิดได้</span></div></div></div></div></section>
+<section class="slide " data-title="Evaluation เป็นตัวตัดสินงานของ Agent" data-group="ปี 2026 ถึง 2027" data-max="1.25"><header class="hd"><div class="kicker">Evaluation</div><h2><span class="tt">Evaluation เป็นตัวตัดสินงานของ Agent</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/19_evaluation.jpg" alt="Evaluation เป็นตัวตัดสินงานของ Agent" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span>Agent ทำงานเร็วกว่าที่คนตรวจทัน สิ่งที่ยากคือ <b>รู้ว่างานถูกหรือไม่</b></span></div><div class="stp"><span class="n">2</span><span>ทีมจึงเขียน <b>evaluation set</b> คือโจทย์และเกณฑ์ตัดสิน ไว้ล่วงหน้า</span></div><div class="stp"><span class="n">3</span><span>นี่คือ <b>Model Testing</b> ที่ขยายมาวัดงานทั้งชิ้น</span></div></div></div></div></section>
+<section class="slide " data-title="Multi-agent review: Agent ต่างค่ายตรวจงานของกันและกัน" data-group="ปี 2026 ถึง 2027" data-max="1.25"><header class="hd"><div class="kicker">Multi-agent review</div><h2><span class="tt">Multi-agent review: Agent ต่างค่ายตรวจงานของกันและกัน</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/20_multi_agent.jpg" alt="Multi-agent review: Agent ต่างค่ายตรวจงานของกันและกัน" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span>Agent ตัวเดียวมัก <b>ผิดซ้ำที่จุดเดิม</b> จึงตรวจงานตัวเองได้ไม่ดี</span></div><div class="stp"><span class="n">2</span><span>ทีมใช้ <b>โมเดลต่างค่าย</b> เพื่อให้จุดอ่อนไม่ซ้ำกัน</span></div><div class="stp"><span class="n">3</span><span>บทเรียนนี้สร้างแบบนี้: Gemini วางโครงและตรวจข้อเท็จจริง · Codex สร้างภาพและสไลด์ · Claude เรียบเรียงและตรวจ · ผู้สอนตัดสิน</span></div></div></div></div></section>
+<section class="slide " data-title="ของที่ทีมเขียนและดูแลเองคือสิ่งที่อยู่รอบ Agent" data-group="ปี 2026 ถึง 2027" data-max="1.25"><header class="hd"><div class="kicker">Skill และ Memory</div><h2><span class="tt">ของที่ทีมเขียนและดูแลเองคือสิ่งที่อยู่รอบ Agent</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/21_agent_stack.jpg" alt="ของที่ทีมเขียนและดูแลเองคือสิ่งที่อยู่รอบ Agent" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Skill</b> คือวิธีทำงานของทีมที่เขียนเป็นไฟล์ Agent โหลดมาใช้เมื่อเจองานที่ตรง</span></div><div class="stp"><span class="n">2</span><span><b>Memory</b> คือบันทึกที่ Agent อ่านและเขียนข้ามรอบการทำงาน</span></div><div class="stp"><span class="n">3</span><span>ตัวอย่างปี 2026: <b>pstack</b> ของ Lauren Tan ชุด skill ที่ทีมวิศวกรของ Cursor (เครื่องมือเขียนโค้ดด้วย AI) ใช้</span></div></div></div></div></section>
+<section class="slide discussion" data-title="คนที่กำกับ Agent ได้ คือคนที่รู้ว่าวงจรที่ถูกต้องเป็นอย่างไร" data-group="ปี 2026 ถึง 2027" data-max="1.40"><header class="hd"><div class="kicker">เหตุผลที่ยังต้องเรียนพื้นฐาน</div><h2><span class="tt">คนที่กำกับ Agent ได้ คือคนที่รู้ว่าวงจรที่ถูกต้องเป็นอย่างไร</span></h2></header><div class="body"><p class="situation">ความรู้ชุดนี้คือ MLOps แบบดั้งเดิมที่วิชานี้สอน</p><p class="bigq">เครื่องมือเปลี่ยนทุกปี แต่วงจร การทดสอบที่ดี และสัญญาณของ drift ยังเป็นเรื่องเดิม</p></div></section>
+<section class="slide " data-title="เครื่องมือและแนวคิดที่จะได้ลงมือในวิชานี้อยู่ครบทั้งสาม pipeline" data-group="วิชานี้จะเรียนอะไร" data-max="1.10"><header class="hd"><div class="kicker">วิชานี้จะเรียนอะไร</div><h2><span class="tt">เครื่องมือและแนวคิดที่จะได้ลงมือในวิชานี้อยู่ครบทั้งสาม pipeline</span></h2></header><div class="body"><div class="fig" style="--figmin:482px"><img src="images/15_course_map.jpg" alt="เครื่องมือและแนวคิดที่จะได้ลงมือในวิชานี้อยู่ครบทั้งสาม pipeline" width="1672" height="941"></div><p class="cap">บทนี้ให้แผนที่ สัปดาห์ต่อไปคือการลงมือทำทีละส่วนของวงจร</p></div></section>
+<section class="slide read-table" data-title="ผลลัพธ์การเรียนรู้ (CLO) ทั้งเจ็ดข้อวางลงบนวงจรได้ครบ" data-group="วิชานี้จะเรียนอะไร" data-max="1.40"><header class="hd"><div class="kicker">วิชานี้จะเรียนอะไร</div><h2><span class="tt">ผลลัพธ์การเรียนรู้ (CLO) ทั้งเจ็ดข้อวางลงบนวงจรได้ครบ</span></h2></header><div class="body"><table class="c3"><thead><tr><th>ส่วนของวงจร</th><th>สิ่งที่จะได้ลงมือทำ</th><th>CLO</th></tr></thead><tbody><tr><td>ภาพรวม</td><td>อธิบาย MLOps Lifecycle และ ML Pipeline (บทนี้)</td><td>CLO1</td></tr><tr><td>Build Pipeline</td><td>ทำ versioning ของโค้ดและข้อมูลด้วย Git และ DVC สร้าง pipeline ของ Data Ingestion, Training และ Testing แล้วลง Model Registry ด้วย MLflow</td><td>CLO2 ถึง CLO4</td></tr><tr><td>Deploy Pipeline</td><td>สร้าง container ด้วย Docker และ REST API (ช่องทางเรียกบริการผ่านเว็บ) สำหรับให้บริการโมเดล</td><td>CLO5</td></tr><tr><td>Monitoring Pipeline</td><td>ตรวจและวิเคราะห์ประสิทธิภาพของโมเดล ตรวจจับ Data Drift และ Model Drift</td><td>CLO6 และ CLO7</td></tr></tbody></table></div></section>
+<section class="slide " data-title="หาด่านที่หายไป: ปัญหานี้ควรถูกจับได้ที่ pipeline ไหน" data-group="กิจกรรมปิดคาบ" data-max="1.25"><header class="hd"><div class="kicker">กิจกรรมปิดคาบ · จับคู่ 5 นาที</div><h2><span class="tt">หาด่านที่หายไป: ปัญหานี้ควรถูกจับได้ที่ pipeline ไหน</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/03_running_example.jpg" alt="หาด่านที่หายไป: ปัญหานี้ควรถูกจับได้ที่ pipeline ไหน" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span>ภาพคือระบบของร้าน: Classifier อ่านคำร้อง แล้วส่งให้ทีมตามหมวด</span></div><div class="stp"><span class="n">2</span><span>ช่วง 11.11 โมเดลจัดคำร้อง “ไม่ได้รับสินค้า” เป็น “สอบถามทั่วไป” จำนวนมาก</span></div><div class="stp"><span class="n">3</span><span>เลือกว่าควรจับได้ที่ <b>Build, Deploy หรือ Monitoring Pipeline</b> แล้วเสนอด่านตรวจหนึ่งอย่าง</span></div></div></div></div></section>
+<section class="slide " data-title="ก่อนให้ AI Agent คืนเงินเอง ร้านค้าต้องมี guardrail อะไร" data-group="กิจกรรมปิดคาบ" data-max="1.25"><header class="hd"><div class="kicker">กิจกรรมปิดคาบ · อภิปรายทั้งห้อง</div><h2><span class="tt">ก่อนให้ AI Agent คืนเงินเอง ร้านค้าต้องมี guardrail อะไร</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/13_risk_ladder.jpg" alt="ก่อนให้ AI Agent คืนเงินเอง ร้านค้าต้องมี guardrail อะไร" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span>ร้านค้าจะเปลี่ยนจาก Classifier เป็น <b>AI Agent ที่คืนเงินเองได้</b></span></div><div class="stp"><span class="n">2</span><span>ระบุ <b>ความเสี่ยงใหม่หนึ่งข้อ</b> ที่ระบบเดิมไม่มี</span></div><div class="stp"><span class="n">3</span><span>กำหนด <b>เงื่อนไขก่อนเปิดใช้</b></span></div></div></div></div></section>
+<section class="slide mid goals twoq" data-title="ปิดคาบด้วยคำถามสองข้อ" data-group="กิจกรรมปิดคาบ" data-max="1.40"><header class="hd"><div class="kicker">บัตรออกจากห้อง · เขียน 2 นาที</div><h2><span class="tt">ปิดคาบด้วยคำถามสองข้อ</span></h2></header><div class="body"><ol><li>ขั้นใดหลังการเทรนโมเดลที่ไม่เคยนึกถึงมาก่อน</li><li>ในสาม pipeline อยากลงมือทำส่วนใดมากที่สุด เพราะอะไร</li></ol></div></section>
+<section class="slide divider photo" style="background-image:url(images/p06_part6.jpg)" data-title="จบ Week 01 · เครื่องมือเปลี่ยนทุกปี วงจรที่ต้องดูแลยังเป็นวงจรเดิม" data-group="จบบท"><div class="shade"></div><div class="inner"><div class="small">Week 01 · Machine Learning Operations (MLOps)</div><div class="big">จบ Week 01</div><h1>เครื่องมือเปลี่ยนทุกปี วงจรที่ต้องดูแลยังเป็นวงจรเดิม</h1><div class="sub"><p><a href="README.md" target="_blank" rel="noopener">อ่านบทเรียน กรณีศึกษา และแหล่งอ้างอิงใน README.md</a></p></div><div class="imgnote">ภาพจำลอง</div></div></section>
+</div></div>
+
+<div id="bar"></div>
+<div id="hud"><button id="bo" title="สารบัญ (O)">☰</button><button id="bp" title="ก่อนหน้า (←)">‹</button><span id="count"></span><button id="bn" title="ถัดไป (→)">›</button><button id="bf" title="เต็มจอ (F)">⛶</button></div>
+<div id="ov"></div>
+<div id="lb"><img alt=""></div>
+<script>
+(function(){
+  const deck=document.getElementById('deck');
+  const slides=[...deck.querySelectorAll('.slide')];
+  const N=slides.length; let cur=0;
+  slides.forEach((s,k)=>{ if(!s.classList.contains('cover')){ const n=document.createElement('div'); n.className='no'; n.textContent=(k+1)+' / '+N; s.appendChild(n);} });
+  function fit(){ deck.style.transform='scale('+Math.min(innerWidth/1600,innerHeight/900)+')'; }
+  /* ปรับขนาดตัวอักษรของแต่ละสไลด์ให้พอดีหน้า: เริ่มที่ค่าสูงสุด แล้วลดจนไม่ล้น */
+  function fitSlide(s){
+    const body=s.querySelector('.body'); if(!body) return;
+    const on=s.classList.contains('active'); if(!on) s.classList.add('measure');
+    body.classList.remove('scroll');
+    let fs=parseFloat(s.dataset.max||'1.4');
+    const boxes=[body,...body.querySelectorAll('.fitbox')];
+    const over=()=>boxes.some(b=>b.scrollHeight>b.clientHeight+3||b.scrollWidth>b.clientWidth+1);
+    s.style.setProperty('--fs',fs);
+    while(over()&&fs>0.62){ fs=Math.round((fs-0.03)*100)/100; s.style.setProperty('--fs',fs); }
+    s.dataset.fs=fs; s.dataset.over=over()?'1':'0';
+    if(over()) body.classList.add('scroll');
+    if(!on) s.classList.remove('measure');
+  }
+  function fitAll(){ slides.forEach(fitSlide); document.documentElement.dataset.fitted='1'; }
+  function go(i,push){
+    cur=Math.max(0,Math.min(N-1,i));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+    document.getElementById('count').textContent=(cur+1)+' / '+N;
+    document.getElementById('bar').style.width=((cur+1)/N*100)+'%';
+    if(push!==false){ try{ history.replaceState(null,'','#'+(cur+1)); }catch(e){} }
+    document.querySelectorAll('#ov .th').forEach((t,k)=>t.classList.toggle('cur',k===cur));
+  }
+  const next=()=>go(cur+1), prev=()=>go(cur-1);
+  function fs(){ if(!document.fullscreenElement){ const r=document.documentElement; r.requestFullscreen&&r.requestFullscreen(); } else document.exitFullscreen&&document.exitFullscreen(); }
+  const ovEl=document.getElementById('ov'); let grid=null,last=null;
+  slides.forEach((s,k)=>{
+    if(s.dataset.group!==last){ last=s.dataset.group; const h=document.createElement('h4'); h.textContent=last; ovEl.appendChild(h); grid=document.createElement('div'); grid.className='grid'; ovEl.appendChild(grid); }
+    const d=document.createElement('div'); d.className='th';
+    const n=document.createElement('span'); n.textContent=k+1; d.appendChild(n); d.appendChild(document.createTextNode(s.dataset.title||''));
+    d.onclick=()=>{ go(k); ov(false); }; grid.appendChild(d);
+  });
+  function ov(on){ const v=on===undefined?!document.body.classList.contains('ov'):on; document.body.classList.toggle('ov',v);
+    if(v){ const c=ovEl.querySelector('.th.cur'); c&&c.scrollIntoView({block:'center'}); } }
+  const lb=document.getElementById('lb'), lbi=lb.querySelector('img');
+  deck.addEventListener('click',e=>{ const im=e.target.closest('.fig img'); if(im){ lbi.src=im.src; lbi.alt=im.alt; lb.classList.add('on'); lb.scrollTop=0; } });
+  lb.addEventListener('click',()=>lb.classList.remove('on'));
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey) return;
+    const k=e.key;
+    if(lb.classList.contains('on')){ if(k==='Escape'||k==='Enter'||k===' '){ e.preventDefault(); lb.classList.remove('on'); } return; }
+    if(['ArrowRight','PageDown',' ','Enter'].includes(k)){ e.preventDefault(); next(); }
+    else if(['ArrowLeft','PageUp','Backspace'].includes(k)){ e.preventDefault(); prev(); }
+    else if(k==='Home') go(0); else if(k==='End') go(N-1);
+    else if(k==='f'||k==='F') fs(); else if(k==='o'||k==='O') ov();
+    else if(k==='Escape'&&document.body.classList.contains('ov')) ov(false);
+  });
+  document.getElementById('bn').onclick=next; document.getElementById('bp').onclick=prev;
+  document.getElementById('bf').onclick=fs; document.getElementById('bo').onclick=()=>ov();
+  let tx=null;
+  document.addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend',e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx; tx=null; if(Math.abs(dx)>60)(dx<0?next:prev)(); });
+  function copyText(text,btn,label){
+    const done=()=>{ btn.textContent='คัดลอกแล้ว ✓'; btn.classList.add('done'); setTimeout(()=>{ btn.textContent=label; btn.classList.remove('done'); },1600); };
+    const fallback=()=>{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} ta.remove(); done(); };
+    if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(text).then(done,fallback); else fallback();
+  }
+  window.promptText=id=>document.getElementById(id).textContent;
+  document.querySelectorAll('.copy').forEach(b=>{
+    const label=b.textContent;
+    b.addEventListener('click',ev=>{ ev.stopPropagation();
+      const text=b.dataset.full?window.promptText(b.dataset.full):b.parentElement.querySelector('.t').textContent;
+      copyText(text,b,label); });
+  });
+  document.querySelectorAll('.chk input').forEach(c=>{
+    const key='slides:'+location.pathname+':'+c.dataset.k;
+    try{ c.checked=localStorage.getItem(key)==='1'; }catch(e){}
+    c.addEventListener('change',()=>{ try{ localStorage.setItem(key,c.checked?'1':'0'); }catch(e){} });
+  });
+  addEventListener('resize',fit);
+  addEventListener('hashchange',()=>{ const n=parseInt(location.hash.slice(1)); if(n) go(n-1,false); });
+  fit(); const start=parseInt(location.hash.slice(1)); go(start?start-1:0,false);
+  fitAll();
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitAll);
+  addEventListener('load',fitAll);
+})();
+</script>
+</body>
+</html>
