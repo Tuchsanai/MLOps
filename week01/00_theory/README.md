@@ -20,7 +20,7 @@
 
 ---
 
-> **สไลด์ประกอบการสอน:** [Week01.html](Week01.html) (39 หน้า · Single-file HTML เปิดในเบราว์เซอร์ได้ทันที · ลูกศรเปลี่ยนหน้า · ปุ่ม O เปิดสารบัญ · คลิกภาพเพื่อขยาย)
+> **สไลด์ประกอบการสอน:** [Week01.html](Week01.html) (40 หน้า · Single-file HTML เปิดในเบราว์เซอร์ได้ทันที · ลูกศรเปลี่ยนหน้า · ปุ่ม O เปิดสารบัญ · คลิกภาพเพื่อขยาย)
 
 ## เกณฑ์การให้คะแนนของรายวิชา
 
@@ -100,19 +100,23 @@
 | **Deploy Pipeline** (ท่อที่ 2 · สีเหลือง) | เชื่อมจาก Build ด้วย **CI/CD** เพื่อปล่อยบริการ | **App Testing** → **Deploy & API** |
 | **Monitoring Pipeline** (ท่อที่ 3 · สีแดงส้ม) | ช่วงเฝ้าระวังหลังปล่อยให้ผู้ใช้จริง | **Drift Monitor** → **Analysis** → **Governance** |
 
-### 0.3 จาก MLOps สู่ LLMOps และ AgentOps บนท่อสามสีเดิม
+### 0.3 จาก MLOps สู่ LLMOps, AgentOps และ Agentic MLOps บนท่อสามสีเดิม
 
-ยุคเปลี่ยนจากโมเดลจำแนกเป็น **LLM** และ **AI Agent** แต่โครงสร้างยังคงเป็น **ท่อสามสีเดิม (Build · Deploy · Monitoring)** และวนรอบเดิมทุกยุค สิ่งที่เปลี่ยนคือองค์ประกอบที่เพิ่มเข้ามาในแต่ละท่อ:
+ยุคเปลี่ยนจากโมเดลจำแนกเป็น **LLM** และ **AI Agent** แต่โครงสร้างยังคงเป็น **ท่อสามสีเดิม (Build · Deploy · Monitoring)** และวนรอบเดิมทุกยุค สิ่งที่เปลี่ยนคือองค์ประกอบที่เพิ่มเข้ามาในแต่ละท่อ และผู้ที่เดินท่อ รวมเป็น 4 ระดับ:
 
 ![MLOps, LLMOps และ AgentOps บนท่อ Build, Deploy และ Monitoring เดียวกัน](images/00c_same_pipes_three_ops.jpg)
 
-| ท่อ | MLOps (ทายผล) | + LLMOps (ตอบข้อความ) | + AgentOps (ลงมือทำจริง) |
-|---|---|---|---|
-| **Build Pipeline (ฟ้า)** | `Data Ingestion` → `Training` → `Model Testing` → `Model Registry` | `Prompt & RAG` · `Evaluation` | `Tool` · `Skill` |
-| **Deploy Pipeline (เหลือง)** | `App Testing` → `Deploy & API` | `LLM API` · `Cost per Answer` | `Guardrail` · `Human Approval` |
-| **Monitoring Pipeline (แดงส้ม)** | `Drift Monitor` → `Analysis` → `Governance` | `Answer Quality` · `User Feedback` | `Trace` · `Action Audit` |
+ระดับที่ 4 คือ **Agentic MLOps** ใช้ท่อสามสีเดิมและสถานีทั้ง 9 เดิม แต่ผู้เดินท่อเปลี่ยนจากคนเป็น Agent: **AgentOps** คือคนดูแล Agent ที่ทำงานให้ลูกค้า ส่วน **Agentic MLOps** คือ Agent เดินท่อ MLOps เอง โดยคนกำหนดเป้าหมายและกด **Human Approval**
 
-> **เส้นทางของคาบนี้:** แถวบนคือฐานที่แถวล่างทั้งหมดต่อยอดขึ้นไป เราจึงเริ่มจากแถวบนสุด คือ **โมเดลหนึ่งตัวใน Notebook** (หัวข้อ 1–4) เดินวงจรให้ครบหนึ่งรอบ แล้วค่อยเจาะลึกว่า **LLM** และ **AI Agent** เพิ่มอะไรบนวงจรเดิม (หัวข้อ 5–6)
+![Agentic MLOps: Agent เดินท่อ Build, Deploy และ Monitoring เดิมทั้ง 9 สถานี โดยคนกด Human Approval ก่อน Deploy](images/00d_agentic_mlops_same_pipes.jpg)
+
+| ท่อ | MLOps (ทายผล) | + LLMOps (ตอบข้อความ) | + AgentOps (ลงมือทำจริง) | + Agentic MLOps (เดินท่อเอง) |
+|---|---|---|---|---|
+| **Build Pipeline (ฟ้า)** | `Data Ingestion` → `Training` → `Model Testing` → `Model Registry` | `Prompt & RAG` · `Evaluation` | `Tool` · `Skill` | Agent ทำทั้ง 4 ขั้นเอง |
+| **Deploy Pipeline (เหลือง)** | `App Testing` → `Deploy & API` | `LLM API` · `Cost per Answer` | `Guardrail` · `Human Approval` | Agent ทำ `App Testing` · คนกด `Human Approval` ก่อน `Deploy & API` |
+| **Monitoring Pipeline (แดงส้ม)** | `Drift Monitor` → `Analysis` → `Governance` | `Answer Quality` · `User Feedback` | `Trace` · `Action Audit` | Agent ทำทั้ง 3 งาน แล้ววนกลับไป Retrain เอง |
+
+> **เส้นทางของคาบนี้:** แถวบนคือฐานที่แถวล่างทั้งหมดต่อยอดขึ้นไป เราจึงเริ่มจากแถวบนสุด คือ **โมเดลหนึ่งตัวใน Notebook** (หัวข้อ 1–4) เดินวงจรให้ครบหนึ่งรอบ แล้วค่อยเจาะลึกว่า **LLM** และ **AI Agent** เพิ่มอะไรบนวงจรเดิม และ Agent เดินวงจรเองอย่างไร (หัวข้อ 5–6)
 ---
 
 ## 1. โมเดลที่ดีใน notebook ยังไม่ใช่ระบบ
