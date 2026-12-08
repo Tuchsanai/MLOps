@@ -2,7 +2,7 @@
 
 **Machine Learning Operations (MLOps)** · ปีการศึกษา 2569 ภาคเรียนที่ 2
 
-![ภาพปก Mini Project: ทีมนักศึกษาส่งงานผ่าน Build, Deploy และ Monitoring Pipeline จนถึง Live Demo](images/miniproject-cover.jpg)
+![ภาพปก Mini Project: รับ Requirement จากลูกค้า ทำทั้งระบบให้ครบ Build, Deploy และ Monitoring Pipeline แล้วสาธิตด้วย Live Demo](images/miniproject-cover.jpg)
 
 *ภาพแนวคิด สร้างด้วย AI เพื่อประกอบคำอธิบาย*
 
@@ -112,6 +112,18 @@ Mini Project ไม่ได้เริ่มที่การเทรนโ�
 | **5 Monitoring Pipeline** | เฝ้าดูระบบหลังเปิดใช้ แล้ววัดผลเทียบกับ Metric ที่ตกลงไว้ | หลักฐานว่าระบบยังดีอยู่ และแผนเมื่อระบบแย่ลง |
 
 ขั้นที่ 1 และ 2 ตรงกับขั้น Requirement ใน [Week 01](../week01/00_theory/README.md) หัวข้อ 2.3 ซึ่งเป็นจุดตั้งต้นที่กำหนดเกณฑ์ให้ทุก pipeline
+
+เมื่อถึงขั้นที่ 4 สิ่งที่ลูกค้าได้ใช้ไม่ใช่ตัวโมเดล แต่เป็นระบบที่มีหลายส่วนทำงานร่วมกัน ภาพด้านล่างแสดงระบบหลัง deploy ที่โครงงานต้องไปให้ถึง
+
+![หลัง Deploy: ระบบที่ลูกค้าใช้จริง คำขอเดินจากลูกค้าผ่าน Front end, Back end และ Message Broker ไปยัง Model API ส่วนรุ่นใหม่เดินจาก Git ผ่าน CI/CD และ App Testing เข้า Model Registry โดยมี Monitoring เฝ้าดู](images/deployed-system.jpg)
+
+*ภาพแนวคิด สร้างด้วย AI เพื่อประกอบคำอธิบาย*
+
+| เส้นทาง | เดินผ่านอะไร | มีไว้ทำอะไร |
+|---|---|---|
+| **เส้นทางของคำขอ** | ลูกค้า → Front end → Back end → Message Broker → Model API | ให้ลูกค้าส่งงานเข้ามาและได้ผลลัพธ์กลับไป |
+| **เส้นทางของรุ่นใหม่** | Git → CI/CD → App Testing → Model Registry → Model API | ให้การแก้ไขทุกครั้งถูกทดสอบก่อนขึ้นให้บริการ |
+| **Monitoring** | เฝ้าดู Model API และผลลัพธ์ | ให้รู้ว่าระบบยังผ่าน Metric ที่ตกลงไว้หรือไม่ |
 
 ---
 
