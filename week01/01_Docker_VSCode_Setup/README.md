@@ -145,11 +145,7 @@ docker info
 ```
 
 - `docker --version` ตรวจว่ามีโปรแกรม Docker ในเครื่องแล้ว เลขเวอร์ชันของแต่ละเครื่องอาจต่างกัน
-- `docker info` ตรวจว่าคำสั่ง `docker` ติดต่อ Docker Engine ได้ ถ้าเห็นข้อมูลของ Server ตามกรอบแดงในภาพ แปลว่าพร้อมใช้งาน
-
-![หน้าต่าง PowerShell หลังรัน docker info ส่วนท้ายของผลแสดง Operating System: Docker Desktop, OSType, Architecture, CPUs และ Total Memory](assets/01-powershell-docker-info.png)
-
-*ภาพจริงของขั้น 3.4 กรอบแดงคือบรรทัดที่ใช้ยืนยันว่า Docker Engine พร้อมใช้งาน ตัวเลข CPUs และ Total Memory จะต่างกันตามเครื่อง และเบลอค่า ID ไว้*
+- `docker info` ตรวจว่าคำสั่ง `docker` ติดต่อ Docker Engine ได้ ถ้าเห็นข้อมูลของ Server ตามกรอบแดงในเฟรมสุดท้ายของภาพเคลื่อนไหว แปลว่าพร้อมใช้งาน
 
 หาก `docker info` ขึ้นข้อผิดพลาดว่าติดต่อ daemon ไม่ได้ (เช่น *error during connect* หรือ *Cannot connect to the Docker daemon*) แปลว่า engine ยังไม่พร้อม ให้รอจน Docker Desktop ขึ้น **Engine running** แล้วรันคำสั่งอีกครั้ง
 
