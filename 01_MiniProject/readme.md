@@ -2,7 +2,7 @@
 
 **Machine Learning Operations (MLOps)** · ปีการศึกษา 2569 ภาคเรียนที่ 2
 
-![ภาพปก Mini Project: รับ Requirement จากลูกค้า ทำทั้งระบบให้ครบ Build, Deploy และ Monitoring Pipeline แล้วสาธิตด้วย Live Demo](images/miniproject-cover.jpg)
+![ภาพปก Mini Project: ลูกค้าให้ Requirement ทีมตกลง Metric แล้วเดินวงจร Build Pipeline, Deploy Pipeline และ Monitoring Pipeline โดยมี Live Demo อยู่กลางวงจร](images/miniproject-cover.jpg)
 
 *ภาพแนวคิด สร้างด้วย AI เพื่อประกอบคำอธิบาย*
 
