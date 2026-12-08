@@ -1,4 +1,4 @@
-# docker-compose.yml — รัน devtools container (SSH + JupyterLab + Docker-in-Docker)
+# docker-compose.yml — รัน devtools container (SSH + JupyterLab + Docker-in-Docker + MLflow)
 #
 #   docker compose up -d          # ใช้ image จาก Docker Hub (tuchsanai/devtools:2569_1)
 #   docker compose up -d --build  # build จาก Dockerfile ในโฟลเดอร์นี้แทน
@@ -7,11 +7,12 @@
 # SSH ด้วย key: key สำเร็จรูปอยู่ที่ ./Devtool_SSH/devtoolSSH (+ .pub) — ถ้าโฟลเดอร์ว่าง container สร้างให้เอง
 #   ssh -i Devtool_SSH/devtoolSSH root@localhost -p 2222
 #
-# ปรับค่าได้ผ่าน environment หรือไฟล์ .env ข้าง ๆ (ทุกค่ามี default):
-#   SSH_PORT=2222  JUPYTER_PORT=8888  JUPYTER_PASSWORD=   (ว่าง = ไม่มีรหัสผ่าน)
-#
-# env_file: /root/workspace/DGX_2024/.env ถูกโหลดเป็น environment ของ container
-# (เห็นใน terminal / kernel ของ JupyterLab; SSH session ไม่สืบทอด env นี้ — ดู readme หัวข้อ 2.2)
+# ไฟล์ .env อยู่ในโฟลเดอร์เดียวกับไฟล์นี้ (คัดลอกจาก .env.example แล้วแก้ค่า) ใช้ 2 หน้าที่:
+#   1) Compose อ่านค่าไปแทน ${...} ในไฟล์นี้ เช่น พอร์ตฝั่งเครื่องเรา (ทุกค่ามี default ไม่มีไฟล์ก็รันได้)
+#        SSH_PORT=2222  JUPYTER_PORT=8885  MLFLOW_PORT=5000  WEB_PORT=3000  API_PORT=8000  JUPYTER_PASSWORD=
+#   2) env_file ด้านล่างส่งทุกบรรทัดใน .env เข้าไปเป็น environment ของ container
+#        (เห็นใน terminal / kernel ของ JupyterLab และ docker exec; SSH session ไม่สืบทอด env นี้)
+# .env ถูกกันไว้ใน .gitignore และ .dockerignore แล้ว — อย่า commit ค่า token จริง
 
 services:
   devtools:
@@ -23,15 +24,18 @@ services:
     stdin_open: true            # -i
     tty: true                   # -t  → start.sh จะเปิด bash ให้เมื่อ attach
     restart: unless-stopped
-    env_file:                   # โหลด credential ส่วนตัว (HF_TOKEN, GITHUB_TOKEN, DOCKER_*, ...) เข้า container
-      - path: /root/workspace/DGX_2024/.env
-        required: false         # ไม่มีไฟล์ก็รันได้ (เช่นบนเครื่องอื่น)
+    env_file:                   # ค่าส่วนตัวของแต่ละคน (เช่น HF_TOKEN, VAST_API_KEY) เข้า container
+      - path: ./.env
+        required: false         # ยังไม่ได้สร้าง .env ก็รันได้
     environment:
       JUPYTER_PASSWORD: ${JUPYTER_PASSWORD:-}   # ว่าง = JupyterLab ไม่ถามรหัสผ่าน
     ports:
       - "${SSH_PORT:-2222}:22"        # SSH        → ssh root@localhost -p 2222 (password: passwd)
                                       #              ssh -i Devtool_SSH/devtoolSSH root@localhost -p 2222 (key)
-      - "${JUPYTER_PORT:-8888}:8888"  # JupyterLab → http://localhost:8888  (ไม่มีรหัสผ่าน)
+      - "${JUPYTER_PORT:-8885}:8888"  # JupyterLab → http://localhost:8885  (ไม่มีรหัสผ่าน)
+      - "${MLFLOW_PORT:-5000}:5000"   # MLflow UI  → http://localhost:5000  (ต้องสั่ง mlflow server ข้างในก่อน)
+      - "${WEB_PORT:-3000}:3000"      # เว็บ frontend เช่น Next.js
+      - "${API_PORT:-8000}:8000"      # REST API ของโมเดล เช่น FastAPI
     volumes:
       - ./workspace:/workspace        # งานของนักศึกษาอยู่บน host ไม่หายเมื่อลบ container
       - devtools-dind:/var/lib/docker # image/container ของ Docker-in-Docker

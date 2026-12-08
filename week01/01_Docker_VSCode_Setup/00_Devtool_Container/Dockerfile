@@ -1,3 +1,12 @@
+# devtools — image กลางของวิชา MLOps
+# ต้อง build ให้ครบ 2 สถาปัตยกรรม เพื่อให้รันแบบ native ได้ทุกเครื่อง:
+#   linux/amd64 = Windows / Linux / Mac รุ่น Intel (CPU Intel, AMD)
+#   linux/arm64 = Mac ชิป Apple Silicon (M1, M2, M3, ...) และ Windows on Arm
+#
+#   docker buildx build --platform linux/amd64,linux/arm64 -t tuchsanai/devtools:2569_2 --push .
+#
+# ทุกขั้นด้านล่างเลือกแพ็กเกจตามสถาปัตยกรรมเอง (apt, dpkg --print-architecture, pip wheel)
+# ห้ามเพิ่มขั้นที่ดาวน์โหลดไฟล์ binary ของสถาปัตยกรรมเดียวแบบ hard-code (เช่น ..._amd64.deb)
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -96,6 +105,17 @@ RUN pip install \
  && jupyter lab --version \
  && jupyter labextension list 2>&1 | grep -E 'enabled|OK' | head -20
 
+# ------------------------------------------------------------------
+# MLflow — เครื่องมือหลักของวิชา MLOps (Experiment Tracking + Model Registry)
+#   เปิดใช้:  mlflow server --host 0.0.0.0 --port 5000   → http://localhost:5000
+#   --ignore-installed blinker : Ubuntu ติดตั้ง blinker 1.7.0 มากับ apt (ไม่มีไฟล์ RECORD)
+#   pip จึงถอนเพื่ออัปเกรดไม่ได้ ("Cannot uninstall blinker") ต้องสั่งให้ติดตั้งทับ
+# ------------------------------------------------------------------
+RUN pip install --ignore-installed blinker mlflow \
+ && mlflow --version \
+ && python -c "import mlflow; print('mlflow import OK', mlflow.__version__)" \
+ && jupyter lab --version
+
 # Jupyter Server config (system-wide)
 RUN mkdir -p /etc/jupyter \
  && cat > /etc/jupyter/jupyter_server_config.py <<'EOF'
@@ -130,8 +150,8 @@ COPY jupyter_overrides.json /usr/local/share/jupyter/lab/settings/overrides.json
 
 # ตั้งรหัสผ่าน root = passwd และเปิดให้ login ผ่าน SSH ได้ทั้ง password และ key
 #   - password : ssh root@localhost -p 2222            (password: passwd)
-#   - key      : ssh -i ssh/devtoolSSH root@localhost -p 2222
-#     start.sh จะนำ public key จาก /etc/devtools/ssh/devtoolSSH.pub (mount มาจาก ./ssh บน host)
+#   - key      : ssh -i Devtool_SSH/devtoolSSH root@localhost -p 2222
+#     start.sh จะนำ public key จาก /etc/devtools/ssh/devtoolSSH.pub (mount มาจาก ./Devtool_SSH บน host)
 #     ไปใส่ใน /root/.ssh/authorized_keys ทุกครั้งที่ container start
 RUN echo 'root:passwd' | chpasswd \
  && mkdir -p /etc/ssh/sshd_config.d /etc/devtools/ssh \
@@ -145,8 +165,8 @@ RUN chmod +x /usr/local/bin/start.sh
 
 VOLUME /var/lib/docker
 
-# 22=ssh, 8888=jupyterlab
-EXPOSE 22 8888
+# 22=ssh, 8888=jupyterlab, 5000=mlflow, 3000=web frontend, 8000=REST API
+EXPOSE 22 8888 5000 3000 8000
 
 WORKDIR /workspace
 

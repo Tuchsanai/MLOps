@@ -33,7 +33,7 @@
 | สัปดาห์ | เรื่อง | เอกสาร | สไลด์ |
 |---|---|---|---|
 | 01 | **ทฤษฎี:** บทนำ ภาพรวมของ MLOps และการเปลี่ยนผ่านสู่ยุค LLM และ AI Agent | [README](week01/00_theory/README.md) | [Week01.html](week01/00_theory/Week01.html) |
-| 01 | **ปฏิบัติ:** คู่มือเตรียมสภาพแวดล้อมทดลองด้วย Docker และ VS Code (`devtools`) | [README](week01/01_Docker_VSCode_Setup/README.md) · [Devtool Container](week01/01_Docker_VSCode_Setup/00_Devtool_Container/readme.md) | [HTML](week01/01_Docker_VSCode_Setup/Docker_VSCode_Devtools_Slides.html) · [PDF](week01/01_Docker_VSCode_Setup/Docker_VSCode_Devtools_Slides.pdf) |
+| 01 | **ปฏิบัติ:** คู่มือเตรียมสภาพแวดล้อมทดลองด้วย Docker และ VS Code (`devtools`) | [README](week01/01_Docker_VSCode_Setup/README.md) · [Devtool Container](week01/01_Docker_VSCode_Setup/00_Devtool_Container/readme.md) | [Docker_VSCode_Devtools_Slides.html](week01/01_Docker_VSCode_Setup/Docker_VSCode_Devtools_Slides.html) |
 
 🚧 สัปดาห์ถัดไปอยู่ระหว่างจัดทำ
 

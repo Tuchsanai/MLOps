@@ -1,84 +1,116 @@
-# คู่มือเตรียมสภาพแวดล้อมทดลองด้วย Docker และ VS Code
+# คู่มือเตรียมสภาพแวดล้อมทดลองด้วย Docker และ VS Code (`devtools`)
 
-> 📽️ **สไลด์ประกอบการสอน:** [Docker_VSCode_Devtools_Slides.html](Docker_VSCode_Devtools_Slides.html) (ฉบับ PDF: [Docker_VSCode_Devtools_Slides.pdf](Docker_VSCode_Devtools_Slides.pdf)) เล่าเนื้อหาทั้งบทเป็น 40 หน้า เริ่มจากปัญหาที่เจอจริงไปจนถึงลงมือสร้าง container เปิดด้วยเบราว์เซอร์บนเครื่อง (clone หรือดาวน์โหลดรีโปก่อน เพราะ GitHub ไม่แสดงไฟล์ HTML เป็นหน้าเว็บ) กด **← →** เปลี่ยนหน้า **F** เต็มจอ **O** ดูทุกหน้า
+**Machine Learning Operations (MLOps)** · สัปดาห์ที่ 1 · ภาคปฏิบัติ
 
-## ก่อนเริ่ม: ทำไมการเรียนครั้งนี้จึงใช้ Linux Container?
+บทนี้พาผู้เรียนเตรียม **container ชื่อ `devtools`** ด้วยคำสั่ง Docker ทีละขั้นด้วยตัวเอง เมื่อทำจบจะได้ Linux หนึ่งเครื่องที่ใช้ทำ LAB ของวิชานี้ได้ตลอดทั้งเทอม
 
-การเรียนครั้งนี้มีหลาย LAB ที่ต้องใช้เครื่องมือร่วมกัน และต้องทดลองปรับคำสั่ง ติดตั้งแพ็กเกจ หรือเชื่อมต่อบริการหลายแบบ เราจึงเตรียม **Linux container เป็นพื้นที่ทดลองกลาง** ให้ผู้เรียนเริ่มจากเครื่องมือพื้นฐานชุดเดียวกัน แล้วใช้ Windows และ VS Code ที่คุ้นเคยเข้ามาทำงานในพื้นที่นั้น
+| เมื่อจบบทนี้ ผู้เรียนจะมี | ตรวจได้จาก |
+|---|---|
+| Docker Desktop และ VS Code ที่มองเห็น container | หัวข้อ 1–2 |
+| container `devtools` ที่รันอยู่ พร้อม port และพื้นที่เก็บงาน | หัวข้อ 3 |
+| ทางเข้าไปทำงานใน container 3 ทาง: VS Code, JupyterLab, SSH | หัวข้อ 4 |
+| เครื่องมือของวิชาครบ: Python, Node.js, Git, Docker และ **MLflow** ที่เปิดหน้าเว็บและบันทึกการทดลองได้ | หัวข้อ 5 |
 
-### ภาพรวมของการเรียนและการทดลอง
+## ก่อนเริ่ม: ทำไมวิชา MLOps จึงใช้ container `devtools`
 
-ตลอดการเรียน เราจะได้ทดลองใช้เครื่องมือพัฒนาซอฟต์แวร์ ทำงานร่วมกับ AI ออกแบบกระบวนการทำงาน และเชื่อมต่อเครื่องมือหรือบริการต่าง ๆ โดยเนื้อหาและความซับซ้อนจะค่อย ๆ เพิ่มขึ้นในบทเรียนถัดไป
+บททฤษฎีของสัปดาห์นี้สรุปว่า โมเดลที่แม่นใน notebook ยังไม่ใช่ระบบ งานส่วนใหญ่ของ MLOps อยู่รอบโมเดล เช่น การเก็บรุ่นของโค้ดและข้อมูล การบันทึกการทดลอง การห่อโมเดลเป็นบริการ และการเฝ้าระวังหลังปล่อยใช้ งานเหล่านี้ต้องใช้เครื่องมือหลายตัวทำงานร่วมกันบน Linux วิชานี้จึงเตรียม Linux ไว้ให้ในรูปของ container หนึ่งตัว มีเหตุผล 4 ข้อ
 
-Linux container จึงเป็นพื้นที่ทดลองพื้นฐานที่ใช้ต่อยอดได้หลายรูปแบบ ช่วยให้ผู้เรียนเริ่มจากชุดเครื่องมือร่วมกัน และเตรียมพร้อมสำหรับ LAB ใหม่ ๆ ที่จะเพิ่มเติมในอนาคต แต่ละบทเรียนอาจมีแพ็กเกจ บัญชี หรือการตั้งค่าเฉพาะที่ต้องเตรียมเพิ่มตามโจทย์
+### 1) ทุกคนใช้สภาพแวดล้อมเดียวกัน ตรวจงานและช่วยแก้ปัญหาได้ง่าย
 
-ภาพรวมคือ **เครื่องของเรา** จะเป็น Windows หรือ macOS ก็ได้ และจะทำงานผ่าน **VS Code**, **Claude Code** หรือ **ChatGPT / Codex** ก็ได้ ทุกทางสั่งงานเข้าไปที่ **Linux container** ซึ่งติดตั้งเครื่องมือที่ใช้เรียนไว้พร้อมแล้ว จึงเริ่มทำงานได้ทันที และเมื่อต้องการพลังประมวลผลมากขึ้น container เดียวกันนี้ก็เชื่อมต่อออกไปยัง **cloud ภายนอก** ได้ เช่น ส่งงานให้ AI model บน cloud (เช่น AWS Bedrock หรือ API ของโมเดล) หรือส่งงานหนักไปรันบน GPU server เครื่องอื่น แล้วรับผลลัพธ์กลับมาทดสอบต่อ จนถึงขั้น deploy ขึ้น cloud server
+เครื่องของผู้เรียนแต่ละคนต่างกัน บางคนใช้ Windows บางคนใช้ macOS รุ่นของ Python และแพ็กเกจที่ติดตั้งไว้ก็ไม่เหมือนกัน ถ้าทุกคนติดตั้งเครื่องมือลงเครื่องตัวเองโดยตรง คำสั่งเดียวกันจะได้ผลต่างกัน และงานที่รันผ่านบนเครื่องผู้เรียนอาจรันไม่ผ่านบนเครื่องผู้สอน
 
-![ภาพอธิบายเครื่องของเรา Windows หรือ macOS ใช้ VS Code, Claude Code หรือ ChatGPT / Codex สั่งงานเข้า Linux container ที่ติดตั้งเครื่องมือไว้พร้อม แล้ว container เชื่อมต่อ AI model, GPU server และ cloud server สำหรับ deploy](assets/00-why-linux-container-v4.png)
+วิชานี้ให้ทุกคนสร้าง container จาก **image เดียวกัน** คือ `tuchsanai/devtools:2569_2` ข้างในจึงเป็น Ubuntu รุ่นเดียวกัน และมีเครื่องมือรุ่นเดียวกันทุกเครื่อง ผลที่ได้คือ
 
-*ภาพแนวคิด: สร้างด้วย Imagegen เพื่ออธิบายการเรียน ไม่ใช่ภาพหน้าจอจริง บริการ cloud ในภาพเป็นเพียงตัวอย่าง การเชื่อมต่อจริงต้องมีบัญชี สิทธิ์ใช้งาน และ API key ของบริการนั้นเอง*
+- คำสั่งใน LAB พิมพ์ตามได้ตรงตัว ไม่ต้องแปลงตามระบบปฏิบัติการ
+- เมื่อผู้เรียนติดปัญหา ผู้สอนทำซ้ำอาการเดียวกันได้บนเครื่องตัวเอง
+- งานที่ส่งถูกตรวจในสภาพแวดล้อมเดียวกับตอนที่ผู้เรียนทำ
 
-ภาพเคลื่อนไหวด้านล่างแสดงลำดับการทำงานทีละขั้น: เครื่องของเรา → container → ส่งงานไป AI model / GPU server แล้วรับผลลัพธ์กลับ → deploy ขึ้น cloud
+![Image เดียวกัน สร้างเป็น container devtools บน Windows, macOS และ Linux ได้เครื่องมือชุดเดียวกัน ผู้สอนจึงช่วยแก้ปัญหาและตรวจงานได้ง่าย](assets/00-same-image-same-environment.png)
 
-![ภาพเคลื่อนไหวแสดงลำดับ เครื่องของเรา เชื่อม container ส่งงานไป AI model และ GPU server รับผลลัพธ์กลับ แล้ว deploy ขึ้น cloud server](assets/00-why-linux-container-flow.gif)
+*ภาพแนวคิด: สร้างด้วย AI เพื่ออธิบายการเรียน ไม่ใช่ภาพหน้าจอจริง*
 
-*ภาพเคลื่อนไหวประกอบแนวคิด (ประมาณ 14 วินาที วนซ้ำ) วาดขึ้นเพื่ออธิบาย ไม่ใช่การบันทึกการทำงานจริง*
+**CPU ต่างชนิดกันก็ใช้ image เดียวกันได้** เครื่องของผู้เรียนมี CPU สองตระกูล และโปรแกรมที่ build ให้ตระกูลหนึ่งรันบนอีกตระกูลโดยตรงไม่ได้ image ของวิชาจึงถูก build ไว้ทั้งสองแบบภายใต้ชื่อเดียว เมื่อสั่ง `docker pull` Docker จะเลือกแบบที่ตรงกับเครื่องให้เอง ผู้เรียนทุกคนจึงพิมพ์คำสั่งเดียวกัน
 
-### 1) ใช้ Linux ให้สอดคล้องกับคำสั่งและเครื่องมือของชุดทดลอง
+| เครื่องของผู้เรียน | CPU | แบบของ image ที่ Docker เลือกให้ |
+|---|---|---|
+| Windows หรือ Linux ทั่วไป และ Mac รุ่น Intel | Intel, AMD | `linux/amd64` |
+| Mac ชิป Apple Silicon (M1, M2, M3 และรุ่นถัดไป) | ARM | `linux/arm64` |
+| Windows on Arm และ Linux บนเครื่อง ARM | ARM | `linux/arm64` |
 
-Windows ใช้พัฒนาซอฟต์แวร์ได้ แต่เมื่อ LAB ใช้ Bash, พาธแบบ Linux, สิทธิ์ไฟล์ และสคริปต์ติดตั้งสำหรับ Linux การใช้สภาพแวดล้อมเดียวกับตัวอย่างช่วยลดงานแปลงคำสั่งและการแก้ความต่างระหว่างระบบปฏิบัติการ ผู้เรียนจึงมีเวลาให้กับเนื้อหาและการทดลองมากขึ้น
+ทั้งสองแบบสร้างจาก Dockerfile ไฟล์เดียวกัน จึงมีเครื่องมือชุดเดียวกันและรุ่นเดียวกัน
 
-บน Windows สามารถใช้ Docker Desktop ผ่าน WSL 2 เพื่อรัน Linux containers ได้ โดย WSL 2 มี Linux kernel รองรับอยู่เบื้องหลัง เราจึงยังใช้ Windows เป็นเครื่องหลักและใช้ VS Code เป็นหน้าต่างทำงานได้ ตาม [เอกสาร Docker Desktop บน WSL 2](https://docs.docker.com/desktop/features/wsl/)
+ความเหมือนกันนี้มีขอบเขต แพ็กเกจที่ผู้เรียนติดตั้งเพิ่มเองภายหลังจะทำให้ container ของแต่ละคนเริ่มต่างกัน เมื่อ LAB ใดต้องติดตั้งเพิ่ม เอกสารของ LAB นั้นจะระบุคำสั่งและเวอร์ชันไว้ให้ทำตามเหมือนกันทุกคน
 
-สำหรับงาน AI สิ่งที่ต้องเข้ากันได้คือ **เครื่องมือที่นำคำตอบหรือคำสั่งไปทำงานจริง** เช่น shell, runtime, ไลบรารี และบริการ ไม่ใช่ตัวข้อความ prompt เอง เป้าหมายของการเลือก Linux ในวิชานี้คือให้ workflow ใช้กับตัวอย่างได้สอดคล้องกัน ไม่ได้หมายความว่า Windows ใช้ AI ไม่ได้ หรือ Linux ทำให้โมเดลฉลาดขึ้นและได้ประสิทธิภาพสูงสุดทุกงาน
+### 2) ได้ Linux หนึ่งเครื่องสำหรับทดลอง
 
-### 2) เริ่มจากเครื่องมือพื้นฐานชุดเดียวกัน
+`devtools` ทำงานเหมือน Linux server หนึ่งเครื่องที่อยู่ในเครื่องของเรา ข้างในติดตั้งเครื่องมือพื้นฐานไว้แล้ว
 
-แทนที่จะให้ทุกคนไล่ติดตั้ง Python, Node.js, Git และเครื่องมือระบบบน Windows แยกกัน เราใช้ image ของวิชาเป็นต้นแบบ แล้วสร้าง container สำหรับทำ LAB ช่วยลดความต่างของเครื่องมือและทำให้ผู้สอนอธิบายหรือช่วยตรวจปัญหาได้ง่ายขึ้น แนวทางนี้สอดคล้องกับ [Docker ที่ใช้จัดสภาพแวดล้อมการพัฒนาให้เป็นมาตรฐาน](https://docs.docker.com/get-started/docker-overview/) และ [VS Code Dev Containers](https://code.visualstudio.com/docs/devcontainers/containers)
+| เครื่องมือใน `devtools` | ใช้ทำอะไรในวิชานี้ |
+|---|---|
+| Ubuntu 24.04 และ Bash | ฝึกคำสั่ง Linux แบบเดียวกับ server ที่ใช้ deploy จริง |
+| Python 3 และ JupyterLab | เตรียมข้อมูล เทรนโมเดล และทดลองโค้ด |
+| Git | ควบคุมเวอร์ชันของโค้ด (ใช้คู่กับ DVC สำหรับข้อมูลใน LAB ถัดไป) |
+| Docker (รันซ้อนใน container ได้) | ห่อโมเดลเป็น image และรันบริการ เช่น REST API หรือ database |
+| Node.js 22 | รันเว็บ frontend เช่น Next.js |
+| SSH | ฝึกเข้าเครื่องจากระยะไกล แบบเดียวกับที่ใช้กับเครื่อง GPU ที่เช่า |
+| **MLflow** | บันทึกการทดลอง (Tracking) และขึ้นทะเบียนโมเดล (Model Registry) |
 
-**container `devtools` สร้างมาจากไหน?** ทั้งหมดเริ่มจากโฟลเดอร์ [`00_Devtool_Container`](https://github.com/Tuchsanai/Teaching_CWN2026/tree/main/01_week02/01_Docker_VSCode_Setup/00_Devtool_Container) ใน GitHub ของวิชา (อยู่ในรีโปนี้ที่ [00_Devtool_Container/](00_Devtool_Container/readme.md)) ซึ่งมีไฟล์สำคัญคือ **Dockerfile** ทำหน้าที่เป็น "สูตร" บอกทีละขั้นว่าให้เริ่มจาก Ubuntu 24.04 แล้วติดตั้ง Python, Node.js, Git, Docker-in-Docker, JupyterLab และ SSH ส่วน `start.sh` เป็นสคริปต์ที่เปิดบริการเหล่านี้ทุกครั้งที่ container เริ่มทำงาน
+เพราะข้างในมีทั้ง Node.js และ Docker เราจึงรันเว็บแอปและบริการต่าง ๆ ใน container นี้ได้ และเปิดดูจากเบราว์เซอร์บนเครื่องของเราผ่าน port ที่เปิดไว้
 
-![หน้าโฟลเดอร์ 00_Devtool_Container บน GitHub มีไฟล์ Dockerfile start.sh docker-compose.yml และ jupyter_overrides.json](assets/00-github-devtool-folder.png)
+การทดลองต้องมีการลองผิดลองถูก ถ้าติดตั้งแพ็กเกจหรือแก้การตั้งค่าจน container ใช้งานไม่ได้ เราลบ container แล้วสร้างใหม่จาก image เดิมได้ในไม่กี่นาที โดยเครื่องหลักไม่ได้รับผลกระทบ ส่วนงานที่เก็บไว้ใน `/workspace` ยังอยู่ เพราะเราผูกโฟลเดอร์นี้กับ volume ในหัวข้อ 3.2
 
-*ภาพจริงจากหน้า GitHub ของวิชา กรอบแดงคือ Dockerfile (เบลออวาตาร์บัญชีไว้)*
+### 3) `devtools` เป็นศูนย์กลางของ LAB และ Mini Project
 
-ผู้สอนนำสูตรนี้ไป **build** เป็น image ชื่อ `tuchsanai/devtools:2569_1` แล้วเก็บไว้บน Docker Hub ผู้เรียนจึงไม่ต้อง build เอง แค่ **run** image นี้ก็ได้ container `devtools` ที่มีเครื่องมือครบ ตามขั้นตอนในหัวข้อ 3 ใครอยากลอง build เองก็ทำตาม [readme ของโฟลเดอร์](00_Devtool_Container/readme.md) ได้
+ระบบ ML ที่ใช้งานจริงประกอบด้วยหลายบริการที่ทำงานร่วมกัน ใน LAB และ Mini Project เราจำลองระบบแบบนั้นได้โดยใช้ `devtools` เป็นเครื่องกลาง
 
-![แผนภาพ โฟลเดอร์ 00_Devtool_Container มี Dockerfile ผ่าน docker build เป็น image tuchsanai/devtools:2569_1 แล้ว docker run เป็น container devtools](assets/00-dockerfile-to-devtools.png)
+![devtools เป็นศูนย์กลาง: เครื่องของเราที่ไม่มี GPU เชื่อมเข้า devtools ทาง VS Code, SSH และ Browser ข้างในรัน Frontend, Model API, Database, MLflow, JupyterLab และ Docker ส่วนงานเทรนส่งไป GPU ที่เช่าจากภายนอก แล้ว Metrics และ Model กลับมาเก็บที่ MLflow](assets/00-devtools-lab-hub.png)
 
-*ภาพแนวคิด: สร้างด้วย Imagegen โค้ดในกรอบด้านล่างเป็นตัวอย่างย่อของ Dockerfile จริง ดูฉบับเต็มได้ที่ [Dockerfile](00_Devtool_Container/Dockerfile)*
+*ภาพแนวคิด: สร้างด้วย AI เพื่ออธิบายการเรียน Frontend, Model API และ Database ในกล่อง devtools เป็นสิ่งที่ผู้เรียนจะสร้างเองใน LAB ถัดไป image ติดตั้งมาให้เฉพาะเครื่องมือในตารางของข้อ 2*
 
-อย่างไรก็ตาม การติดตั้งเพิ่มภายหลังยังทำให้สภาพแวดล้อมต่างกันได้ หากต้องการทำซ้ำให้ใกล้เคียงเดิม ควรใช้ image รุ่นเดียวกัน บันทึกคำสั่งติดตั้ง และระบุเวอร์ชันแพ็กเกจของแต่ละ LAB
+| ส่วนของระบบ | รันที่ไหน | เหตุผล |
+|---|---|---|
+| Frontend (เช่น Next.js) | `devtools` | ใช้ทรัพยากรน้อย และต้องเปิดดูจากเบราว์เซอร์ของเรา |
+| Model API (REST API) | `devtools` | เป็นจุดที่ frontend เรียกใช้โมเดล ทดสอบได้ในเครื่องเดียวกัน |
+| Database | `devtools` (รันเป็น container ซ้อนข้างใน) | เก็บข้อมูลของแอปและข้อมูลที่ใช้เฝ้าระวัง |
+| MLflow (Tracking + Model Registry) | `devtools` | เป็นที่เก็บผลการทดลองและรุ่นของโมเดลที่เดียว ไม่หายเมื่อคืนเครื่อง GPU |
+| Training และ Inference ที่ต้องใช้ GPU | GPU ที่เช่าจากภายนอก เช่น [Vast.ai](https://vast.ai/) | เครื่องของผู้เรียนส่วนใหญ่ไม่มี GPU และการเช่าคิดเงินตามเวลาที่ใช้ |
 
-### 3) ทดลองผิดพลาดแล้วเริ่มใหม่ได้เป็นขั้นตอน
+**เหตุผลที่แยกแบบนี้** เครื่อง GPU ที่เช่าคิดค่าใช้จ่ายตามเวลาที่เปิดเครื่อง เราจึงเปิดเฉพาะตอนเทรนหรือตอนรันโมเดลขนาดใหญ่ แล้วปิดเมื่อเสร็จ ถ้าเก็บผลการทดลองและโมเดลไว้บนเครื่องที่เช่า ข้อมูลจะหายไปพร้อมกับเครื่อง ระบบที่ออกแบบถูกจึงให้เครื่อง GPU ทำหน้าที่คำนวณอย่างเดียว แล้วส่ง Metrics และ Model กลับมาเก็บที่ MLflow ใน `devtools` ซึ่งเปิดอยู่ตลอดและไม่มีค่าเช่า
 
-การเรียนต้องมีการลองผิดลองถูก หากติดตั้งแพ็กเกจหรือเปลี่ยนการตั้งค่าจนระบบทดลองมีปัญหา เราสามารถ **เก็บงานที่ต้องการ → ลบ container ที่มีปัญหา → สร้างใหม่จาก image → ทำขั้นตอนตั้งค่าเพิ่มเติมอีกครั้ง** ได้ โดยไม่ต้องเริ่มติดตั้งเครื่องมือทุกอย่างบน Windows ใหม่
+การแยกแบบนี้ตรงกับระบบที่ใช้งานจริง ซึ่งบริการแต่ละส่วนอยู่คนละเครื่องและคุยกันผ่านเครือข่าย ผู้เรียนจึงได้ฝึกเชื่อมต่อเครื่องด้วย SSH และ API ตั้งแต่ใน LAB
 
-Image เปรียบเหมือนต้นแบบ ส่วน container คือพื้นที่ทำงานที่สร้างจากต้นแบบนั้น การสร้างใหม่จะกลับไปสู่สถานะของ image ไม่ได้กู้คืนงานและแพ็กเกจที่เพิ่มไว้ใน container เดิมโดยอัตโนมัติ ไฟล์ใน writable layer จะหายเมื่อลบ container ส่วนข้อมูลใน volume หรือ bind mount มีวงจรชีวิตแยกต่างหาก ตาม [เอกสารการจัดเก็บข้อมูลของ Docker](https://docs.docker.com/engine/storage/)
+ข้อควรรู้ 2 ข้อ
 
-### 4) แยกพื้นที่ทดลองให้จัดการง่ายขึ้น
+- `devtools` ไม่ได้เชื่อมกับเครื่อง GPU ให้เอง ผู้เรียนต้องมีบัญชีของผู้ให้บริการ เติมเงิน และสร้างเครื่องเอง ขั้นตอนอยู่ใน LAB ที่ใช้ GPU
+- Vast.ai เป็นตัวอย่างหนึ่ง ผู้ให้บริการรายอื่นหรือเครื่อง GPU ของห้องปฏิบัติการใช้แทนได้ด้วยแนวคิดเดียวกัน
 
-Container แยกกระบวนการและระบบไฟล์ของงานออกเป็นขอบเขต ช่วยลดการปะปนของแพ็กเกจทดลองกับระบบหลัก ตาม [คำอธิบาย container ของ Docker](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/) แต่ไม่ได้รับประกันว่าจะไม่กระทบเครื่องหลักเลย โดยเฉพาะชุดนี้ที่ใช้ `--privileged` เพื่อรองรับ Docker-in-Docker รวมถึงกรณีที่เชื่อมโฟลเดอร์จากเครื่องหลักเข้า container
+### 4) เครื่องมือใน `devtools` ครอบคลุมทั้ง 3 pipeline ของวิชา
 
-### 5) ต่อยอดไปยัง cloud และ deploy ได้จาก environment เดียวกัน
+| Pipeline | สิ่งที่ทำใน `devtools` |
+|---|---|
+| **Build Pipeline** | เขียนโค้ดเตรียมข้อมูลและเทรนด้วย Python เก็บเวอร์ชันด้วย Git บันทึกการทดลองและขึ้นทะเบียนโมเดลด้วย MLflow |
+| **Deploy Pipeline** | ห่อโมเดลเป็น Docker image เปิดเป็น REST API และต่อกับ frontend |
+| **Monitoring Pipeline** | เก็บ log และผลทำนาย แล้ววิเคราะห์ drift ด้วย Python และ JupyterLab |
 
-ระหว่างพัฒนา งานบางอย่างหนักเกินเครื่องของเรา เช่น เรียกใช้โมเดล AI ขนาดใหญ่ หรือรันงานที่ต้องใช้ GPU เราจึงให้ container ส่งงานออกไปประมวลผลที่ cloud ภายนอก แล้วรับผลลัพธ์กลับมาใช้ต่อใน container ได้เลย และเมื่อพร้อมใช้งานจริง server บน cloud ส่วนใหญ่ก็เป็น Linux เช่นกัน การพัฒนาใน Linux container ตั้งแต่ต้นจึงช่วยให้ environment ตอนพัฒนาใกล้เคียงกับตอน deploy ย้ายงานง่าย และควบคุมได้ง่ายขึ้น
+### container `devtools` สร้างมาจากไหน
 
-**devtools เป็น "ศูนย์ควบคุม" ได้ด้วย** เมื่องานโตขึ้น ระบบจริงมักไม่ได้อยู่เครื่องเดียว เช่น มีเว็บ frontend, backend ที่เป็น AI chatbot ใช้โมเดลอย่าง Qwen บน GPU, database และโมเดลอื่น ๆ แยกกันอยู่คนละเครื่องแล้วคุยกันผ่านเครือข่าย เราไม่ต้องติดตั้งเครื่องมือดูแลทั้งหมดนี้บน Windows หรือ Mac แต่สั่งงานจาก Claude Code หรือ VS Code เข้าไปที่ container ซึ่งเป็น Linux แล้วให้ container รีโมทออกไป (เช่น ผ่าน SSH, API หรือคำสั่ง deploy) เพื่อสร้าง เชื่อมต่อ และดูแลเครื่องเหล่านั้นจากที่เดียว
+ทั้งหมดเริ่มจากโฟลเดอร์ [`00_Devtool_Container`](00_Devtool_Container/readme.md) ในรีโปนี้ ไฟล์สำคัญคือ [Dockerfile](00_Devtool_Container/Dockerfile) ซึ่งเป็นสูตรที่บอกทีละขั้นว่าให้เริ่มจาก Ubuntu 24.04 แล้วติดตั้งอะไรบ้าง ส่วน [start.sh](00_Devtool_Container/start.sh) เป็นสคริปต์ที่เปิด SSH, Docker และ JupyterLab ทุกครั้งที่ container เริ่มทำงาน
 
-![ภาพอธิบาย devtools เป็นศูนย์ควบคุม: เราสั่งงานจาก Claude Code หรือ VS Code เข้า Linux container แล้ว container รีโมทไปสร้างและดูแล Frontend, Backend AI Chatbot ที่ใช้โมเดล Qwen บน GPU, Database และโมเดลอื่นที่เชื่อมกันเป็นเครือข่าย](assets/00-devtools-control-hub.png)
+![แผนภาพ โฟลเดอร์ 00_Devtool_Container มี Dockerfile ผ่าน docker build เป็น image tuchsanai/devtools:2569_2 แล้ว docker run เป็น container devtools](assets/00-dockerfile-to-devtools.png)
 
-*ภาพแนวคิด: สร้างด้วย Imagegen เครื่องและบริการในภาพเป็นตัวอย่างของระบบที่จะได้ลองใน LAB ถัด ๆ ไป ไม่ใช่สิ่งที่ติดตั้งมาพร้อม devtools*
+*ภาพแนวคิด: สร้างด้วย AI โค้ดในกรอบด้านล่างเป็นตัวอย่างย่อของ Dockerfile จริง*
 
-ข้อควรรู้: container ไม่ได้ทำให้เชื่อมต่อ cloud ได้เองโดยอัตโนมัติ ทุกบริการต้องมีบัญชี สิทธิ์ใช้งาน และ API key ของตนเอง และมีค่าใช้จ่ายตามการใช้งาน รายละเอียดจะอยู่ใน LAB ที่เกี่ยวข้อง
+ผู้สอนนำสูตรนี้ไป **build** เป็น image แล้วเก็บไว้บน Docker Hub ผู้เรียนจึงไม่ต้อง build เอง เพียง **run** image นี้ก็ได้ container `devtools` ตามขั้นตอนในหัวข้อ 3 ผู้ที่ต้องการลอง build เองทำตาม [readme ของโฟลเดอร์](00_Devtool_Container/readme.md) ได้
 
-**เป้าหมายของการเตรียมระบบครั้งนี้:** ให้ทุกคนมีพื้นที่ Linux สำหรับทำ LAB หลายชุด ใช้คำสั่งพื้นฐานร่วมกัน และเริ่มการทดลองใหม่ได้อย่างเป็นระบบ เมื่อเข้าใจเหตุผลแล้ว ขั้นตอนถัดไปคือเตรียม Docker บนเครื่องของเรา
+**image กับ container ต่างกันอย่างไร** image คือต้นแบบที่ไม่เปลี่ยน ส่วน container คือพื้นที่ทำงานที่สร้างจากต้นแบบนั้น ไฟล์ที่เราสร้างใน container จะหายเมื่อลบ container ยกเว้นไฟล์ที่อยู่ใน volume ซึ่งมีวงจรชีวิตแยกต่างหาก ตาม [เอกสารการจัดเก็บข้อมูลของ Docker](https://docs.docker.com/engine/storage/)
+
+**ข้อควรระวังเรื่องความปลอดภัย** container นี้รันด้วย `--privileged` เพื่อให้ใช้ Docker ข้างในได้ และใช้รหัสผ่าน SSH ที่เหมือนกันทุกเครื่อง จึงเหมาะกับการเรียนบนเครื่องของตัวเองเท่านั้น ห้ามเปิด port ของ container นี้ออกสู่ internet
 
 ---
 
 ## 1. ติดตั้ง Docker Desktop บน Windows
 
-เริ่มจากดาวน์โหลดและติดตั้ง Docker Desktop บนเครื่องของผู้เรียนก่อนสร้าง container หากติดตั้งไว้แล้ว ให้ตรวจสถานะพร้อมใช้งานตามหัวข้อ 1.4
+เริ่มจากดาวน์โหลดและติดตั้ง Docker Desktop บนเครื่องของผู้เรียนก่อนสร้าง container หากติดตั้งไว้แล้ว ให้ตรวจสถานะพร้อมใช้งานตามหัวข้อ 1.4 ผู้ใช้ macOS ดาวน์โหลดจากเว็บไซต์เดียวกันและทำตาม[คู่มือติดตั้งสำหรับ Mac](https://docs.docker.com/desktop/setup/install/mac-install/) แล้วข้ามไปหัวข้อ 1.4
 
 ### 1.1 เปิดเว็บไซต์และเลือกไฟล์ดาวน์โหลด
 
@@ -94,7 +126,7 @@ Container แยกกระบวนการและระบบไฟล์�
 
 ![หน้าเว็บไซต์ Docker จริงและเมนูเลือกดาวน์โหลด](assets/00-docker-download-menu.png)
 
-*ภาพจับจากเว็บไซต์ Docker จริงด้วย computer use แสดงตำแหน่งปุ่มและรายการดาวน์โหลด*
+*ภาพจับจากเว็บไซต์ Docker จริง แสดงตำแหน่งปุ่มและรายการดาวน์โหลด*
 
 ### 1.2 ไฟล์ที่ดาวน์โหลดอยู่ที่ไหน?
 
@@ -110,7 +142,7 @@ Container แยกกระบวนการและระบบไฟล์�
 2. เมื่อติดตั้งเสร็จ กด **Close** และรีสตาร์ตเครื่องหากระบบร้องขอ
 3. เปิด **Docker Desktop** อ่านและยอมรับข้อตกลงหากตกลง แล้วรอให้สถานะเป็น **Engine running** โดยใช้โหมด **Linux containers**
 
-หากระบบแจ้งปัญหา WSL หรือข้อกำหนดเครื่อง ให้ดูวิธีแก้ใน [คู่มือติดตั้ง Docker Desktop สำหรับ Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
+บน Windows นั้น Docker Desktop รัน Linux container ผ่าน WSL 2 ซึ่งมี Linux kernel รองรับอยู่เบื้องหลัง ตาม [เอกสาร Docker Desktop บน WSL 2](https://docs.docker.com/desktop/features/wsl/) หากระบบแจ้งปัญหา WSL หรือข้อกำหนดเครื่อง ให้ดูวิธีแก้ใน [คู่มือติดตั้ง Docker Desktop สำหรับ Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
 
 ### 1.4 เปิด Docker Desktop และตรวจด้วย PowerShell
 
@@ -118,7 +150,7 @@ Container แยกกระบวนการและระบบไฟล์�
 
 ![ภาพเคลื่อนไหวจริง ดับเบิลคลิกไอคอน Docker Desktop รอ Engine running แล้วเปิด PowerShell พิมพ์ docker --version และ docker info](assets/01-docker-desktop-open-check.gif)
 
-*อัดจากหน้าจอจริง (ประมาณ 32 วินาที วนซ้ำ) ช่วงรอโปรแกรมเปิดเร่งความเร็ว 2 เท่า พื้นหลังและไอคอนอื่นบนเดสก์ท็อปถูกแทนด้วยวอลเปเปอร์ที่สร้างด้วย Imagegen เพื่อซ่อนข้อมูลส่วนตัว และเบลออวาตาร์บัญชีกับบรรทัด ID ของ engine ไว้ ส่วนหน้าต่าง Docker Desktop และผลใน PowerShell เป็นของจริง*
+*อัดจากหน้าจอจริง (ประมาณ 32 วินาที วนซ้ำ) ช่วงรอโปรแกรมเปิดเร่งความเร็ว 2 เท่า พื้นหลังและไอคอนอื่นบนเดสก์ท็อปถูกแทนด้วยวอลเปเปอร์ที่สร้างด้วย AI เพื่อซ่อนข้อมูลส่วนตัว และเบลออวาตาร์บัญชีกับบรรทัด ID ของ engine ไว้ ส่วนหน้าต่าง Docker Desktop และผลใน PowerShell เป็นของจริง*
 
 **1) ดับเบิลคลิกไอคอน Docker Desktop** บนหน้าจอ หรือค้นหา **Docker Desktop** จาก Start menu แล้วรอให้หน้าต่างโปรแกรมเปิดขึ้นมา ครั้งแรกอาจใช้เวลาสักครู่
 
@@ -170,7 +202,7 @@ docker info
 
 เมื่อ Dev Containers ติดตั้งเสร็จ ปุ่มจะเปลี่ยนเป็น **Disable / Uninstall** จากนั้นค้นหา **Container Tools** ของ **Microsoft** ในช่องค้นหาเดิม แล้วกด **Install**
 
-ติดตั้งเสร็จแล้ว ที่แถบด้านซ้ายจะมี **ไอคอนรูปกล่อง (Containers)** เพิ่มขึ้นมา คลิกไอคอนนี้ แถบด้านข้างจะแสดงหัวข้อ **Containers**, **Images**, **Registries** และ **Networks** แปลว่า VS Code มองเห็น Docker บนเครื่องแล้ว แถบนี้เป็นที่เดียวกับที่ใช้ตรวจ container `devtools` ในหัวข้อ 3.2 และ 5 และใช้ **Attach Visual Studio Code** ในหัวข้อ 6 ถ้ายังไม่เคยสร้าง container หัวข้อ Containers จะยังว่าง ซึ่งถือว่าปกติ
+ติดตั้งเสร็จแล้ว ที่แถบด้านซ้ายจะมี **ไอคอนรูปกล่อง (Containers)** เพิ่มขึ้นมา คลิกไอคอนนี้ แถบด้านข้างจะแสดงหัวข้อ **Containers**, **Images**, **Registries** และ **Networks** แปลว่า VS Code มองเห็น Docker บนเครื่องแล้ว แถบนี้ใช้ตรวจ container `devtools` ในหัวข้อ 3.3 และใช้ **Attach Visual Studio Code** ในหัวข้อ 4.1 ถ้ายังไม่เคยสร้าง container หัวข้อ Containers จะยังว่าง ซึ่งถือว่าปกติ
 
 ภาพเคลื่อนไหวด้านล่างแสดงทั้งขั้นตอน ตั้งแต่เปิด Extensions จนแถบ Containers ขึ้นมา:
 
@@ -182,132 +214,89 @@ docker info
 
 *ผลที่ต้องได้: ไอคอนรูปกล่องที่แถบซ้าย (กรอบแดงเล็ก) และแถบ Containers ที่เปิดขึ้นมา (กรอบแดงใหญ่) ในภาพและภาพเคลื่อนไหวลบรายการใต้ Images ของเครื่องตัวอย่างออก เพื่อให้เหมือนเครื่องที่เพิ่งติดตั้ง ถ้าเครื่องผู้เรียนเคย pull image ไว้แล้ว จะเห็นรายการ image ในหัวข้อนี้*
 
-ติดตั้ง **Claude Code** ของ Anthropic ผ่าน Extensions แบบเดียวกัน เพื่อใช้รับพรอมป์ในหัวข้อ 4 แล้วเข้าสู่ระบบ Claude Code ด้วยบัญชีของตนเอง
+## 3. สร้าง container `devtools` ด้วยคำสั่ง Docker
 
-## 3. สร้าง container devtools ผ่าน Claude Code Desktop
+หัวข้อนี้พิมพ์คำสั่งใน **PowerShell** (Windows) หรือ **Terminal** (macOS, Linux) บนเครื่องของเรา ก่อนเริ่ม Docker Desktop ต้องขึ้น **Engine running** ตามหัวข้อ 1.4 ให้พิมพ์ทีละคำสั่งและอ่านผลก่อนไปคำสั่งถัดไป
 
-วิธีที่ง่ายที่สุดคือให้ **Claude Code Desktop** บน Windows สร้าง container ให้ เราไม่ต้องจำคำสั่ง Docker แค่บอกเป็นภาษาคนว่าอยากได้อะไร พรอมต์ด้านล่างระบุชื่อ image ให้ชัดคือ `tuchsanai/devtools:2569_1` เพื่อให้ใช้ได้ตั้งแต่ **ครั้งแรก** ที่ยังไม่มี container
+### 3.1 ดึง image ของวิชา
 
-- **ยังไม่มี container:** Claude จะสร้าง `devtools` ใหม่จาก image นี้ แบบ privileged พร้อมเปิด port SSH และ JupyterLab
-- **มี container อยู่แล้ว:** ใช้ตัวเดิม ถ้าปิดอยู่ก็เปิดให้ และไม่ลบของเดิม
-- **จากนั้น:** เข้าไปติดตั้ง Claude Code กับ Codex ข้างใน ตรวจเวอร์ชัน และลองรันไฟล์ทดสอบให้ดู
-
-ก่อนเริ่ม Docker Desktop ต้องขึ้น **Engine running** ตามหัวข้อ 1.4
-
-| บริการ | พอร์ตบนเครื่องผู้เรียน | พอร์ตใน container |
-| --- | --- | --- |
-| SSH | 2222 หรือเลขว่างถัดไป | 22 |
-| Jupyter | 8885 หรือเลขว่างถัดไป | 8888 |
-
-### 3.1 วางพรอมต์ใน Claude Code Desktop
-
-**ขั้นตอน:** เปิด Claude Code Desktop → เริ่ม **New session** → คัดลอกพรอมต์ด้านล่างไปวางในช่องพิมพ์ (Ctrl+V) → กด Enter แล้วรอให้ทำงานเสร็จ (ครั้งแรกใช้เวลาหลายนาที เพราะต้องดาวน์โหลด image และติดตั้งเครื่องมือ)
-
-![ภาพเคลื่อนไหว วางพรอมต์สร้าง container devtools ใน Claude Code Desktop ด้วย Ctrl+V แล้วกด Enter](assets/03-claude-desktop-paste.gif)
-
-*ภาพเคลื่อนไหวจำลองขั้นตอนวางพรอมต์ (ประมาณ 7 วินาที วนซ้ำ) ข้อความพรอมต์ตรงกับด้านล่างทุกตัวอักษร*
-
-💬 **พรอมต์**
-
-![หน้าต่าง Claude Code Desktop วางพรอมต์สร้าง container devtools จาก image tuchsanai/devtools:2569_1](assets/03-claude-desktop-paste.png)
-
-```text
-ช่วยเตรียม container ชื่อ devtools ในเครื่องผม จาก image tuchsanai/devtools:2569_1
-
-- ถ้ายังไม่มี ให้สร้างใหม่แบบ privileged (เพราะข้างในต้องใช้ Docker ได้)
-  เปิด port 2222 → 22 สำหรับ SSH และ 8885 → 8888 สำหรับ JupyterLab ถ้า port ไหนชน ให้ใช้เลขว่างถัดไป
-- ถ้ามีอยู่แล้ว ให้ใช้ตัวเดิม (ถ้าปิดอยู่ให้เปิด) ห้ามลบของเดิม
-
-จากนั้นเข้าไปทำงานข้างใน container
-1. ติดตั้ง Claude Code และ Codex ถ้ายังไม่มี และทำให้พิมพ์ claude ได้เลย
-2. บอกว่าข้างในเป็น Linux อะไร มี Python, Node.js, Git, Claude Code และ Codex เวอร์ชันไหน
-3. สร้างไฟล์ /workspace/hello.py ให้พิมพ์ว่า Hello from devtools แล้วลองรันให้ดู
-
-สรุปผลเป็นตารางสั้น ๆ พร้อมบอก port ที่ใช้จริง
+```powershell
+docker pull tuchsanai/devtools:2569_2
 ```
 
-> ถ้ามี container ชื่อ `devtools` อยู่แล้ว พรอมต์นี้จะใช้ตัวเดิมและไม่ลบ ถ้าต้องการเริ่มใหม่จาก image จริง ๆ ให้สำรองงานก่อน แล้วใช้พรอมต์ในหัวข้อ 4 ซึ่งลบตัวเดิมก่อนสร้างใหม่
+คำสั่งนี้ดาวน์โหลด image จาก Docker Hub มาเก็บไว้ในเครื่อง ครั้งแรกใช้เวลาหลายนาทีตามความเร็ว internet เมื่อเสร็จจะขึ้นบรรทัด `Status: Downloaded newer image for tuchsanai/devtools:2569_2` ตรวจว่ามี image แล้วด้วย
 
-✅ **ผลจริง (รันครั้งแรก)** ตอนรันยังไม่มี container `devtools` ในเครื่อง Claude จึงสร้างใหม่จาก `tuchsanai/devtools:2569_1` แบบ privileged ได้ port **2222 → 22** (SSH) และ **8885 → 8888** (JupyterLab) ตามที่ขอ ติดตั้ง Claude Code 2.1.319 กับ codex-cli 0.167.0 ให้พิมพ์ `claude` ได้ทันที รายงานว่าข้างในเป็น Ubuntu 24.04.5 LTS มี Python 3.12.3, Node.js v22.23.2, Git 2.55.0 แล้วสร้าง `/workspace/hello.py` และรันได้ผล `Hello from devtools`
-
-![ผลจริงจาก Claude: สร้าง container devtools ใหม่ ตาราง port และเวอร์ชันเครื่องมือ และผลรัน hello.py](assets/03-claude-desktop-result.png)
-
-*ผลจริงจากการรันพรอมต์นี้ด้วย Claude Code (Opus) บน Windows เครื่องตัวอย่าง ตอนที่ยังไม่มี container จัดหน้าใหม่ให้อ่านง่าย ข้อความคำตอบไม่ได้แก้ เวอร์ชันที่ผู้เรียนได้อาจใหม่กว่า*
-
-### 3.2 เช็กใน VS Code ว่า container ขึ้นมาแล้ว
-
-เปิด VS Code แล้วคลิก **ไอคอนรูปกล่อง (Containers)** ที่แถบซ้ายซึ่งติดตั้งไว้ในหัวข้อ 2 ใต้ **Containers → Individual Containers** จะเห็น `tuchsanai/devtools:2569_1 · devtools` มีไอคอนสามเหลี่ยมสีเขียว แปลว่ากำลังรัน และใต้ **Images** จะเห็น `docker.io/tuchsanai/devtools` ที่ดาวน์โหลดมา ถ้ายังไม่เห็นให้กด **Refresh** ที่หัวแถบ
-
-![แถบ Containers ใน VS Code แสดง container devtools จาก image tuchsanai/devtools:2569_1 กำลังรัน](assets/03-vscode-devtools-running.png)
-
-*ภาพจริงจาก VS Code หลังรันพรอมต์ กรอบแดงคือ container ที่ Claude สร้างและไอคอนรูปกล่อง ส่วน Images ลบ image อื่นของเครื่องตัวอย่างออก ให้เหลือเฉพาะ devtools*
-
-เท่านี้ก็มี container `devtools` พร้อมใช้แล้ว ไปต่อที่หัวข้อ 5 เพื่อตรวจความพร้อม และหัวข้อ 6 เพื่อ Attach VS Code เข้าไปทำงานข้างใน หัวข้อ 4 เป็นอีกวิธีสร้าง container เดียวกันจากใน VS Code ข้ามได้ถ้าทำหัวข้อนี้สำเร็จแล้ว
-
-ข้อควรระวัง: พรอมต์นี้สั่งให้ Claude รันคำสั่งบนเครื่องจริง ถ้าไม่ได้ใช้โหมด Bypass permissions ระบบจะถามก่อนรันแต่ละคำสั่ง ให้อ่านคำสั่งก่อนกดอนุญาตทุกครั้ง
-
-## 4. อีกวิธี: สร้าง container ผ่าน Claude Code ใน VS Code
-
-วิธีนี้ให้ผลเหมือนหัวข้อ 3 แต่สั่งจาก Claude Code ใน VS Code แทน และ **ลบ container devtools ตัวเดิมก่อนสร้างใหม่** ใช้ image `tuchsanai/devtools:2569_1` ชื่อ `devtools` เริ่มตรวจพอร์ต SSH ที่ `2222` และ Jupyter ที่ `8885` หากชนให้ใช้เลขว่างถัดไป
-
-| บริการ | พอร์ตบนเครื่องผู้เรียน | พอร์ตใน container |
-| --- | --- | --- |
-| SSH | 2222 หรือเลขว่างถัดไป | 22 |
-| Jupyter | 8885 หรือเลขว่างถัดไป | 8888 |
-
-### 4.1 พรอมป์สำหรับสร้าง container
-
-คัดลอกพรอมป์ด้านล่างไปวางใน Claude Code ตามหัวข้อ 4.2 เพื่อให้ดำเนินการกับ Docker บนเครื่องผู้เรียน
-
-> ขั้นตอนตามต้นฉบับจะลบ devtools ตัวเดิม หากมีงานอยู่ ให้สำรองก่อน เพราะไฟล์ใน writable layer จะหายเมื่อลบ container
-
-```text
-เตรียม container `devtools`:
-
-1. ถ้ามี container `devtools` อยู่แล้ว ให้ลบด้วย `docker rm -f devtools`
-2. ตรวจ port <SSH_PORT>=2222 และ <JUPYTER_PORT>=8885 ถ้าชน ให้ใช้ port ว่างถัดไป
-3. รัน:
-
-docker run -dit --name devtools --privileged \
-  -p <SSH_PORT>:22 -p <JUPYTER_PORT>:8888 \
-  tuchsanai/devtools:2569_1
-
-docker exec -it devtools bash -c \
-'curl -fsSL https://claude.ai/install.sh | bash && npm install -g @openai/codex'
-
-
-4. ตรวจด้วย `claude --version` และ `codex --version` แล้วสรุป port ที่ใช้
-
-
-
+```powershell
+docker images tuchsanai/devtools
 ```
 
-### 4.2 เปิด Claude Code แล้ววางพรอมป์
+### 3.2 สร้างและรัน container
 
-ทำขั้นตอนนี้ใน **VS Code บนเครื่องที่เปิด Docker Desktop อยู่** ก่อน Attach เข้า container
+คำสั่งด้านล่างเป็นบรรทัดเดียว คัดลอกไปวางได้ทั้งใน PowerShell และ Terminal
 
-1. คลิกไอคอน **Claude Code** รูปดาวแฉกที่แถบด้านซ้าย แล้วเลือก **New session**
-2. คัดลอกพรอมป์ทั้งหมดในหัวข้อ **4.1** แล้ววางลงในช่อง **Ask Claude to edit…** ด้านล่างของหน้าต่าง Claude Code
-3. กดปุ่มส่ง ให้ Claude Code ดำเนินการตามพรอมป์ หากมีคำขออนุญาตรันคำสั่ง ให้ตรวจคำสั่งแล้วอนุญาตตามขั้นตอน
-4. รอให้ Claude Code สร้าง container ติดตั้งเครื่องมือ และสรุปผลพร้อมพอร์ตที่ใช้จริง
+```powershell
+docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8885:8888 -p 5000:5000 -p 3000:3000 -p 8000:8000 -v devtools-workspace:/workspace tuchsanai/devtools:2569_2
+```
 
-![วางพรอมป์จากหัวข้อ 4.1 ใน Claude Code จริง](assets/03-claude-pasted.jpg)
+| ส่วนของคำสั่ง | ความหมาย |
+|---|---|
+| `-dit` | รันอยู่เบื้องหลัง และมี terminal ให้เข้าไปใช้ได้ |
+| `--name devtools` | ตั้งชื่อ container ชื่อนี้ใช้ในทุกคำสั่งถัดไป |
+| `--hostname devtools` | ตั้งชื่อเครื่องข้างใน prompt จึงขึ้นเป็น `root@devtools` |
+| `--privileged` | จำเป็นสำหรับรัน Docker ซ้อนใน container |
+| `-p <เครื่องเรา>:<container>` | เปิด port จาก container ออกมาที่เครื่องของเรา (ดูตารางถัดไป) |
+| `-v devtools-workspace:/workspace` | ผูก volume ชื่อ `devtools-workspace` เข้ากับโฟลเดอร์ `/workspace` งานในโฟลเดอร์นี้ไม่หายเมื่อลบ container |
+| `tuchsanai/devtools:2569_2` | image ที่ใช้สร้าง |
 
-*ภาพจริงหลังวางพรอมป์จาก 4.1 ในช่องด้านล่าง จากนั้นผู้เรียนกดปุ่มส่งรูปลูกศรขึ้น และรอให้ทำงานสำเร็จก่อนตรวจ container ในภาพถัดไป*
+port ต้องกำหนดตั้งแต่ตอนสร้าง container การเพิ่ม port ภายหลังต้องลบแล้วสร้างใหม่ คำสั่งนี้จึงเปิด port ที่วิชานี้ใช้ไว้ครบตั้งแต่ต้น
 
-การวางข้อความเพียงอย่างเดียวยังไม่เริ่มทำงาน ต้องกดส่งและรอให้คำสั่งสำเร็จ หาก Claude Code รายงานข้อผิดพลาด ให้แก้ตามผลที่แจ้งก่อนทำขั้นตอนถัดไป อ้างอิงการใช้งานจาก [คู่มือ Claude Code ใน VS Code](https://code.claude.com/docs/en/vs-code)
+| บริการ | port บนเครื่องเรา | port ใน container | ใช้เมื่อ |
+|---|---|---|---|
+| SSH | 2222 | 22 | หัวข้อ 4.3 |
+| JupyterLab | 8885 | 8888 | หัวข้อ 4.2 |
+| MLflow UI | 5000 | 5000 | หัวข้อ 5.4 |
+| เว็บ frontend เช่น Next.js | 3000 | 3000 | LAB ถัดไป และ Mini Project |
+| REST API ของโมเดล | 8000 | 8000 | LAB ถัดไป และ Mini Project |
 
-## 5. ตรวจว่า container พร้อมใช้งาน
+**ถ้า port ชน** Docker จะแจ้งข้อผิดพลาด `port is already allocated` หรือ `address already in use` ให้ลบ container ที่สร้างไม่สำเร็จด้วย `docker rm -f devtools` แล้วรันคำสั่งเดิมโดยเปลี่ยนเลข **ฝั่งซ้าย** ของ port ที่ชน เช่น `-p 5001:5000` เลขฝั่งขวาห้ามเปลี่ยน บน macOS port 5000 มักถูก AirPlay Receiver ใช้อยู่ จึงควรใช้ `-p 5001:5000` ตั้งแต่แรก แล้วเปิด MLflow ที่ `http://localhost:5001`
 
-เมื่อสร้างสำเร็จ (จากหัวข้อ 3 หรือ 4) ให้เปิดแถบ **Containers** ด้านซ้าย จะเห็น **devtools** ใต้ **Individual Containers** โดยรายการอัปเดตอัตโนมัติ หากยังไม่ปรากฏให้กด **Refresh**
+### 3.3 ตรวจว่า container ทำงานแล้ว
 
-![devtools รันอยู่ในแถบ Containers ของ VS Code](assets/03-container-devtools-only.png)
+```powershell
+docker ps --filter name=devtools
+```
 
-*ผลที่ต้องได้: devtools อยู่ในสถานะทำงาน พร้อมไป Attach VS Code ในหัวข้อ 6 ภาพปรับด้วย Imagegen เพื่อซ่อนรายการอื่นและจัด devtools ไว้ด้านบน*
+ต้องเห็นหนึ่งแถวที่คอลัมน์ `STATUS` ขึ้นต้นด้วย `Up` และคอลัมน์ `PORTS` แสดง port ครบ 5 คู่ จากนั้นดู log ตอนเริ่มทำงาน
 
-ตรวจสรุปจาก Claude ว่าสร้าง container และตรวจเวอร์ชัน Claude Code/Codex สำเร็จ พร้อมจดพอร์ต SSH และ Jupyter ที่ใช้จริง ขั้นตอนติดตั้งเครื่องมืออยู่ในพรอมป์แล้ว ไม่ต้องรันชุดคำสั่งติดตั้งซ้ำเอง
+```powershell
+docker logs devtools
+```
 
-## 6. เปิด VS Code เข้า container
+บรรทัดสุดท้ายต้องเป็น
+
+```text
+[start.sh] sshd :22 | dockerd | jupyter lab :8888 (password: <none>) — logs: /var/log/jupyter.log /var/log/dockerd.log
+```
+
+แปลว่าบริการทั้งสามใน container เริ่มทำงานแล้ว
+
+ตรวจจาก VS Code ได้อีกทาง คลิก **ไอคอนรูปกล่อง (Containers)** ที่แถบซ้าย ใต้ **Containers → Individual Containers** จะเห็น `tuchsanai/devtools:2569_2 · devtools` มีไอคอนสามเหลี่ยมสีเขียว แปลว่ากำลังรัน และใต้ **Images** จะเห็น `docker.io/tuchsanai/devtools` ถ้ายังไม่เห็นให้กด **Refresh** ที่หัวแถบ
+
+![แถบ Containers ใน VS Code แสดง container devtools กำลังรัน](assets/03-vscode-devtools-running.png)
+
+*ภาพจริงจาก VS Code กรอบแดงคือ container `devtools` และไอคอนรูปกล่อง ส่วน Images ลบ image อื่นของเครื่องตัวอย่างออก ให้เหลือเฉพาะ devtools ภาพนี้ถ่ายไว้กับ image รุ่นก่อน จึงแสดง tag `2569_1` เครื่องของผู้เรียนจะแสดง `2569_2`*
+
+## 4. เข้าไปทำงานใน container
+
+มี 3 ทางเข้าถึง `devtools` ทุกทางเข้าไปที่เครื่องเดียวกันและเห็นไฟล์ชุดเดียวกัน เลือกใช้ตามงาน
+
+| ทางเข้า | เหมาะกับ |
+|---|---|
+| VS Code (Attach) | เขียนโค้ดหลายไฟล์ ทางหลักของวิชานี้ |
+| JupyterLab | ทดลองโค้ดทีละ cell และดูกราฟ |
+| SSH | ฝึกเข้าเครื่องจากระยะไกล และคัดลอกไฟล์เข้าออก |
+
+### 4.1 VS Code: Attach เข้า container
 
 1. เปิดแถบ **Containers** ด้านซ้าย
 2. หา `devtools` ใต้ **Individual Containers**
@@ -317,7 +306,7 @@ docker exec -it devtools bash -c \
 
 ![เมนูจริง แสดง Attach Shell และ Attach Visual Studio Code](assets/04-attach-highlight.png)
 
-*เลือก Attach Visual Studio Code เพื่อเข้า container ภาพปรับด้วย Imagegen ให้เหลือ devtools ด้านบนและซ่อนรายการใน Images พร้อมตัวชี้เมาส์และกรอบสีส้มเน้นเมนู Attach Visual Studio Code*
+*เลือก Attach Visual Studio Code เพื่อเข้า container ภาพปรับแต่งให้เหลือ devtools ด้านบนและซ่อนรายการใน Images พร้อมตัวชี้เมาส์และกรอบสีส้มเน้นเมนู Attach Visual Studio Code ภาพถ่ายไว้กับ image รุ่นก่อน จึงแสดง tag `2569_1`*
 
 อีกวิธีคือกด `Ctrl+Shift+P` แล้วค้นหา:
 
@@ -329,96 +318,185 @@ Dev Containers: Attach to Running Container...
 
 ![VS Code เชื่อม devtools แล้ว มีสถานะ Container ที่มุมล่างซ้าย](assets/05-connected.jpg)
 
-*ภาพที่ 5: ตรวจแถบล่างซ้ายว่าระบุ Container และ image ของวิชาก่อนทำ LAB*
+*ตรวจแถบล่างซ้ายว่าระบุ Container และ image ของวิชาก่อนทำ LAB ภาพนี้ถ่ายไว้กับ container รุ่นก่อน จึงแสดง tag `2569_1` และ prompt เป็นรหัสของ container ส่วน container ที่สร้างตามหัวข้อ 3.2 จะแสดง tag `2569_2` และ prompt `root@devtools`*
 
-### ตรวจเครื่องมือหลังเข้า container
+เมื่อเชื่อมต่อแล้ว เลือก **File → Open Folder** แล้วพิมพ์ `/workspace` เพื่อเปิดโฟลเดอร์งาน จากนั้นเปิด **Terminal → New Terminal** จะได้ shell ของ Linux ใน container พิมพ์ `whoami` ต้องได้ `root`
 
-เปิด **Terminal → New Terminal** ในหน้าต่าง VS Code ที่เชื่อมกับ container แล้วรันทีละคำสั่ง:
+### 4.2 JupyterLab ผ่านเบราว์เซอร์
 
-```bash
-whoami
-claude --version
-codex --version
-```
+เปิดเบราว์เซอร์ไปที่ <http://localhost:8885/lab> เข้าได้ทันทีโดยไม่ต้องใส่รหัสผ่าน
 
-`whoami` ควรแสดง `root` และอีกสองคำสั่งต้องแสดงเวอร์ชัน หากไม่พบ `claude` ให้เปิด terminal ใหม่ หรือรัน `export PATH="$HOME/.local/bin:$PATH"` แล้วตรวจอีกครั้ง ถ้ายังไม่พบหลังแก้ PATH ให้ดูวิธีแยกสาเหตุในหัวข้อ 7.3
+อีกวิธีคือเปิดจาก VS Code บนเครื่องของเรา
 
-![ผลเวอร์ชันจริงของ Claude Code และ Codex ใน root shell ของ devtools](assets/05-vscode-cli-versions.jpg)
-
-*ผลตรวจจริง: Claude Code 2.1.280 และ codex-cli 0.156.1 ภาพจริงจาก Integrated Terminal ของ VS Code ที่ Attach เข้า devtools แล้ว โดยรันคำสั่งตรวจในฐานะ root ภายใน container เวอร์ชันที่ผู้เรียนได้อาจใหม่กว่า การแสดงเวอร์ชันยืนยันว่ามีเครื่องมือแล้ว แต่ยังไม่ใช่การเข้าสู่ระบบ*
-
-## 7. อีกวิธี: ใช้งานผ่าน JupyterLab
-
-นอกจาก Terminal ใน VS Code เรายังใช้เครื่องมือชุดเดียวกันผ่าน Terminal ของ JupyterLab ภายใน devtools ได้
-
-### 7.1 เปิด JupyterLab
-
-1. ในหน้าต่าง VS Code บนเครื่อง เปิดแถบ **Containers** แล้วคลิกขวาที่ **devtools**
+1. เปิดแถบ **Containers** แล้วคลิกขวาที่ **devtools**
 2. เลือก **Open in External Browser**
-3. เลือก **8888 localhost:8885** คือพอร์ต **8888 ภายใน container** ที่แมปมายังพอร์ต **8885 บนเครื่อง**
-4. เบราว์เซอร์จะเปิด [JupyterLab](http://localhost:8885/lab)
+3. เลือก **8888 localhost:8885** คือ port **8888 ภายใน container** ที่เปิดออกมายัง port **8885 บนเครื่อง**
 
 ![เปิด External Browser และเลือกพอร์ต](assets/06-jupyter-open.png)
 
-*ภาพจากหน้าจอจริง ปรับด้วย Imagegen เพื่อซ่อนรายการที่ไม่เกี่ยวข้องและเน้นจุดที่ต้องเลือก*
+*ภาพจากหน้าจอจริง ปรับแต่งเพื่อซ่อนรายการที่ไม่เกี่ยวข้องและเน้นจุดที่ต้องเลือก ภาพถ่ายไว้กับ container รุ่นก่อน จึงแสดง tag `2569_1` และเปิดไว้เพียง 2 port ส่วน container ที่สร้างตามหัวข้อ 3.2 จะมีรายการ port มากกว่านี้*
 
-### 7.2 เปิด Terminal และใช้เครื่องมือ
-
-ที่หน้า **Launcher** เลือก **Terminal** ในกลุ่ม **Other** หากไม่เห็น Launcher ให้กดปุ่ม **+**
+ที่หน้า **Launcher** เลือก **Terminal** ในกลุ่ม **Other** เพื่อเปิด shell หรือเลือก **Python 3** ในกลุ่ม **Notebook** เพื่อสร้าง notebook หากไม่เห็น Launcher ให้กดปุ่ม **+**
 
 ![หน้า Launcher จริงของ JupyterLab](assets/06-jupyter-launcher.png)
 
-ตรวจเครื่องมือ:
+### 4.3 SSH จากเครื่องของเรา
 
-```bash
-whoami
-claude --version
-codex --version
+พิมพ์ใน PowerShell หรือ Terminal บนเครื่องของเรา
+
+```powershell
+ssh root@localhost -p 2222
 ```
 
-หากพบ `claude: command not found` ให้เพิ่มตำแหน่งติดตั้งใน PATH ของ Terminal ปัจจุบัน แล้วตรวจอีกครั้ง:
+ครั้งแรก ssh จะถามยืนยันตัวตนของเครื่องปลายทาง ให้พิมพ์ `yes` แล้วใส่รหัสผ่าน `passwd` (ขณะพิมพ์รหัสผ่านจะไม่มีตัวอักษรขึ้นบนจอ) เมื่อเข้าได้ prompt จะเปลี่ยนเป็น `root@devtools` พิมพ์ `exit` เพื่อออก
+
+วิธีนี้เป็นวิธีเดียวกับที่ใช้เข้า Linux server จริงและเครื่อง GPU ที่เช่า ต่างกันเพียงชื่อเครื่องและ port การเข้าด้วย key แทนรหัสผ่าน และการคัดลอกไฟล์ด้วย `scp` อยู่ใน [readme ของ 00_Devtool_Container](00_Devtool_Container/readme.md) ขั้นที่ 3–4
+
+**ถ้าเคยสร้าง `devtools` มาก่อนแล้วสร้างใหม่** ssh จะแจ้ง `REMOTE HOST IDENTIFICATION HAS CHANGED` เพราะ container ใหม่มีตัวตนใหม่ ให้ลบข้อมูลเก่าด้วย `ssh-keygen -R "[localhost]:2222"` แล้วเชื่อมต่ออีกครั้ง
+
+## 5. ตรวจเครื่องมือ และเปิดใช้ MLflow
+
+คำสั่งในหัวข้อนี้พิมพ์ **ใน container** จาก Terminal ของ VS Code ที่ Attach แล้ว (หัวข้อ 4.1) หรือ Terminal ของ JupyterLab (หัวข้อ 4.2) สังเกต prompt ต้องขึ้นต้นด้วย `root@devtools`
+
+### 5.1 ตรวจเวอร์ชันของเครื่องมือพื้นฐาน
 
 ```bash
-export PATH="$HOME/.local/bin:$PATH"
-claude --version
+cat /etc/os-release | head -1
+python --version
+node -v
+git --version
+docker --version
 ```
 
-![ผลตรวจเครื่องมือจริงใน JupyterLab Terminal](assets/06-jupyter-versions.png)
+ผลจาก image `tuchsanai/devtools:2569_2` ที่ทดสอบเมื่อ 8 ธันวาคม 2026
 
-*ผลตรวจจริงหลังปรับ PATH: root, Claude Code 2.1.280 และ codex-cli 0.156.1 ภาพ Terminal เป็นภาพจริง ไม่ได้สร้างผลลัพธ์ด้วย AI*
+```text
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+Python 3.12.3
+v22.23.5
+git version 2.56.1
+Docker version 29.10.1, build c48360f
+```
 
-### 7.3 แยกให้ออก: "ยังไม่ได้ติดตั้ง" กับ "ติดตั้งแล้วแต่ PATH ไม่เห็น"
+ผู้เรียนทุกคนควรได้ผลตรงกันทุกบรรทัด เพราะใช้ image เดียวกัน ถ้าไม่ตรง ให้ตรวจว่า pull image ถูก tag หรือไม่
 
-ทั้งสองกรณีขึ้นข้อความเดียวกันคือ `claude: command not found` แต่แก้คนละแบบ ภาพด้านล่างรันต่อเนื่องในหน้าต่างเดียวเพื่อเทียบสามสถานะ
-
-![เทียบสามสถานะของ claude --version ใน JupyterLab Terminal](assets/06-jupyter-path-vs-install.png)
-
-1. **บรรทัดบน — ยังไม่ได้ติดตั้ง** เปิด Terminal ทันทีหลังสร้าง container โดยยังไม่รันคำสั่งติดตั้งในพรอมต์หัวข้อ 3 หรือ 4.1 ทั้ง `claude` และ `codex` จึงไม่พบ แก้ด้วยการรันขั้นตอนติดตั้งให้ครบ
-2. **บรรทัดกลาง — ติดตั้งแล้วแต่ PATH ยังไม่มี** `claude` ถูกติดตั้งไว้ที่ `~/.local/bin` แล้ว แต่ Terminal ปัจจุบันยังไม่รู้จักตำแหน่งนั้น จึงยังขึ้น `command not found` เหมือนเดิม
-3. **บรรทัดล่าง — หลัง `export PATH`** เห็นเวอร์ชันทั้งคู่ ยืนยันว่าติดตั้งสำเร็จมาตั้งแต่ข้อ 2 แล้ว
-
-วิธีแยกอย่างเร็วคือตรวจว่าไฟล์มีอยู่จริงหรือไม่ ถ้าเจอไฟล์แต่เรียกไม่ได้ แปลว่าเป็นปัญหา PATH ไม่ใช่ปัญหาการติดตั้ง:
+### 5.2 ทดสอบ Docker ซ้อนใน container
 
 ```bash
-ls ~/.local/bin/claude
+docker run --rm hello-world
 ```
 
-*ภาพถ่ายจากการทดสอบใน container ที่สร้างจาก image `tuchsanai/devtools:2569_1` ชุดเดียวกัน จึงเห็น hostname และเวอร์ชัน (2.1.281) ต่างจากภาพก่อนหน้าเล็กน้อย ผลลัพธ์ในภาพเป็นของจริงจาก Terminal ไม่ได้สร้างด้วย AI*
+ต้องเห็นข้อความ `Hello from Docker!` แปลว่า Docker ใน `devtools` ดึง image และรัน container ซ้อนข้างในได้ ความสามารถนี้ใช้ใน LAB ที่ห่อโมเดลเป็น image และรัน database
 
-### 7.4 เริ่มใช้เครื่องมือ
+ถ้าขึ้น `Cannot connect to the Docker daemon` แปลว่า container ถูกสร้างโดยไม่มี `--privileged` ให้กลับไปสร้างใหม่ตามหัวข้อ 3.2
 
-เริ่ม Claude Code ด้วย:
+### 5.3 ตรวจ MLflow
+
+MLflow เป็นเครื่องมือหลักของวิชานี้ ใช้บันทึกการทดลองแต่ละครั้ง (parameter, metric, ไฟล์โมเดล) และขึ้นทะเบียนรุ่นของโมเดลใน Model Registry image ของวิชาติดตั้ง MLflow มาให้แล้ว ตรวจด้วย
 
 ```bash
-claude
+mlflow --version
 ```
 
-หรือเปิด Terminal อีกแท็บเพื่อใช้ Codex:
+ผลจาก image `2569_2` คือ `mlflow, version 3.18.0` ถ้าขึ้น `mlflow: command not found` แปลว่า container ถูกสร้างจาก image รุ่นก่อน (`2569_1`) ให้กลับไปดึง image `2569_2` แล้วสร้าง container ใหม่ตามหัวข้อ 3
+
+### 5.4 เปิด MLflow server และหน้าเว็บ
+
+สร้างโฟลเดอร์เก็บข้อมูลของ MLflow ไว้ใน `/workspace` แล้วเปิด server จากโฟลเดอร์นั้น
 
 ```bash
-codex
+mkdir -p /workspace/mlflow-server
+cd /workspace/mlflow-server
+mlflow server --host 0.0.0.0 --port 5000
 ```
 
-ทำขั้นตอนเข้าสู่ระบบตามที่เครื่องมือแสดงเมื่อใช้ครั้งแรก ภาพในหัวข้อ 7.2 และ 7.3 ยืนยันการติดตั้งจากเวอร์ชัน ยังไม่ใช่ผลการเข้าสู่ระบบหรือส่งงานให้ AI
+เมื่อขึ้นบรรทัดที่มี `Uvicorn running on http://0.0.0.0:5000` ให้เปิดเบราว์เซอร์บนเครื่องของเราไปที่ <http://localhost:5000> จะเห็นหน้า MLflow UI
 
-ทั้ง **VS Code → Terminal** และ **JupyterLab → Terminal** เป็นสองทางเข้าถึง shell ภายใน devtools เดียวกัน เลือกใช้ตามสะดวก
+จุดที่ต้องเข้าใจ 3 ข้อ
+
+- **`--host 0.0.0.0`** ทำให้ server รับการเชื่อมต่อจากนอก container ถ้าไม่ใส่ server จะรับเฉพาะจากใน container และเบราว์เซอร์บนเครื่องของเราจะเปิดไม่ได้
+- **Terminal นี้ถูก server ใช้อยู่** ให้ปล่อยไว้ แล้วเปิด Terminal ใหม่สำหรับคำสั่งถัดไป กด `Ctrl+C` เมื่อต้องการหยุด server
+- **server ไม่เริ่มเองหลัง restart container** ต้องสั่งคำสั่งชุดนี้ใหม่ทุกครั้ง ส่วนข้อมูลการทดลองเดิมยังอยู่ใน `/workspace/mlflow-server`
+
+ห้ามตั้งชื่อโฟลเดอร์หรือไฟล์ของตัวเองว่า `mlflow` หรือ `mlflow.py` เพราะ Python จะ import โฟลเดอร์หรือไฟล์นั้นแทนไลบรารีจริง แล้วขึ้น `AttributeError: module 'mlflow' has no attribute ...`
+
+### 5.5 บันทึกการทดลองครั้งแรก
+
+เปิด Terminal ใหม่ใน container แล้วสร้างโฟลเดอร์ของสัปดาห์นี้
+
+```bash
+mkdir -p /workspace/week01
+cd /workspace/week01
+```
+
+สร้างไฟล์ `hello_mlflow.py` ในโฟลเดอร์นี้ด้วย VS Code แล้วพิมพ์โค้ดด้านล่าง
+
+```python
+import mlflow
+
+mlflow.set_tracking_uri("http://localhost:5000")
+mlflow.set_experiment("week01-hello")
+
+with mlflow.start_run(run_name="first-run"):
+    mlflow.log_param("learning_rate", 0.01)
+    mlflow.log_metric("accuracy", 0.95)
+
+print("logged to MLflow")
+```
+
+รันไฟล์
+
+```bash
+python hello_mlflow.py
+```
+
+ต้องเห็น `logged to MLflow` เป็นบรรทัดสุดท้าย จากนั้นกลับไปที่ <http://localhost:5000> แล้วรีเฟรชหน้า
+
+1. ที่มุมซ้ายบน เลือกโหมด **Model training** (MLflow เปิดมาที่โหมด GenAI ก่อน)
+2. คลิก experiment ชื่อ **week01-hello**
+3. คลิก run ชื่อ **first-run**
+
+หน้า Overview ของ run จะแสดง metric `accuracy` = 0.95 และ parameter `learning_rate` = 0.01 ตามที่โค้ดบันทึกไว้
+
+![หน้า MLflow UI ของ run ชื่อ first-run แสดง Metrics accuracy 0.95, Parameters learning_rate 0.01, Status Finished และ Source hello_mlflow.py](assets/07-mlflow-first-run.png)
+
+*ภาพจริงจาก MLflow 3.18.0 ใน container ที่สร้างจาก image `2569_2` หลังรัน `hello_mlflow.py` เวลา Run ID และ Duration ของผู้เรียนจะต่างจากในภาพ*
+
+ตัวเลขในตัวอย่างนี้พิมพ์ใส่เองเพื่อทดสอบการเชื่อมต่อ ใน LAB ถัดไปตัวเลขเหล่านี้จะมาจากการเทรนโมเดลจริง สิ่งที่ได้จากขั้นนี้คือวงจรที่ใช้ตลอดวิชา: โค้ดเทรนส่งผลไปที่ MLflow server แล้วเราเปิดดูและเปรียบเทียบจากหน้าเว็บ เมื่อย้ายการเทรนไปเครื่อง GPU ที่เช่า โค้ดส่วนนี้เปลี่ยนเพียงที่อยู่ใน `set_tracking_uri` ให้ชี้กลับมาที่ MLflow ของเรา
+
+## 6. ดูแล container
+
+### 6.1 คำสั่งที่ใช้บ่อย
+
+พิมพ์บนเครื่องของเรา (PowerShell หรือ Terminal)
+
+| คำสั่ง | ผล |
+|---|---|
+| `docker ps -a --filter name=devtools` | ดูสถานะ รวมถึงตอนที่หยุดอยู่ |
+| `docker stop devtools` | หยุด container งานและแพ็กเกจที่ติดตั้งไว้ยังอยู่ |
+| `docker start devtools` | เปิด container ตัวเดิมกลับมาใช้ต่อ |
+| `docker logs devtools` | ดู log ตอนเริ่มทำงาน |
+| `docker exec -it devtools bash` | เข้า shell โดยไม่ผ่าน SSH |
+
+หลังเปิดเครื่องใหม่ ให้เปิด Docker Desktop รอจนขึ้น **Engine running** แล้วใช้ `docker start devtools` ไม่ต้อง `docker run` ซ้ำ เพราะ `docker run` สร้าง container ใหม่ และจะแจ้งว่าชื่อ `devtools` ถูกใช้แล้ว
+
+### 6.2 เริ่มใหม่เมื่อ container มีปัญหา
+
+```powershell
+docker rm -f devtools
+```
+
+จากนั้นรันคำสั่ง `docker run` ในหัวข้อ 3.2 อีกครั้ง ผลของการเริ่มใหม่คือ
+
+| สิ่งที่ยังอยู่ | สิ่งที่หาย |
+|---|---|
+| ไฟล์ทั้งหมดใน `/workspace` รวมถึงข้อมูลของ MLflow ใน `/workspace/mlflow-server` | แพ็กเกจที่ติดตั้งเพิ่มเองด้วย `pip`, `apt` หรือ `npm` |
+| image `tuchsanai/devtools:2569_2` ในเครื่อง และเครื่องมือที่มากับ image เช่น MLflow | ไฟล์ที่อยู่นอก `/workspace` และ image ที่ดึงไว้ด้วย Docker ข้างใน |
+
+จึงควรเก็บงานทุกอย่างไว้ใน `/workspace` เสมอ และจดคำสั่งติดตั้งแพ็กเกจที่เพิ่มเองไว้ในไฟล์ เช่น `requirements.txt` เพื่อติดตั้งซ้ำได้
+
+**ถ้า `pip install` ขึ้น `Cannot uninstall ... RECORD file not found`** แปลว่าแพ็กเกจที่กำลังติดตั้งต้องการอัปเกรดแพ็กเกจที่ Ubuntu ติดตั้งมากับระบบ ซึ่ง pip ถอนไม่ได้ ให้เพิ่ม `--ignore-installed <ชื่อแพ็กเกจที่ error แจ้ง>` ในคำสั่ง เช่น `pip install --ignore-installed blinker <แพ็กเกจที่ต้องการ>` คำสั่ง `docker volume rm devtools-workspace` ลบงานทั้งหมดใน `/workspace` อย่างถาวร ใช้เมื่อแน่ใจว่าไม่ต้องการงานนั้นแล้วเท่านั้น
+
+### 6.3 ทางเลือก: Docker Compose และการ build image เอง
+
+โฟลเดอร์ [00_Devtool_Container](00_Devtool_Container/readme.md) มี `docker-compose.yml` ที่รวมการตั้งค่าของหัวข้อ 3.2 ไว้ในไฟล์เดียว และอ่านค่าส่วนตัว เช่น port หรือ token จากไฟล์ `.env` ในโฟลเดอร์เดียวกัน รวมถึงขั้นตอน build image จาก Dockerfile ด้วยตัวเอง ผู้เรียนที่ทำหัวข้อ 3 สำเร็จแล้วไม่จำเป็นต้องทำส่วนนี้

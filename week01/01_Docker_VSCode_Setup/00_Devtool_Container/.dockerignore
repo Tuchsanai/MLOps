@@ -4,3 +4,5 @@ readme.md
 docker-compose.yml
 workspace
 Devtool_SSH
+.env
+.env.example
