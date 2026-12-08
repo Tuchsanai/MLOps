@@ -70,7 +70,7 @@ image คือต้นแบบที่ไม่เปลี่ยน ส่�
 | **LAB 2** | เตรียม VS Code | ติดตั้งส่วนขยาย 2 ตัว | VS Code มีแถบ **Containers** |
 | **LAB 3** | สร้าง container `devtools` | 3.1–3.3 | Docker Desktop แสดง `devtools` มีจุดสีเขียว |
 | **LAB 4** | เข้าไปทำงานใน container | 4.1–4.3 | เข้าได้ทั้ง VS Code, JupyterLab และ SSH |
-| **LAB 5** | ตรวจเครื่องมือ และใช้ MLflow | 5.1–5.4 | MLflow แสดง run ชื่อ `first-run` ที่เราบันทึกเอง |
+| **LAB 5** | ตรวจเครื่องมือ และใช้ MLflow | 5.1–5.3 | MLflow แสดง run ชื่อ `first-run` ที่เราบันทึกเอง |
 
 ---
 
@@ -220,7 +220,7 @@ docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8
 |---|---|---|---|
 | SSH | 2222 | 22 | LAB 4.3 |
 | JupyterLab | 8885 | 8888 | LAB 4.2 |
-| MLflow UI | **5001** | 5000 | LAB 5.3 |
+| MLflow UI | **5001** | 5000 | LAB 5.2 |
 
 port ต้องกำหนดตั้งแต่ตอนสร้าง container การเพิ่ม port ภายหลังต้องลบ container แล้วสร้างใหม่ เมื่อ LAB ใดต้องใช้ port เพิ่ม เช่น เว็บ frontend หรือ REST API ของโมเดล เอกสารของ LAB นั้นจะให้คำสั่ง `docker run` ชุดใหม่ที่มี port เพิ่ม การสร้าง container ใหม่ไม่ทำให้งานใน `/workspace` หาย เพราะงานอยู่ใน volume
 
@@ -303,7 +303,7 @@ ssh root@localhost -p 2222
 
 3. ครั้งแรก ssh จะถามยืนยันตัวตนของเครื่องปลายทาง ให้พิมพ์ `yes`
 4. ใส่รหัสผ่าน `passwd` แล้วกด Enter ขณะพิมพ์รหัสผ่านจะไม่มีตัวอักษรขึ้นบนจอ
-5. เมื่อ prompt เปลี่ยนเป็น `root@devtools` แปลว่าเข้า container แล้ว พิมพ์ `exit` เมื่อต้องการออก
+5. เมื่อ prompt เปลี่ยนเป็น `root@devtools` แปลว่าเข้า container แล้ว ในภาพเคลื่อนไหวพิมพ์คำสั่ง `--version` ต่ออีก 5 คำสั่งเพื่อให้เห็นว่าพิมพ์คำสั่งได้เหมือน Terminal ทั่วไป พิมพ์ `exit` เมื่อต้องการออก
 
 วิธีนี้เป็นวิธีเดียวกับที่ใช้เข้า Linux server จริงและเครื่อง GPU ที่เช่า ต่างกันเพียงชื่อเครื่องและ port การเข้าด้วย key แทนรหัสผ่าน และการคัดลอกไฟล์ด้วย `scp` อยู่ใน [readme ของ 00_Devtool_Container](00_Devtool_Container/readme.md) ขั้นที่ 3–4
 
@@ -311,41 +311,43 @@ ssh root@localhost -p 2222
 
 ## LAB 5 · ตรวจเครื่องมือ และใช้ MLflow
 
-คำสั่งใน LAB นี้พิมพ์ **ใน container** ผ่านทางเข้าใดก็ได้ในLAB 4 สังเกต prompt ต้องขึ้นต้นด้วย `root@devtools` ภาพเคลื่อนไหวในLAB 4.3 แสดงการพิมพ์คำสั่งของLAB 5.1 และ 5.2 ครบทุกคำสั่ง
+LAB นี้ทำในเบราว์เซอร์ทั้งหมด พิมพ์คำสั่งใน **Terminal ของ JupyterLab** ซึ่งทำงานอยู่ใน container
 
-### 5.1 ตรวจเวอร์ชันของเครื่องมือพื้นฐาน
+### 5.1 ตรวจเครื่องมือใน Terminal ของ JupyterLab
+
+![ภาพเคลื่อนไหว ใน JupyterLab คลิก Terminal แล้วพิมพ์ python --version, node -v, git --version, docker --version และ mlflow --version พร้อมคำตอบของแต่ละคำสั่ง](assets/05-tools-check.gif)
+
+*ภาพเคลื่อนไหวประกอบจากภาพหน้าจอจริงของ JupyterLab ใน Google Chrome บนเครื่องตัวอย่าง แถบคำอธิบาย วงสีแดง และตัวชี้เมาส์เพิ่มเข้าไปภายหลัง ช่วงที่พิมพ์คำสั่งเป็นภาพขยายเฉพาะส่วน Terminal (ประมาณ 30 วินาที วนซ้ำ)*
+
+**ขั้นที่ 1** เปิด JupyterLab ที่ `localhost:8885/lab` แล้วคลิก **Terminal** ในกลุ่ม **Other** ของหน้า Launcher
+
+**ขั้นที่ 2** เมื่อ Terminal ขึ้นมา สังเกต prompt ต้องขึ้นต้นด้วย `root@devtools` แปลว่าคำสั่งที่พิมพ์ทำงานใน container
+
+**ขั้นที่ 3** พิมพ์ทีละคำสั่ง กด Enter แล้วเทียบคำตอบกับตาราง
 
 ```bash
 python --version
 node -v
 git --version
 docker --version
-```
-
-ผลจาก image `tuchsanai/devtools:2569_2` ที่ทดสอบเมื่อ 8 ธันวาคม 2026
-
-```text
-Python 3.12.3
-v22.23.5
-git version 2.56.1
-Docker version 29.10.1, build c48360f
-```
-
-ผู้เรียนทุกคนควรได้ผลตรงกันทุกบรรทัด เพราะใช้ image เดียวกัน ถ้าไม่ตรง ให้ตรวจว่า pull image ถูก tag หรือไม่
-
-### 5.2 ตรวจ MLflow
-
-MLflow เป็นเครื่องมือหลักของวิชานี้ ใช้บันทึกการทดลองแต่ละครั้ง (parameter, metric, ไฟล์โมเดล) และขึ้นทะเบียนรุ่นของโมเดลใน Model Registry image ของวิชาติดตั้ง MLflow มาให้แล้ว ตรวจด้วย
-
-```bash
 mlflow --version
 ```
 
-ผลจาก image `2569_2` คือ `mlflow, version 3.18.0` ถ้าขึ้น `mlflow: command not found` แปลว่า container ถูกสร้างจาก image รุ่นก่อน (`2569_1`) ให้กลับไปดึง image `2569_2` แล้วสร้าง container ใหม่ตามLAB 3
+| คำสั่ง | คำตอบที่ต้องได้ | ใช้ทำอะไรในวิชานี้ |
+|---|---|---|
+| `python --version` | `Python 3.12.3` | เตรียมข้อมูลและเทรนโมเดล |
+| `node -v` | `v22.23.5` | รันเว็บ frontend |
+| `git --version` | `git version 2.56.1` | ควบคุมเวอร์ชันของโค้ด |
+| `docker --version` | `Docker version 29.10.1, build c48360f` | ห่อโมเดลเป็น image |
+| `mlflow --version` | `mlflow, version 3.18.0` | บันทึกการทดลองและขึ้นทะเบียนโมเดล |
 
-### 5.3 เปิด MLflow server และหน้าเว็บ
+ผลนี้ได้จาก image `tuchsanai/devtools:2569_2` ที่ทดสอบเมื่อ 8 ธันวาคม 2026 ผู้เรียนทุกคนควรได้คำตอบตรงกันทุกบรรทัด เพราะใช้ image เดียวกัน
 
-**ขั้นที่ 1 เปิด server ใน container** เปิด JupyterLab ที่ `localhost:8885/lab` แล้วคลิก **Terminal** ในกลุ่ม **Other** ของหน้า Launcher เมื่อ Terminal ขึ้นมา พิมพ์ทีละคำสั่ง
+ถ้าคำสั่งใดขึ้น `command not found` แปลว่า container ถูกสร้างจาก image รุ่นก่อน (`2569_1`) ให้กลับไปดึง image `2569_2` แล้วสร้าง container ใหม่ตาม LAB 3
+
+### 5.2 เปิด MLflow server และหน้าเว็บ
+
+**ขั้นที่ 1 เปิด server ใน container** ใช้ Terminal ของ JupyterLab ที่เปิดไว้ใน LAB 5.1 (หรือเปิดใหม่: หน้า Launcher → **Terminal**) แล้วพิมพ์ทีละคำสั่ง
 
 ![ภาพเคลื่อนไหว ใน JupyterLab คลิก Terminal แล้วพิมพ์ mkdir และ cd เข้า /workspace/mlflow-server จากนั้นพิมพ์ mlflow server --host 0.0.0.0 --port 5000 จนขึ้นบรรทัด Uvicorn running on http://0.0.0.0:5000](assets/05-mlflow-server-start.gif)
 
@@ -377,16 +379,16 @@ mlflow server --host 0.0.0.0 --port 5000
 
 จุดที่ต้องเข้าใจ 4 ข้อ
 
-- **เลข port สองตัวไม่เท่ากัน** ใน container server ฟังที่ port `5000` แต่คำสั่ง `docker run` ในLAB 3.2 เปิดออกมาที่ port `5001` ของเครื่องเรา เบราว์เซอร์บนเครื่องเราจึงใช้ `localhost:5001` ส่วนโค้ดที่รันใน container (LAB 5.4) ใช้ `localhost:5000`
+- **เลข port สองตัวไม่เท่ากัน** ใน container server ฟังที่ port `5000` แต่คำสั่ง `docker run` ในLAB 3.2 เปิดออกมาที่ port `5001` ของเครื่องเรา เบราว์เซอร์บนเครื่องเราจึงใช้ `localhost:5001` ส่วนโค้ดที่รันใน container (LAB 5.3) ใช้ `localhost:5000`
 - **`--host 0.0.0.0`** ทำให้ server รับการเชื่อมต่อจากนอก container ถ้าไม่ใส่ server จะรับเฉพาะจากใน container และเบราว์เซอร์บนเครื่องของเราจะเปิดไม่ได้
 - **Terminal นี้ถูก server ใช้อยู่** ให้ปล่อยไว้ แล้วเปิด Terminal ใหม่ด้วยปุ่ม **+** สำหรับคำสั่งถัดไป กด `Ctrl+C` เมื่อต้องการหยุด server
 - **server ไม่เริ่มเองหลัง restart container** ต้องสั่งคำสั่งชุดนี้ใหม่ทุกครั้ง ส่วนข้อมูลการทดลองเดิมยังอยู่ใน `/workspace/mlflow-server`
 
 ห้ามตั้งชื่อโฟลเดอร์หรือไฟล์ของตัวเองว่า `mlflow` หรือ `mlflow.py` เพราะ Python จะ import โฟลเดอร์หรือไฟล์นั้นแทนไลบรารีจริง แล้วขึ้น `AttributeError: module 'mlflow' has no attribute ...`
 
-### 5.4 บันทึกการทดลองครั้งแรกผ่าน JupyterLab
+### 5.3 บันทึกการทดลองครั้งแรกผ่าน JupyterLab
 
-ขั้นนี้ทำทั้งหมดในเบราว์เซอร์: เขียนโค้ดและรันใน **JupyterLab** แล้วเปิด **MLflow** อีกแท็บเพื่อดูผล ก่อนเริ่ม MLflow server ต้องเปิดอยู่ตาม LAB 5.3
+ขั้นนี้ทำทั้งหมดในเบราว์เซอร์: เขียนโค้ดและรันใน **JupyterLab** แล้วเปิด **MLflow** อีกแท็บเพื่อดูผล ก่อนเริ่ม MLflow server ต้องเปิดอยู่ตาม LAB 5.2
 
 ![ภาพเคลื่อนไหวทั้งขั้นตอน เปิด JupyterLab เข้าโฟลเดอร์ workspace สร้างโฟลเดอร์ week01 สร้างไฟล์ hello_mlflow.py พิมพ์โค้ด รันใน Terminal แล้วเปิด MLflow ที่ localhost:5001 ดู run ชื่อ first-run](assets/05-mlflow-jupyter-pipeline.gif)
 
@@ -444,7 +446,7 @@ python hello_mlflow.py
 | อาการ | สาเหตุและวิธีแก้ |
 |---|---|
 | `python: can't open file 'hello_mlflow.py'` | ยังไม่ได้ `cd /workspace/week01` หรือยังไม่ได้เปลี่ยนชื่อไฟล์ |
-| `ConnectionError` หรือรอนานแล้วไม่จบ | MLflow server ยังไม่ได้เปิด กลับไปทำ LAB 5.3 |
+| `ConnectionError` หรือรอนานแล้วไม่จบ | MLflow server ยังไม่ได้เปิด กลับไปทำ LAB 5.2 |
 | `AttributeError: module 'mlflow' has no attribute ...` | ตั้งชื่อไฟล์หรือโฟลเดอร์ว่า `mlflow` ให้เปลี่ยนชื่อ |
 | เปิด `localhost:5001` ไม่ได้ | MLflow server ถูกปิด หรือสั่งโดยไม่มี `--host 0.0.0.0` |
 
@@ -462,4 +464,4 @@ python hello_mlflow.py
 | `docker logs devtools` | ดู log ตอนเริ่มทำงาน |
 | `docker exec -it devtools bash` | เข้า shell โดยไม่ผ่าน SSH |
 
-หลังเปิดเครื่องใหม่ ให้เปิด Docker Desktop รอจนขึ้น **Engine running** แล้วใช้ `docker start devtools` ไม่ต้อง `docker run` ซ้ำ เพราะ `docker run` สร้าง container ใหม่ และจะแจ้งว่าชื่อ `devtools` ถูกใช้แล้ว จากนั้นเปิด MLflow server ใหม่ตาม LAB 5.3 ถ้าจะใช้ MLflow
+หลังเปิดเครื่องใหม่ ให้เปิด Docker Desktop รอจนขึ้น **Engine running** แล้วใช้ `docker start devtools` ไม่ต้อง `docker run` ซ้ำ เพราะ `docker run` สร้าง container ใหม่ และจะแจ้งว่าชื่อ `devtools` ถูกใช้แล้ว จากนั้นเปิด MLflow server ใหม่ตาม LAB 5.2 ถ้าจะใช้ MLflow

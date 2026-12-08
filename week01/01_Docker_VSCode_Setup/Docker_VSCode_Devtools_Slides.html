@@ -706,31 +706,30 @@ docker info</pre>
 </section>
 
 <!-- ================= ขั้น 5 ================= -->
-<section class="slide" data-title="LAB 5: ตรวจเวอร์ชัน">
-  <div class="kicker">LAB 5 · ตรวจเครื่องมือ · พิมพ์ใน container</div>
-  <h2>ทุกคนต้องได้เวอร์ชันตรงกันทุกบรรทัด เพราะใช้ image เดียวกัน</h2>
+<section class="slide" data-title="LAB 5: ตรวจเครื่องมือ">
+  <div class="kicker">LAB 5.1 · ตรวจเครื่องมือ · พิมพ์ใน Terminal ของ JupyterLab</div>
+  <h2>คลิก Terminal ใน JupyterLab แล้วตรวจเครื่องมือ 5 ตัว</h2>
   <div class="row">
+    <div class="col" style="flex:2.4"><div class="fig"><img src="assets/05-tools-check.gif" alt="ภาพเคลื่อนไหว ตรวจเวอร์ชันของเครื่องมือใน Terminal ของ JupyterLab"></div>
+      <div class="cap">ภาพเคลื่อนไหวจากภาพหน้าจอจริงของ Google Chrome วนซ้ำ · คำอธิบายและวงแดงเพิ่มภายหลัง</div></div>
     <div class="col vc">
-<pre style="font-size:24px"><button class="copy">คัดลอก</button>python --version
+<pre style="font-size:19px"><button class="copy">คัดลอก</button>python --version
 node -v
 git --version
 docker --version
 mlflow --version</pre>
-    </div>
-    <div class="col vc">
-<pre style="font-size:23px">Python 3.12.3
+<pre style="font-size:17px;margin-top:12px">Python 3.12.3
 v22.23.5
 git version 2.56.1
 Docker version 29.10.1, build c48360f
 mlflow, version 3.18.0</pre>
-      <p class="cap">ผลจริงจาก image tuchsanai/devtools:2569_2 ที่ทดสอบเมื่อ 8 ธันวาคม 2026</p>
+      <p class="cap">ทุกคนต้องได้คำตอบตรงกัน เพราะใช้ image เดียวกัน</p>
     </div>
   </div>
-  <div class="note small" style="margin-top:16px;flex:none">สังเกต prompt ต้องขึ้นต้นด้วย <code>root@devtools</code> ถ้าขึ้น <code>mlflow: command not found</code> แปลว่า container สร้างจาก image รุ่นก่อน ให้ดึง <code>2569_2</code> แล้วสร้างใหม่</div>
 </section>
 
 <section class="slide" data-title="LAB 5: เปิด MLflow server">
-  <div class="kicker">LAB 5 · MLflow · พิมพ์ใน Terminal ของ JupyterLab</div>
+  <div class="kicker">LAB 5.2 · MLflow · พิมพ์ใน Terminal ของ JupyterLab</div>
   <h2>คลิก Terminal ใน JupyterLab แล้วสั่งเปิด MLflow server</h2>
   <div class="row">
     <div class="col" style="flex:2.5"><div class="fig"><img src="assets/05-mlflow-server-start.gif" alt="ภาพเคลื่อนไหว เปิด MLflow server จาก Terminal ของ JupyterLab"></div>
@@ -747,7 +746,7 @@ mlflow, version 3.18.0</pre>
 </section>
 
 <section class="slide" data-title="LAB 5: เปิดหน้าเว็บ MLflow">
-  <div class="kicker">LAB 5 · MLflow · เปิดจากเครื่องของเรา</div>
+  <div class="kicker">LAB 5.2 · MLflow · เปิดจากเครื่องของเรา</div>
   <h2>เปิด Google Chrome ที่ localhost:5001 แล้วหน้า MLflow ขึ้นมา</h2>
   <div class="row">
     <div class="col" style="flex:2.5"><div class="fig"><img src="assets/05-mlflow-open.gif" alt="ภาพเคลื่อนไหว เปิด MLflow ที่ localhost:5001 ใน Google Chrome"></div>
@@ -764,7 +763,7 @@ mlflow, version 3.18.0</pre>
 </section>
 
 <section class="slide" data-title="LAB 5: บันทึกการทดลองผ่าน JupyterLab">
-  <div class="kicker">LAB 5 · MLflow · ทั้งขั้นตอนในเบราว์เซอร์</div>
+  <div class="kicker">LAB 5.3 · MLflow · ทั้งขั้นตอนในเบราว์เซอร์</div>
   <h2>เขียนโค้ดและรันใน JupyterLab แล้วเปิด MLflow อีกแท็บเพื่อดูผล</h2>
   <div class="row">
     <div class="col" style="flex:2.4"><div class="fig"><img src="assets/05-mlflow-jupyter-pipeline.gif" alt="ภาพเคลื่อนไหวทั้งขั้นตอน สร้างไฟล์ hello_mlflow.py ใน JupyterLab รัน แล้วดูผลใน MLflow"></div>
@@ -782,7 +781,7 @@ mlflow, version 3.18.0</pre>
 </section>
 
 <section class="slide" data-title="LAB 5: โค้ดที่พิมพ์">
-  <div class="kicker">LAB 5 · MLflow · โค้ดใน hello_mlflow.py</div>
+  <div class="kicker">LAB 5.3 · MLflow · โค้ดใน hello_mlflow.py</div>
   <h2>โค้ดไม่กี่บรรทัดส่ง parameter และ metric ไปที่ MLflow server</h2>
   <div class="row">
     <div class="col vc" style="gap:14px">
@@ -811,7 +810,7 @@ python hello_mlflow.py</pre>
 </section>
 
 <section class="slide" data-title="LAB 5: ผลจริงใน MLflow UI">
-  <div class="kicker">LAB 5 · MLflow · ผลที่ต้องได้</div>
+  <div class="kicker">LAB 5.3 · MLflow · ผลที่ต้องได้</div>
   <h2>run ชื่อ first-run แสดง accuracy 0.95 และ learning_rate 0.01</h2>
   <div class="row">
     <div class="col" style="flex:2.4"><div class="fig"><img src="assets/05-mlflow-first-run.png" alt="หน้า MLflow ของ run first-run ที่ localhost:5001 แสดง Metrics และ Parameters"></div>
