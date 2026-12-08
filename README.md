@@ -1,11 +1,11 @@
 # 📘 Machine Learning Operations (MLOps)
 
 <p align="center">
-  <a href="https://github.com/tuchsanaikm/MLOps">
-    <img src="images/qr_github_repo.png" alt="QR code ไปยัง github.com/tuchsanaikm/MLOps" width="220">
+  <a href="https://github.com/Tuchsanai/MLOps">
+    <img src="images/qr_github_repo.png" alt="QR code ไปยัง github.com/Tuchsanai/MLOps" width="220">
   </a>
   <br>
-  📱 สแกนเพื่อเปิดหน้ารายวิชา · <a href="https://github.com/tuchsanaikm/MLOps">github.com/tuchsanaikm/MLOps</a>
+  📱 สแกนเพื่อเปิดหน้ารายวิชา · <a href="https://github.com/Tuchsanai/MLOps">github.com/Tuchsanai/MLOps</a>
 </p>
 
 ## 📝 Course Description
