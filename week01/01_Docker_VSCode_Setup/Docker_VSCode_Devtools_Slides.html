@@ -476,20 +476,20 @@ WORKDIR /workspace
 </section>
 
 <!-- ================= ลงมือ ================= -->
-<section class="slide divider" data-title="ลงมือ: 5 ขั้น">
+<section class="slide divider" data-title="ลงมือ: 5 LAB">
   <div class="kicker" style="color:#9fd8ff">ลงมือทำ · พิมพ์คำสั่งเองทีละขั้น</div>
-  <h1>5 ขั้น จากเครื่องเปล่าถึง MLflow ที่ใช้งานได้</h1>
+  <h1>5 LAB จากเครื่องเปล่าถึง MLflow ที่ใช้งานได้</h1>
   <div class="trio" style="gap:16px">
-    <div style="font-size:26px;padding:26px 22px;min-height:190px"><span>ขั้นที่ 1</span>ติดตั้ง <b>Docker Desktop</b></div>
-    <div style="font-size:26px;padding:26px 22px;min-height:190px"><span>ขั้นที่ 2</span>เตรียม <b>VS Code</b></div>
-    <div style="font-size:26px;padding:26px 22px;min-height:190px"><span>ขั้นที่ 3</span>สร้าง container ด้วย <b>docker run</b></div>
-    <div style="font-size:26px;padding:26px 22px;min-height:190px"><span>ขั้นที่ 4</span>เข้าไปทำงาน <b>3 ทาง</b></div>
-    <div class="star" style="font-size:26px;padding:26px 22px;min-height:190px"><span>ขั้นที่ 5</span>ตรวจเครื่องมือ และเปิด <b>MLflow</b></div>
+    <div style="font-size:26px;padding:26px 22px;min-height:190px"><span>LAB 1</span>ติดตั้ง <b>Docker Desktop</b></div>
+    <div style="font-size:26px;padding:26px 22px;min-height:190px"><span>LAB 2</span>เตรียม <b>VS Code</b></div>
+    <div style="font-size:26px;padding:26px 22px;min-height:190px"><span>LAB 3</span>สร้าง container ด้วย <b>docker run</b></div>
+    <div style="font-size:26px;padding:26px 22px;min-height:190px"><span>LAB 4</span>เข้าไปทำงาน <b>3 ทาง</b></div>
+    <div class="star" style="font-size:26px;padding:26px 22px;min-height:190px"><span>LAB 5</span>ตรวจเครื่องมือ และเปิด <b>MLflow</b></div>
   </div>
 </section>
 
-<section class="slide" data-title="ขั้น 1: ดาวน์โหลดและติดตั้ง">
-  <div class="kicker">ขั้นที่ 1 · Docker Desktop</div>
+<section class="slide" data-title="LAB 1: ดาวน์โหลดและติดตั้ง">
+  <div class="kicker">LAB 1 · Docker Desktop</div>
   <h2>ดาวน์โหลด แล้วติดตั้งแบบ WSL 2</h2>
   <div class="row">
     <div class="col c3"><div class="fig"><img src="assets/00-docker-download-menu.png" alt="เมนูดาวน์โหลด Docker Desktop"></div>
@@ -505,15 +505,15 @@ WORKDIR /workspace
   </div>
 </section>
 
-<section class="slide" data-title="ขั้น 1: เปิดและตรวจ (GIF)">
-  <div class="kicker">ขั้นที่ 1 · Docker Desktop</div>
+<section class="slide" data-title="LAB 1: เปิดและตรวจ (GIF)">
+  <div class="kicker">LAB 1 · Docker Desktop</div>
   <h2>เปิดโปรแกรม รอ Engine running แล้วตรวจด้วย PowerShell</h2>
   <div class="fig"><img src="assets/01-docker-desktop-open-check.gif" alt="ภาพเคลื่อนไหวจริง เปิด Docker Desktop และพิมพ์ docker --version, docker info"></div>
   <div class="cap">อัดจากหน้าจอจริง (ประมาณ 32 วินาที) พื้นหลังเดสก์ท็อปแทนด้วยวอลเปเปอร์ และเบลอข้อมูลส่วนตัว</div>
 </section>
 
-<section class="slide" data-title="ขั้น 1: ผลที่ต้องได้">
-  <div class="kicker">ขั้นที่ 1 · ผลที่ต้องได้</div>
+<section class="slide" data-title="LAB 1: ผลที่ต้องได้">
+  <div class="kicker">LAB 1 · ผลที่ต้องได้</div>
   <h2>Engine running และ <code style="font-size:.8em">docker info</code> แสดงส่วน Server</h2>
   <div class="row">
     <div class="col" style="flex:1.25"><div class="fig"><img src="assets/01-docker-desktop-empty.png" alt="Docker Desktop หน้า Containers ว่าง Engine running"></div>
@@ -528,8 +528,8 @@ docker info</pre>
   </div>
 </section>
 
-<section class="slide" data-title="ขั้น 2: VS Code (GIF)">
-  <div class="kicker">ขั้นที่ 2 · VS Code</div>
+<section class="slide" data-title="LAB 2: VS Code (GIF)">
+  <div class="kicker">LAB 2 · VS Code</div>
   <h2>ติดตั้งส่วนขยาย Dev Containers และ Container Tools</h2>
   <div class="row">
     <div class="col c3"><div class="fig"><img src="assets/02-vscode-dev-containers-install.gif" alt="ภาพเคลื่อนไหวจริง ติดตั้ง Dev Containers และ Container Tools"></div></div>
@@ -544,8 +544,8 @@ docker info</pre>
   </div>
 </section>
 
-<section class="slide" data-title="ขั้น 2: แถบ Containers">
-  <div class="kicker">ขั้นที่ 2 · ผลที่ต้องได้</div>
+<section class="slide" data-title="LAB 2: แถบ Containers">
+  <div class="kicker">LAB 2 · ผลที่ต้องได้</div>
   <h2>แถบ Containers ขึ้นมา แปลว่า VS Code มองเห็น Docker แล้ว</h2>
   <div class="row">
     <div class="col" style="flex:2.4"><div class="fig"><img src="assets/02-container-tools-panel.png" alt="แถบ Containers ของ Container Tools"></div>
@@ -558,8 +558,8 @@ docker info</pre>
   </div>
 </section>
 
-<section class="slide" data-title="ขั้น 3: docker pull">
-  <div class="kicker">ขั้นที่ 3 · สร้าง container · คำสั่งที่ 1</div>
+<section class="slide" data-title="LAB 3: docker pull">
+  <div class="kicker">LAB 3 · สร้าง container · คำสั่งที่ 1</div>
   <h2>ดึง image ของวิชามาไว้ในเครื่อง</h2>
   <div class="row">
     <div class="col vc" style="gap:18px">
@@ -578,8 +578,8 @@ docker info</pre>
   </div>
 </section>
 
-<section class="slide" data-title="ขั้น 3: docker run">
-  <div class="kicker">ขั้นที่ 3 · สร้าง container · คำสั่งที่ 2</div>
+<section class="slide" data-title="LAB 3: docker run">
+  <div class="kicker">LAB 3 · สร้าง container · คำสั่งที่ 2</div>
   <h2>สร้างและรัน container ด้วยคำสั่งบรรทัดเดียว</h2>
 <pre style="font-size:18px;padding-right:120px"><button class="copy">คัดลอก</button>docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8885:8888 -p 5001:5000 -v devtools-workspace:/workspace tuchsanai/devtools:2569_2</pre>
   <table style="font-size:20px;margin-top:18px">
@@ -593,14 +593,14 @@ docker info</pre>
   <p class="cap">คำสั่งเป็นบรรทัดเดียว วางได้ทั้งใน PowerShell และ Terminal</p>
 </section>
 
-<section class="slide" data-title="ขั้น 3: port ทั้ง 5">
-  <div class="kicker">ขั้นที่ 3 · port ที่เปิดออกมาที่เครื่องของเรา</div>
+<section class="slide" data-title="LAB 3: port ทั้ง 5">
+  <div class="kicker">LAB 3 · port ที่เปิดออกมาที่เครื่องของเรา</div>
   <h2>เปิด port เท่าที่จำเป็น 3 ตัว: SSH, JupyterLab และ MLflow</h2>
   <table style="font-size:27px">
     <tr><th>บริการ</th><th>port บนเครื่องเรา</th><th>port ใน container</th><th>ใช้เมื่อ</th></tr>
-    <tr><td>SSH</td><td><b>2222</b></td><td>22</td><td>ขั้นที่ 4</td></tr>
-    <tr><td>JupyterLab</td><td><b>8885</b></td><td>8888</td><td>ขั้นที่ 4</td></tr>
-    <tr><td>MLflow UI</td><td><b>5001</b></td><td>5000</td><td>ขั้นที่ 5</td></tr>
+    <tr><td>SSH</td><td><b>2222</b></td><td>22</td><td>LAB 4</td></tr>
+    <tr><td>JupyterLab</td><td><b>8885</b></td><td>8888</td><td>LAB 4</td></tr>
+    <tr><td>MLflow UI</td><td><b>5001</b></td><td>5000</td><td>LAB 5</td></tr>
   </table>
   <div class="row" style="margin-top:24px;flex:none">
     <div class="col"><div class="note info small"><b>ทำไม MLflow ใช้ 5001</b> port 5000 บน macOS ถูก AirPlay Receiver ใช้อยู่ วิชานี้จึงเปิดออกมาที่ <code>5001</code> เหมือนกันทุกเครื่อง ส่วนใน container ยังเป็น <code>5000</code></div></div>
@@ -610,8 +610,8 @@ docker info</pre>
 </div>
 </section>
 
-<section class="slide" data-title="ขั้น 3: ตรวจใน Docker Desktop">
-  <div class="kicker">ขั้นที่ 3 · ผลที่ต้องได้ · เปิด Docker Desktop</div>
+<section class="slide" data-title="LAB 3: ตรวจใน Docker Desktop">
+  <div class="kicker">LAB 3 · ผลที่ต้องได้ · เปิด Docker Desktop</div>
   <h2>แถว devtools มีจุดสีเขียว และ Image เป็น tuchsanai/devtools:2569_2</h2>
   <div class="row">
     <div class="col" style="flex:2.5"><div class="fig"><img src="assets/03-docker-desktop-check.gif" alt="ภาพเคลื่อนไหว ตรวจ container devtools ใน Docker Desktop"></div>
@@ -627,8 +627,8 @@ docker info</pre>
 </section>
 
 <!-- ================= ขั้น 4 ================= -->
-<section class="slide divider" data-title="ขั้น 4: ทางเข้า 3 ทาง">
-  <div class="kicker" style="color:#9fd8ff">ขั้นที่ 4 · เข้าไปทำงานใน container</div>
+<section class="slide divider" data-title="LAB 4: ทางเข้า 3 ทาง">
+  <div class="kicker" style="color:#9fd8ff">LAB 4 · เข้าไปทำงานใน container</div>
   <h1>3 ทางเข้า ไปที่เครื่องเดียวกัน</h1>
   <div class="trio">
     <div><span>ทางหลักของวิชา</span><b>VS Code</b> (Attach)<br><span style="font-size:22px;color:#d5e4ff;margin:8px 0 0">เขียนโค้ดหลายไฟล์</span></div>
@@ -638,7 +638,7 @@ docker info</pre>
 </section>
 
 <section class="slide" data-title="ทางที่ 1: Attach VS Code">
-  <div class="kicker">ขั้นที่ 4 · ทางที่ 1</div>
+  <div class="kicker">LAB 4 · ทางที่ 1</div>
   <h2>คลิกขวาที่ devtools แล้วเลือก Attach Visual Studio Code</h2>
   <div class="row">
     <div class="col" style="flex:2.5"><div class="fig"><img src="assets/04-vscode-attach.gif" alt="ภาพเคลื่อนไหว Attach VS Code เข้า container devtools"></div>
@@ -655,7 +655,7 @@ docker info</pre>
 </section>
 
 <section class="slide" data-title="ทางที่ 1: อยู่ใน container แล้ว">
-  <div class="kicker">ขั้นที่ 4 · ทางที่ 1 · ผลที่ต้องได้</div>
+  <div class="kicker">LAB 4 · ทางที่ 1 · ผลที่ต้องได้</div>
   <h2>มุมล่างซ้ายระบุ Container และ Terminal ขึ้น root@devtools</h2>
   <div class="row">
     <div class="col" style="flex:2.5"><div class="fig"><img src="assets/04-vscode-attached.png" alt="หน้าต่าง VS Code ที่เชื่อมเข้า container devtools แล้ว"></div>
@@ -672,7 +672,7 @@ docker info</pre>
 </section>
 
 <section class="slide" data-title="ทางที่ 2: JupyterLab">
-  <div class="kicker">ขั้นที่ 4 · ทางที่ 2</div>
+  <div class="kicker">LAB 4 · ทางที่ 2</div>
   <h2>เปิดเบราว์เซอร์ที่ localhost:8885/lab เข้า JupyterLab ได้ทันที</h2>
   <div class="row">
     <div class="col" style="flex:2.5"><div class="fig"><img src="assets/04-jupyterlab-open.gif" alt="ภาพเคลื่อนไหว เปิด JupyterLab ใน Google Chrome"></div>
@@ -689,7 +689,7 @@ docker info</pre>
 </section>
 
 <section class="slide" data-title="ทางที่ 3: SSH">
-  <div class="kicker">ขั้นที่ 4 · ทางที่ 3</div>
+  <div class="kicker">LAB 4 · ทางที่ 3</div>
   <h2>SSH เข้า devtools ด้วยวิธีเดียวกับที่ใช้เข้า server จริง</h2>
   <div class="row">
     <div class="col" style="flex:2.5"><div class="fig"><img src="assets/04-ssh-login-check.gif" alt="ภาพเคลื่อนไหว SSH เข้า devtools จาก PowerShell แล้วตรวจเวอร์ชันเครื่องมือ"></div>
@@ -706,8 +706,8 @@ docker info</pre>
 </section>
 
 <!-- ================= ขั้น 5 ================= -->
-<section class="slide" data-title="ขั้น 5: ตรวจเวอร์ชัน">
-  <div class="kicker">ขั้นที่ 5 · ตรวจเครื่องมือ · พิมพ์ใน container</div>
+<section class="slide" data-title="LAB 5: ตรวจเวอร์ชัน">
+  <div class="kicker">LAB 5 · ตรวจเครื่องมือ · พิมพ์ใน container</div>
   <h2>ทุกคนต้องได้เวอร์ชันตรงกันทุกบรรทัด เพราะใช้ image เดียวกัน</h2>
   <div class="row">
     <div class="col vc">
@@ -729,25 +729,25 @@ mlflow, version 3.18.0</pre>
   <div class="note small" style="margin-top:16px;flex:none">สังเกต prompt ต้องขึ้นต้นด้วย <code>root@devtools</code> ถ้าขึ้น <code>mlflow: command not found</code> แปลว่า container สร้างจาก image รุ่นก่อน ให้ดึง <code>2569_2</code> แล้วสร้างใหม่</div>
 </section>
 
-<section class="slide" data-title="ขั้น 5: เปิด MLflow server">
-  <div class="kicker">ขั้นที่ 5 · MLflow · พิมพ์ใน container</div>
-  <h2>เปิด MLflow server ใน container จนขึ้น Uvicorn running</h2>
+<section class="slide" data-title="LAB 5: เปิด MLflow server">
+  <div class="kicker">LAB 5 · MLflow · พิมพ์ใน Terminal ของ JupyterLab</div>
+  <h2>คลิก Terminal ใน JupyterLab แล้วสั่งเปิด MLflow server</h2>
   <div class="row">
-    <div class="col" style="flex:2.5"><div class="fig"><img src="assets/05-mlflow-server-start.gif" alt="ภาพเคลื่อนไหว เปิด MLflow server ใน Terminal ของ container"></div>
-      <div class="cap">ภาพเคลื่อนไหวจำลองการพิมพ์ ข้อความ log คัดจากผลจริงของ MLflow 3.18.0</div></div>
+    <div class="col" style="flex:2.5"><div class="fig"><img src="assets/05-mlflow-server-start.gif" alt="ภาพเคลื่อนไหว เปิด MLflow server จาก Terminal ของ JupyterLab"></div>
+      <div class="cap">ภาพเคลื่อนไหวจากภาพหน้าจอจริงของ Google Chrome วนซ้ำ · คำอธิบายและวงแดงเพิ่มภายหลัง</div></div>
     <div class="col vc">
       <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small"><code>mkdir -p /workspace/mlflow-server</code></p></div>
-        <div class="step"><span class="num">2</span><p class="small"><code>cd /workspace/mlflow-server</code></p></div>
+        <div class="step"><span class="num">1</span><p class="small">ใน JupyterLab คลิก <b>Terminal</b></p></div>
+        <div class="step"><span class="num">2</span><p class="small"><code>mkdir -p /workspace/mlflow-server</code> แล้ว <code>cd</code> เข้าไป</p></div>
         <div class="step"><span class="num">3</span><p class="small"><code>mlflow server --host 0.0.0.0 --port 5000</code></p></div>
-        <div class="step"><span class="num">4</span><p class="small">ปล่อย Terminal นี้ไว้ แล้วเปิด Terminal ใหม่สำหรับคำสั่งถัดไป</p></div>
+        <div class="step"><span class="num">4</span><p class="small">รอบรรทัด <b>Uvicorn running</b> แล้วปล่อยแท็บนี้ไว้</p></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-title="ขั้น 5: เปิดหน้าเว็บ MLflow">
-  <div class="kicker">ขั้นที่ 5 · MLflow · เปิดจากเครื่องของเรา</div>
+<section class="slide" data-title="LAB 5: เปิดหน้าเว็บ MLflow">
+  <div class="kicker">LAB 5 · MLflow · เปิดจากเครื่องของเรา</div>
   <h2>เปิด Google Chrome ที่ localhost:5001 แล้วหน้า MLflow ขึ้นมา</h2>
   <div class="row">
     <div class="col" style="flex:2.5"><div class="fig"><img src="assets/05-mlflow-open.gif" alt="ภาพเคลื่อนไหว เปิด MLflow ที่ localhost:5001 ใน Google Chrome"></div>
@@ -763,15 +763,30 @@ mlflow, version 3.18.0</pre>
   </div>
 </section>
 
-<section class="slide" data-title="ขั้น 5: บันทึกการทดลองครั้งแรก">
-  <div class="kicker">ขั้นที่ 5 · MLflow</div>
+<section class="slide" data-title="LAB 5: บันทึกการทดลองผ่าน JupyterLab">
+  <div class="kicker">LAB 5 · MLflow · ทั้งขั้นตอนในเบราว์เซอร์</div>
+  <h2>เขียนโค้ดและรันใน JupyterLab แล้วเปิด MLflow อีกแท็บเพื่อดูผล</h2>
+  <div class="row">
+    <div class="col" style="flex:2.4"><div class="fig"><img src="assets/05-mlflow-jupyter-pipeline.gif" alt="ภาพเคลื่อนไหวทั้งขั้นตอน สร้างไฟล์ hello_mlflow.py ใน JupyterLab รัน แล้วดูผลใน MLflow"></div>
+      <div class="cap">ภาพเคลื่อนไหวจากภาพหน้าจอจริงของ Google Chrome วนซ้ำ · คำอธิบายและวงแดงเพิ่มภายหลัง · ประมาณ 50 วินาที</div></div>
+    <div class="col vc">
+      <div class="steps">
+        <div class="step"><span class="num">1</span><p class="small">เข้าโฟลเดอร์ <b>workspace</b> สร้างโฟลเดอร์ <code>week01</code></p></div>
+        <div class="step"><span class="num">2</span><p class="small">สร้าง <b>Python File</b> เปลี่ยนชื่อเป็น <code>hello_mlflow.py</code></p></div>
+        <div class="step"><span class="num">3</span><p class="small">พิมพ์โค้ด กด <code>Ctrl+S</code></p></div>
+        <div class="step"><span class="num">4</span><p class="small">เปิด <b>Terminal</b> รัน <code>python hello_mlflow.py</code></p></div>
+        <div class="step"><span class="num">5</span><p class="small">เปิดแท็บใหม่ <code>localhost:5001</code> ดู run <b>first-run</b></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="LAB 5: โค้ดที่พิมพ์">
+  <div class="kicker">LAB 5 · MLflow · โค้ดใน hello_mlflow.py</div>
   <h2>โค้ดไม่กี่บรรทัดส่ง parameter และ metric ไปที่ MLflow server</h2>
   <div class="row">
     <div class="col vc" style="gap:14px">
-<pre style="font-size:18px"><button class="copy">คัดลอก</button>mkdir -p /workspace/week01
-cd /workspace/week01</pre>
-      <p class="small muted">เปิด Terminal ใหม่ สร้างโฟลเดอร์ แล้วสร้างไฟล์ <code>hello_mlflow.py</code> ในโฟลเดอร์นี้</p>
-<pre style="font-size:17px"><button class="copy">คัดลอก</button>import mlflow
+<pre style="font-size:20px"><button class="copy">คัดลอก</button>import mlflow
 
 mlflow.set_tracking_uri("http://localhost:5000")
 mlflow.set_experiment("week01-hello")
@@ -781,11 +796,12 @@ with mlflow.start_run(run_name="first-run"):
     mlflow.log_metric("accuracy", 0.95)
 
 print("logged to MLflow")</pre>
-<pre style="font-size:18px"><button class="copy">คัดลอก</button>python hello_mlflow.py</pre>
+<pre style="font-size:20px"><button class="copy">คัดลอก</button>cd /workspace/week01
+python hello_mlflow.py</pre>
     </div>
     <div class="col vc">
       <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small"><code>set_tracking_uri</code> บอกว่า MLflow server อยู่ที่ไหน โค้ดนี้รันใน container จึงใช้ port <b>5000</b></p></div>
+        <div class="step"><span class="num">1</span><p class="small"><code>set_tracking_uri</code> บอกว่า MLflow server อยู่ที่ไหน โค้ดรันใน container จึงใช้ port <b>5000</b></p></div>
         <div class="step"><span class="num">2</span><p class="small"><code>set_experiment</code> ตั้งชื่อกลุ่มของการทดลอง</p></div>
         <div class="step"><span class="num">3</span><p class="small"><code>start_run</code> เปิดการทดลองหนึ่งครั้ง แล้วบันทึก parameter และ metric</p></div>
       </div>
@@ -794,42 +810,41 @@ print("logged to MLflow")</pre>
   </div>
 </section>
 
-<section class="slide" data-title="ขั้น 5: ผลจริงใน MLflow UI">
-  <div class="kicker">ขั้นที่ 5 · MLflow · ผลที่ต้องได้</div>
+<section class="slide" data-title="LAB 5: ผลจริงใน MLflow UI">
+  <div class="kicker">LAB 5 · MLflow · ผลที่ต้องได้</div>
   <h2>run ชื่อ first-run แสดง accuracy 0.95 และ learning_rate 0.01</h2>
   <div class="row">
-    <div class="col" style="flex:2.5"><div class="fig"><img src="assets/05-mlflow-first-run.gif" alt="ภาพเคลื่อนไหว เปิดดู run first-run ใน MLflow"></div>
-      <div class="cap">ภาพเคลื่อนไหวจากภาพหน้าจอจริงของ Google Chrome · ตัวเลขนี้พิมพ์ใส่เองเพื่อทดสอบ ใน LAB ถัดไปจะมาจากการเทรนจริง</div></div>
+    <div class="col" style="flex:2.4"><div class="fig"><img src="assets/05-mlflow-first-run.png" alt="หน้า MLflow ของ run first-run ที่ localhost:5001 แสดง Metrics และ Parameters"></div>
+      <div class="cap">ภาพจริงของ Google Chrome ที่ localhost:5001 กรอบแดงคือค่าที่ต้องตรวจ</div></div>
     <div class="col vc">
       <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small">รีเฟรช <code>localhost:5001</code> แล้วคลิก experiment <b>week01-hello</b></p></div>
-        <div class="step"><span class="num">2</span><p class="small">คลิก run <b>first-run</b></p></div>
-        <div class="step"><span class="num">3</span><p class="small">หน้า Overview แสดง Metrics และ Parameters ตรงกับที่โค้ดบันทึก</p></div>
+        <div class="step"><span class="num">1</span><p class="small"><b>Model training</b> → <b>week01-hello</b> → <b>first-run</b></p></div>
+        <div class="step"><span class="num">2</span><p class="small">Metrics: <code>accuracy</code> = 0.95</p></div>
+        <div class="step"><span class="num">3</span><p class="small">Parameters: <code>learning_rate</code> = 0.01</p></div>
       </div>
+      <div class="note info small" style="margin-top:18px">ตัวเลขนี้พิมพ์ใส่เองเพื่อทดสอบการเชื่อมต่อ ใน LAB ถัดไปจะมาจากการเทรนจริง</div>
     </div>
   </div>
 </section>
 
 
 <!-- ================= ดูแล ================= -->
-<section class="slide" data-title="ปิด เปิด และเริ่มใหม่">
-  <div class="kicker">ดูแล container</div>
-  <h2>ปิดเครื่องแล้วใช้ docker start ส่วน docker run ใช้เฉพาะตอนสร้างใหม่</h2>
+<section class="slide" data-title="คำสั่งที่ใช้บ่อย">
+  <div class="kicker">หลังจบ LAB</div>
+  <h2>ปิดเครื่องแล้วใช้ docker start ไม่ต้อง docker run ซ้ำ</h2>
   <div class="row">
     <div class="col vc" style="gap:14px">
-<pre style="font-size:20px"><button class="copy">คัดลอก</button>docker stop devtools
+<pre style="font-size:22px"><button class="copy">คัดลอก</button>docker stop devtools
 docker start devtools</pre>
       <p class="small">หยุดและเปิด container ตัวเดิม งานและแพ็กเกจที่ติดตั้งไว้ยังอยู่</p>
-<pre style="font-size:20px"><button class="copy">คัดลอก</button>docker rm -f devtools</pre>
-      <p class="small">ลบ container เมื่อมีปัญหา แล้วรันคำสั่ง <code>docker run</code> ของขั้นที่ 3 อีกครั้ง</p>
     </div>
     <div class="col vc">
-      <table style="font-size:21px">
-        <tr><th>หลังลบแล้วสร้างใหม่ สิ่งที่ยังอยู่</th><th>สิ่งที่หาย</th></tr>
-        <tr><td>ไฟล์ทั้งหมดใน <code>/workspace</code> รวมถึงข้อมูลของ MLflow</td><td>แพ็กเกจที่ติดตั้งเพิ่มเองด้วย pip, apt หรือ npm</td></tr>
-        <tr><td>image และเครื่องมือที่มากับ image เช่น MLflow</td><td>ไฟล์ที่อยู่นอก <code>/workspace</code></td></tr>
-      </table>
-      <div class="note small" style="margin-top:16px">เก็บงานทุกอย่างไว้ใน <code>/workspace</code> และจดแพ็กเกจที่เพิ่มเองไว้ใน <code>requirements.txt</code></div>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><p class="small">เปิด Docker Desktop รอ <b>Engine running</b></p></div>
+        <div class="step"><span class="num">2</span><p class="small"><code>docker start devtools</code></p></div>
+        <div class="step"><span class="num">3</span><p class="small">ถ้าจะใช้ MLflow ให้เปิด server ใหม่ตาม LAB 5</p></div>
+      </div>
+      <div class="note small" style="margin-top:16px"><code>docker run</code> สร้าง container ใหม่ และจะแจ้งว่าชื่อ <code>devtools</code> ถูกใช้แล้ว</div>
     </div>
   </div>
 </section>

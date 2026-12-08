@@ -50,9 +50,9 @@ image นี้ถูก build ไว้สองแบบภายใต้ช�
 
 1. **สูตร** อยู่ในโฟลเดอร์ [`00_Devtool_Container`](00_Devtool_Container/readme.md) ของรีโปนี้ ไฟล์ [Dockerfile](00_Devtool_Container/Dockerfile) บอกทีละขั้นว่าให้เริ่มจาก Ubuntu 24.04 แล้วติดตั้งอะไรบ้าง ส่วน [start.sh](00_Devtool_Container/start.sh) เปิด SSH, Docker และ JupyterLab ทุกครั้งที่ container เริ่มทำงาน
 2. **image** ผู้สอนนำสูตรไป **build** เป็น image `tuchsanai/devtools:2569_2` แล้วเก็บไว้บน Docker Hub ผู้เรียนจึงไม่ต้อง build เอง
-3. **container** ผู้เรียน **run** image นี้ตามหัวข้อ 3 ก็ได้ container `devtools` ที่เป็นพื้นที่ทำงานของตัวเอง
+3. **container** ผู้เรียน **run** image นี้ตามLAB 3 ก็ได้ container `devtools` ที่เป็นพื้นที่ทำงานของตัวเอง
 
-image คือต้นแบบที่ไม่เปลี่ยน ส่วน container คือพื้นที่ทำงานที่สร้างจากต้นแบบนั้น ไฟล์ที่สร้างใน container จะหายเมื่อลบ container ยกเว้นไฟล์ใน volume ซึ่งหัวข้อ 3.2 ผูกไว้กับโฟลเดอร์ `/workspace`
+image คือต้นแบบที่ไม่เปลี่ยน ส่วน container คือพื้นที่ทำงานที่สร้างจากต้นแบบนั้น ไฟล์ที่สร้างใน container จะหายเมื่อลบ container ยกเว้นไฟล์ใน volume ซึ่งLAB 3.2 ผูกไว้กับโฟลเดอร์ `/workspace`
 
 **ข้อควรระวัง** container นี้รันด้วย `--privileged` และใช้รหัสผ่าน SSH ที่เหมือนกันทุกเครื่อง จึงเหมาะกับการเรียนบนเครื่องของตัวเองเท่านั้น ห้ามเปิด port ของ container นี้ออกสู่ internet
 
@@ -60,9 +60,23 @@ image คือต้นแบบที่ไม่เปลี่ยน ส่�
 
 ---
 
-## 1. ติดตั้ง Docker Desktop บน Windows
+## ลำดับของ LAB
 
-เริ่มจากดาวน์โหลดและติดตั้ง Docker Desktop บนเครื่องของผู้เรียนก่อนสร้าง container หากติดตั้งไว้แล้ว ให้ตรวจสถานะพร้อมใช้งานตามหัวข้อ 1.4 ผู้ใช้ macOS ดาวน์โหลดจากเว็บไซต์เดียวกันและทำตาม[คู่มือติดตั้งสำหรับ Mac](https://docs.docker.com/desktop/setup/install/mac-install/) แล้วข้ามไปหัวข้อ 1.4
+บทนี้มี 5 LAB ทำตามลำดับ แต่ละ LAB มีผลที่ต้องได้ก่อนไป LAB ถัดไป
+
+| LAB | ทำอะไร | ขั้นย่อย | ผลที่ต้องได้ |
+|---|---|---|---|
+| **LAB 1** | ติดตั้ง Docker Desktop | 1.1–1.4 | Docker Desktop ขึ้น **Engine running** |
+| **LAB 2** | เตรียม VS Code | ติดตั้งส่วนขยาย 2 ตัว | VS Code มีแถบ **Containers** |
+| **LAB 3** | สร้าง container `devtools` | 3.1–3.3 | Docker Desktop แสดง `devtools` มีจุดสีเขียว |
+| **LAB 4** | เข้าไปทำงานใน container | 4.1–4.3 | เข้าได้ทั้ง VS Code, JupyterLab และ SSH |
+| **LAB 5** | ตรวจเครื่องมือ และใช้ MLflow | 5.1–5.4 | MLflow แสดง run ชื่อ `first-run` ที่เราบันทึกเอง |
+
+---
+
+## LAB 1 · ติดตั้ง Docker Desktop บน Windows
+
+เริ่มจากดาวน์โหลดและติดตั้ง Docker Desktop บนเครื่องของผู้เรียนก่อนสร้าง container หากติดตั้งไว้แล้ว ให้ตรวจสถานะพร้อมใช้งานตามLAB 1.4 ผู้ใช้ macOS ดาวน์โหลดจากเว็บไซต์เดียวกันและทำตาม[คู่มือติดตั้งสำหรับ Mac](https://docs.docker.com/desktop/setup/install/mac-install/) แล้วข้ามไปLAB 1.4
 
 ### 1.1 เปิดเว็บไซต์และเลือกไฟล์ดาวน์โหลด
 
@@ -128,7 +142,7 @@ docker info
 
 หาก `docker info` ขึ้นข้อผิดพลาดว่าติดต่อ daemon ไม่ได้ (เช่น *error during connect* หรือ *Cannot connect to the Docker daemon*) แปลว่า engine ยังไม่พร้อม ให้รอจน Docker Desktop ขึ้น **Engine running** แล้วรันคำสั่งอีกครั้ง
 
-## 2. เตรียม VS Code
+## LAB 2 · เตรียม VS Code
 
 **เปิดโปรแกรม VS Code**
 
@@ -154,7 +168,7 @@ docker info
 
 เมื่อ Dev Containers ติดตั้งเสร็จ ปุ่มจะเปลี่ยนเป็น **Disable / Uninstall** จากนั้นค้นหา **Container Tools** ของ **Microsoft** ในช่องค้นหาเดิม แล้วกด **Install**
 
-ติดตั้งเสร็จแล้ว ที่แถบด้านซ้ายจะมี **ไอคอนรูปกล่อง (Containers)** เพิ่มขึ้นมา คลิกไอคอนนี้ แถบด้านข้างจะแสดงหัวข้อ **Containers**, **Images**, **Registries** และ **Networks** แปลว่า VS Code มองเห็น Docker บนเครื่องแล้ว แถบนี้ใช้ **Attach Visual Studio Code** เข้า container ในหัวข้อ 4.1 ถ้ายังไม่เคยสร้าง container หัวข้อ Containers จะยังว่าง ซึ่งถือว่าปกติ
+ติดตั้งเสร็จแล้ว ที่แถบด้านซ้ายจะมี **ไอคอนรูปกล่อง (Containers)** เพิ่มขึ้นมา คลิกไอคอนนี้ แถบด้านข้างจะแสดงหัวข้อ **Containers**, **Images**, **Registries** และ **Networks** แปลว่า VS Code มองเห็น Docker บนเครื่องแล้ว แถบนี้ใช้ **Attach Visual Studio Code** เข้า container ในLAB 4.1 ถ้ายังไม่เคยสร้าง container หัวข้อ Containers จะยังว่าง ซึ่งถือว่าปกติ
 
 ภาพเคลื่อนไหวด้านล่างแสดงทั้งขั้นตอน ตั้งแต่เปิด Extensions จนแถบ Containers ขึ้นมา:
 
@@ -166,9 +180,9 @@ docker info
 
 *ผลที่ต้องได้: ไอคอนรูปกล่องที่แถบซ้าย (กรอบแดงเล็ก) และแถบ Containers ที่เปิดขึ้นมา (กรอบแดงใหญ่) ในภาพและภาพเคลื่อนไหวลบรายการใต้ Images ของเครื่องตัวอย่างออก เพื่อให้เหมือนเครื่องที่เพิ่งติดตั้ง ถ้าเครื่องผู้เรียนเคย pull image ไว้แล้ว จะเห็นรายการ image ในหัวข้อนี้*
 
-## 3. สร้าง container `devtools` ด้วยคำสั่ง Docker
+## LAB 3 · สร้าง container `devtools` ด้วยคำสั่ง Docker
 
-หัวข้อนี้พิมพ์คำสั่งใน **PowerShell** (Windows) หรือ **Terminal** (macOS, Linux) บนเครื่องของเรา ก่อนเริ่ม Docker Desktop ต้องขึ้น **Engine running** ตามหัวข้อ 1.4 ให้พิมพ์ทีละคำสั่งและอ่านผลก่อนไปคำสั่งถัดไป
+LAB นี้พิมพ์คำสั่งใน **PowerShell** (Windows) หรือ **Terminal** (macOS, Linux) บนเครื่องของเรา ก่อนเริ่ม Docker Desktop ต้องขึ้น **Engine running** ตามLAB 1.4 ให้พิมพ์ทีละคำสั่งและอ่านผลก่อนไปคำสั่งถัดไป
 
 ### 3.1 ดึง image ของวิชา
 
@@ -204,9 +218,9 @@ docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8
 
 | บริการ | port บนเครื่องเรา | port ใน container | ใช้เมื่อ |
 |---|---|---|---|
-| SSH | 2222 | 22 | หัวข้อ 4.3 |
-| JupyterLab | 8885 | 8888 | หัวข้อ 4.2 |
-| MLflow UI | **5001** | 5000 | หัวข้อ 5.3 |
+| SSH | 2222 | 22 | LAB 4.3 |
+| JupyterLab | 8885 | 8888 | LAB 4.2 |
+| MLflow UI | **5001** | 5000 | LAB 5.3 |
 
 port ต้องกำหนดตั้งแต่ตอนสร้าง container การเพิ่ม port ภายหลังต้องลบ container แล้วสร้างใหม่ เมื่อ LAB ใดต้องใช้ port เพิ่ม เช่น เว็บ frontend หรือ REST API ของโมเดล เอกสารของ LAB นั้นจะให้คำสั่ง `docker run` ชุดใหม่ที่มี port เพิ่ม การสร้าง container ใหม่ไม่ทำให้งานใน `/workspace` หาย เพราะงานอยู่ใน volume
 
@@ -231,7 +245,7 @@ port ต้องกำหนดตั้งแต่ตอนสร้าง co
 
 *ภาพนิ่งของขั้นเดียวกัน หมายเลขในภาพตรงกับรายการด้านบน ภาพจริงจาก Docker Desktop พิมพ์ `devtools` ในช่อง Search เพื่อแสดงเฉพาะ container นี้ และเบลออวาตาร์บัญชีไว้*
 
-## 4. เข้าไปทำงานใน container
+## LAB 4 · เข้าไปทำงานใน container
 
 มี 3 ทางเข้าถึง `devtools` ทุกทางเข้าไปที่เครื่องเดียวกันและเห็นไฟล์ชุดเดียวกัน เลือกใช้ตามงาน
 
@@ -272,7 +286,7 @@ port ต้องกำหนดตั้งแต่ตอนสร้าง co
 3. ที่หน้า **Launcher** คลิก **Terminal** ในกลุ่ม **Other** เพื่อเปิด shell หรือคลิก **Python 3** ในกลุ่ม **Notebook** เพื่อสร้าง notebook หากไม่เห็น Launcher ให้กดปุ่ม **+**
 4. ใน Terminal สังเกต prompt ขึ้นต้นด้วย `root@devtools` แปลว่าคำสั่งที่พิมพ์ทำงานใน container
 
-`8885` คือ port บนเครื่องของเราที่ต่อไปยัง port `8888` ของ JupyterLab ใน container ตามที่กำหนดไว้ในหัวข้อ 3.2
+`8885` คือ port บนเครื่องของเราที่ต่อไปยัง port `8888` ของ JupyterLab ใน container ตามที่กำหนดไว้ในLAB 3.2
 
 ### 4.3 SSH จากเครื่องของเรา
 
@@ -295,9 +309,9 @@ ssh root@localhost -p 2222
 
 **ถ้าเคยสร้าง `devtools` มาก่อนแล้วสร้างใหม่** ssh จะแจ้ง `REMOTE HOST IDENTIFICATION HAS CHANGED` เพราะ container ใหม่มีตัวตนใหม่ ให้ลบข้อมูลเก่าด้วย `ssh-keygen -R "[localhost]:2222"` แล้วเชื่อมต่ออีกครั้ง
 
-## 5. ตรวจเครื่องมือ และเปิดใช้ MLflow
+## LAB 5 · ตรวจเครื่องมือ และใช้ MLflow
 
-คำสั่งในหัวข้อนี้พิมพ์ **ใน container** ผ่านทางเข้าใดก็ได้ในหัวข้อ 4 สังเกต prompt ต้องขึ้นต้นด้วย `root@devtools` ภาพเคลื่อนไหวในหัวข้อ 4.3 แสดงการพิมพ์คำสั่งของหัวข้อ 5.1 และ 5.2 ครบทุกคำสั่ง
+คำสั่งใน LAB นี้พิมพ์ **ใน container** ผ่านทางเข้าใดก็ได้ในLAB 4 สังเกต prompt ต้องขึ้นต้นด้วย `root@devtools` ภาพเคลื่อนไหวในLAB 4.3 แสดงการพิมพ์คำสั่งของLAB 5.1 และ 5.2 ครบทุกคำสั่ง
 
 ### 5.1 ตรวจเวอร์ชันของเครื่องมือพื้นฐาน
 
@@ -327,11 +341,15 @@ MLflow เป็นเครื่องมือหลักของวิช�
 mlflow --version
 ```
 
-ผลจาก image `2569_2` คือ `mlflow, version 3.18.0` ถ้าขึ้น `mlflow: command not found` แปลว่า container ถูกสร้างจาก image รุ่นก่อน (`2569_1`) ให้กลับไปดึง image `2569_2` แล้วสร้าง container ใหม่ตามหัวข้อ 3
+ผลจาก image `2569_2` คือ `mlflow, version 3.18.0` ถ้าขึ้น `mlflow: command not found` แปลว่า container ถูกสร้างจาก image รุ่นก่อน (`2569_1`) ให้กลับไปดึง image `2569_2` แล้วสร้าง container ใหม่ตามLAB 3
 
 ### 5.3 เปิด MLflow server และหน้าเว็บ
 
-**ขั้นที่ 1 เปิด server ใน container** สร้างโฟลเดอร์เก็บข้อมูลของ MLflow ไว้ใน `/workspace` แล้วเปิด server จากโฟลเดอร์นั้น
+**ขั้นที่ 1 เปิด server ใน container** เปิด JupyterLab ที่ `localhost:8885/lab` แล้วคลิก **Terminal** ในกลุ่ม **Other** ของหน้า Launcher เมื่อ Terminal ขึ้นมา พิมพ์ทีละคำสั่ง
+
+![ภาพเคลื่อนไหว ใน JupyterLab คลิก Terminal แล้วพิมพ์ mkdir และ cd เข้า /workspace/mlflow-server จากนั้นพิมพ์ mlflow server --host 0.0.0.0 --port 5000 จนขึ้นบรรทัด Uvicorn running on http://0.0.0.0:5000](assets/05-mlflow-server-start.gif)
+
+*ภาพเคลื่อนไหวประกอบจากภาพหน้าจอจริงของ JupyterLab ใน Google Chrome บนเครื่องตัวอย่าง แถบคำอธิบาย วงสีแดง และตัวชี้เมาส์เพิ่มเข้าไปภายหลัง (ประมาณ 24 วินาที วนซ้ำ)*
 
 ```bash
 mkdir -p /workspace/mlflow-server
@@ -339,11 +357,13 @@ cd /workspace/mlflow-server
 mlflow server --host 0.0.0.0 --port 5000
 ```
 
-![ภาพเคลื่อนไหว พิมพ์ mkdir และ cd เข้า /workspace/mlflow-server แล้วพิมพ์ mlflow server --host 0.0.0.0 --port 5000 จนขึ้นบรรทัด Uvicorn running on http://0.0.0.0:5000](assets/05-mlflow-server-start.gif)
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `mkdir -p /workspace/mlflow-server` | สร้างโฟลเดอร์เก็บข้อมูลของ MLflow ไว้ใน `/workspace` |
+| `cd /workspace/mlflow-server` | เข้าไปในโฟลเดอร์นั้น MLflow จะสร้างไฟล์ `mlflow.db` ไว้ที่นี่ |
+| `mlflow server --host 0.0.0.0 --port 5000` | เปิด MLflow server |
 
-*ภาพเคลื่อนไหวจำลองการพิมพ์ใน Terminal ของ container ข้อความ log คัดจากผลจริงของ MLflow 3.18.0 โดยตัดบรรทัดที่ซ้ำออก (ประมาณ 20 วินาที วนซ้ำ)*
-
-รอจนขึ้นบรรทัดที่มี `Uvicorn running on http://0.0.0.0:5000` แปลว่า server พร้อมแล้ว
+รอจนขึ้นบรรทัดที่มี `Uvicorn running on http://0.0.0.0:5000` แปลว่า server พร้อมแล้ว ให้ปล่อยแท็บ Terminal นี้ไว้ ห้ามปิด
 
 **ขั้นที่ 2 เปิดหน้าเว็บจากเครื่องของเรา** เปิด Google Chrome แล้วพิมพ์ `localhost:5001` ในแถบที่อยู่
 
@@ -357,28 +377,35 @@ mlflow server --host 0.0.0.0 --port 5000
 
 จุดที่ต้องเข้าใจ 4 ข้อ
 
-- **เลข port สองตัวไม่เท่ากัน** ใน container server ฟังที่ port `5000` แต่คำสั่ง `docker run` ในหัวข้อ 3.2 เปิดออกมาที่ port `5001` ของเครื่องเรา เบราว์เซอร์บนเครื่องเราจึงใช้ `localhost:5001` ส่วนโค้ดที่รันใน container (หัวข้อ 5.4) ใช้ `localhost:5000`
+- **เลข port สองตัวไม่เท่ากัน** ใน container server ฟังที่ port `5000` แต่คำสั่ง `docker run` ในLAB 3.2 เปิดออกมาที่ port `5001` ของเครื่องเรา เบราว์เซอร์บนเครื่องเราจึงใช้ `localhost:5001` ส่วนโค้ดที่รันใน container (LAB 5.4) ใช้ `localhost:5000`
 - **`--host 0.0.0.0`** ทำให้ server รับการเชื่อมต่อจากนอก container ถ้าไม่ใส่ server จะรับเฉพาะจากใน container และเบราว์เซอร์บนเครื่องของเราจะเปิดไม่ได้
-- **Terminal นี้ถูก server ใช้อยู่** ให้ปล่อยไว้ แล้วเปิด Terminal ใหม่สำหรับคำสั่งถัดไป กด `Ctrl+C` เมื่อต้องการหยุด server
+- **Terminal นี้ถูก server ใช้อยู่** ให้ปล่อยไว้ แล้วเปิด Terminal ใหม่ด้วยปุ่ม **+** สำหรับคำสั่งถัดไป กด `Ctrl+C` เมื่อต้องการหยุด server
 - **server ไม่เริ่มเองหลัง restart container** ต้องสั่งคำสั่งชุดนี้ใหม่ทุกครั้ง ส่วนข้อมูลการทดลองเดิมยังอยู่ใน `/workspace/mlflow-server`
 
 ห้ามตั้งชื่อโฟลเดอร์หรือไฟล์ของตัวเองว่า `mlflow` หรือ `mlflow.py` เพราะ Python จะ import โฟลเดอร์หรือไฟล์นั้นแทนไลบรารีจริง แล้วขึ้น `AttributeError: module 'mlflow' has no attribute ...`
 
-### 5.4 บันทึกการทดลองครั้งแรก
+### 5.4 บันทึกการทดลองครั้งแรกผ่าน JupyterLab
 
-เปิด Terminal ใหม่ใน container แล้วสร้างโฟลเดอร์ของสัปดาห์นี้
+ขั้นนี้ทำทั้งหมดในเบราว์เซอร์: เขียนโค้ดและรันใน **JupyterLab** แล้วเปิด **MLflow** อีกแท็บเพื่อดูผล ก่อนเริ่ม MLflow server ต้องเปิดอยู่ตาม LAB 5.3
 
-```bash
-mkdir -p /workspace/week01
-cd /workspace/week01
-```
+![ภาพเคลื่อนไหวทั้งขั้นตอน เปิด JupyterLab เข้าโฟลเดอร์ workspace สร้างโฟลเดอร์ week01 สร้างไฟล์ hello_mlflow.py พิมพ์โค้ด รันใน Terminal แล้วเปิด MLflow ที่ localhost:5001 ดู run ชื่อ first-run](assets/05-mlflow-jupyter-pipeline.gif)
 
-สร้างไฟล์ `hello_mlflow.py` ในโฟลเดอร์นี้ด้วย VS Code แล้วพิมพ์โค้ดด้านล่าง
+*ภาพเคลื่อนไหวประกอบจากภาพหน้าจอจริงของ Google Chrome บนเครื่องตัวอย่าง ตั้งแต่ต้นจนจบ แถบคำอธิบาย วงสีแดง และตัวชี้เมาส์เพิ่มเข้าไปภายหลัง (ประมาณ 50 วินาที วนซ้ำ) หมายเลขในแถบคำอธิบายตรงกับขั้นด้านล่าง*
+
+**ขั้นที่ 1 เปิด JupyterLab** เปิดเบราว์เซอร์ไปที่ `localhost:8885/lab` แล้วดับเบิลคลิกโฟลเดอร์ **workspace** ในแถบไฟล์ด้านซ้าย
+
+**ขั้นที่ 2 สร้างโฟลเดอร์ของสัปดาห์นี้** กดปุ่ม **New Folder** (รูปโฟลเดอร์มีเครื่องหมาย +) ตั้งชื่อว่า `week01` กด Enter แล้วดับเบิลคลิกเข้าไปในโฟลเดอร์
+
+**ขั้นที่ 3 สร้างไฟล์ Python** ที่หน้า Launcher คลิก **Python File** ในกลุ่ม Other จะได้ไฟล์ชื่อ `untitled.py`
+
+**ขั้นที่ 4 เปลี่ยนชื่อไฟล์** คลิกขวาที่ `untitled.py` เลือก **Rename** แล้วพิมพ์ `hello_mlflow.py` กด Enter
+
+**ขั้นที่ 5 พิมพ์โค้ด** พิมพ์โค้ดด้านล่างลงในไฟล์ แล้วกด `Ctrl+S` เพื่อบันทึก
 
 ```python
 import mlflow
 
-mlflow.set_tracking_uri("http://localhost:5000")   # โค้ดนี้รันใน container จึงใช้ port 5000
+mlflow.set_tracking_uri("http://localhost:5000")
 mlflow.set_experiment("week01-hello")
 
 with mlflow.start_run(run_name="first-run"):
@@ -388,33 +415,42 @@ with mlflow.start_run(run_name="first-run"):
 print("logged to MLflow")
 ```
 
-รันไฟล์
+| บรรทัด | ทำอะไร |
+|---|---|
+| `set_tracking_uri` | บอกว่า MLflow server อยู่ที่ไหน โค้ดนี้รันใน container จึงใช้ port `5000` |
+| `set_experiment` | ตั้งชื่อกลุ่มของการทดลอง |
+| `start_run` | เปิดการทดลองหนึ่งครั้ง |
+| `log_param`, `log_metric` | บันทึกค่าที่ตั้งไว้ และค่าที่วัดได้ |
+
+**ขั้นที่ 6 รันไฟล์ใน Terminal ของ JupyterLab** กดปุ่ม **+** สีน้ำเงินเพื่อเปิด Launcher คลิก **Terminal** แล้วพิมพ์ทีละคำสั่ง
 
 ```bash
+cd /workspace/week01
 python hello_mlflow.py
 ```
 
-ต้องเห็น `logged to MLflow` เป็นบรรทัดสุดท้าย จากนั้นกลับไปที่ <http://localhost:5001> แล้วรีเฟรชหน้า
+บรรทัดสุดท้ายต้องขึ้น `logged to MLflow`
 
-![ภาพเคลื่อนไหว ใน MLflow คลิก experiment week01-hello คลิก run first-run แล้วเห็น Metrics accuracy 0.95 และ Parameters learning_rate 0.01](assets/05-mlflow-first-run.gif)
+**ขั้นที่ 7 ตรวจผลใน MLflow** เปิดแท็บใหม่ของเบราว์เซอร์ไปที่ `localhost:5001` แล้วคลิกตามลำดับ **Model training** → experiment **week01-hello** → run **first-run** หน้า Overview ต้องแสดงค่าตรงกับที่โค้ดบันทึก
 
-*ภาพเคลื่อนไหวประกอบจากภาพหน้าจอจริงของ Google Chrome บนเครื่องตัวอย่าง แถบคำอธิบาย วงสีแดง และตัวชี้เมาส์เพิ่มเข้าไปภายหลัง (ประมาณ 13 วินาที วนซ้ำ)*
+![หน้า MLflow ของ run ชื่อ first-run ใน Google Chrome ที่ localhost:5001 แสดง Metrics accuracy 0.95 และ Parameters learning_rate 0.01](assets/05-mlflow-first-run.png)
 
-1. ที่มุมซ้ายบน เลือกโหมด **Model training** (MLflow เปิดมาที่โหมด GenAI ก่อน)
-2. คลิก experiment ชื่อ **week01-hello**
-3. คลิก run ชื่อ **first-run**
+*ภาพจริงของขั้นที่ 7 กรอบแดงคือค่าที่ต้องตรวจ: `accuracy` = 0.95 และ `learning_rate` = 0.01 ส่วนเวลาและ Run ID ของผู้เรียนจะต่างจากในภาพ*
 
-หน้า Overview ของ run จะแสดง metric `accuracy` = 0.95 และ parameter `learning_rate` = 0.01 ตามที่โค้ดบันทึกไว้
+ตัวเลขในตัวอย่างนี้พิมพ์ใส่เองเพื่อทดสอบการเชื่อมต่อ ใน LAB ถัดไปตัวเลขเหล่านี้จะมาจากการเทรนโมเดลจริง สิ่งที่ได้จากขั้นนี้คือวงจรที่ใช้ตลอดวิชา: โค้ดส่งผลไปที่ MLflow server แล้วเราเปิดดูและเปรียบเทียบจากหน้าเว็บ
 
-![หน้า MLflow UI ของ run ชื่อ first-run แสดง Metrics accuracy 0.95, Parameters learning_rate 0.01, Status Finished และ Source hello_mlflow.py](assets/07-mlflow-first-run.png)
+**ถ้าไม่ได้ผลตามนี้**
 
-*ภาพจริงจาก MLflow 3.18.0 ใน container ที่สร้างจาก image `2569_2` หลังรัน `hello_mlflow.py` เวลา Run ID และ Duration ของผู้เรียนจะต่างจากในภาพ*
+| อาการ | สาเหตุและวิธีแก้ |
+|---|---|
+| `python: can't open file 'hello_mlflow.py'` | ยังไม่ได้ `cd /workspace/week01` หรือยังไม่ได้เปลี่ยนชื่อไฟล์ |
+| `ConnectionError` หรือรอนานแล้วไม่จบ | MLflow server ยังไม่ได้เปิด กลับไปทำ LAB 5.3 |
+| `AttributeError: module 'mlflow' has no attribute ...` | ตั้งชื่อไฟล์หรือโฟลเดอร์ว่า `mlflow` ให้เปลี่ยนชื่อ |
+| เปิด `localhost:5001` ไม่ได้ | MLflow server ถูกปิด หรือสั่งโดยไม่มี `--host 0.0.0.0` |
 
-ตัวเลขในตัวอย่างนี้พิมพ์ใส่เองเพื่อทดสอบการเชื่อมต่อ ใน LAB ถัดไปตัวเลขเหล่านี้จะมาจากการเทรนโมเดลจริง สิ่งที่ได้จากขั้นนี้คือวงจรที่ใช้ตลอดวิชา: โค้ดเทรนส่งผลไปที่ MLflow server แล้วเราเปิดดูและเปรียบเทียบจากหน้าเว็บ เมื่อย้ายการเทรนไปเครื่อง GPU ที่เช่า โค้ดส่วนนี้เปลี่ยนเพียงที่อยู่ใน `set_tracking_uri` ให้ชี้กลับมาที่ MLflow ของเรา
+---
 
-## 6. ดูแล container
-
-### 6.1 คำสั่งที่ใช้บ่อย
+## คำสั่งที่ใช้บ่อย
 
 พิมพ์บนเครื่องของเรา (PowerShell หรือ Terminal)
 
@@ -426,25 +462,4 @@ python hello_mlflow.py
 | `docker logs devtools` | ดู log ตอนเริ่มทำงาน |
 | `docker exec -it devtools bash` | เข้า shell โดยไม่ผ่าน SSH |
 
-หลังเปิดเครื่องใหม่ ให้เปิด Docker Desktop รอจนขึ้น **Engine running** แล้วใช้ `docker start devtools` ไม่ต้อง `docker run` ซ้ำ เพราะ `docker run` สร้าง container ใหม่ และจะแจ้งว่าชื่อ `devtools` ถูกใช้แล้ว
-
-### 6.2 เริ่มใหม่เมื่อ container มีปัญหา
-
-```powershell
-docker rm -f devtools
-```
-
-จากนั้นรันคำสั่ง `docker run` ในหัวข้อ 3.2 อีกครั้ง ผลของการเริ่มใหม่คือ
-
-| สิ่งที่ยังอยู่ | สิ่งที่หาย |
-|---|---|
-| ไฟล์ทั้งหมดใน `/workspace` รวมถึงข้อมูลของ MLflow ใน `/workspace/mlflow-server` | แพ็กเกจที่ติดตั้งเพิ่มเองด้วย `pip`, `apt` หรือ `npm` |
-| image `tuchsanai/devtools:2569_2` ในเครื่อง และเครื่องมือที่มากับ image เช่น MLflow | ไฟล์ที่อยู่นอก `/workspace` และ image ที่ดึงไว้ด้วย Docker ข้างใน |
-
-จึงควรเก็บงานทุกอย่างไว้ใน `/workspace` เสมอ และจดคำสั่งติดตั้งแพ็กเกจที่เพิ่มเองไว้ในไฟล์ เช่น `requirements.txt` เพื่อติดตั้งซ้ำได้
-
-**ถ้า `pip install` ขึ้น `Cannot uninstall ... RECORD file not found`** แปลว่าแพ็กเกจที่กำลังติดตั้งต้องการอัปเกรดแพ็กเกจที่ Ubuntu ติดตั้งมากับระบบ ซึ่ง pip ถอนไม่ได้ ให้เพิ่ม `--ignore-installed <ชื่อแพ็กเกจที่ error แจ้ง>` ในคำสั่ง เช่น `pip install --ignore-installed blinker <แพ็กเกจที่ต้องการ>` คำสั่ง `docker volume rm devtools-workspace` ลบงานทั้งหมดใน `/workspace` อย่างถาวร ใช้เมื่อแน่ใจว่าไม่ต้องการงานนั้นแล้วเท่านั้น
-
-### 6.3 ทางเลือก: Docker Compose และการ build image เอง
-
-โฟลเดอร์ [00_Devtool_Container](00_Devtool_Container/readme.md) มี `docker-compose.yml` ที่รวมการตั้งค่าของหัวข้อ 3.2 ไว้ในไฟล์เดียว และอ่านค่าส่วนตัว เช่น port หรือ token จากไฟล์ `.env` ในโฟลเดอร์เดียวกัน รวมถึงขั้นตอน build image จาก Dockerfile ด้วยตัวเอง ผู้เรียนที่ทำหัวข้อ 3 สำเร็จแล้วไม่จำเป็นต้องทำส่วนนี้
+หลังเปิดเครื่องใหม่ ให้เปิด Docker Desktop รอจนขึ้น **Engine running** แล้วใช้ `docker start devtools` ไม่ต้อง `docker run` ซ้ำ เพราะ `docker run` สร้าง container ใหม่ และจะแจ้งว่าชื่อ `devtools` ถูกใช้แล้ว จากนั้นเปิด MLflow server ใหม่ตาม LAB 5.3 ถ้าจะใช้ MLflow
