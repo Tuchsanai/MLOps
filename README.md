@@ -32,8 +32,19 @@
 
 | สัปดาห์ | เรื่อง | เอกสาร | สไลด์ |
 |---|---|---|---|
-| 01 | บทนำ: ภาพรวมของ MLOps และการเปลี่ยนผ่านสู่ยุค LLM และ AI Agent | [README](week01/README.md) | [slide.html](week01/slide.html) |
+| 01 | **ทฤษฎี:** บทนำ ภาพรวมของ MLOps และการเปลี่ยนผ่านสู่ยุค LLM และ AI Agent | [README](week01/00_theory/README.md) | [Week01.html](week01/00_theory/Week01.html) |
+| 01 | **ปฏิบัติ:** คู่มือเตรียมสภาพแวดล้อมทดลองด้วย Docker และ VS Code (`devtools`) | [README](week01/01_Docker_VSCode_Setup/README.md) · [Devtool Container](week01/01_Docker_VSCode_Setup/00_Devtool_Container/readme.md) | [HTML](week01/01_Docker_VSCode_Setup/Docker_VSCode_Devtools_Slides.html) · [PDF](week01/01_Docker_VSCode_Setup/Docker_VSCode_Devtools_Slides.pdf) |
 
 🚧 สัปดาห์ถัดไปอยู่ระหว่างจัดทำ
 
-> 📦 เนื้อหาของปีที่แล้ว (2568) เก็บไว้ที่ [Archive_2568](https://github.com/tuchsanaikm/MLOps/tree/main/Archive_2568)
+---
+
+## 🚀 Mini Project
+
+โปรเจกต์ **End-to-End AI Application** ตั้งแต่การกำหนดโจทย์ พัฒนาโมเดล ไปจนถึงการ Deploy และ Monitoring
+
+- 📄 รายละเอียด ข้อกำหนด (DSBA / AIT), เกณฑ์การประเมิน และ Deliverables: [01_MiniProject/readme.md](01_MiniProject/readme.md)
+
+---
+
+> 📦 เนื้อหาของปีที่แล้ว (2568) เก็บไว้ที่ [00_Archive_2568](00_Archive_2568/)

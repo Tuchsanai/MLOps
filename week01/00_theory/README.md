@@ -20,12 +20,23 @@
 
 ---
 
-> **สไลด์ประกอบการสอน:** [slide.html](slide.html) (47 หน้า เปิดในเบราว์เซอร์ · ลูกศรเปลี่ยนหน้า · ปุ่ม O เปิดสารบัญ · คลิกภาพเพื่อขยาย) · ฉบับ PDF: [slide.pdf](slide.pdf)
+> **สไลด์ประกอบการสอน:** [Week01.html](Week01.html) (39 หน้า · Single-file HTML เปิดในเบราว์เซอร์ได้ทันที · ลูกศรเปลี่ยนหน้า · ปุ่ม O เปิดสารบัญ · คลิกภาพเพื่อขยาย)
+
+## เกณฑ์การให้คะแนนของรายวิชา
+
+| รายการประเมิน | คะแนน |
+|---|---:|
+| สอบกลางภาค (Midterm) | 35 |
+| สอบปลายภาค (Final) | 40 |
+| Exercise Lab | 10 |
+| มินิโปรเจกต์ (Mini Project) | 15 |
+| **รวมทั้งหมด** | **100** |
 
 ## สารบัญ
 
 | หัวข้อ | เรื่อง | คำถาม |
 |---|---|---|
+| 0 | [ภาพรวมทั้งหมดก่อนเริ่ม: ML Lifecycle, ML Pipeline และยุค LLM & AI Agent](#0-ภาพรวมทั้งหมดก่อนเริ่ม-ml-lifecycle-ml-pipeline-และยุค-llm--ai-agent) | แผนที่ทั้งระบบของ MLOps ตั้งแต่แบบดั้งเดิมจนถึงยุค AI Agent หน้าตาเป็นอย่างไร |
 | 1 | [โมเดลที่ดีใน notebook ยังไม่ใช่ระบบ](#1-โมเดลที่ดีใน-notebook-ยังไม่ใช่ระบบ) | เทรนเสร็จแล้ว ทำไมยังเปิดให้ใช้ไม่ได้ |
 | 2 | [จาก DevOps สู่ MLOps](#2-จาก-devops-สู่-mlops) | โครงการ ML หนึ่งโครงการมีขั้นอะไรบ้างตั้งแต่ต้นจนจบ |
 | 3 | [Build Pipeline และ Deploy Pipeline](#3-build-pipeline-และ-deploy-pipeline) | จากข้อมูลดิบถึงบริการที่ลูกค้าใช้ ต้องผ่านอะไรบ้าง |
@@ -40,6 +51,8 @@
 
 | คำ | ความหมาย |
 |---|---|
+| ML Lifecycle | วงจรชีวิตทั้งหมดของระบบ ML ตั้งแต่รับโจทย์ เตรียมข้อมูล เทรน ปล่อยบริการ เฝ้าระวัง และวนกลับไปปรับปรุงซ้ำ |
+| ML Pipeline | ชุดขั้นตอนการทำงานที่เชื่อมต่อกันและรันซ้ำได้ในแต่ละช่วงของวงจร (Build, Deploy, Monitoring Pipeline) |
 | training data, test set | ข้อมูลที่ใช้สอนโมเดล และข้อมูลที่กันไว้วัดผล |
 | label, prediction | คำตอบที่ถูก (เฉลย) และคำตอบที่โมเดลทำนาย |
 | Classifier | โมเดลที่จัดข้อมูลเข้าหมวด |
@@ -57,11 +70,49 @@
 เมื่อจบบทนี้ ผู้เรียนควรทำได้ 5 ข้อ
 
 1. อธิบายได้ว่าทำไมโมเดลที่แม่นใน notebook ยังไม่ใช่ระบบที่ใช้งานได้จริง
-2. เล่าเส้นทาง 8 ขั้นของโครงการ ML ตั้งแต่รับ requirement ถึง Monitoring และจัดลงใน Build Pipeline, Deploy Pipeline และ Monitoring Pipeline ได้
+2. อธิบายภาพรวมของ **ML Lifecycle** และ **ML Pipeline** ทั้ง 8 ขั้น ตั้งแต่รับ requirement ถึง Monitoring และจัดลงใน Build Pipeline, Deploy Pipeline และ Monitoring Pipeline ได้
 3. เล่าการเปลี่ยนผ่าน 5 ยุค ตั้งแต่ DevOps จนถึง AI Agent และบอกได้ว่าแต่ละยุคแก้ปัญหาอะไรของยุคก่อน
 4. บอกได้ว่าคำถามของ pipeline ทั้งสามถูกตอบอย่างไรในระบบ LLM และ AI Agent
 5. อธิบายความต่างของ LLMOps กับ AgentOps และบทบาทของคนเมื่อ AI Agent เดินวงจรเองได้
 
+---
+
+## 0. ภาพรวมทั้งหมดก่อนเริ่ม: ML Lifecycle, ML Pipeline และยุค LLM & AI Agent
+
+ก่อนจะเจาะลึกทีละหัวข้อ ส่วนนี้วาง **แผนที่ภาพรวมทั้งหมดของบทที่ 1** ให้เห็นก่อนว่า **ML Lifecycle** กับ **ML Pipeline** แยกกันอย่างไร ข้างในแต่ละท่อมีขั้นอะไรบ้าง และเมื่อโลกเปลี่ยนจาก **MLOps** สู่ **LLMOps** และ **AgentOps** แต่ละยุคต่อยอดบนท่อสามสีเดิมตรงจุดไหน
+
+### 0.1 แยกขอบเขต: ML Lifecycle กับ ML Pipeline
+
+**ML Pipeline** คือท่ออัตโนมัติ 3 ช่วงที่ซ้อนอยู่ข้างใน **ML Lifecycle** ส่วน **Requirement** อยู่นอกท่อ เพราะคนเป็นผู้กำหนดโจทย์ธุรกิจและ Metric ก่อนเริ่มวงจร
+
+![แผนภาพแบ่งกลุ่ม ML Lifecycle และ ML Pipeline](images/00a_lifecycle_vs_pipeline_grouping.jpg)
+
+### 0.2 เปิดดูข้างในท่อทั้งสาม (9 สถานี + ลูกศรวนกลับ 2 เส้น)
+
+เมื่อซูมเข้าไปในท่อทั้งสาม จะเห็นรายละเอียดครบทั้งวงจรของ **MLOps**: **Build Pipeline** 4 ขั้น (สีฟ้า), **Deploy Pipeline** 2 ขั้น (สีเหลือง · เชื่อมจาก Build ด้วย **CI/CD**), และ **Monitoring Pipeline** 3 งาน (สีแดงส้ม) พร้อมลูกศรย้อนกลับ 2 เส้นคือ **Rollback** (ถอยกลับไปรุ่นเดิมใน Model Registry) และ **Continuous Training / Retrain** (วนกลับไปสร้างโมเดลใหม่เมื่อพบ Drift หรือมีข้อมูลใหม่)
+
+![ภาพรวม ML Lifecycle และ ML Pipeline ครบทุกขั้น](images/00b_lifecycle_pipeline.jpg)
+
+| แนวคิด | ตำแหน่งในภาพ | ประกอบด้วยอะไรบ้าง |
+|---|---|---|
+| **ML Lifecycle** (วงจรชีวิตทั้งระบบ) | **กรอบใหญ่ทั้งหมดตั้งแต่ต้นจนวนกลับ** | **Requirement** (โจทย์ & Metric) → ท่อทั้ง 3 ช่วง → **Rollback** และ **Continuous Training / Retrain** |
+| **Build Pipeline** (ท่อที่ 1 · สีฟ้า) | ช่วงสร้างและขึ้นทะเบียนโมเดล | **Data Ingestion** → **Training** → **Model Testing** → **Model Registry** |
+| **Deploy Pipeline** (ท่อที่ 2 · สีเหลือง) | เชื่อมจาก Build ด้วย **CI/CD** เพื่อปล่อยบริการ | **App Testing** → **Deploy & API** |
+| **Monitoring Pipeline** (ท่อที่ 3 · สีแดงส้ม) | ช่วงเฝ้าระวังหลังปล่อยให้ผู้ใช้จริง | **Drift Monitor** → **Analysis** → **Governance** |
+
+### 0.3 จาก MLOps สู่ LLMOps และ AgentOps บนท่อสามสีเดิม
+
+ยุคเปลี่ยนจากโมเดลจำแนกเป็น **LLM** และ **AI Agent** แต่โครงสร้างยังคงเป็น **ท่อสามสีเดิม (Build · Deploy · Monitoring)** และวนรอบเดิมทุกยุค สิ่งที่เปลี่ยนคือองค์ประกอบที่เพิ่มเข้ามาในแต่ละท่อ:
+
+![MLOps, LLMOps และ AgentOps บนท่อ Build, Deploy และ Monitoring เดียวกัน](images/00c_same_pipes_three_ops.jpg)
+
+| ท่อ | MLOps (ทายผล) | + LLMOps (ตอบข้อความ) | + AgentOps (ลงมือทำจริง) |
+|---|---|---|---|
+| **Build Pipeline (ฟ้า)** | `Data Ingestion` → `Training` → `Model Testing` → `Model Registry` | `Prompt & RAG` · `Evaluation` | `Tool` · `Skill` |
+| **Deploy Pipeline (เหลือง)** | `App Testing` → `Deploy & API` | `LLM API` · `Cost per Answer` | `Guardrail` · `Human Approval` |
+| **Monitoring Pipeline (แดงส้ม)** | `Drift Monitor` → `Analysis` → `Governance` | `Answer Quality` · `User Feedback` | `Trace` · `Action Audit` |
+
+> **เส้นทางของคาบนี้:** แถวบนคือฐานที่แถวล่างทั้งหมดต่อยอดขึ้นไป เราจึงเริ่มจากแถวบนสุด คือ **โมเดลหนึ่งตัวใน Notebook** (หัวข้อ 1–4) เดินวงจรให้ครบหนึ่งรอบ แล้วค่อยเจาะลึกว่า **LLM** และ **AI Agent** เพิ่มอะไรบนวงจรเดิม (หัวข้อ 5–6)
 ---
 
 ## 1. โมเดลที่ดีใน notebook ยังไม่ใช่ระบบ
