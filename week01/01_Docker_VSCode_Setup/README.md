@@ -28,7 +28,7 @@ image นี้ถูก build ไว้สองแบบภายใต้ช�
 
 ![ภายใน container devtools มี Ubuntu 24.04 และ Bash, Python 3 และ JupyterLab, Git, Docker, Node.js 22, SSH และ MLflow พร้อมคำอธิบายว่าแต่ละตัวใช้ทำอะไร](assets/00-devtools-tools-inside.png)
 
-เมื่อทดลองจน container ใช้งานไม่ได้ เราลบแล้วสร้างใหม่จาก image เดิมได้ในไม่กี่นาที เครื่องหลักไม่ได้รับผลกระทบ และงานที่เก็บไว้ใน `/workspace` ยังอยู่
+เมื่อทดลองจน container ใช้งานไม่ได้ เราลบแล้วสร้างใหม่จาก image เดิมได้ในไม่กี่นาที โดยเครื่องหลักไม่ได้รับผลกระทบ
 
 ### 3) `devtools` เป็นศูนย์กลางของ LAB และ Mini Project
 
@@ -52,7 +52,7 @@ image นี้ถูก build ไว้สองแบบภายใต้ช�
 2. **image** ผู้สอนนำสูตรไป **build** เป็น image `tuchsanai/devtools:2569_2` แล้วเก็บไว้บน Docker Hub ผู้เรียนจึงไม่ต้อง build เอง
 3. **container** ผู้เรียน **run** image นี้ตามLAB 3 ก็ได้ container `devtools` ที่เป็นพื้นที่ทำงานของตัวเอง
 
-image คือต้นแบบที่ไม่เปลี่ยน ส่วน container คือพื้นที่ทำงานที่สร้างจากต้นแบบนั้น ไฟล์ที่สร้างใน container จะหายเมื่อลบ container ยกเว้นไฟล์ใน volume ซึ่งLAB 3.2 ผูกไว้กับโฟลเดอร์ `/workspace`
+image คือต้นแบบที่ไม่เปลี่ยน ส่วน container คือพื้นที่ทำงานที่สร้างจากต้นแบบนั้น ไฟล์ที่สร้างใน container จะหายเมื่อลบ container
 
 **ข้อควรระวัง** container นี้รันด้วย `--privileged` และใช้รหัสผ่าน SSH ที่เหมือนกันทุกเครื่อง จึงเหมาะกับการเรียนบนเครื่องของตัวเองเท่านั้น ห้ามเปิด port ของ container นี้ออกสู่ internet
 
@@ -126,19 +126,30 @@ image คือต้นแบบที่ไม่เปลี่ยน ส่�
 
 *ภาพที่ 1: Docker Desktop จริงหลังเปิดโปรแกรม ยังไม่มี container ใด ๆ กรอบสีแดงคือสถานะ Engine running (เบลออวาตาร์บัญชีไว้) เมนูบางรายการอาจต่างกันตามเวอร์ชันและการตั้งค่า เช่น Kubernetes จะแสดงเฉพาะเมื่อเปิดใช้งาน*
 
-**3) เปิด PowerShell บน Windows** (ค้นหา *PowerShell* จาก Start menu) แล้วพิมพ์ทีละคำสั่ง:
+**3) เปิด PowerShell แล้วตรวจด้วยคำสั่ง** ทำตามลำดับในภาพเคลื่อนไหว
+
+![ภาพเคลื่อนไหว คลิกช่อง Search ของ Windows พิมพ์ PowerShell กด Enter แล้วในหน้าต่าง PowerShell พิมพ์ docker --version และ docker info พร้อมผลของแต่ละคำสั่ง](assets/01-powershell-docker-check.gif)
+
+*ภาพเคลื่อนไหวประกอบจากภาพหน้าจอจริงของหน้าต่าง PowerShell ที่รันคำสั่งจริงบนเครื่องตัวอย่าง แถบคำอธิบายและวงสีแดงเพิ่มเข้าไปภายหลัง ข้อความ prompt ตั้งเป็น `PS C:\Users\student>` เพื่อไม่ให้เห็นชื่อผู้ใช้ของเครื่อง สองขั้นแรก (ช่อง Search และผลการค้นหา) เป็นภาพประกอบที่จัดวางจากปุ่ม Start และช่อง Search จริงของเครื่อง และเบลอค่า ID ของ Docker Engine ไว้ (ประมาณ 23 วินาที วนซ้ำ)*
+
+| ขั้น | ทำอะไร | ผลที่ต้องเห็น |
+|---|---|---|
+| 3.1 | คลิกช่อง **Search** บนแถบงานของ Windows (ข้างปุ่ม Start) | เคอร์เซอร์กะพริบในช่องค้นหา |
+| 3.2 | พิมพ์คำว่า `PowerShell` แล้วกด **Enter** | หน้าต่าง **Windows PowerShell** เปิดขึ้นมา มีเครื่องหมาย `>` รอรับคำสั่ง |
+| 3.3 | พิมพ์ `docker --version` แล้วกด Enter | `Docker version 29.x.x, build ...` |
+| 3.4 | พิมพ์ `docker info` แล้วกด Enter | ผลยาวหลายบรรทัด ส่วนท้ายมี `Operating System: Docker Desktop`, `CPUs` และ `Total Memory` |
 
 ```powershell
 docker --version
 docker info
 ```
 
-- `docker --version` ตรวจว่ามีโปรแกรม Docker CLI แล้ว จะได้ผลประมาณ `Docker version 29.x.x, build ...`
-- `docker info` ต้องแสดงข้อมูลส่วน **Server** ได้ด้วย เช่น `Operating System: Docker Desktop`, `CPUs`, `Total Memory` แปลว่า CLI ติดต่อ Docker Engine ได้สำเร็จ
+- `docker --version` ตรวจว่ามีโปรแกรม Docker ในเครื่องแล้ว เลขเวอร์ชันของแต่ละเครื่องอาจต่างกัน
+- `docker info` ตรวจว่าคำสั่ง `docker` ติดต่อ Docker Engine ได้ ถ้าเห็นข้อมูลของ Server ตามกรอบแดงในภาพ แปลว่าพร้อมใช้งาน
 
-![ผลจริงของ docker info ใน PowerShell แสดงข้อมูลฝั่ง Server](assets/01-powershell-docker-info.png)
+![หน้าต่าง PowerShell หลังรัน docker info ส่วนท้ายของผลแสดง Operating System: Docker Desktop, OSType, Architecture, CPUs และ Total Memory](assets/01-powershell-docker-info.png)
 
-*ภาพที่ 2: ช่วงท้ายของผล `docker info` จริง ข้อมูลยาวจึงเลื่อนขึ้นไป ส่วนบนสุดคือ Client ส่วนที่เห็นคือข้อมูลฝั่ง Server (เบลอบรรทัด ID ไว้) ตัวเลขอย่าง CPUs, Memory และเวอร์ชันจะต่างกันตามเครื่อง*
+*ภาพจริงของขั้น 3.4 กรอบแดงคือบรรทัดที่ใช้ยืนยันว่า Docker Engine พร้อมใช้งาน ตัวเลข CPUs และ Total Memory จะต่างกันตามเครื่อง และเบลอค่า ID ไว้*
 
 หาก `docker info` ขึ้นข้อผิดพลาดว่าติดต่อ daemon ไม่ได้ (เช่น *error during connect* หรือ *Cannot connect to the Docker daemon*) แปลว่า engine ยังไม่พร้อม ให้รอจน Docker Desktop ขึ้น **Engine running** แล้วรันคำสั่งอีกครั้ง
 
@@ -184,25 +195,49 @@ docker info
 
 LAB นี้พิมพ์คำสั่งใน **PowerShell** (Windows) หรือ **Terminal** (macOS, Linux) บนเครื่องของเรา ก่อนเริ่ม Docker Desktop ต้องขึ้น **Engine running** ตามLAB 1.4 ให้พิมพ์ทีละคำสั่งและอ่านผลก่อนไปคำสั่งถัดไป
 
-### 3.1 ดึง image ของวิชา
+### 3.1 ดึง image ของวิชา และตรวจว่ามาแล้ว
+
+เปิด PowerShell แบบเดียวกับ LAB 1.4 แล้วพิมพ์ทีละคำสั่ง
+
+![ภาพเคลื่อนไหว ใน PowerShell พิมพ์ docker pull tuchsanai/devtools:2569_2 จนขึ้น Status: Downloaded newer image แล้วพิมพ์ docker images tuchsanai/devtools เห็นแถวของ image](assets/03-docker-pull.gif)
+
+*ภาพเคลื่อนไหวประกอบจากภาพหน้าจอจริงของหน้าต่าง PowerShell ที่รันคำสั่งจริงบนเครื่องตัวอย่าง แถบคำอธิบายและวงสีแดงเพิ่มเข้าไปภายหลัง ข้อความ prompt ตั้งเป็น `PS C:\Users\student>` เพื่อไม่ให้เห็นชื่อผู้ใช้ของเครื่อง (ประมาณ 19 วินาที วนซ้ำ)*
+
+**ขั้นที่ 1 ดึง image** จาก Docker Hub มาเก็บไว้ในเครื่อง
 
 ```powershell
 docker pull tuchsanai/devtools:2569_2
 ```
 
-คำสั่งนี้ดาวน์โหลด image จาก Docker Hub มาเก็บไว้ในเครื่อง ครั้งแรกใช้เวลาหลายนาทีตามความเร็ว internet เมื่อเสร็จจะขึ้นบรรทัด `Status: Downloaded newer image for tuchsanai/devtools:2569_2` ตรวจว่ามี image แล้วด้วย
+Docker ดึง image ทีละชั้น ครั้งแรกใช้เวลาหลายนาทีตามความเร็ว internet เมื่อเสร็จจะขึ้นบรรทัด `Status: Downloaded newer image for tuchsanai/devtools:2569_2` (ถ้าเคยดึงมาแล้วจะขึ้น `Image is up to date` แทน)
+
+**ขั้นที่ 2 ตรวจว่า image มาแล้ว**
 
 ```powershell
 docker images tuchsanai/devtools
 ```
 
+ต้องเห็นหนึ่งแถวที่ขึ้นต้นด้วย `tuchsanai/devtools:2569_2`
+
+![หน้าต่าง PowerShell หลังรัน docker pull และ docker images กรอบแดงหมายเลข 1 คือบรรทัด Status: Downloaded newer image กรอบแดงหมายเลข 2 คือแถวของ image tuchsanai/devtools:2569_2](assets/03-docker-pull-result.png)
+
+*ภาพจริงของผลทั้งสองคำสั่ง หมายเลข 1 คือบรรทัดที่บอกว่าดึงเสร็จ หมายเลข 2 คือแถวที่ยืนยันว่า image อยู่ในเครื่องแล้ว ค่า DISK USAGE อาจต่างกันเล็กน้อยตามเครื่อง*
+
 ### 3.2 สร้างและรัน container
 
-คำสั่งด้านล่างเป็นบรรทัดเดียว คัดลอกไปวางได้ทั้งใน PowerShell และ Terminal
+พิมพ์คำสั่งด้านล่างใน PowerShell คำสั่งเป็นบรรทัดเดียว คัดลอกไปวางได้
 
 ```powershell
-docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8885:8888 -p 5001:5000 -v devtools-workspace:/workspace tuchsanai/devtools:2569_2
+docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8885:8888 -p 5001:5000 tuchsanai/devtools:2569_2
 ```
+
+![ภาพเคลื่อนไหว ใน PowerShell พิมพ์คำสั่ง docker run ทั้งบรรทัด แล้ว Docker ตอบกลับเป็นรหัสยาวของ container](assets/03-docker-run.gif)
+
+*ภาพเคลื่อนไหวประกอบจากภาพหน้าจอจริงของหน้าต่าง PowerShell ที่รันคำสั่งจริงบนเครื่องตัวอย่าง แถบคำอธิบายและวงสีแดงเพิ่มเข้าไปภายหลัง ข้อความ prompt ตั้งเป็น `PS C:\Users\student>` เพื่อไม่ให้เห็นชื่อผู้ใช้ของเครื่อง (ประมาณ 14 วินาที วนซ้ำ)*
+
+Docker ตอบกลับเป็น **รหัสยาวหนึ่งบรรทัด** แปลว่าสร้าง container สำเร็จและเริ่มทำงานแล้ว รหัสของแต่ละเครื่องไม่เหมือนกัน
+
+![หน้าต่าง PowerShell หลังรัน docker run หมายเลข 1 คือคำสั่ง หมายเลข 2 คือรหัสของ container ที่ Docker ตอบกลับ](assets/03-docker-run-result.png)
 
 | ส่วนของคำสั่ง | ความหมาย |
 |---|---|
@@ -211,10 +246,9 @@ docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8
 | `--hostname devtools` | ตั้งชื่อเครื่องข้างใน prompt จึงขึ้นเป็น `root@devtools` |
 | `--privileged` | จำเป็นสำหรับรัน Docker ซ้อนใน container |
 | `-p <เครื่องเรา>:<container>` | เปิด port จาก container ออกมาที่เครื่องของเรา (ดูตารางถัดไป) |
-| `-v devtools-workspace:/workspace` | ผูก volume ชื่อ `devtools-workspace` เข้ากับโฟลเดอร์ `/workspace` งานในโฟลเดอร์นี้ไม่หายเมื่อลบ container |
 | `tuchsanai/devtools:2569_2` | image ที่ใช้สร้าง |
 
-บทนี้เปิด port เท่าที่จำเป็น 3 ตัว คือบริการที่ใช้จริงในสัปดาห์นี้ port ที่ไม่ได้ใช้ไม่ควรเปิดทิ้งไว้ เพราะเพิ่มโอกาสชนกับโปรแกรมอื่นและเปิดช่องให้เข้าถึง container โดยไม่จำเป็น
+บทนี้เปิด port เท่าที่จำเป็น 3 ตัว คือบริการที่ใช้จริงในสัปดาห์นี้
 
 | บริการ | port บนเครื่องเรา | port ใน container | ใช้เมื่อ |
 |---|---|---|---|
@@ -222,11 +256,11 @@ docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8
 | JupyterLab | 8885 | 8888 | LAB 4.2 |
 | MLflow UI | **5001** | 5000 | LAB 5.2 |
 
-port ต้องกำหนดตั้งแต่ตอนสร้าง container การเพิ่ม port ภายหลังต้องลบ container แล้วสร้างใหม่ เมื่อ LAB ใดต้องใช้ port เพิ่ม เช่น เว็บ frontend หรือ REST API ของโมเดล เอกสารของ LAB นั้นจะให้คำสั่ง `docker run` ชุดใหม่ที่มี port เพิ่ม การสร้าง container ใหม่ไม่ทำให้งานใน `/workspace` หาย เพราะงานอยู่ใน volume
+**ทำไม MLflow ใช้ port 5001 บนเครื่องเรา** port 5000 บน macOS ถูก AirPlay Receiver ใช้อยู่ วิชานี้จึงเปิด MLflow ออกมาที่ port `5001` เหมือนกันทุกเครื่อง เลขฝั่งขวา (`5000`) คือ port ภายใน container
 
-**ทำไม MLflow ใช้ port 5001 บนเครื่องเรา** port 5000 บน macOS ถูก AirPlay Receiver ใช้อยู่ และบน Windows บางเครื่องก็มีโปรแกรมอื่นใช้ วิชานี้จึงเปิด MLflow ออกมาที่ port `5001` เหมือนกันทุกเครื่อง เลขฝั่งขวา (`5000`) คือ port ภายใน container ซึ่งไม่ชนกับเครื่องเรา
+**ถ้า port ชน** Docker จะแจ้ง `port is already allocated` ให้ลบ container ที่สร้างไม่สำเร็จด้วย `docker rm -f devtools` แล้วรันคำสั่งเดิมโดยเปลี่ยนเลข **ฝั่งซ้าย** ของ port ที่ชน เช่น `-p 2223:22` เลขฝั่งขวาห้ามเปลี่ยน
 
-**ถ้า port อื่นชน** Docker จะแจ้งข้อผิดพลาด `port is already allocated` หรือ `address already in use` ให้ลบ container ที่สร้างไม่สำเร็จด้วย `docker rm -f devtools` แล้วรันคำสั่งเดิมโดยเปลี่ยนเลข **ฝั่งซ้าย** ของ port ที่ชน เช่น `-p 2223:22` เลขฝั่งขวาห้ามเปลี่ยน
+**ข้อควรรู้** ไฟล์ที่สร้างใน container อยู่ได้ตราบที่ยังไม่ลบ container การ `docker stop` แล้ว `docker start` ไม่ทำให้ไฟล์หาย แต่ `docker rm` ลบไฟล์ข้างในไปด้วย การเก็บงานไว้นอก container ด้วย volume จะสอนในบทถัดไป
 
 ### 3.3 ตรวจใน Docker Desktop ว่า container ทำงานแล้ว
 
@@ -361,7 +395,7 @@ mlflow server --host 0.0.0.0 --port 5000
 
 | คำสั่ง | ทำอะไร |
 |---|---|
-| `mkdir -p /workspace/mlflow-server` | สร้างโฟลเดอร์เก็บข้อมูลของ MLflow ไว้ใน `/workspace` |
+| `mkdir -p /workspace/mlflow-server` | สร้างโฟลเดอร์เก็บข้อมูลของ MLflow |
 | `cd /workspace/mlflow-server` | เข้าไปในโฟลเดอร์นั้น MLflow จะสร้างไฟล์ `mlflow.db` ไว้ที่นี่ |
 | `mlflow server --host 0.0.0.0 --port 5000` | เปิด MLflow server |
 

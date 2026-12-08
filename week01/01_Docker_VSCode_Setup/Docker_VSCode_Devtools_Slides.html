@@ -347,7 +347,7 @@ body.ov #ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr
             <div class="sv">🔐 sshd <span>port 22</span></div>
             <div class="sv">🐋 dockerd <span>Docker ซ้อนข้างใน</span></div>
             <div class="sv">📓 jupyter lab <span>port 8888</span></div>
-            <div class="sv fold">📁 <code>/workspace</code> <span>โฟลเดอร์งาน (อยู่ใน volume)</span></div>
+            <div class="sv fold">📁 <code>/workspace</code> <span>โฟลเดอร์งาน</span></div>
           </div>
         </div>
       </div>
@@ -425,7 +425,7 @@ body.ov #ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr
       <p><b>Image</b> คือแม่พิมพ์ที่ไม่เปลี่ยน เช่น <code>tuchsanai/devtools:2569_2</code></p>
       <p><b>Container</b> คือชิ้นงานที่ปั๊มจาก image แต่ละชิ้นแก้ไขเพิ่มเองได้ (ติดตั้งแพ็กเกจ สร้างไฟล์)</p>
       <p>ชิ้นไหนเสีย ทิ้งแล้วปั๊มใหม่ได้ทันที แม่พิมพ์ยังอยู่ครบ</p>
-      <div class="note small">ไฟล์ใน container หายเมื่อลบ container ยกเว้นไฟล์ที่อยู่ใน <b>volume</b> เราจึงเก็บงานทั้งหมดไว้ใน <code>/workspace</code> ซึ่งผูกกับ volume</div>
+      <div class="note small">ไฟล์ใน container อยู่ได้ตราบที่ยังไม่ลบ container การเก็บงานไว้นอก container ด้วย <b>volume</b> จะสอนในบทถัดไป</div>
     </div>
   </div>
 </section>
@@ -512,18 +512,19 @@ WORKDIR /workspace
   <div class="cap">อัดจากหน้าจอจริง (ประมาณ 32 วินาที) พื้นหลังเดสก์ท็อปแทนด้วยวอลเปเปอร์ และเบลอข้อมูลส่วนตัว</div>
 </section>
 
-<section class="slide" data-title="LAB 1: ผลที่ต้องได้">
-  <div class="kicker">LAB 1 · ผลที่ต้องได้</div>
-  <h2>Engine running และ <code style="font-size:.8em">docker info</code> แสดงส่วน Server</h2>
+<section class="slide" data-title="LAB 1: ตรวจด้วย PowerShell">
+  <div class="kicker">LAB 1.4 · ตรวจด้วย PowerShell</div>
+  <h2>ค้นหา PowerShell จากช่อง Search แล้วพิมพ์ docker --version และ docker info</h2>
   <div class="row">
-    <div class="col" style="flex:1.25"><div class="fig"><img src="assets/01-docker-desktop-empty.png" alt="Docker Desktop หน้า Containers ว่าง Engine running"></div>
-      <img src="assets/slides/zoom-engine-running.png" alt="ขยายมุมล่างซ้ายของ Docker Desktop แสดง Engine running" style="width:100%;margin-top:10px;border:3px solid var(--red);border-radius:10px">
-      <div class="cap">แถบล่างคือภาพขยายมุมล่างซ้ายของหน้าต่าง กรอบแดงคือ <b>Engine running</b> · เพิ่งติดตั้ง หน้า Containers ว่างเป็นเรื่องปกติ</div></div>
-    <div class="col" style="gap:14px">
-<pre><button class="copy">คัดลอก</button>docker --version
-docker info</pre>
-      <div class="fig"><img src="assets/01-powershell-docker-info.png" alt="ผล docker info ใน PowerShell"></div>
-      <p class="small">ถ้าขึ้น <i>error during connect</i> แปลว่า engine ยังไม่พร้อม รอจนขึ้น Engine running แล้วลองใหม่</p>
+    <div class="col" style="flex:2.2"><div class="fig"><img src="assets/01-powershell-docker-check.gif" alt="ภาพเคลื่อนไหว เปิด PowerShell จากช่อง Search แล้วตรวจ Docker"></div>
+      <div class="cap">ภาพเคลื่อนไหวจากหน้าต่าง PowerShell จริงที่รันคำสั่งจริง วนซ้ำ · prompt ตั้งเป็น C:\Users\student · สองขั้นแรกเป็นภาพประกอบ</div></div>
+    <div class="col vc">
+      <div class="steps">
+        <div class="step"><span class="num">1</span><p class="small">คลิกช่อง <b>Search</b> พิมพ์ <code>PowerShell</code> กด Enter</p></div>
+        <div class="step"><span class="num">2</span><p class="small"><code>docker --version</code> ได้เลขเวอร์ชัน</p></div>
+        <div class="step"><span class="num">3</span><p class="small"><code>docker info</code> ส่วนท้ายมี <b>Operating System: Docker Desktop</b></p></div>
+        <div class="step"><span class="num">4</span><p class="small">ก่อนหน้านี้ Docker Desktop ต้องขึ้น <b>Engine running</b></p></div>
+      </div>
     </div>
   </div>
 </section>
@@ -559,38 +560,32 @@ docker info</pre>
 </section>
 
 <section class="slide" data-title="LAB 3: docker pull">
-  <div class="kicker">LAB 3 · สร้าง container · คำสั่งที่ 1</div>
-  <h2>ดึง image ของวิชามาไว้ในเครื่อง</h2>
+  <div class="kicker">LAB 3.1 · ดึง image ของวิชา</div>
+  <h2>ดึง image ด้วย docker pull แล้วตรวจด้วย docker images</h2>
   <div class="row">
-    <div class="col vc" style="gap:18px">
-      <p class="small muted">พิมพ์ใน PowerShell (Windows) หรือ Terminal (macOS, Linux) บนเครื่องของเรา</p>
-<pre style="font-size:24px"><button class="copy">คัดลอก</button>docker pull tuchsanai/devtools:2569_2</pre>
-      <p class="small muted">ตรวจว่ามี image แล้ว</p>
-<pre style="font-size:24px"><button class="copy">คัดลอก</button>docker images tuchsanai/devtools</pre>
-    </div>
+    <div class="col" style="flex:2.2"><div class="fig"><img src="assets/03-docker-pull.gif" alt="ภาพเคลื่อนไหว docker pull และ docker images ใน PowerShell"></div>
+      <div class="cap">ภาพเคลื่อนไหวจากหน้าต่าง PowerShell จริงที่รันคำสั่งจริง วนซ้ำ · prompt ตั้งเป็น C:\Users\student</div></div>
     <div class="col vc">
       <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small">Docker Desktop ต้องขึ้น <b>Engine running</b> ก่อน</p></div>
-        <div class="step"><span class="num">2</span><p class="small">Docker ดาวน์โหลด image แบบที่ตรงกับ CPU ของเครื่องจาก Docker Hub ครั้งแรกใช้เวลาหลายนาที</p></div>
-        <div class="step"><span class="num">3</span><p class="small">เสร็จเมื่อขึ้น <code>Status: Downloaded newer image for tuchsanai/devtools:2569_2</code></p></div>
+        <div class="step"><span class="num">1</span><p class="small"><code>docker pull tuchsanai/devtools:2569_2</code></p></div>
+        <div class="step"><span class="num">2</span><p class="small">รอจนขึ้น <b>Status: Downloaded newer image</b></p></div>
+        <div class="step"><span class="num">3</span><p class="small"><code>docker images tuchsanai/devtools</code></p></div>
+        <div class="step"><span class="num">4</span><p class="small">เห็นแถว <code>tuchsanai/devtools:2569_2</code></p></div>
       </div>
     </div>
   </div>
 </section>
 
 <section class="slide" data-title="LAB 3: docker run">
-  <div class="kicker">LAB 3 · สร้าง container · คำสั่งที่ 2</div>
-  <h2>สร้างและรัน container ด้วยคำสั่งบรรทัดเดียว</h2>
-<pre style="font-size:18px;padding-right:120px"><button class="copy">คัดลอก</button>docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8885:8888 -p 5001:5000 -v devtools-workspace:/workspace tuchsanai/devtools:2569_2</pre>
-  <table style="font-size:20px;margin-top:18px">
-    <tr><th style="width:34%">ส่วนของคำสั่ง</th><th>ความหมาย</th></tr>
-    <tr><td><code>-dit</code></td><td>รันอยู่เบื้องหลัง และมี terminal ให้เข้าไปใช้ได้</td></tr>
-    <tr><td><code>--name devtools</code></td><td>ชื่อ container ใช้ในทุกคำสั่งถัดไป</td></tr>
-    <tr><td><code>--privileged</code></td><td>จำเป็นสำหรับรัน Docker ซ้อนใน container</td></tr>
-    <tr><td><code>-p &lt;เครื่องเรา&gt;:&lt;container&gt;</code></td><td>เปิด port จาก container ออกมาที่เครื่องของเรา</td></tr>
-    <tr><td><code>-v devtools-workspace:/workspace</code></td><td>ผูก volume กับ <code>/workspace</code> งานในโฟลเดอร์นี้ไม่หายเมื่อลบ container</td></tr>
+  <div class="kicker">LAB 3.2 · สร้างและรัน container</div>
+  <h2>คำสั่ง docker run บรรทัดเดียว Docker ตอบกลับเป็นรหัสของ container</h2>
+<pre style="font-size:19px;padding-right:120px;flex:none"><button class="copy">คัดลอก</button>docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8885:8888 -p 5001:5000 tuchsanai/devtools:2569_2</pre>
+  <div class="fig" style="margin-top:14px"><img src="assets/03-docker-run.gif" alt="ภาพเคลื่อนไหว docker run ใน PowerShell"></div>
+  <table style="font-size:19px;margin-top:12px">
+    <tr><td style="width:30%"><code>--name devtools</code></td><td>ชื่อ container ใช้ในทุกคำสั่งถัดไป</td><td style="width:22%"><code>--privileged</code></td><td>ให้รัน Docker ซ้อนข้างในได้</td></tr>
+    <tr><td><code>-p &lt;เครื่องเรา&gt;:&lt;container&gt;</code></td><td>เปิด port ออกมาที่เครื่องของเรา</td><td><code>-dit</code></td><td>รันอยู่เบื้องหลัง</td></tr>
   </table>
-  <p class="cap">คำสั่งเป็นบรรทัดเดียว วางได้ทั้งใน PowerShell และ Terminal</p>
+  <p class="cap">ภาพเคลื่อนไหวจากหน้าต่าง PowerShell จริงที่รันคำสั่งจริง วนซ้ำ · prompt ตั้งเป็น C:\Users\student</p>
 </section>
 
 <section class="slide" data-title="LAB 3: port ทั้ง 5">
@@ -606,8 +601,7 @@ docker info</pre>
     <div class="col"><div class="note info small"><b>ทำไม MLflow ใช้ 5001</b> port 5000 บน macOS ถูก AirPlay Receiver ใช้อยู่ วิชานี้จึงเปิดออกมาที่ <code>5001</code> เหมือนกันทุกเครื่อง ส่วนใน container ยังเป็น <code>5000</code></div></div>
     <div class="col"><div class="note small"><b>ถ้า port ชน</b> ลบด้วย <code>docker rm -f devtools</code> แล้วรันใหม่โดยเปลี่ยนเลข <b>ฝั่งซ้าย</b> เช่น <code>-p 2223:22</code> เลขฝั่งขวาห้ามเปลี่ยน</div></div>
   </div>
-  <div class="note ok small" style="margin-top:16px;flex:none"><b>port ต้องกำหนดตอนสร้าง container</b> LAB ที่ต้องใช้ port เพิ่ม เช่น เว็บ frontend หรือ REST API จะให้คำสั่ง <code>docker run</code> ชุดใหม่ การสร้าง container ใหม่ไม่ทำให้งานใน <code>/workspace</code> หาย
-</div>
+  <div class="note ok small" style="margin-top:16px;flex:none"><b>port ต้องกำหนดตอนสร้าง container</b> LAB ที่ต้องใช้ port เพิ่ม เช่น เว็บ frontend หรือ REST API จะให้คำสั่ง <code>docker run</code> ชุดใหม่</div>
 </section>
 
 <section class="slide" data-title="LAB 3: ตรวจใน Docker Desktop">
