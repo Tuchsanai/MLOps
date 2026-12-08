@@ -355,8 +355,7 @@ body.ov #ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr
     <div class="doors">
       <div class="door"><b>2222 → 22</b>SSH</div>
       <div class="door"><b>8885 → 8888</b>JupyterLab</div>
-      <div class="door"><b>5000 → 5000</b>MLflow UI</div>
-      <div class="door"><b>3000 · 8000</b>เว็บ frontend และ REST API</div>
+      <div class="door"><b>5001 → 5000</b>MLflow UI</div>
       <div class="door"><b>Attach</b>VS Code เข้าไปทำงานข้างใน</div>
     </div>
   </div>
@@ -582,7 +581,7 @@ docker info</pre>
 <section class="slide" data-title="ขั้น 3: docker run">
   <div class="kicker">ขั้นที่ 3 · สร้าง container · คำสั่งที่ 2</div>
   <h2>สร้างและรัน container ด้วยคำสั่งบรรทัดเดียว</h2>
-<pre style="font-size:18px;padding-right:120px"><button class="copy">คัดลอก</button>docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8885:8888 -p 5000:5000 -p 3000:3000 -p 8000:8000 -v devtools-workspace:/workspace tuchsanai/devtools:2569_2</pre>
+<pre style="font-size:18px;padding-right:120px"><button class="copy">คัดลอก</button>docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8885:8888 -p 5001:5000 -v devtools-workspace:/workspace tuchsanai/devtools:2569_2</pre>
   <table style="font-size:20px;margin-top:18px">
     <tr><th style="width:34%">ส่วนของคำสั่ง</th><th>ความหมาย</th></tr>
     <tr><td><code>-dit</code></td><td>รันอยู่เบื้องหลัง และมี terminal ให้เข้าไปใช้ได้</td></tr>
@@ -595,35 +594,35 @@ docker info</pre>
 </section>
 
 <section class="slide" data-title="ขั้น 3: port ทั้ง 5">
-  <div class="kicker">ขั้นที่ 3 · port ต้องกำหนดตั้งแต่ตอนสร้าง</div>
-  <h2>เปิด port ที่วิชานี้ใช้ไว้ครบ 5 คู่ตั้งแต่ต้น</h2>
-  <table style="font-size:24px">
+  <div class="kicker">ขั้นที่ 3 · port ที่เปิดออกมาที่เครื่องของเรา</div>
+  <h2>เปิด port เท่าที่จำเป็น 3 ตัว: SSH, JupyterLab และ MLflow</h2>
+  <table style="font-size:27px">
     <tr><th>บริการ</th><th>port บนเครื่องเรา</th><th>port ใน container</th><th>ใช้เมื่อ</th></tr>
     <tr><td>SSH</td><td><b>2222</b></td><td>22</td><td>ขั้นที่ 4</td></tr>
     <tr><td>JupyterLab</td><td><b>8885</b></td><td>8888</td><td>ขั้นที่ 4</td></tr>
-    <tr><td>MLflow UI</td><td><b>5000</b></td><td>5000</td><td>ขั้นที่ 5</td></tr>
-    <tr><td>เว็บ frontend เช่น Next.js</td><td><b>3000</b></td><td>3000</td><td>LAB ถัดไป และ Mini Project</td></tr>
-    <tr><td>REST API ของโมเดล</td><td><b>8000</b></td><td>8000</td><td>LAB ถัดไป และ Mini Project</td></tr>
+    <tr><td>MLflow UI</td><td><b>5001</b></td><td>5000</td><td>ขั้นที่ 5</td></tr>
   </table>
   <div class="row" style="margin-top:24px;flex:none">
-    <div class="col"><div class="note small"><b>ถ้า port ชน</b> ลบด้วย <code>docker rm -f devtools</code> แล้วรันใหม่โดยเปลี่ยนเลข <b>ฝั่งซ้าย</b> เช่น <code>-p 5001:5000</code> เลขฝั่งขวาห้ามเปลี่ยน</div></div>
-    <div class="col"><div class="note info small"><b>macOS</b> port 5000 มักถูก AirPlay Receiver ใช้อยู่ ให้ใช้ <code>-p 5001:5000</code> ตั้งแต่แรก แล้วเปิด MLflow ที่ <code>localhost:5001</code></div></div>
+    <div class="col"><div class="note info small"><b>ทำไม MLflow ใช้ 5001</b> port 5000 บน macOS ถูก AirPlay Receiver ใช้อยู่ วิชานี้จึงเปิดออกมาที่ <code>5001</code> เหมือนกันทุกเครื่อง ส่วนใน container ยังเป็น <code>5000</code></div></div>
+    <div class="col"><div class="note small"><b>ถ้า port ชน</b> ลบด้วย <code>docker rm -f devtools</code> แล้วรันใหม่โดยเปลี่ยนเลข <b>ฝั่งซ้าย</b> เช่น <code>-p 2223:22</code> เลขฝั่งขวาห้ามเปลี่ยน</div></div>
   </div>
+  <div class="note ok small" style="margin-top:16px;flex:none"><b>port ต้องกำหนดตอนสร้าง container</b> LAB ที่ต้องใช้ port เพิ่ม เช่น เว็บ frontend หรือ REST API จะให้คำสั่ง <code>docker run</code> ชุดใหม่ การสร้าง container ใหม่ไม่ทำให้งานใน <code>/workspace</code> หาย
+</div>
 </section>
 
-<section class="slide" data-title="ขั้น 3: ตรวจว่า container ทำงาน">
-  <div class="kicker">ขั้นที่ 3 · ผลที่ต้องได้</div>
-  <h2>STATUS ขึ้นต้นด้วย Up และ VS Code แสดง devtools กำลังรัน</h2>
+<section class="slide" data-title="ขั้น 3: ตรวจใน Docker Desktop">
+  <div class="kicker">ขั้นที่ 3 · ผลที่ต้องได้ · เปิด Docker Desktop</div>
+  <h2>แถว devtools มีจุดสีเขียว และ Image เป็น tuchsanai/devtools:2569_2</h2>
   <div class="row">
-    <div class="col vc" style="gap:14px">
-<pre style="font-size:21px"><button class="copy">คัดลอก</button>docker ps --filter name=devtools
-docker logs devtools</pre>
-      <p class="small">บรรทัดสุดท้ายของ log ต้องเป็น</p>
-<pre style="font-size:16px"><span class="ok">[start.sh] sshd :22 | dockerd | jupyter lab :8888 (password: &lt;none&gt;)</span> <span class="dim">— logs: …</span></pre>
-      <p class="small">แปลว่าบริการทั้งสามใน container เริ่มทำงานแล้ว</p>
+    <div class="col" style="flex:2.5"><div class="fig"><img src="assets/03-docker-desktop-check.gif" alt="ภาพเคลื่อนไหว ตรวจ container devtools ใน Docker Desktop"></div>
+      <div class="cap">ภาพเคลื่อนไหวจากภาพหน้าจอจริง วนซ้ำ · คำอธิบาย วงแดง และเฟรมไอคอนบนเดสก์ท็อปเพิ่มภายหลัง</div></div>
+    <div class="col vc">
+      <div class="steps">
+        <div class="step"><span class="num">1</span><p class="small">เปิด <b>Docker Desktop</b> แล้วคลิก <b>Containers</b></p></div>
+        <div class="step"><span class="num">2</span><p class="small">แถว <b>devtools</b>: จุดสีเขียว, Image <code>2569_2</code>, Port(s) มี <b>Show all ports (3)</b></p></div>
+        <div class="step"><span class="num">3</span><p class="small">มุมล่างซ้ายขึ้น <b>Engine running</b></p></div>
+      </div>
     </div>
-    <div class="col"><div class="fig"><img src="assets/03-vscode-devtools-running.png" alt="แถบ Containers แสดง devtools กำลังรัน"></div>
-      <div class="cap">ภาพจริงจาก VS Code ถ่ายไว้กับ image รุ่นก่อน จึงแสดง tag 2569_1 เครื่องของผู้เรียนจะแสดง 2569_2</div></div>
   </div>
 </section>
 
@@ -642,67 +641,48 @@ docker logs devtools</pre>
   <div class="kicker">ขั้นที่ 4 · ทางที่ 1</div>
   <h2>คลิกขวาที่ devtools แล้วเลือก Attach Visual Studio Code</h2>
   <div class="row">
-    <div class="col" style="flex:2.4"><div class="fig"><img src="assets/04-attach-highlight.png" alt="เมนู Attach Visual Studio Code"></div>
-      <div class="cap">ภาพถ่ายไว้กับ image รุ่นก่อน จึงแสดง tag 2569_1 เครื่องของผู้เรียนจะแสดง 2569_2</div></div>
+    <div class="col" style="flex:2.5"><div class="fig"><img src="assets/04-vscode-attach.gif" alt="ภาพเคลื่อนไหว Attach VS Code เข้า container devtools"></div>
+      <div class="cap">ภาพเคลื่อนไหวจากภาพหน้าจอจริง วนซ้ำ · คำอธิบาย วงแดง และเฟรมไอคอนบนเดสก์ท็อปเพิ่มภายหลัง · เมนูคลิกขวานำมาจากภาพหน้าจอจริงอีกภาพหนึ่ง</div></div>
     <div class="col vc">
       <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small">เปิดแถบ <b>Containers</b> ด้านซ้าย</p></div>
-        <div class="step"><span class="num">2</span><p class="small">คลิกขวาที่ <b>devtools</b> ใต้ Individual Containers</p></div>
-        <div class="step"><span class="num">3</span><p class="small">เลือก <b>Attach Visual Studio Code</b></p></div>
-        <div class="step"><span class="num">4</span><p class="small">รอหน้าต่างใหม่เชื่อมต่อ</p></div>
+        <div class="step"><span class="num">1</span><p class="small">เปิด <b>VS Code</b> คลิก <b>ไอคอนรูปกล่อง</b></p></div>
+        <div class="step"><span class="num">2</span><p class="small">หาแถว <code>tuchsanai/devtools:2569_2 devtools</code></p></div>
+        <div class="step"><span class="num">3</span><p class="small"><b>คลิกขวา</b> → <b>Attach Visual Studio Code</b></p></div>
+        <div class="step"><span class="num">4</span><p class="small">หน้าต่างใหม่ขึ้น <b>Container …</b> ที่มุมล่างซ้าย</p></div>
       </div>
-      <p class="cap">อีกวิธี: <code>Ctrl+Shift+P</code> → Dev Containers: Attach to Running Container…</p>
     </div>
   </div>
 </section>
 
-<section class="slide" data-title="ทางที่ 1: เปิด /workspace">
+<section class="slide" data-title="ทางที่ 1: อยู่ใน container แล้ว">
   <div class="kicker">ขั้นที่ 4 · ทางที่ 1 · ผลที่ต้องได้</div>
-  <h2>มุมล่างซ้ายระบุ Container แล้วเปิดโฟลเดอร์ /workspace</h2>
+  <h2>มุมล่างซ้ายระบุ Container และ Terminal ขึ้น root@devtools</h2>
   <div class="row">
-    <div class="col" style="flex:2"><div class="fig"><img src="assets/05-connected.jpg" alt="VS Code เชื่อม devtools แล้ว"></div>
-      <img src="assets/slides/zoom-container-status.png" alt="ขยายแถบสถานะมุมล่างซ้ายของ VS Code แสดง Container tuchsanai/devtools" style="width:70%;margin-top:10px;border:3px solid var(--orange);border-radius:8px">
-      <div class="cap">แถบล่างคือภาพขยายมุมล่างซ้าย · ภาพถ่ายไว้กับ container รุ่นก่อน จึงแสดง tag 2569_1 และ prompt เป็นรหัสของ container ส่วน container ที่สร้างด้วย <code>--hostname devtools</code> จะแสดง <code>root@devtools</code></div></div>
+    <div class="col" style="flex:2.5"><div class="fig"><img src="assets/04-vscode-attached.png" alt="หน้าต่าง VS Code ที่เชื่อมเข้า container devtools แล้ว"></div>
+      <div class="cap">ภาพจริงของ VS Code หลัง Attach เข้า container ที่สร้างจาก image 2569_2</div></div>
     <div class="col vc">
       <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small">ตรวจแถบล่างซ้ายว่าระบุ <b>Container</b> และ image ของวิชา</p></div>
-        <div class="step"><span class="num">2</span><p class="small"><b>File → Open Folder</b> แล้วพิมพ์ <code>/workspace</code></p></div>
-        <div class="step"><span class="num">3</span><p class="small"><b>Terminal → New Terminal</b> ได้ shell ของ Linux ใน container</p></div>
-        <div class="step"><span class="num">4</span><p class="small">พิมพ์ <code>whoami</code> ต้องได้ <code>root</code></p></div>
+        <div class="step"><span class="num">1</span><p class="small">แถบล่างซ้าย: <b>Container tuchsanai/devtools:2569_2</b></p></div>
+        <div class="step"><span class="num">2</span><p class="small">Terminal: prompt <code>root@devtools:/workspace#</code></p></div>
+        <div class="step"><span class="num">3</span><p class="small">Explorer: ไฟล์ใน <code>/workspace</code> ของ container</p></div>
       </div>
+      <div class="note info small" style="margin-top:16px">ครั้งแรก VS Code ต้องดาวน์โหลด VS Code Server จึงรอหลายนาที ครั้งถัดไปใช้ไม่กี่วินาที</div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-title="ทางที่ 2: เปิด JupyterLab">
+<section class="slide" data-title="ทางที่ 2: JupyterLab">
   <div class="kicker">ขั้นที่ 4 · ทางที่ 2</div>
-  <h2>เปิดเบราว์เซอร์ที่ localhost:8885 เข้า JupyterLab ได้ทันที</h2>
+  <h2>เปิดเบราว์เซอร์ที่ localhost:8885/lab เข้า JupyterLab ได้ทันที</h2>
   <div class="row">
-    <div class="col" style="flex:2"><div class="fig"><img src="assets/06-jupyter-open.png" alt="เปิด External Browser เลือกพอร์ต"></div>
-      <div class="cap">ภาพถ่ายไว้กับ container รุ่นก่อน จึงแสดง tag 2569_1 และมีเพียง 2 port ส่วน container ที่สร้างตามขั้นที่ 3 จะมีรายการ port มากกว่านี้</div></div>
-    <div class="col vc" style="gap:14px">
-      <p class="small muted">วิธีที่ 1 พิมพ์ที่อยู่นี้ในเบราว์เซอร์ ไม่ต้องใส่รหัสผ่าน</p>
-<pre style="font-size:21px"><button class="copy">คัดลอก</button>http://localhost:8885/lab</pre>
-      <p class="small muted" style="margin-top:10px">วิธีที่ 2 เปิดจาก VS Code</p>
-      <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small">คลิกขวาที่ <b>devtools</b> → <b>Open in External Browser</b></p></div>
-        <div class="step"><span class="num">2</span><p class="small">เลือก <b>8888 localhost:8885</b> คือ port 8888 ใน container ที่เปิดออกมายัง port 8885 บนเครื่อง</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="slide" data-title="ทางที่ 2: Launcher ของ JupyterLab">
-  <div class="kicker">ขั้นที่ 4 · ทางที่ 2 · ผลที่ต้องได้</div>
-  <h2>หน้า Launcher มีทั้ง Notebook และ Terminal ของ container</h2>
-  <div class="row">
-    <div class="col" style="flex:2"><div class="fig"><img src="assets/slides/zoom-jupyter-launcher.png" alt="หน้า Launcher ของ JupyterLab"></div>
-      <div class="cap">ภาพจริงของ JupyterLab ใน devtools ตัดมาเฉพาะด้านซ้ายของหน้าจอ</div></div>
+    <div class="col" style="flex:2.5"><div class="fig"><img src="assets/04-jupyterlab-open.gif" alt="ภาพเคลื่อนไหว เปิด JupyterLab ใน Google Chrome"></div>
+      <div class="cap">ภาพเคลื่อนไหวจากภาพหน้าจอจริง วนซ้ำ · คำอธิบาย วงแดง และเฟรมไอคอนบนเดสก์ท็อปเพิ่มภายหลัง · ตัวอักษรที่กำลังพิมพ์ในแถบที่อยู่วาดเพิ่ม</div></div>
     <div class="col vc">
       <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small"><b>Python 3</b> ในกลุ่ม Notebook สร้าง notebook สำหรับทดลองโค้ดทีละ cell</p></div>
-        <div class="step"><span class="num">2</span><p class="small"><b>Terminal</b> ในกลุ่ม Other เปิด shell ของ Linux ใน container</p></div>
-        <div class="step"><span class="num">3</span><p class="small">ถ้าไม่เห็น Launcher ให้กดปุ่ม <b>+</b></p></div>
+        <div class="step"><span class="num">1</span><p class="small">เปิด <b>Google Chrome</b></p></div>
+        <div class="step"><span class="num">2</span><p class="small">พิมพ์ <code>localhost:8885/lab</code> แล้วกด Enter</p></div>
+        <div class="step"><span class="num">3</span><p class="small">คลิก <b>Terminal</b> ในกลุ่ม Other หรือ <b>Python 3</b> เพื่อสร้าง notebook</p></div>
+        <div class="step"><span class="num">4</span><p class="small">prompt ขึ้นต้นด้วย <code>root@devtools</code></p></div>
       </div>
     </div>
   </div>
@@ -712,20 +692,15 @@ docker logs devtools</pre>
   <div class="kicker">ขั้นที่ 4 · ทางที่ 3</div>
   <h2>SSH เข้า devtools ด้วยวิธีเดียวกับที่ใช้เข้า server จริง</h2>
   <div class="row">
-    <div class="col vc" style="gap:16px">
-<pre style="font-size:24px"><button class="copy">คัดลอก</button>ssh root@localhost -p 2222</pre>
-<pre style="font-size:18px"><span class="dim">Are you sure you want to continue connecting (yes/no/[fingerprint])?</span> yes
-<span class="dim">root@localhost's password:</span>
-<span class="ok">root@devtools:~#</span> whoami
-root</pre>
-    </div>
+    <div class="col" style="flex:2.5"><div class="fig"><img src="assets/04-ssh-login-check.gif" alt="ภาพเคลื่อนไหว SSH เข้า devtools จาก PowerShell แล้วตรวจเวอร์ชันเครื่องมือ"></div>
+      <div class="cap">ภาพเคลื่อนไหวจำลองการพิมพ์ ข้อความคัดจากผลจริงของ container devtools · ปิดค่า fingerprint ไว้</div></div>
     <div class="col vc">
       <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small">พิมพ์คำสั่งใน PowerShell หรือ Terminal บนเครื่องของเรา</p></div>
-        <div class="step"><span class="num">2</span><p class="small">ครั้งแรกพิมพ์ <code>yes</code> แล้วใส่รหัสผ่าน <code>passwd</code> (ขณะพิมพ์ไม่มีตัวอักษรขึ้นบนจอ)</p></div>
-        <div class="step"><span class="num">3</span><p class="small">prompt เปลี่ยนเป็น <code>root@devtools</code> แปลว่าเข้าได้แล้ว พิมพ์ <code>exit</code> เพื่อออก</p></div>
+        <div class="step"><span class="num">1</span><p class="small">เปิด <b>PowerShell</b> พิมพ์ <code>ssh root@localhost -p 2222</code></p></div>
+        <div class="step"><span class="num">2</span><p class="small">ครั้งแรกพิมพ์ <code>yes</code></p></div>
+        <div class="step"><span class="num">3</span><p class="small">ใส่รหัสผ่าน <code>passwd</code> (ไม่มีตัวอักษรขึ้นบนจอ)</p></div>
+        <div class="step"><span class="num">4</span><p class="small">prompt เปลี่ยนเป็น <code>root@devtools</code> แล้วตรวจเครื่องมือด้วย <code>--version</code></p></div>
       </div>
-      <div class="note info small" style="margin-top:18px">เครื่อง GPU ที่เช่าก็เข้าด้วยคำสั่งรูปแบบนี้ ต่างกันเพียงชื่อเครื่องและ port</div>
     </div>
   </div>
 </section>
@@ -736,16 +711,14 @@ root</pre>
   <h2>ทุกคนต้องได้เวอร์ชันตรงกันทุกบรรทัด เพราะใช้ image เดียวกัน</h2>
   <div class="row">
     <div class="col vc">
-<pre style="font-size:21px"><button class="copy">คัดลอก</button>cat /etc/os-release | head -1
-python --version
+<pre style="font-size:24px"><button class="copy">คัดลอก</button>python --version
 node -v
 git --version
 docker --version
 mlflow --version</pre>
     </div>
     <div class="col vc">
-<pre style="font-size:20px">PRETTY_NAME=&quot;Ubuntu 24.04.5 LTS&quot;
-Python 3.12.3
+<pre style="font-size:23px">Python 3.12.3
 v22.23.5
 git version 2.56.1
 Docker version 29.10.1, build c48360f
@@ -753,41 +726,38 @@ mlflow, version 3.18.0</pre>
       <p class="cap">ผลจริงจาก image tuchsanai/devtools:2569_2 ที่ทดสอบเมื่อ 8 ธันวาคม 2026</p>
     </div>
   </div>
-  <div class="note small" style="margin-top:16px;flex:none">สังเกต prompt ต้องขึ้นต้นด้วย <code>root@devtools</code> ถ้าผลไม่ตรง ให้ตรวจว่า pull image ถูก tag หรือไม่</div>
+  <div class="note small" style="margin-top:16px;flex:none">สังเกต prompt ต้องขึ้นต้นด้วย <code>root@devtools</code> ถ้าขึ้น <code>mlflow: command not found</code> แปลว่า container สร้างจาก image รุ่นก่อน ให้ดึง <code>2569_2</code> แล้วสร้างใหม่</div>
 </section>
 
-<section class="slide" data-title="ขั้น 5: Docker ซ้อนใน container">
-  <div class="kicker">ขั้นที่ 5 · ตรวจเครื่องมือ</div>
-  <h2>Docker ใน devtools ดึง image และรัน container ซ้อนข้างในได้</h2>
+<section class="slide" data-title="ขั้น 5: เปิด MLflow server">
+  <div class="kicker">ขั้นที่ 5 · MLflow · พิมพ์ใน container</div>
+  <h2>เปิด MLflow server ใน container จนขึ้น Uvicorn running</h2>
   <div class="row">
-    <div class="col vc" style="gap:16px">
-<pre style="font-size:24px"><button class="copy">คัดลอก</button>docker run --rm hello-world</pre>
-<pre style="font-size:19px"><span class="ok">Hello from Docker!</span>
-<span class="dim">This message shows that your installation appears to be working correctly.</span></pre>
-    </div>
+    <div class="col" style="flex:2.5"><div class="fig"><img src="assets/05-mlflow-server-start.gif" alt="ภาพเคลื่อนไหว เปิด MLflow server ใน Terminal ของ container"></div>
+      <div class="cap">ภาพเคลื่อนไหวจำลองการพิมพ์ ข้อความ log คัดจากผลจริงของ MLflow 3.18.0</div></div>
     <div class="col vc">
-      <p>ความสามารถนี้ใช้ใน LAB ที่ห่อโมเดลเป็น image และรัน database</p>
-      <div class="note bad small">ถ้าขึ้น <code>Cannot connect to the Docker daemon</code> แปลว่า container ถูกสร้างโดยไม่มี <code>--privileged</code> ให้กลับไปสร้างใหม่ตามขั้นที่ 3</div>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><p class="small"><code>mkdir -p /workspace/mlflow-server</code></p></div>
+        <div class="step"><span class="num">2</span><p class="small"><code>cd /workspace/mlflow-server</code></p></div>
+        <div class="step"><span class="num">3</span><p class="small"><code>mlflow server --host 0.0.0.0 --port 5000</code></p></div>
+        <div class="step"><span class="num">4</span><p class="small">ปล่อย Terminal นี้ไว้ แล้วเปิด Terminal ใหม่สำหรับคำสั่งถัดไป</p></div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-title="ขั้น 5: เปิด MLflow server">
-  <div class="kicker">ขั้นที่ 5 · MLflow</div>
-  <h2>เปิด MLflow server ใน container แล้วดูหน้าเว็บจากเครื่องของเรา</h2>
+<section class="slide" data-title="ขั้น 5: เปิดหน้าเว็บ MLflow">
+  <div class="kicker">ขั้นที่ 5 · MLflow · เปิดจากเครื่องของเรา</div>
+  <h2>เปิด Google Chrome ที่ localhost:5001 แล้วหน้า MLflow ขึ้นมา</h2>
   <div class="row">
-    <div class="col vc" style="gap:14px">
-<pre style="font-size:21px"><button class="copy">คัดลอก</button>mkdir -p /workspace/mlflow-server
-cd /workspace/mlflow-server
-mlflow server --host 0.0.0.0 --port 5000</pre>
-      <p class="small">เมื่อขึ้น <code>Uvicorn running on http://0.0.0.0:5000</code> เปิดเบราว์เซอร์ที่</p>
-<pre style="font-size:21px"><button class="copy">คัดลอก</button>http://localhost:5000</pre>
-    </div>
+    <div class="col" style="flex:2.5"><div class="fig"><img src="assets/05-mlflow-open.gif" alt="ภาพเคลื่อนไหว เปิด MLflow ที่ localhost:5001 ใน Google Chrome"></div>
+      <div class="cap">ภาพเคลื่อนไหวจากภาพหน้าจอจริง วนซ้ำ · คำอธิบาย วงแดง และเฟรมไอคอนบนเดสก์ท็อปเพิ่มภายหลัง · เครื่องเราใช้ port 5001 ส่วนใน container เป็น port 5000</div></div>
     <div class="col vc">
       <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small"><code>--host 0.0.0.0</code> ทำให้ server รับการเชื่อมต่อจากนอก container ถ้าไม่ใส่ เบราว์เซอร์บนเครื่องของเราจะเปิดไม่ได้</p></div>
-        <div class="step"><span class="num">2</span><p class="small">Terminal นี้ถูก server ใช้อยู่ ให้เปิด Terminal ใหม่สำหรับคำสั่งถัดไป</p></div>
-        <div class="step"><span class="num">3</span><p class="small">server ไม่เริ่มเองหลัง restart container ต้องสั่งใหม่ ข้อมูลเดิมยังอยู่ใน <code>/workspace/mlflow-server</code></p></div>
+        <div class="step"><span class="num">1</span><p class="small">เปิด <b>Google Chrome</b></p></div>
+        <div class="step"><span class="num">2</span><p class="small">พิมพ์ <code>localhost:5001</code> แล้วกด Enter</p></div>
+        <div class="step"><span class="num">3</span><p class="small">หน้า <b>Welcome to MLflow</b> ขึ้นมา</p></div>
+        <div class="step"><span class="num">4</span><p class="small">คลิก <b>Model training</b> ที่มุมซ้ายบน</p></div>
       </div>
     </div>
   </div>
@@ -815,7 +785,7 @@ print("logged to MLflow")</pre>
     </div>
     <div class="col vc">
       <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small"><code>set_tracking_uri</code> บอกว่า MLflow server อยู่ที่ไหน</p></div>
+        <div class="step"><span class="num">1</span><p class="small"><code>set_tracking_uri</code> บอกว่า MLflow server อยู่ที่ไหน โค้ดนี้รันใน container จึงใช้ port <b>5000</b></p></div>
         <div class="step"><span class="num">2</span><p class="small"><code>set_experiment</code> ตั้งชื่อกลุ่มของการทดลอง</p></div>
         <div class="step"><span class="num">3</span><p class="small"><code>start_run</code> เปิดการทดลองหนึ่งครั้ง แล้วบันทึก parameter และ metric</p></div>
       </div>
@@ -828,15 +798,14 @@ print("logged to MLflow")</pre>
   <div class="kicker">ขั้นที่ 5 · MLflow · ผลที่ต้องได้</div>
   <h2>run ชื่อ first-run แสดง accuracy 0.95 และ learning_rate 0.01</h2>
   <div class="row">
-    <div class="col" style="flex:2.2"><div class="fig"><img src="assets/07-mlflow-first-run.png" alt="หน้า MLflow UI ของ run first-run แสดง Metrics และ Parameters"></div>
-      <div class="cap">ภาพจริงจาก MLflow 3.18.0 ใน container ที่สร้างจาก image 2569_2</div></div>
+    <div class="col" style="flex:2.5"><div class="fig"><img src="assets/05-mlflow-first-run.gif" alt="ภาพเคลื่อนไหว เปิดดู run first-run ใน MLflow"></div>
+      <div class="cap">ภาพเคลื่อนไหวจากภาพหน้าจอจริงของ Google Chrome · ตัวเลขนี้พิมพ์ใส่เองเพื่อทดสอบ ใน LAB ถัดไปจะมาจากการเทรนจริง</div></div>
     <div class="col vc">
       <div class="steps">
-        <div class="step"><span class="num">1</span><p class="small">เปิด <code>localhost:5000</code> แล้วเลือกโหมด <b>Model training</b> ที่มุมซ้ายบน</p></div>
-        <div class="step"><span class="num">2</span><p class="small">คลิก experiment <b>week01-hello</b> แล้วคลิก run <b>first-run</b></p></div>
-        <div class="step"><span class="num">3</span><p class="small">ค่าในหน้า Overview ตรงกับที่โค้ดบันทึก</p></div>
+        <div class="step"><span class="num">1</span><p class="small">รีเฟรช <code>localhost:5001</code> แล้วคลิก experiment <b>week01-hello</b></p></div>
+        <div class="step"><span class="num">2</span><p class="small">คลิก run <b>first-run</b></p></div>
+        <div class="step"><span class="num">3</span><p class="small">หน้า Overview แสดง Metrics และ Parameters ตรงกับที่โค้ดบันทึก</p></div>
       </div>
-      <div class="note info small" style="margin-top:18px">ตัวเลขนี้พิมพ์ใส่เองเพื่อทดสอบการเชื่อมต่อ ใน LAB ถัดไปจะมาจากการเทรนจริง เมื่อย้ายการเทรนไปเครื่อง GPU ที่เช่า เปลี่ยนเพียงที่อยู่ใน <code>set_tracking_uri</code></div>
     </div>
   </div>
 </section>
@@ -873,7 +842,7 @@ docker start devtools</pre>
     <tr><td><code>docker info</code> ต่อ daemon ไม่ได้</td><td>Engine ยังไม่พร้อม รอ Docker Desktop ขึ้น <b>Engine running</b> แล้วลองใหม่</td></tr>
     <tr><td><code>port is already allocated</code></td><td><code>docker rm -f devtools</code> แล้วรันใหม่โดยเปลี่ยนเลขฝั่งซ้ายของ port ที่ชน</td></tr>
     <tr><td><code>docker run</code> แจ้งว่าชื่อ devtools ถูกใช้แล้ว</td><td>มี container อยู่แล้ว ใช้ <code>docker start devtools</code></td></tr>
-    <tr><td>เปิด <code>localhost:5000</code> ไม่ได้</td><td>ยังไม่ได้สั่ง <code>mlflow server</code> หรือลืม <code>--host 0.0.0.0</code></td></tr>
+    <tr><td>เปิด <code>localhost:5001</code> ไม่ได้</td><td>ยังไม่ได้สั่ง <code>mlflow server</code> หรือลืม <code>--host 0.0.0.0</code></td></tr>
     <tr><td><code>mlflow: command not found</code></td><td>container สร้างจาก image รุ่นก่อน ดึง <code>2569_2</code> แล้วสร้าง container ใหม่</td></tr>
     <tr><td>ssh แจ้ง <code>HOST IDENTIFICATION HAS CHANGED</code></td><td>container ถูกสร้างใหม่ ลบข้อมูลเก่าด้วย <code>ssh-keygen -R "[localhost]:2222"</code></td></tr>
     <tr><td><code>pip</code> แจ้ง <code>Cannot uninstall … RECORD file not found</code></td><td>เพิ่ม <code>--ignore-installed &lt;ชื่อแพ็กเกจที่ error แจ้ง&gt;</code> ในคำสั่ง</td></tr>

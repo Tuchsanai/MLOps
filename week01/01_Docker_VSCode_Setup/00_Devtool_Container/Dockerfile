@@ -107,7 +107,7 @@ RUN pip install \
 
 # ------------------------------------------------------------------
 # MLflow — เครื่องมือหลักของวิชา MLOps (Experiment Tracking + Model Registry)
-#   เปิดใช้:  mlflow server --host 0.0.0.0 --port 5000   → http://localhost:5000
+#   เปิดใช้:  mlflow server --host 0.0.0.0 --port 5000   → http://localhost:5001 (run ด้วย -p 5001:5000)
 #   --ignore-installed blinker : Ubuntu ติดตั้ง blinker 1.7.0 มากับ apt (ไม่มีไฟล์ RECORD)
 #   pip จึงถอนเพื่ออัปเกรดไม่ได้ ("Cannot uninstall blinker") ต้องสั่งให้ติดตั้งทับ
 # ------------------------------------------------------------------

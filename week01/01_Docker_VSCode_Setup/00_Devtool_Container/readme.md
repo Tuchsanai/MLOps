@@ -14,7 +14,7 @@ build image เองจาก `Dockerfile` ในโฟลเดอร์นี
 | **MLflow** | Experiment Tracking + Model Registry — เปิดด้วย `mlflow server --host 0.0.0.0 --port 5000` |
 | **JupyterLab 4** | jupytext, jupyterlab-git, jupyterlab-lsp, code-formatter (black/isort), execute-time, resource-usage, ipywidgets, bash_kernel |
 | **Tooling** | curl, wget, vim, nano, less, net-tools, ping, dnsutils |
-| **Ports** | `22` SSH, `8888` JupyterLab, `5000` MLflow, `3000` เว็บ frontend, `8000` REST API |
+| **Ports** | `22` SSH, `8888` JupyterLab, `5000` MLflow (port อื่น เช่น เว็บ frontend หรือ REST API เพิ่ม `-p` เองเมื่อ LAB ต้องใช้) |
 | **Platforms** | `linux/amd64` (Intel, AMD) และ `linux/arm64` (Apple Silicon, ARM) |
 | **SSH login** | user `root` / password `passwd` หรือ key `Devtool_SSH/devtoolSSH` |
 | **Workdir** | `/workspace` |
@@ -73,7 +73,7 @@ docker images devtools
 รันในโฟลเดอร์นี้ (ที่มี `Devtool_SSH/`) — คำสั่งบรรทัดเดียว copy-paste ได้ทั้ง PowerShell และ Linux/macOS
 
 ```bash
-docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8885:8888 -p 5000:5000 -p 3000:3000 -p 8000:8000 -v devtools-workspace:/workspace -v "${PWD}/Devtool_SSH:/etc/devtools/ssh" devtools:2569_2
+docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8885:8888 -p 5001:5000 -v devtools-workspace:/workspace -v "${PWD}/Devtool_SSH:/etc/devtools/ssh" devtools:2569_2
 ```
 
 | Flag | ความหมาย |
@@ -84,8 +84,7 @@ docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8
 | `--privileged` | จำเป็นสำหรับ Docker-in-Docker ให้ `dockerd` ข้างในทำงานได้ |
 | `-p 2222:22` | map SSH ออกมาที่ host พอร์ต `2222` |
 | `-p 8885:8888` | map JupyterLab ออกมาที่ host พอร์ต `8885` |
-| `-p 5000:5000` | map MLflow UI ออกมาที่ host พอร์ต `5000` (บน macOS พอร์ตนี้มักชนกับ AirPlay Receiver ให้ใช้ `-p 5001:5000`) |
-| `-p 3000:3000` `-p 8000:8000` | เผื่อไว้สำหรับเว็บ frontend (เช่น Next.js) และ REST API ของโมเดล |
+| `-p 5001:5000` | map MLflow UI (พอร์ต `5000` ใน container) ออกมาที่ host พอร์ต `5001` — ไม่ใช้ `5000` บน host เพราะบน macOS ชนกับ AirPlay Receiver · เปิดที่ <http://localhost:5001> |
 | `-v devtools-workspace:/workspace` | เก็บงานใน `/workspace` ไว้ใน named volume งานไม่หายเมื่อลบ container |
 | `-v "${PWD}/Devtool_SSH:/etc/devtools/ssh"` | map โฟลเดอร์ key เข้า container เพื่อเปิด SSH ด้วย key (ไม่ใส่ก็ได้ ถ้าจะใช้แค่ password) |
 | `devtools:2569_2` | image ที่ build ในขั้นที่ 1 |
@@ -95,7 +94,7 @@ docker run -dit --name devtools --hostname devtools --privileged -p 2222:22 -p 8
 ```bash
 docker ps --filter name=devtools
 # CONTAINER ID   IMAGE             STATUS         PORTS
-# xxxxxxxxxxxx   devtools:2569_2   Up 5 seconds   0.0.0.0:2222->22/tcp, 0.0.0.0:8885->8888/tcp, 0.0.0.0:5000->5000/tcp, ...
+# xxxxxxxxxxxx   devtools:2569_2   Up 5 seconds   0.0.0.0:2222->22/tcp, 0.0.0.0:8885->8888/tcp, 0.0.0.0:5001->5000/tcp, ...
 
 docker logs devtools | grep "SSH key"
 # [start.sh] SSH key login enabled: /etc/devtools/ssh/devtoolSSH.pub
@@ -238,7 +237,7 @@ cp .env.example .env
 
 | หน้าที่ | ตัวอย่างค่า | ผล |
 |---------|-------------|-----|
-| ตั้งค่าของ compose | `SSH_PORT=2222`, `JUPYTER_PORT=8885`, `MLFLOW_PORT=5000`, `WEB_PORT=3000`, `API_PORT=8000`, `JUPYTER_PASSWORD=` | เปลี่ยนพอร์ตฝั่งเครื่องเรา และรหัสผ่าน JupyterLab |
+| ตั้งค่าของ compose | `SSH_PORT=2222`, `JUPYTER_PORT=8885`, `MLFLOW_PORT=5001`, `JUPYTER_PASSWORD=` | เปลี่ยนพอร์ตฝั่งเครื่องเรา และรหัสผ่าน JupyterLab |
 | ส่งค่าส่วนตัวเข้า container | `HF_TOKEN=...`, `VAST_API_KEY=...` | ทุกบรรทัดใน `.env` กลายเป็น environment variable ใน container |
 
 ตรวจว่าค่าเข้าไปแล้ว (แสดงเฉพาะชื่อตัวแปร ไม่แสดงค่า):
