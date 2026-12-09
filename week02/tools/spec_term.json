@@ -1,0 +1,776 @@
+{
+ "src_dir": ".playwright-mcp/w02/term",
+ "out_dir": "week02/assets",
+ "images": [],
+ "gifs": [
+  {
+   "out": "lab1-e-git-config.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-e-git-config-1b.png",
+     "caption": "ตั้งชื่อผู้ commit (ใช้ชื่อของตัวเอง)",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-e-git-config-2b.png",
+     "caption": "ตั้งอีเมล ควรตรงกับบัญชี GitHub",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-e-git-config-3b.png",
+     "caption": "ให้ branch หลักชื่อ <code>main</code>",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-e-git-config-4b.png",
+     "caption": "ให้ Git จำ token ไว้ในหน่วยความจำ 4 ชั่วโมง",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-e-git-config-5a.png",
+     "caption": "พิมพ์ <code>git config --global --list</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-e-git-config-5b.png",
+     "caption": "ตรวจค่าที่ตั้ง ต้องเห็นครบ 4 บรรทัด",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab1-f-check-clone.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-f-check-clone-1b.png",
+     "caption": "เข้าโฟลเดอร์ที่ clone มา",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-f-check-clone-2a.png",
+     "caption": "พิมพ์ <code>git status</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-f-check-clone-2b.png",
+     "caption": "ต้องขึ้น <code>up to date with 'origin/main'</code>",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-f-check-clone-3a.png",
+     "caption": "พิมพ์ <code>git log --oneline</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-f-check-clone-3b.png",
+     "caption": "เห็น commit แรกที่ GitHub สร้างให้",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab2-a-not-reproducible.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-not-reproducible-1a.png",
+     "caption": "พิมพ์ <code>python make_data.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-not-reproducible-1b.png",
+     "caption": "สร้างไฟล์ข้อมูล 2,000 แถว",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-not-reproducible-2a.png",
+     "caption": "พิมพ์ <code>python train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-not-reproducible-2b.png",
+     "caption": "เทรนครั้งที่ 1 ดูบรรทัดสุดท้าย",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-not-reproducible-3a.png",
+     "caption": "พิมพ์ <code>python train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-not-reproducible-3b.png",
+     "caption": "เทรนครั้งที่ 2 โค้ดเดิม แต่ accuracy ไม่เท่าเดิม",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab2-b-fixed-seed.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-fixed-seed-1a.png",
+     "caption": "พิมพ์ <code>grep -n random_state train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-fixed-seed-1b.png",
+     "caption": "แก้ <code>train.py</code> ให้มี <code>random_state=42</code> แล้ว",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-fixed-seed-2a.png",
+     "caption": "พิมพ์ <code>python train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-fixed-seed-2b.png",
+     "caption": "เทรนครั้งที่ 1 ได้ 0.880",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-fixed-seed-3a.png",
+     "caption": "พิมพ์ <code>python train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-fixed-seed-3b.png",
+     "caption": "เทรนครั้งที่ 2 ได้ 0.880 เท่าเดิม",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab2-c-status-add.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-status-add-1a.png",
+     "caption": "พิมพ์ <code>git status</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-status-add-1b.png",
+     "caption": "ทั้ง 5 ไฟล์ยังเป็น <b>Untracked</b>",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-status-add-2b.png",
+     "caption": "เลือกเฉพาะไฟล์โค้ดเข้า staging area",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-status-add-3a.png",
+     "caption": "พิมพ์ <code>git status</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-status-add-3b.png",
+     "caption": "2 ไฟล์ย้ายไปอยู่ใต้ <b>Changes to be committed</b>",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab2-d-commit-log.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-d-commit-log-1a.png",
+     "caption": "พิมพ์ <code>git commit -m \"Add training script with f…</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-d-commit-log-1b.png",
+     "caption": "สร้าง commit พร้อมข้อความอธิบาย",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-d-commit-log-2a.png",
+     "caption": "พิมพ์ <code>git log --oneline</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-d-commit-log-2b.png",
+     "caption": "ประวัติมี 2 commit ล่าสุดอยู่บน",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-d-commit-log-3a.png",
+     "caption": "พิมพ์ <code>git status</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-d-commit-log-3b.png",
+     "caption": "<code>ahead by 1 commit</code> = ยังไม่ได้ push",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab3-a-gitignore.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-gitignore-1b.png",
+     "caption": "สร้างไฟล์ <code>.gitignore</code>",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-gitignore-2a.png",
+     "caption": "พิมพ์ <code>cat .gitignore</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-gitignore-2b.png",
+     "caption": "หนึ่งบรรทัดต่อหนึ่งชื่อที่ไม่ต้องติดตาม",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-gitignore-3a.png",
+     "caption": "พิมพ์ <code>git status</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-gitignore-3b.png",
+     "caption": "ไฟล์ข้อมูลและโมเดลหายจากรายการ",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-gitignore-4b.png",
+     "caption": "เก็บ <code>.gitignore</code> และผลวัด",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-gitignore-5a.png",
+     "caption": "พิมพ์ <code>git commit -m \"Ignore data and model file…</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-gitignore-5b.png",
+     "caption": "commit ที่ 3",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab3-b-status-diff.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-b-status-diff-1a.png",
+     "caption": "พิมพ์ <code>python train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-b-status-diff-1b.png",
+     "caption": "หลังลบ <code>days_late</code>: ผลไม่ใช่ 0.880",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-b-status-diff-2a.png",
+     "caption": "พิมพ์ <code>git status</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-b-status-diff-2b.png",
+     "caption": "<b>modified</b> 2 ไฟล์: ต่างจาก commit ล่าสุด",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-b-status-diff-3a.png",
+     "caption": "พิมพ์ <code>git diff</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-b-status-diff-3b.png",
+     "caption": "บรรทัด <code>-</code> คือของเดิม บรรทัด <code>+</code> คือของใหม่",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab3-c-log-compare.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-c-log-compare-1b.png",
+     "caption": "เลือกสองไฟล์ที่เปลี่ยน",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-c-log-compare-2a.png",
+     "caption": "พิมพ์ <code>git commit -m \"Experiment: train without …</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-c-log-compare-2b.png",
+     "caption": "เก็บการทดลองเป็น commit",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-c-log-compare-3a.png",
+     "caption": "พิมพ์ <code>git log --oneline</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-c-log-compare-3b.png",
+     "caption": "ประวัติ 4 commit",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-c-log-compare-4a.png",
+     "caption": "พิมพ์ <code>git diff HEAD~1 HEAD -- result.txt</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-c-log-compare-4b.png",
+     "caption": "เทียบผลของสอง commit ล่าสุด",
+     "sec": 2.8
+    }
+   ]
+  }
+ ]
+}
