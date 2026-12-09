@@ -1,0 +1,610 @@
+{
+ "src_dir": ".playwright-mcp/w03",
+ "out_dir": "week03/assets",
+ "images": [
+  {
+   "out": "lab2-pr-01-banner.png",
+   "src": "pr-01-banner.png",
+   "crop": [
+    0,
+    90,
+    1200,
+    330
+   ],
+   "boxes": [
+    {
+     "n": "1",
+     "b": [
+      663,
+      201,
+      176,
+      32
+     ],
+     "p": "t"
+    }
+   ],
+   "caption": "หลัง push branch หน้า repository ขึ้นแถบเหลือง กด <b>Compare &amp; pull request</b>",
+   "sec": 4.0
+  },
+  {
+   "out": "lab2-pr-02-form.png",
+   "src": "pr-02-form.png",
+   "crop": [
+    40,
+    180,
+    860,
+    600
+   ],
+   "boxes": [
+    {
+     "n": "1",
+     "b": [
+      89,
+      295,
+      710,
+      31
+     ],
+     "p": "r"
+    },
+    {
+     "n": "2",
+     "b": [
+      97,
+      422,
+      733,
+      250
+     ]
+    },
+    {
+     "n": "3",
+     "b": [
+      646,
+      725,
+      153,
+      31
+     ],
+     "p": "b"
+    }
+   ],
+   "caption": "ตั้งชื่อ เขียนผลที่ได้และวิธีทำ แล้วกด <b>Create pull request</b>",
+   "sec": 4.0
+  },
+  {
+   "out": "lab2-pr-03-created.png",
+   "src": "pr-03b-created.png",
+   "crop": [
+    -16,
+    90,
+    1206,
+    420
+   ],
+   "boxes": [
+    {
+     "n": "1",
+     "b": [
+      32,
+      215,
+      79,
+      32
+     ],
+     "p": "l"
+    },
+    {
+     "n": "2",
+     "b": [
+      440,
+      263,
+      159,
+      40
+     ],
+     "p": "r"
+    }
+   ],
+   "caption": "pull request สถานะ <b>Open</b> คลิกแท็บ <b>Files changed</b> เพื่อตรวจโค้ด",
+   "sec": 4.0
+  },
+  {
+   "out": "lab2-pr-04-files.png",
+   "src": "pr-04-files.png",
+   "crop": [
+    290,
+    270,
+    880,
+    720
+   ],
+   "boxes": [
+    {
+     "n": "1",
+     "b": [
+      380,
+      823,
+      780,
+      38
+     ]
+    }
+   ],
+   "caption": "สีแดงคือบรรทัดที่ถูกลบ สีเขียวคือบรรทัดที่เพิ่ม ดูสองบรรทัดก่อนการแบ่งข้อมูล",
+   "sec": 4.0
+  },
+  {
+   "out": "lab2-pr-05-comment.png",
+   "src": "pr-05-comment-draft.png",
+   "crop": [
+    290,
+    790,
+    880,
+    400
+   ],
+   "boxes": [
+    {
+     "n": "1",
+     "b": [
+      449,
+      961,
+      656,
+      121
+     ]
+    },
+    {
+     "n": "2",
+     "b": [
+      875,
+      1127,
+      104,
+      32
+     ],
+     "p": "b"
+    }
+   ],
+   "caption": "เขียนสิ่งที่พบในกล่องที่เปิดขึ้นใต้บรรทัด แล้วกด <b>Comment</b>",
+   "sec": 4.0
+  },
+  {
+   "out": "lab2-pr-06-posted.png",
+   "src": "pr-06-comment-posted.png",
+   "crop": [
+    290,
+    786,
+    880,
+    290
+   ],
+   "boxes": [
+    {
+     "n": "1",
+     "b": [
+      432,
+      872,
+      696,
+      83
+     ]
+    }
+   ],
+   "caption": "คอมเมนต์ติดอยู่กับบรรทัดโค้ด เจ้าของ branch เห็นและแก้ได้ตรงจุด",
+   "sec": 4.0
+  },
+  {
+   "out": "lab2-pr-07-updated.png",
+   "src": "pr-07-updated.png",
+   "crop": [
+    40,
+    1180,
+    860,
+    320
+   ],
+   "boxes": [
+    {
+     "n": "1",
+     "b": [
+      150,
+      1232,
+      470,
+      84
+     ]
+    },
+    {
+     "n": "2",
+     "b": [
+      105,
+      1444,
+      176,
+      32
+     ],
+     "p": "t"
+    }
+   ],
+   "caption": "commit ที่แก้แล้วเข้ามาใน pull request เดิมเอง เมื่อพร้อมกด <b>Merge pull request</b>",
+   "sec": 4.0
+  },
+  {
+   "out": "lab2-pr-08-confirm.png",
+   "src": "pr-08-confirm.png",
+   "crop": [
+    40,
+    1362,
+    860,
+    358
+   ],
+   "boxes": [
+    {
+     "n": "1",
+     "b": [
+      105,
+      1683,
+      121,
+      32
+     ],
+     "p": "t"
+    }
+   ],
+   "caption": "กด <b>Confirm merge</b>",
+   "sec": 4.0,
+   "masks": [
+    {
+     "b": [
+      286,
+      1394,
+      243,
+      24
+     ],
+     "c": "#ffffff",
+     "t": "  student/exp/oversample"
+    },
+    {
+     "b": [
+      100,
+      1640,
+      600,
+      30
+     ],
+     "c": "#f6f8fa"
+    }
+   ]
+  },
+  {
+   "out": "lab2-pr-09-merged.png",
+   "src": "pr-09-merged.png",
+   "crop": [
+    40,
+    1180,
+    860,
+    260
+   ],
+   "boxes": [
+    {
+     "n": "1",
+     "b": [
+      105,
+      1366,
+      335,
+      24
+     ],
+     "p": "t"
+    },
+    {
+     "n": "2",
+     "b": [
+      685,
+      1366,
+      114,
+      32
+     ],
+     "p": "b"
+    }
+   ],
+   "caption": "ขึ้น <b>successfully merged</b> แล้วกด <b>Delete branch</b>",
+   "sec": 4.0
+  }
+ ],
+ "gifs": [
+  {
+   "out": "lab2-d-open-pr.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "out": "lab2-pr-01-banner.png",
+     "src": "pr-01-banner.png",
+     "crop": [
+      0,
+      90,
+      1200,
+      330
+     ],
+     "boxes": [
+      {
+       "n": "1",
+       "b": [
+        663,
+        201,
+        176,
+        32
+       ],
+       "p": "t"
+      }
+     ],
+     "caption": "หลัง push branch หน้า repository ขึ้นแถบเหลือง กด <b>Compare &amp; pull request</b>",
+     "sec": 4.0
+    },
+    {
+     "out": "lab2-pr-02-form.png",
+     "src": "pr-02-form.png",
+     "crop": [
+      40,
+      180,
+      860,
+      600
+     ],
+     "boxes": [
+      {
+       "n": "1",
+       "b": [
+        89,
+        295,
+        710,
+        31
+       ],
+       "p": "r"
+      },
+      {
+       "n": "2",
+       "b": [
+        97,
+        422,
+        733,
+        250
+       ]
+      },
+      {
+       "n": "3",
+       "b": [
+        646,
+        725,
+        153,
+        31
+       ],
+       "p": "b"
+      }
+     ],
+     "caption": "ตั้งชื่อ เขียนผลที่ได้และวิธีทำ แล้วกด <b>Create pull request</b>",
+     "sec": 4.0
+    },
+    {
+     "out": "lab2-pr-03-created.png",
+     "src": "pr-03b-created.png",
+     "crop": [
+      -16,
+      90,
+      1206,
+      420
+     ],
+     "boxes": [
+      {
+       "n": "1",
+       "b": [
+        32,
+        215,
+        79,
+        32
+       ],
+       "p": "l"
+      },
+      {
+       "n": "2",
+       "b": [
+        440,
+        263,
+        159,
+        40
+       ],
+       "p": "r"
+      }
+     ],
+     "caption": "pull request สถานะ <b>Open</b> คลิกแท็บ <b>Files changed</b> เพื่อตรวจโค้ด",
+     "sec": 4.0
+    }
+   ]
+  },
+  {
+   "out": "lab2-e-review.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "out": "lab2-pr-04-files.png",
+     "src": "pr-04-files.png",
+     "crop": [
+      290,
+      270,
+      880,
+      720
+     ],
+     "boxes": [
+      {
+       "n": "1",
+       "b": [
+        380,
+        823,
+        780,
+        38
+       ]
+      }
+     ],
+     "caption": "สีแดงคือบรรทัดที่ถูกลบ สีเขียวคือบรรทัดที่เพิ่ม ดูสองบรรทัดก่อนการแบ่งข้อมูล",
+     "sec": 4.0
+    },
+    {
+     "out": "lab2-pr-05-comment.png",
+     "src": "pr-05-comment-draft.png",
+     "crop": [
+      290,
+      790,
+      880,
+      400
+     ],
+     "boxes": [
+      {
+       "n": "1",
+       "b": [
+        449,
+        961,
+        656,
+        121
+       ]
+      },
+      {
+       "n": "2",
+       "b": [
+        875,
+        1127,
+        104,
+        32
+       ],
+       "p": "b"
+      }
+     ],
+     "caption": "เขียนสิ่งที่พบในกล่องที่เปิดขึ้นใต้บรรทัด แล้วกด <b>Comment</b>",
+     "sec": 4.0
+    },
+    {
+     "out": "lab2-pr-06-posted.png",
+     "src": "pr-06-comment-posted.png",
+     "crop": [
+      290,
+      786,
+      880,
+      290
+     ],
+     "boxes": [
+      {
+       "n": "1",
+       "b": [
+        432,
+        872,
+        696,
+        83
+       ]
+      }
+     ],
+     "caption": "คอมเมนต์ติดอยู่กับบรรทัดโค้ด เจ้าของ branch เห็นและแก้ได้ตรงจุด",
+     "sec": 4.0
+    }
+   ]
+  },
+  {
+   "out": "lab2-f-merge.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "out": "lab2-pr-07-updated.png",
+     "src": "pr-07-updated.png",
+     "crop": [
+      40,
+      1180,
+      860,
+      320
+     ],
+     "boxes": [
+      {
+       "n": "1",
+       "b": [
+        150,
+        1232,
+        470,
+        84
+       ]
+      },
+      {
+       "n": "2",
+       "b": [
+        105,
+        1444,
+        176,
+        32
+       ],
+       "p": "t"
+      }
+     ],
+     "caption": "commit ที่แก้แล้วเข้ามาใน pull request เดิมเอง เมื่อพร้อมกด <b>Merge pull request</b>",
+     "sec": 4.0
+    },
+    {
+     "out": "lab2-pr-08-confirm.png",
+     "src": "pr-08-confirm.png",
+     "crop": [
+      40,
+      1362,
+      860,
+      358
+     ],
+     "boxes": [
+      {
+       "n": "1",
+       "b": [
+        105,
+        1683,
+        121,
+        32
+       ],
+       "p": "t"
+      }
+     ],
+     "caption": "กด <b>Confirm merge</b>",
+     "sec": 4.0,
+     "masks": [
+      {
+       "b": [
+        286,
+        1394,
+        243,
+        24
+       ],
+       "c": "#ffffff",
+       "t": "  student/exp/oversample"
+      },
+      {
+       "b": [
+        100,
+        1640,
+        600,
+        30
+       ],
+       "c": "#f6f8fa"
+      }
+     ]
+    },
+    {
+     "out": "lab2-pr-09-merged.png",
+     "src": "pr-09-merged.png",
+     "crop": [
+      40,
+      1180,
+      860,
+      260
+     ],
+     "boxes": [
+      {
+       "n": "1",
+       "b": [
+        105,
+        1366,
+        335,
+        24
+       ],
+       "p": "t"
+      },
+      {
+       "n": "2",
+       "b": [
+        685,
+        1366,
+        114,
+        32
+       ],
+       "p": "b"
+      }
+     ],
+     "caption": "ขึ้น <b>successfully merged</b> แล้วกด <b>Delete branch</b>",
+     "sec": 4.0
+    }
+   ]
+  }
+ ]
+}

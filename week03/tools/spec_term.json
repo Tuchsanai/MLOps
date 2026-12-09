@@ -1,0 +1,724 @@
+{
+ "src_dir": ".playwright-mcp/replay/frames/week03",
+ "out_dir": "week03/assets",
+ "images": [],
+ "gifs": [
+  {
+   "out": "lab1-a-branch-create.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-branch-create-1a.png",
+     "caption": "พิมพ์ <code>git branch</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-branch-create-1b.png",
+     "caption": "เครื่องหมาย <code>*</code> บอกว่าเราอยู่บน <code>main</code>",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-branch-create-2a.png",
+     "caption": "พิมพ์ <code>git switch -c fix/scaling</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-branch-create-2b.png",
+     "caption": "สร้าง branch ใหม่และย้ายไปอยู่บนนั้น",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-branch-create-3a.png",
+     "caption": "พิมพ์ <code>git branch</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-branch-create-3b.png",
+     "caption": "ตอนนี้มี 2 branch และ <code>*</code> ย้ายมาที่ <code>fix/scaling</code>",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab1-b-scaling-commit.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-scaling-commit-1a.png",
+     "caption": "พิมพ์ <code>python train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-scaling-commit-1b.png",
+     "caption": "หลังเพิ่ม <code>StandardScaler</code>: ไม่มีคำเตือนแล้ว",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-scaling-commit-2b.png",
+     "caption": "เลือกไฟล์ที่เปลี่ยน",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-scaling-commit-3a.png",
+     "caption": "พิมพ์ <code>git commit -m \"Scale features to fix Conv…</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-scaling-commit-3b.png",
+     "caption": "commit นี้อยู่บน <code>fix/scaling</code> เท่านั้น",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-scaling-commit-4a.png",
+     "caption": "พิมพ์ <code>git log --oneline --graph --all</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-scaling-commit-4b.png",
+     "caption": "<code>fix/scaling</code> นำหน้า <code>main</code> อยู่ 1 commit",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab1-c-switch-back.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-switch-back-1a.png",
+     "caption": "พิมพ์ <code>git switch main</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-switch-back-1b.png",
+     "caption": "กลับมาที่ <code>main</code>",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-switch-back-2a.png",
+     "caption": "พิมพ์ <code>cat result.txt</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-switch-back-2b.png",
+     "caption": "ไฟล์กลับเป็นรุ่นของ <code>main</code>: 0.880",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-switch-back-3a.png",
+     "caption": "พิมพ์ <code>grep -c StandardScaler train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-switch-back-3b.png",
+     "caption": "<code>0</code> = โค้ดบน <code>main</code> ยังไม่มีการปรับสเกล",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab1-d-merge-ff.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-d-merge-ff-1a.png",
+     "caption": "พิมพ์ <code>git merge fix/scaling</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-d-merge-ff-1b.png",
+     "caption": "<b>Fast-forward</b>: <code>main</code> เลื่อนไปที่ commit ของ branch",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-d-merge-ff-2a.png",
+     "caption": "พิมพ์ <code>git log --oneline --graph --all</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-d-merge-ff-2b.png",
+     "caption": "<code>main</code> และ <code>fix/scaling</code> อยู่ที่ commit เดียวกัน",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-d-merge-ff-3a.png",
+     "caption": "พิมพ์ <code>git branch -d fix/scaling</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-d-merge-ff-3b.png",
+     "caption": "ลบ branch ที่รวมแล้ว commit ยังอยู่ครบ",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab1-e-recall-branch.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-e-recall-branch-1a.png",
+     "caption": "พิมพ์ <code>python train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-e-recall-branch-1b.png",
+     "caption": "บน <code>metric/recall</code>: รายงาน recall เพิ่มอีกหนึ่งบรรทัด",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-e-recall-branch-2b.png",
+     "caption": "เลือกไฟล์ที่เปลี่ยน",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-e-recall-branch-3a.png",
+     "caption": "พิมพ์ <code>git commit -m \"Report recall next to accu…</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-e-recall-branch-3b.png",
+     "caption": "งานของเราอยู่บน <code>metric/recall</code>",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab1-f-three-way.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-f-three-way-1a.png",
+     "caption": "พิมพ์ <code>git merge metric/recall</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-f-three-way-1b.png",
+     "caption": "branch แรกรวมแบบ <b>Fast-forward</b>",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-f-three-way-2a.png",
+     "caption": "พิมพ์ <code>git merge --no-edit docs/data-columns</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-f-three-way-2b.png",
+     "caption": "branch ที่สองต้องสร้าง <b>merge commit</b>",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-f-three-way-3a.png",
+     "caption": "พิมพ์ <code>git log --oneline --graph</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-f-three-way-3b.png",
+     "caption": "เส้นแยกเป็นสองทางแล้วกลับมารวมกัน",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab2-a-conflict.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-conflict-1a.png",
+     "caption": "พิมพ์ <code>git merge exp/test-size-30</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-conflict-1b.png",
+     "caption": "<b>CONFLICT</b>: Git รวมให้เองไม่ได้ 2 ไฟล์",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-conflict-2a.png",
+     "caption": "พิมพ์ <code>git status</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-conflict-2b.png",
+     "caption": "<b>both modified</b> คือไฟล์ที่เราต้องตัดสินเอง",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab2-b-markers.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-markers-1a.png",
+     "caption": "พิมพ์ <code>grep -n -A4 '<<<<<<<' train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-markers-1b.png",
+     "caption": "ระหว่าง <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> กับ <code>=======</code> คือของ <code>main</code> ถัดลงไปคือของอีก branch",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-markers-2a.png",
+     "caption": "พิมพ์ <code>cat result.txt</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-markers-2b.png",
+     "caption": "ไฟล์ผลก็ขัดกัน เพราะสองฝั่งเทรนคนละแบบ",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab2-c-resolve.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-resolve-1a.png",
+     "caption": "พิมพ์ <code>python train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-resolve-1b.png",
+     "caption": "หลังแก้ <code>train.py</code> ให้เหลือ 0.25: รันใหม่เพื่อสร้าง <code>result.txt</code>",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-resolve-2b.png",
+     "caption": "<code>git add</code> = บอก Git ว่าแก้ conflict แล้ว",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-resolve-3a.png",
+     "caption": "พิมพ์ <code>git commit --no-edit</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-resolve-3b.png",
+     "caption": "ปิดการ merge ด้วย merge commit",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-resolve-4a.png",
+     "caption": "พิมพ์ <code>git log --oneline --graph -6</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-c-resolve-4b.png",
+     "caption": "ประวัติเก็บไว้ทั้งสองทาง",
+     "sec": 2.8
+    }
+   ]
+  }
+ ]
+}

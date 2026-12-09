@@ -1,0 +1,209 @@
+{
+ "lab1-a-branch-create": {
+  "cwd": "cd /workspace/complaint-urgency",
+  "cmds": [
+   [
+    "git branch",
+    1200,
+    "เครื่องหมาย <code>*</code> บอกว่าเราอยู่บน <code>main</code>",
+    true
+   ],
+   [
+    "git switch -c fix/scaling",
+    1200,
+    "สร้าง branch ใหม่และย้ายไปอยู่บนนั้น",
+    true
+   ],
+   [
+    "git branch",
+    1200,
+    "ตอนนี้มี 2 branch และ <code>*</code> ย้ายมาที่ <code>fix/scaling</code>",
+    true
+   ]
+  ]
+ },
+ "lab1-b-scaling-commit": {
+  "cwd": "cd /workspace/complaint-urgency && export GIT_AUTHOR_DATE='2026-12-09T08:15:29+07:00' GIT_COMMITTER_DATE='2026-12-09T08:15:29+07:00'",
+  "cmds": [
+   [
+    "python train.py",
+    3500,
+    "หลังเพิ่ม <code>StandardScaler</code>: ไม่มีคำเตือนแล้ว",
+    true
+   ],
+   [
+    "git add train.py result.txt",
+    800,
+    "เลือกไฟล์ที่เปลี่ยน",
+    false
+   ],
+   [
+    "git commit -m \"Scale features to fix ConvergenceWarning\"",
+    1500,
+    "commit นี้อยู่บน <code>fix/scaling</code> เท่านั้น",
+    true
+   ],
+   [
+    "git log --oneline --graph --all",
+    1500,
+    "<code>fix/scaling</code> นำหน้า <code>main</code> อยู่ 1 commit",
+    true
+   ]
+  ]
+ },
+ "lab1-c-switch-back": {
+  "cwd": "cd /workspace/complaint-urgency",
+  "cmds": [
+   [
+    "git switch main",
+    1300,
+    "กลับมาที่ <code>main</code>",
+    true
+   ],
+   [
+    "cat result.txt",
+    1000,
+    "ไฟล์กลับเป็นรุ่นของ <code>main</code>: 0.880",
+    true
+   ],
+   [
+    "grep -c StandardScaler train.py",
+    1000,
+    "<code>0</code> = โค้ดบน <code>main</code> ยังไม่มีการปรับสเกล",
+    true
+   ]
+  ]
+ },
+ "lab1-d-merge-ff": {
+  "cwd": "cd /workspace/complaint-urgency",
+  "cmds": [
+   [
+    "git merge fix/scaling",
+    1500,
+    "<b>Fast-forward</b>: <code>main</code> เลื่อนไปที่ commit ของ branch",
+    true
+   ],
+   [
+    "git log --oneline --graph --all",
+    1500,
+    "<code>main</code> และ <code>fix/scaling</code> อยู่ที่ commit เดียวกัน",
+    true
+   ],
+   [
+    "git branch -d fix/scaling",
+    1200,
+    "ลบ branch ที่รวมแล้ว commit ยังอยู่ครบ",
+    true
+   ]
+  ]
+ },
+ "lab1-e-recall-branch": {
+  "cwd": "cd /workspace/complaint-urgency && export GIT_AUTHOR_DATE='2026-12-09T08:16:12+07:00' GIT_COMMITTER_DATE='2026-12-09T08:16:12+07:00'",
+  "cmds": [
+   [
+    "python train.py",
+    3500,
+    "บน <code>metric/recall</code>: รายงาน recall เพิ่มอีกหนึ่งบรรทัด",
+    true
+   ],
+   [
+    "git add train.py result.txt",
+    800,
+    "เลือกไฟล์ที่เปลี่ยน",
+    false
+   ],
+   [
+    "git commit -m \"Report recall next to accuracy\"",
+    1500,
+    "งานของเราอยู่บน <code>metric/recall</code>",
+    true
+   ]
+  ]
+ },
+ "lab1-f-three-way": {
+  "cwd": "cd /workspace/complaint-urgency && export GIT_AUTHOR_DATE='2026-12-09T08:16:28+07:00' GIT_COMMITTER_DATE='2026-12-09T08:16:28+07:00'",
+  "cmds": [
+   [
+    "git merge metric/recall",
+    1500,
+    "branch แรกรวมแบบ <b>Fast-forward</b>",
+    true
+   ],
+   [
+    "git merge --no-edit docs/data-columns",
+    1500,
+    "branch ที่สองต้องสร้าง <b>merge commit</b>",
+    true
+   ],
+   [
+    "git log --oneline --graph",
+    1800,
+    "เส้นแยกเป็นสองทางแล้วกลับมารวมกัน",
+    true
+   ]
+  ]
+ },
+ "lab2-a-conflict": {
+  "cwd": "cd /workspace/complaint-urgency",
+  "cmds": [
+   [
+    "git merge exp/test-size-30",
+    1500,
+    "<b>CONFLICT</b>: Git รวมให้เองไม่ได้ 2 ไฟล์",
+    true
+   ],
+   [
+    "git status",
+    1500,
+    "<b>both modified</b> คือไฟล์ที่เราต้องตัดสินเอง",
+    true
+   ]
+  ]
+ },
+ "lab2-b-markers": {
+  "cwd": "cd /workspace/complaint-urgency",
+  "cmds": [
+   [
+    "grep -n -A4 '<<<<<<<' train.py",
+    1300,
+    "ระหว่าง <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> กับ <code>=======</code> คือของ <code>main</code> ถัดลงไปคือของอีก branch",
+    true
+   ],
+   [
+    "cat result.txt",
+    1200,
+    "ไฟล์ผลก็ขัดกัน เพราะสองฝั่งเทรนคนละแบบ",
+    true
+   ]
+  ]
+ },
+ "lab2-c-resolve": {
+  "cwd": "cd /workspace/complaint-urgency && export GIT_AUTHOR_DATE='2026-12-09T08:17:12+07:00' GIT_COMMITTER_DATE='2026-12-09T08:17:12+07:00'",
+  "cmds": [
+   [
+    "python train.py",
+    3500,
+    "หลังแก้ <code>train.py</code> ให้เหลือ 0.25: รันใหม่เพื่อสร้าง <code>result.txt</code>",
+    true
+   ],
+   [
+    "git add train.py result.txt",
+    800,
+    "<code>git add</code> = บอก Git ว่าแก้ conflict แล้ว",
+    false
+   ],
+   [
+    "git commit --no-edit",
+    1500,
+    "ปิดการ merge ด้วย merge commit",
+    true
+   ],
+   [
+    "git log --oneline --graph -6",
+    1800,
+    "ประวัติเก็บไว้ทั้งสองทาง",
+    true
+   ]
+  ]
+ }
+}
