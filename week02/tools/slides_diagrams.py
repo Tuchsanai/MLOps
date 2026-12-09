@@ -621,6 +621,75 @@ def cover_art():
     return '<svg class="dg art" viewBox="0 0 700 560" aria-hidden="true">%s</svg>' % o
 
 
+def distributed_ml():
+    """Git แบบ distributed กับการเทรนโมเดลข้ามหลายสภาพแวดล้อม (README 1.2)"""
+    o = r(20, 14, 860, 154, GHS, GH, 12, 2.5)
+    o += t(42, 50, "Remote repository", 24, fill=GH, w=700, mono=True)
+    o += t(858, 49, "สำเนาประวัติการทดลองนอกเครื่อง", 20, "end", MUT, 600)
+    xs = [106, 368, 630]
+    for k, h_ in enumerate(("af1c8f3", "ed212b4", "bfc8b3e")):
+        if k:
+            o += arrow(xs[k - 1] + 168, 113, xs[k] - 4, 113, GH, 3.5, size=12)
+        o += cm(xs[k], 86, h_, "", 164, 54, 22)
+    envs = [("เครื่องส่วนตัว", RP, RPS), ("container devtools", ST, STS), ("เครื่องเซิร์ฟเวอร์ GPU", WD, WDS)]
+    cxs = [159, 450, 741]
+    o += ln(cxs[0], 286, cxs[0], 256, ORANGE, 3.5) + ln(cxs[2], 286, cxs[2], 256, ORANGE, 3.5)
+    o += ln(cxs[0], 256, cxs[2], 256, ORANGE, 3.5)
+    o += arrow(450, 286, 450, 174, ORANGE, 4.5, size=16)
+    o += r(356, 198, 188, 42, "#fff", ORANGE, 21, 2.5) + t(450, 227, "git push", 22, "middle", "#b35c0a", 700, True)
+    for k, (name, col, soft) in enumerate(envs):
+        x = 20 + k * 291
+        cx = cxs[k]
+        o += r(x, 286, 278, 360, soft, col, 12, 2.5)
+        o += t(cx, 324, name, 22, "middle", col, 700)
+        o += t(cx, 352, "Local repository", 19, "middle", MUT, 600, True)
+        for j, h_ in enumerate(("af1c8f3", "ed212b4", "bfc8b3e")):
+            cy = 370 + j * 58
+            if j:
+                o += arrow(cx, cy - 18, cx, cy - 2, col, 2.5, size=9)
+            o += cm(cx - 72, cy, h_, "", 144, 38, 19)
+        o += r(x + 14, 542, 250, 88, "#fff", col, 8, 1.8)
+        o += t(cx, 577, "commit ในเครื่องได้ทันที", 20, "middle", INK, 600)
+        o += t(cx, 609, "แม้ไม่มีอินเทอร์เน็ต", 20, "middle", MUT, 600)
+    return svg(900, 660, o)
+
+
+def commit_mlops():
+    """การระบุรหัส commit กำกับค่า accuracy ในงาน MLOps (README 1.4)"""
+    o = r(70, 24, 760, 116, "#fff", ORANGE, 12, 2.5) + num(116, 82, 1, ORANGE, 22)
+    o += t(156, 70, "รายงานค่า accuracy พร้อมรหัส commit", 24, fill=RP, w=700)
+    o += rich(156, 108, [("ใส่รหัส ", False), ("bfc8b3e", True), (" กำกับไว้กับผลการทดลองที่รายงาน", False)], 19, fill=INK)
+    o += arrow(450, 146, 450, 200, RP, 4)
+    o += panel(70, 204, 760, 156, "commit bfc8b3e", "โค้ดและผลวัดของรุ่นเดียวกันในประวัติ", RP, RPS)
+    o += chip(110, 292, "train.py", "", 310, 48, False, 20) + chip(480, 292, "result.txt", "", 310, 48, False, 20)
+    o += arrow(450, 366, 450, 420, GREEN, 4)
+    o += r(70, 424, 760, 112, "#eef9f1", GREEN, 12, 2.5) + tick(116, 480, 22)
+    o += t(156, 468, "เพื่อนร่วมทีมเปิดดูและลองรันซ้ำเพื่อเทียบผลได้", 23, fill=GREEN, w=700)
+    o += rich(156, 506, [("สนับสนุนแนวคิด ", False), ("reproducibility", True), (" (อธิบายต่อในหัวข้อ 2)", False)], 19, fill=INK)
+    return svg(900, 560, o)
+
+
+def status_local_only():
+    """git status เทียบเฉพาะข้อมูลในเครื่อง ต้อง git fetch ก่อนจึงทราบว่า GitHub เปลี่ยน (README 1.6)"""
+    o = panel(20, 16, 860, 166, "GitHub (remote: origin)", "repository บนอินเทอร์เน็ต", GH, GHS)
+    o += cm(60, 114, "af1c8f3", "", 136, 46, 19) + arrow(204, 137, 266, 137, GH, 3, size=12)
+    o += tag(365, 80, "main", GREEN, True, 15)
+    o += r(272, 114, 186, 46, ORANGE, "none", 23) + t(365, 144, "commit ใหม่", 19, "middle", "#fff", 700)
+    o += t(494, 132, "มีความเปลี่ยนแปลงใหม่บน GitHub", 19, fill=GH, w=600)
+    o += t(494, 158, "เครื่องเรายังไม่ทราบจนกว่าจะสั่ง git fetch", 16, fill=MUT)
+    o += arrow(220, 188, 220, 298, ORANGE, 5, size=18)
+    o += r(242, 210, 148, 40, "#fff", ORANGE, 8, 2.5) + t(316, 237, "git fetch", 21, "middle", "#b35c0a", 700, True)
+    o += t(408, 237, "อัปเดต origin/main ให้รู้ว่า GitHub เปลี่ยน", 19, fill="#b35c0a", w=600)
+    o += panel(20, 304, 860, 256, "devtools (local)", "ข้อมูลที่อยู่ในเครื่องของเราเท่านั้น", RP, RPS)
+    o += tag(128, 394, "origin/main", RED, False, 15) + tag(128, 424, "main", GREEN, True, 15)
+    o += cm(60, 460, "af1c8f3", "", 136, 46, 19)
+    o += arrow(206, 483, 380, 483, RP, 3, "6 5", 12) + t(293, 470, "เทียบในเครื่อง", 16, "middle", RP, 600)
+    o += sterm(390, 394, 460, [("$ git status", "#ffd28a"), "On branch main", "Your branch is up to date with 'origin/main'."],
+               title="เทียบ main กับ origin/main ในเครื่องเท่านั้น", size=15)
+    o += t(390, 540, "git status ไม่ติดต่อ GitHub จึงยังไม่เห็น commit ใหม่", 17, fill=RED, w=600)
+    return svg(900, 580, o)
+
+
 # ------------------------------------------------------------------ widget (DOM + JavaScript เล็กน้อย ไม่ใช้ไลบรารี ไม่ใช้เครือข่าย)
 def w_chain():
     return ('<div class="wg" id="w-chain"><div class="wl"><div class="wbar"><button class="wbtn" data-a="commit">git commit</button>'
