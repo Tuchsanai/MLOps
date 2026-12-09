@@ -1,5 +1,5 @@
 {
- "src_dir": ".playwright-mcp/w02/term",
+ "src_dir": ".playwright-mcp/replay/frames/week02",
  "out_dir": "week02/assets",
  "images": [],
  "gifs": [
@@ -586,7 +586,7 @@
      "dpr": 1.0,
      "boxes": [],
      "src": "lab3-a-gitignore-5b.png",
-     "caption": "commit ที่ 3",
+     "caption": "เก็บ <code>.gitignore</code> และผลวัดเป็น commit",
      "sec": 2.8
     }
    ]

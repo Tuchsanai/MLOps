@@ -100,7 +100,10 @@ const D={out!r};const S={seg};
 await page.setViewportSize({{width:1180,height:680}});
 const front=async()=>{{for(let i=0;i<20;i++){{await page.bringToFront();if(await page.evaluate(()=>document.visibilityState)==='visible')return;await page.waitForTimeout(400);}}}};
 const shot=async(n)=>{{await front();await page.screenshot({{path:D+n+'.png',timeout:15000}});}};
-await front();await page.locator('.jp-Terminal').first().click();await page.waitForTimeout(300);
+await front();
+const lv=await page.evaluate(()=>{{const e=document.querySelector('#jp-left-stack');return !!e&&e.offsetWidth>0;}});
+if(lv){{await page.locator('.jp-SideBar.jp-mod-left .lm-TabBar-tab.lm-mod-current').first().click();await page.waitForTimeout(700);}}
+await page.locator('.jp-Terminal').first().click();await page.waitForTimeout(300);
 await page.keyboard.type({cwd!r}+' && clear',{{delay:8}});await page.keyboard.press('Enter');await page.waitForTimeout(900);
 let i=0;for(const [cmd,wait,out] of S){{i++;
 await page.keyboard.type(cmd,{{delay:38}});await page.waitForTimeout(250);await shot({name!r}+'-'+i+'a');

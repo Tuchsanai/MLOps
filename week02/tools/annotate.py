@@ -44,7 +44,10 @@ def page_html(src_uri, src_w_css, crop, boxes, caption, width, step=None, masks=
     ]
     for m in masks:  # ปิดทับส่วนที่ไม่ควรอยู่ในภาพ เช่น ไอคอนของส่วนขยายเบราว์เซอร์
         mx, my, mw, mh = m["b"]
-        parts.append(f'<div style="position:absolute;left:{(mx - x) * k}px;top:{(my - y) * k}px;width:{mw * k}px;height:{mh * k}px;background:{m.get("c", "#fff")}"></div>')
+        txt = html.escape(m.get("t", ""))  # ข้อความแทนที่ เช่น ชื่อบัญชีตัวอย่าง
+        parts.append(f'<div style="position:absolute;left:{(mx - x) * k}px;top:{(my - y) * k}px;width:{mw * k}px;height:{mh * k}px;'
+                     f'background:{m.get("c", "#fff")};color:#1f2328;font:{14 * k}px -apple-system,Segoe UI,sans-serif;'
+                     f'line-height:{mh * k}px;white-space:nowrap">{txt}</div>')
     pad = 6
     for bx in boxes:
         bxx, bxy, bw, bh = bx["b"]
@@ -62,6 +65,7 @@ def page_html(src_uri, src_w_css, crop, boxes, caption, width, step=None, masks=
 
 def render(spec, src_dir, out_path, width=None, step=None):
     src = Path(src_dir) / spec["src"]
+    out_path = os.path.abspath(out_path)  # Edge เขียนไฟล์ผิดที่ถ้าได้ path แบบ relative
     dpr = spec.get("dpr", 1.75)
     with Image.open(src) as im:
         src_w_css = im.width / dpr
@@ -107,7 +111,7 @@ def main(spec_file):
             for f in frames:
                 c = Image.new("RGB", (W, H), "#ffffff")
                 c.paste(f, (0, H - f.height))
-                canv.append(c.quantize(colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE))
+                canv.append(c.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE))
             canv[0].save(out_dir / g["out"], save_all=True, append_images=canv[1:], duration=durs, loop=0, optimize=True)
         kb = (out_dir / g["out"]).stat().st_size / 1024
         print("gif", g["out"], f"{sum(durs) / 1000:.1f}s", f"{kb:.0f} KB", f"{W}x{H}")
