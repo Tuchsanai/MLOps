@@ -46,6 +46,8 @@
 | 01 | **ทฤษฎี:** บทนำ ภาพรวมของ MLOps และการเปลี่ยนผ่านสู่ยุค LLM และ AI Agent | [README](week01/00_theory/README.md) | [Week01.html](week01/00_theory/Week01.html) |
 | 01 | **ปฏิบัติ:** คู่มือเตรียมสภาพแวดล้อมทดลองด้วย Docker และ VS Code (`devtools`) | [README](week01/01_Docker_VSCode_Setup/README.md) · [Devtool Container](week01/01_Docker_VSCode_Setup/00_Devtool_Container/readme.md) | [Docker_VSCode_Devtools_Slides.html](week01/01_Docker_VSCode_Setup/Docker_VSCode_Devtools_Slides.html) |
 | 02 | **Git สำหรับงาน ML (1/3):** private repository, token, `clone`, `add`, `commit`, `push`, `diff`, `log`, `.gitignore` | [README](week02/README.md) | [Week02_Git_Slides.html](week02/Week02_Git_Slides.html) |
+| 03 | **Git สำหรับงาน ML (2/3):** `branch`, `switch`, `merge`, conflict, pull request | [README](week03/README.md) | [Week03_Git_Slides.html](week03/Week03_Git_Slides.html) |
+| 04 | **Git สำหรับงาน ML (3/3):** `restore`, `reset`, `revert`, `tag` | [README](week04/README.md) | [Week04_Git_Slides.html](week04/Week04_Git_Slides.html) |
 
 🚧 สัปดาห์ถัดไปอยู่ระหว่างจัดทำ
 

@@ -1,0 +1,193 @@
+{
+ "lab1-a-restore": {
+  "cwd": "cd /workspace/complaint-urgency",
+  "cmds": [
+   [
+    "python train.py",
+    3500,
+    "หลังเพิ่ม feature ที่ไม่มีในข้อมูล: โค้ดพังด้วย <code>KeyError</code>",
+    true
+   ],
+   [
+    "git status",
+    1300,
+    "<b>modified: train.py</b> และยังไม่ได้ commit",
+    true
+   ],
+   [
+    "git restore train.py",
+    900,
+    "คืนไฟล์เป็นรุ่นของ commit ล่าสุด",
+    false
+   ],
+   [
+    "python train.py",
+    3500,
+    "กลับมารันได้ และได้ผลเท่าเดิม",
+    true
+   ]
+  ]
+ },
+ "lab1-b-unstage": {
+  "cwd": "cd /workspace/complaint-urgency",
+  "cmds": [
+   [
+    "git add .",
+    900,
+    "<code>git add .</code> เก็บทุกไฟล์ รวมถึงไฟล์ที่ไม่ได้ตั้งใจ",
+    false
+   ],
+   [
+    "git status",
+    1300,
+    "<code>complaints_sample.csv</code> เข้า staging area ไปแล้ว",
+    true
+   ],
+   [
+    "git restore --staged complaints_sample.csv",
+    900,
+    "ถอนไฟล์ออกจาก staging area ไฟล์ยังอยู่ในโฟลเดอร์",
+    false
+   ],
+   [
+    "git status",
+    1300,
+    "กลับเป็น <b>Untracked</b>",
+    true
+   ]
+  ]
+ },
+ "lab1-c-old-commit": {
+  "cwd": "cd /workspace/complaint-urgency",
+  "cmds": [
+   [
+    "git checkout f1f4b8a",
+    1500,
+    "ย้อนไปดู commit เก่า: <b>detached HEAD</b>",
+    true
+   ],
+   [
+    "python train.py",
+    3500,
+    "โค้ดรุ่นนั้นให้ 0.880 จริง",
+    true
+   ],
+   [
+    "git switch main",
+    1300,
+    "กลับมาที่ <code>main</code>",
+    true
+   ]
+  ]
+ },
+ "lab2-a-soft": {
+  "cwd": "cd /workspace/complaint-urgency && export GIT_AUTHOR_DATE='2026-12-09T08:37:38+07:00' GIT_COMMITTER_DATE='2026-12-09T08:37:38+07:00'",
+  "cmds": [
+   [
+    "git add train.py",
+    800,
+    "ลืมเพิ่ม <code>result.txt</code>",
+    false
+   ],
+   [
+    "git commit -m \"wip\"",
+    1500,
+    "ข้อความ commit ไม่บอกอะไร",
+    true
+   ],
+   [
+    "git reset --soft HEAD~1",
+    1000,
+    "ถอย commit ล่าสุด โดยเก็บงานไว้",
+    false
+   ],
+   [
+    "git status",
+    1500,
+    "<code>train.py</code> ยังอยู่ใน staging area พร้อม commit ใหม่",
+    true
+   ]
+  ]
+ },
+ "lab2-b-hard": {
+  "cwd": "cd /workspace/complaint-urgency && export GIT_AUTHOR_DATE='2026-12-09T08:37:52+07:00' GIT_COMMITTER_DATE='2026-12-09T08:37:52+07:00'",
+  "cmds": [
+   [
+    "git add result.txt",
+    800,
+    "เพิ่มไฟล์ที่ลืม",
+    false
+   ],
+   [
+    "git commit -m \"Try DecisionTree without depth limit\"",
+    1500,
+    "commit ใหม่ที่ครบและมีข้อความชัด",
+    true
+   ],
+   [
+    "git reset --hard HEAD~1",
+    1300,
+    "ตัดสินใจทิ้งการทดลองนี้ทั้ง commit และไฟล์",
+    true
+   ],
+   [
+    "git log --oneline -2",
+    1300,
+    "commit ของ DecisionTree หายจากประวัติ",
+    true
+   ]
+  ]
+ },
+ "lab3-a-revert": {
+  "cwd": "cd /workspace/complaint-urgency && export GIT_AUTHOR_DATE='2026-12-09T08:38:12+07:00' GIT_COMMITTER_DATE='2026-12-09T08:38:12+07:00'",
+  "cmds": [
+   [
+    "git log --oneline -3",
+    1300,
+    "commit ที่ผิดอยู่บนสุด และ push ไปแล้ว",
+    true
+   ],
+   [
+    "git revert --no-edit HEAD",
+    1500,
+    "สร้าง commit ใหม่ที่ย้อนการเปลี่ยนแปลงนั้น",
+    true
+   ],
+   [
+    "cat result.txt",
+    1000,
+    "ผลกลับเป็นรุ่นที่เชื่อได้",
+    true
+   ],
+   [
+    "git log --oneline -4",
+    1300,
+    "ประวัติยังอยู่ครบ ทั้ง commit ที่ผิดและ commit ที่ย้อน",
+    true
+   ]
+  ]
+ },
+ "lab3-b-tag": {
+  "cwd": "cd /workspace/complaint-urgency",
+  "cmds": [
+   [
+    "git tag -a v1.0 -m \"First agreed model: recall 0.843 without leakage\"",
+    900,
+    "ติดป้ายชื่อรุ่นที่ commit ปัจจุบัน",
+    false
+   ],
+   [
+    "git tag",
+    1000,
+    "มีป้าย <code>v1.0</code>",
+    true
+   ],
+   [
+    "git log --oneline -2",
+    1300,
+    "ป้าย <code>tag: v1.0</code> ติดอยู่ที่ commit บนสุด",
+    true
+   ]
+  ]
+ }
+}

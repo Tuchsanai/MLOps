@@ -1,0 +1,634 @@
+{
+ "src_dir": ".playwright-mcp/replay/frames/week04",
+ "out_dir": "week04/assets",
+ "images": [],
+ "gifs": [
+  {
+   "out": "lab1-a-restore.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-restore-1a.png",
+     "caption": "พิมพ์ <code>python train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-restore-1b.png",
+     "caption": "หลังเพิ่ม feature ที่ไม่มีในข้อมูล: โค้ดพังด้วย <code>KeyError</code>",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-restore-2a.png",
+     "caption": "พิมพ์ <code>git status</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-restore-2b.png",
+     "caption": "<b>modified: train.py</b> และยังไม่ได้ commit",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-restore-3b.png",
+     "caption": "คืนไฟล์เป็นรุ่นของ commit ล่าสุด",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-restore-4a.png",
+     "caption": "พิมพ์ <code>python train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-a-restore-4b.png",
+     "caption": "กลับมารันได้ และได้ผลเท่าเดิม",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab1-b-unstage.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-unstage-1b.png",
+     "caption": "<code>git add .</code> เก็บทุกไฟล์ รวมถึงไฟล์ที่ไม่ได้ตั้งใจ",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-unstage-2a.png",
+     "caption": "พิมพ์ <code>git status</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-unstage-2b.png",
+     "caption": "<code>complaints_sample.csv</code> เข้า staging area ไปแล้ว",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-unstage-3b.png",
+     "caption": "ถอนไฟล์ออกจาก staging area ไฟล์ยังอยู่ในโฟลเดอร์",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-unstage-4a.png",
+     "caption": "พิมพ์ <code>git status</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-b-unstage-4b.png",
+     "caption": "กลับเป็น <b>Untracked</b>",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab1-c-old-commit.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-old-commit-1a.png",
+     "caption": "พิมพ์ <code>git checkout f1f4b8a</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-old-commit-1b.png",
+     "caption": "ย้อนไปดู commit เก่า: <b>detached HEAD</b>",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-old-commit-2a.png",
+     "caption": "พิมพ์ <code>python train.py</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-old-commit-2b.png",
+     "caption": "โค้ดรุ่นนั้นให้ 0.880 จริง",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-old-commit-3a.png",
+     "caption": "พิมพ์ <code>git switch main</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab1-c-old-commit-3b.png",
+     "caption": "กลับมาที่ <code>main</code>",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab2-a-soft.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-soft-1b.png",
+     "caption": "ลืมเพิ่ม <code>result.txt</code>",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-soft-2a.png",
+     "caption": "พิมพ์ <code>git commit -m \"wip\"</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-soft-2b.png",
+     "caption": "ข้อความ commit ไม่บอกอะไร",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-soft-3b.png",
+     "caption": "ถอย commit ล่าสุด โดยเก็บงานไว้",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-soft-4a.png",
+     "caption": "พิมพ์ <code>git status</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-a-soft-4b.png",
+     "caption": "<code>train.py</code> ยังอยู่ใน staging area พร้อม commit ใหม่",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab2-b-hard.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-hard-1b.png",
+     "caption": "เพิ่มไฟล์ที่ลืม",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-hard-2a.png",
+     "caption": "พิมพ์ <code>git commit -m \"Try DecisionTree without d…</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-hard-2b.png",
+     "caption": "commit ใหม่ที่ครบและมีข้อความชัด",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-hard-3a.png",
+     "caption": "พิมพ์ <code>git reset --hard HEAD~1</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-hard-3b.png",
+     "caption": "ตัดสินใจทิ้งการทดลองนี้ทั้ง commit และไฟล์",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-hard-4a.png",
+     "caption": "พิมพ์ <code>git log --oneline -2</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab2-b-hard-4b.png",
+     "caption": "commit ของ DecisionTree หายจากประวัติ",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab3-a-revert.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-revert-1a.png",
+     "caption": "พิมพ์ <code>git log --oneline -3</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-revert-1b.png",
+     "caption": "commit ที่ผิดอยู่บนสุด และ push ไปแล้ว",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-revert-2a.png",
+     "caption": "พิมพ์ <code>git revert --no-edit HEAD</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-revert-2b.png",
+     "caption": "สร้าง commit ใหม่ที่ย้อนการเปลี่ยนแปลงนั้น",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-revert-3a.png",
+     "caption": "พิมพ์ <code>cat result.txt</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-revert-3b.png",
+     "caption": "ผลกลับเป็นรุ่นที่เชื่อได้",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-revert-4a.png",
+     "caption": "พิมพ์ <code>git log --oneline -4</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-revert-4b.png",
+     "caption": "ประวัติยังอยู่ครบ ทั้ง commit ที่ผิดและ commit ที่ย้อน",
+     "sec": 2.8
+    }
+   ]
+  },
+  {
+   "out": "lab3-b-tag.gif",
+   "width": 1000,
+   "frames": [
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-b-tag-1b.png",
+     "caption": "ติดป้ายชื่อรุ่นที่ commit ปัจจุบัน",
+     "sec": 2.0
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-b-tag-2a.png",
+     "caption": "พิมพ์ <code>git tag</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-b-tag-2b.png",
+     "caption": "มีป้าย <code>v1.0</code>",
+     "sec": 2.8
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-b-tag-3a.png",
+     "caption": "พิมพ์ <code>git log --oneline -2</code>",
+     "sec": 1.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-b-tag-3b.png",
+     "caption": "ป้าย <code>tag: v1.0</code> ติดอยู่ที่ commit บนสุด",
+     "sec": 2.8
+    }
+   ]
+  }
+ ]
+}
