@@ -293,20 +293,36 @@ def build():
 
     # ============================================================ 1 · ทฤษฎี Git
     CTX.update(kicker="", group="1 · ทฤษฎี Git")
-    add(art(E.divider("ส่วนที่ 1", "ทฤษฎี Git", "<p>commit · พื้นที่ 3 ส่วน · local กับ remote · token</p>"
-                      "<p>จบส่วนนี้ ผู้เรียนอธิบายได้ว่าไฟล์หนึ่งไฟล์เดินทางจากเครื่องของเราไปถึง GitHub อย่างไร</p>")))
+    add(art(E.divider("ส่วนที่ 1", "ทฤษฎี Git", "<p>ปัญหาที่เกิดเมื่อไม่มี Git · สิ่งที่เราต้องการ · commit · พื้นที่ 3 ส่วน · local กับ remote · token</p>"
+                      "<p>จบส่วนนี้ ผู้เรียนบอกได้ว่าทำไมต้องมี Git และอธิบาย commit, พื้นที่ 3 ส่วน, local กับ remote และ token ได้</p>")))
 
-    CTX["kicker"] = "ทฤษฎี Git · 1.1 ชีวิตก่อนมี version control"
-    add(dia("ก่อนมี version control โฟลเดอร์งานมีไฟล์ชื่อคล้ายกันหลายรุ่น", D.before_vc(), [
-        "ไม่รู้ว่าไฟล์ใดคือรุ่นที่ให้ผลในรายงาน",
-        "ไม่รู้ว่าระหว่างสองไฟล์ต่างกันตรงบรรทัดใด",
-        "งานทั้งหมดอยู่ในเครื่องเดียว"]))
-    add(dia("Version control จดประวัติการแก้ไขให้ เราจึงเก็บไฟล์ชื่อเดิมไฟล์เดียว", D.after_vc(), [
-        "**Version control** คือระบบที่จดประวัติการแก้ไขให้",
-        "เราเก็บไฟล์ชื่อเดิมไฟล์เดียว และย้อนดูทุกรุ่นได้",
+    CTX["kicker"] = "ทฤษฎี Git · 1.1 เริ่มจากปัญหา: โฟลเดอร์งานหลังเทรนโมเดลสองสัปดาห์"
+    add(shot("การเก็บรุ่นด้วยชื่อไฟล์ทำให้บอกไม่ได้ว่าไฟล์ใดใหม่กว่าและใช้จริง", A + "git-01-pain.jpg", [
+        "ทุกครั้งที่จะแก้โค้ด เรากลัวว่าของเดิมที่ใช้ได้จะพัง จึงคัดลอกไฟล์เก็บไว้ก่อนแล้วตั้งชื่อใหม่",
+        "หลังเทรนโมเดลมาสองสัปดาห์ โฟลเดอร์งานจึงเต็มไปด้วยไฟล์ชื่อคล้ายกันตั้งแต่ `train.py` ถึง `train_final_ใช้อันนี้.py`",
+        "วิธีนี้คือ **การเก็บรุ่นด้วยชื่อไฟล์** ใช้ได้ในสองสามวันแรก แต่เมื่อไฟล์เพิ่มขึ้น ชื่อไฟล์บอกไม่ได้ว่าไฟล์ใดใหม่กว่า และไฟล์ใดคือตัวที่ใช้จริง"],
+        tag="ภาพจำลองสร้างด้วย AI"))
+
+    CTX["kicker"] = "ทฤษฎี Git · 1.2 ปัญหา 3 ข้อของการเก็บรุ่นด้วยชื่อไฟล์"
+    add(shot("การเก็บรุ่นด้วยชื่อไฟล์ทำให้เกิดปัญหา 3 ข้อในงาน ML", A + "git-02-three-problems.jpg", [
+        "**ไม่รู้ว่าไฟล์ใดคือรุ่นที่ให้ผลในรายงาน** — รายงาน accuracy 0.905 ไปแล้ว แต่บอกไม่ได้ว่าได้จาก `train_v2_fix.py` หรือ `train_final.py`",
+        "**ไม่รู้ว่าสองไฟล์ต่างกันตรงบรรทัดใด** — ต้องเปิด `train_v2.py` กับ `train_final.py` แล้วเทียบด้วยตาทีละบรรทัด",
+        "**งานทั้งหมดอยู่ในเครื่องเดียว** — เครื่องเสียหรือ container ถูกลบ งานสองสัปดาห์หายทั้งหมด"],
+        tag="ภาพประกอบสร้างด้วย AI"))
+
+    CTX["kicker"] = "ทฤษฎี Git · 1.3 สิ่งที่เราต้องการ และเหตุผลที่ต้องมี Git"
+    add(E.tbl("จากปัญหา 3 ข้อ เราต้องการเครื่องมือที่ทำ 4 อย่างนี้แทนเรา", table("1.3", "สิ่งที่ต้องการ"), tag=""))
+    add(dia("Version control จดประวัติการแก้ไขให้ เราจึงเก็บ train.py ไฟล์เดียว", D.after_vc(), [
+        "เครื่องมือที่ทำงานแบบนี้เรียกว่า **version control** คือระบบที่จดประวัติการแก้ไขของไฟล์ให้",
+        "เราเก็บ `train.py` ชื่อเดิมไฟล์เดียว แต่ย้อนดูทุกรุ่นได้",
         "วิชานี้ใช้ **Git** ซึ่งเป็นระบบที่ใช้กันมากที่สุด"]))
 
-    CTX["kicker"] = "ทฤษฎี Git · 1.2 commit คือภาพถ่ายของงาน ณ เวลาหนึ่ง"
+    CTX["kicker"] = "ทฤษฎี Git · 1.4 commit คือภาพถ่ายของงาน ณ เวลาหนึ่ง"
+    add(shot("commit คือภาพถ่ายของโฟลเดอร์งาน ทำให้เก็บ train.py ไฟล์เดียวเสมอ", A + "git-03-commit-snapshot.jpg", [
+        "แทนที่จะคัดลอกไฟล์แล้วตั้งชื่อใหม่ เราสั่งให้ Git ถ่ายภาพของโฟลเดอร์งานเก็บไว้ ภาพถ่ายหนึ่งใบเรียกว่า **commit**",
+        "โฟลเดอร์งานจึงมี `train.py` ไฟล์เดียวเสมอ ส่วนรุ่นเก่าอยู่ในประวัติเป็น commit แทนไฟล์หลายชื่อที่อยู่ปนกัน",
+        "ทุก commit มีข้อความอธิบาย ชื่อผู้ทำ และเวลา ไม่ต้องอาศัยชื่อไฟล์เป็นคำอธิบายเดียวที่มี"],
+        tag="ภาพประกอบสร้างด้วย AI"))
     add(dia("หนึ่ง commit เก็บสภาพของทุกไฟล์ ณ ตอนนั้น พร้อมข้อความอธิบาย", D.commit_card(2, (0, 1)), [
         "Git เก็บประวัติเป็นหน่วยที่เรียกว่า **commit**",
         "ส่วนแรกคือสภาพของทุกไฟล์ ณ ตอนนั้น เช่น `train.py` รุ่นที่ตั้ง `random_state=42`",
@@ -330,50 +346,51 @@ def build():
     add(widget("ทดลอง: กด git commit เพื่อต่อสายของ commit ทีละตัว", D.w_chain(),
                "commit ทั้ง 5 ตัวคือ commit จริงของ LAB 1 ถึง LAB 3 ป้าย `HEAD -> main` อยู่ที่ commit ล่าสุดเสมอ"))
 
-    CTX["kicker"] = "ทฤษฎี Git · 1.3 พื้นที่ 3 ส่วนของ Git"
+    CTX["kicker"] = "ทฤษฎี Git · 1.5 พื้นที่ 3 ส่วนของ Git"
     init = [(AF, "README.md")]
-    add(dia("Git แบ่งพื้นที่เป็น 3 ส่วน ไฟล์ไม่ได้กลายเป็น commit ในขั้นเดียว", D.areas(), [
-        "**Working directory** คือโฟลเดอร์งานที่เราเห็นและแก้ไฟล์",
-        "**Staging area** คือรายการไฟล์ที่เลือกไว้สำหรับ commit ถัดไป",
-        "**Repository** คือประวัติ commit ทั้งหมด อยู่ในโฟลเดอร์ซ่อน `.git`",
-        "เราเป็นคนสั่งให้ไฟล์ขยับ ด้วย `git add` และ `git commit`"], pg="1/7"))
+    add(shot("Git แบ่งพื้นที่เป็น 3 ส่วน เพื่อให้เราเลือกไฟล์ก่อนถ่ายเป็น commit", A + "git-04-three-areas.jpg", [
+        "ถ้าถ่ายทุกไฟล์ทุกครั้ง ไฟล์ที่ทดลองค้างอยู่และไฟล์โมเดลขนาดใหญ่จะติดเข้าไปด้วย Git จึงให้เรา **เลือกก่อนถ่าย**",
+        "**Working directory** (โต๊ะทำงาน) คือโฟลเดอร์งานที่เราเห็นและแก้ไฟล์ เช่น `train.py` และ `model.pkl`",
+        "**Staging area** (กล่องที่เลือกของใส่แล้ว แต่ยังไม่ปิด) คือรายการไฟล์ที่เลือกไว้สำหรับ commit ถัดไป ด้วย `git add`",
+        "**Repository** (ชั้นเก็บกล่องที่ปิดแล้ว) คือประวัติ commit ทั้งหมดในโฟลเดอร์ซ่อน `.git` เมื่อ `git commit` ปิดกล่องแล้วแก้ข้างในไม่ได้อีก"],
+        tag="ภาพประกอบสร้างด้วย AI"))
     add(dia("ไฟล์ที่สร้างใหม่อยู่ใน working directory และ Git ยังไม่ได้ติดตาม",
             D.areas(wd=[("train.py", "untracked"), ("model.pkl", "untracked")], repo=init, act="edit"), [
                 "เราเขียน `train.py` แล้วรันจนได้ `model.pkl`",
                 "ทั้งสองไฟล์อยู่ใน working directory",
                 "`git status` เรียกไฟล์แบบนี้ว่า **Untracked files**"],
-            post=mini("Untracked files:\n\tmodel.pkl\n\ttrain.py"), pg="2/7"))
+            post=mini("Untracked files:\n\tmodel.pkl\n\ttrain.py"), pg="1/6"))
     add(dia("git add ย้ายไฟล์ที่เราเลือกเข้า staging area",
             D.areas(wd=[("train.py", "idle"), ("model.pkl", "untracked")], st=[("train.py", "new")], repo=init, act="add"), [
                 "พิมพ์ `git add train.py`",
                 "`train.py` เข้าไปอยู่ใน staging area",
                 "`git status` แสดงไฟล์นี้ใต้ **Changes to be committed**"],
-            post=mini("Changes to be committed:\n\tnew file:   train.py"), pg="3/7"))
+            post=mini("Changes to be committed:\n\tnew file:   train.py"), pg="2/6"))
     add(dia("ขั้น staging ทำให้เลือกได้ว่า commit นี้จะเก็บไฟล์ใด",
             D.areas(wd=[("train.py", "idle"), ("model.pkl", "untracked")], st=[("train.py", "new")], repo=init, ring=(0, 1)), [
                 "`train.py` ถูกเลือกแล้ว จะเข้า commit ถัดไป",
                 "`model.pkl` ยังอยู่ที่เดิม เพราะเราไม่ได้ `git add`",
                 "เราจึงเก็บ `train.py` ได้ โดยยังไม่เก็บไฟล์อื่นที่ค้างอยู่"],
-            post=mini("Changes to be committed:\n\tnew file:   train.py\n\nUntracked files:\n\tmodel.pkl"), pg="4/7"))
+            post=mini("Changes to be committed:\n\tnew file:   train.py\n\nUntracked files:\n\tmodel.pkl"), pg="3/6"))
     add(dia("git commit สร้าง commit ใหม่จากไฟล์ใน staging area",
             D.areas(wd=[("train.py", "idle"), ("model.pkl", "untracked")], repo=[(ED, "train.py", "new")] + init, act="commit"), [
                 "พิมพ์ `git commit -m \"ข้อความ\"`",
                 "ไฟล์ใน staging area กลายเป็น commit `ed212b4` ใน repository",
                 "staging area ว่าง พร้อมสำหรับ commit ถัดไป",
-                "`model.pkl` ยังเป็น untracked เหมือนเดิม"], pg="5/7"))
+                "`model.pkl` ยังเป็น untracked เหมือนเดิม"], pg="4/6"))
     add(dia("เมื่อแก้ไฟล์ที่ commit แล้ว Git เห็นว่าไฟล์ต่างจาก commit ล่าสุด",
             D.areas(wd=[("train.py", "modified"), ("model.pkl", "untracked")], repo=[(ED, "train.py")] + init, act="edit"), [
                 "เราแก้ `train.py` อีกครั้ง",
                 "`git status` แสดงไฟล์นี้เป็น **modified**",
                 "ต้อง `git add` และ `git commit` อีกรอบ จึงจะเก็บรุ่นใหม่"],
-            post=mini("Changes not staged for commit:\n\tmodified:   train.py"), pg="6/7"))
+            post=mini("Changes not staged for commit:\n\tmodified:   train.py"), pg="5/6"))
     add(dia("แต่ละพื้นที่มีคำสั่งที่ใช้ดู", D.areas_views(), [
         "`git status` ดู working directory และ staging area",
         "`git diff --staged` ดูสิ่งที่อยู่ใน staging area",
-        "`git log` ดูประวัติ commit ใน repository"], pg="7/7"))
+        "`git log` ดูประวัติ commit ใน repository"], pg="6/6"))
     add(widget("ทดลอง: ย้าย train.py ผ่านพื้นที่ 3 ส่วน แล้วอ่าน git status ทุกครั้ง", D.w_areas()))
 
-    CTX["kicker"] = "ทฤษฎี Git · 1.4 Git กับ GitHub: เครื่องเรา กับที่เก็บกลาง"
+    CTX["kicker"] = "ทฤษฎี Git · 1.6 Git กับ GitHub: เครื่องเรา กับที่เก็บกลาง"
     add(dia("Git ทำงานในเครื่องของเรา ส่วน GitHub เก็บ repository ไว้บน internet", D.lr(remote=[(AF, "")], local_state="none"), [
         "**Git** คือโปรแกรมที่ทำงานในเครื่องของเรา ในวิชานี้คือใน container `devtools`",
         "**GitHub** คือเว็บไซต์ที่เก็บ repository ไว้บน internet ให้ทีมเข้าถึงร่วมกัน",
@@ -410,7 +427,7 @@ def build():
     add(widget("ทดลอง: commit, push และลบ container แล้วดูว่า commit ใดหาย", D.w_remote(),
                "commit สีส้มคือ commit ที่ GitHub ยังไม่มี จำนวนของ commit สีส้มตรงกับตัวเลขในข้อความ `ahead of 'origin/main'`"))
 
-    CTX["kicker"] = "ทฤษฎี Git · 1.5 token: กุญแจที่ใช้แทนรหัสผ่าน"
+    CTX["kicker"] = "ทฤษฎี Git · 1.7 token: กุญแจที่ใช้แทนรหัสผ่าน"
     add(dia("GitHub ไม่รับรหัสผ่านบัญชีเมื่อใช้ Git ผ่าน HTTPS ต้องใช้ token แทน", D.tok_why(), [
         "เมื่อใช้ Git ผ่าน HTTPS GitHub ไม่รับรหัสผ่านบัญชี",
         "เราต้องใช้ **personal access token** แทน",
@@ -425,8 +442,8 @@ def build():
         "ห้ามเขียน token ลงในไฟล์ของโปรเจกต์",
         "ห้ามส่ง token ให้ผู้อื่น หรือถ่ายภาพหน้าจอที่เห็น token"]))
 
-    CTX["kicker"] = "ทฤษฎี Git · 1.6 คำสั่งของสัปดาห์นี้"
-    add(E.tbl("สัปดาห์นี้ใช้ 8 คำสั่ง กับ 1 ไฟล์ตั้งค่า", table("1.6", "คำสั่ง"),
+    CTX["kicker"] = "ทฤษฎี Git · 1.8 คำสั่งของสัปดาห์นี้"
+    add(E.tbl("สัปดาห์นี้ใช้ 8 คำสั่ง กับ 1 ไฟล์ตั้งค่า", table("1.8", "คำสั่ง"),
               post=note("สัปดาห์นี้ยังไม่ใช้ branch ทุก commit อยู่บน `main`", label="ขอบเขต"), tag=""))
     add(dia("git diff เทียบไฟล์ใน working directory กับ commit ล่าสุด ทีละบรรทัด", D.diff_two(), [
         "ด้านบนคือ `train.py` ใน commit ล่าสุด",
