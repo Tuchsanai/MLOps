@@ -9,13 +9,6 @@
       <br>
       <a href="https://github.com/Tuchsanai/MLOps">github.com/Tuchsanai/MLOps</a>
     </td>
-    <td align="center">
-      <img src="images/qr_line_group.png" alt="QR code เข้ากลุ่ม LINE ของรายวิชา" width="220">
-      <br>
-      💬 สแกนเพื่อเข้ากลุ่ม LINE
-      <br>
-      ช่องทางติดต่อสื่อสารของรายวิชา
-    </td>
   </tr>
 </table>
 
