@@ -4,11 +4,13 @@
   python tools/build_slides.py            (รันจากโฟลเดอร์ week02)
   python tools/build_slides.py --linked   (อ้างภาพจาก assets/ ไฟล์เล็ก ใช้ตอนตรวจ)
 
-ลำดับ: ปก → ทฤษฎี Git → ทฤษฎี MLOps → Git ช่วยงาน ML ตรงไหน → สถานการณ์ → LAB 1 → LAB 2 → LAB 3 → สรุป
+ลำดับ: ปก → ลำดับของบท (3 รอบ) → 1 สถานการณ์ → 2 พื้นฐาน Git, GitHub และ token → LAB 1
+      → 3 ผลของโมเดลและกลไก Git → LAB 2 → 4 คุมสิ่งที่เข้า Git และไล่หาความต่าง → LAB 3
+      → สรุป/สิ่งที่ต้องส่ง → ภาคผนวก (ก–ง) → จบ Week 02
 ที่มาของเนื้อหา
 - คำสั่ง ผลที่ต้องได้ โค้ด และตาราง: อ่านจาก README.md ตอนสร้าง (คำสั่งตรงตัวอักษร มีปุ่มคัดลอก)
 - แผนภาพ SVG และ widget: tools/slides_diagrams.py (เขียนด้วยโค้ด ตัวเลขและรหัส commit คัดจาก README.md)
-- ภาพหน้าจอและ GIF ของ LAB: assets/lab*.png, assets/lab*.gif · ภาพการ์ตูน: assets/story-01.jpg, assets/story-02.jpg
+- ภาพหน้าจอและ GIF ของ LAB: assets/lab*.png, assets/lab*.gif · ภาพการ์ตูนและภาพคั่น: assets/story-*.jpg, assets/git-*.jpg
 - เครื่องมือเรนเดอร์: tools/slides_engine.py (คัดลอกจากสกิล readme-slides ไม่แก้)
 """
 import json
@@ -38,18 +40,34 @@ E.CSS += r"""
 table{border:0;border-radius:0}th{background:#e5eeef;color:#214a56}th code{background:#d4e3e6;color:#12305e}td,th{border-bottom:1px solid #c7d3d9}
 tbody tr:nth-child(even) td{background:#f6f8f8}
 pre.code{border-radius:0;padding-right:.8em;font-variant-ligatures:none}
-.inner .big{font-size:80px}.inner .hint:empty{display:none}
+.inner .big{font-size:80px;line-height:1.18;margin-top:14px}.inner .hint:empty{display:none}
 .slide:not(.cover):not(.divider){padding-bottom:74px}
 .slide .tt,.inner h1{text-wrap:balance}
 .cap,.capline{text-wrap:pretty}
 pre.code.cmd{font-size:.74em;white-space:pre-wrap;overflow-wrap:anywhere;padding-right:5.4em}pre.code.cmd.sm{font-size:.62em}
 .ex .fig{flex:2.15 1 0}.ex .fig img{border:1px solid #d5dde6}
+.slide.patgif .ex{gap:24px}
+.slide.patgif .ex .fig{flex:2.05 1 0}
+.slide.patgif .ex .fig img{width:100%;height:auto;max-height:100%;object-fit:contain}
+.slide.patgif .note{margin-top:.35em;font-size:.88em}
+.slide.patgif .note code{font-size:.66em;white-space:nowrap}
 .cover .inner h1{font-size:66px;margin-top:70px;line-height:1.18}.cover .inner .sub{font-size:27px;max-width:820px}
 .cover .inner,.divider .inner{max-width:1010px}
 .divider:not(.photo) .inner{max-width:1010px}
+.divider.photo .inner{max-width:900px}
+.divider.photo .shade{background:linear-gradient(90deg,rgba(6,13,26,.95) 0%,rgba(6,13,26,.82) 48%,rgba(6,13,26,.18) 68%,rgba(6,13,26,0) 85%)}
+.divider.photo .inner .small{display:inline-block;align-self:flex-start;padding:5px 15px;border-radius:999px;background:rgba(255,255,255,.11);border:1.5px solid rgba(143,224,220,.45);color:#8fe0dc}
+.divider.photo .inner .big{margin-top:24px;line-height:1.18}
+.divider.photo .imgnote{left:96px;right:auto;bottom:20px;opacity:.65}
 .divider .inner h1{font-size:46px}.divider .inner .sub{font-size:24px;gap:.7em}
+.divider code{white-space:nowrap}
+.dchips{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.dchip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.11);border:1.5px solid rgba(143,224,220,.45);color:#fff;font-size:20px;font-weight:600;line-height:1.25}
+.dchip.hi{background:rgba(232,127,28,.22);border-color:#ffb661;color:#fff6e8}
+.dfoot{margin-top:auto;padding-top:18px;font-size:19px;color:#9fb6dd}
 .cover .by{margin-top:34px;font-size:26px;color:#ffd58a}
 .art{position:absolute;right:30px;bottom:70px;width:540px;height:auto;opacity:.55}
+.art.subart{width:460px;right:56px;bottom:140px;opacity:.85}
 .cover .art{opacity:.9;bottom:120px}
 .pg{color:#b35c0a;font-weight:700;font-family:var(--mono)}
 .fig2{flex:2.15 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px}
@@ -76,19 +94,86 @@ pre.code.marked .mk{background:#26406a;display:inline-block;width:100%}
 pre.code.marked .mkn{display:inline-block;background:#e87f1c;color:#fff;border-radius:50%;width:1.5em;height:1.5em;line-height:1.5em;text-align:center;font-weight:700;margin-right:.5em;font-family:var(--font)}
 .side .stp code,.lab .stp code{overflow-wrap:anywhere}
 .slide.nwcode .stp code{white-space:nowrap;overflow-wrap:normal}
+.slide.paturl .stp code{font-size:.74em}
 .slide.cmdtbl td code{white-space:nowrap;overflow-wrap:normal}
 .slide.usecol th:last-child,.slide.usecol td:last-child{white-space:nowrap}
 .slide.grpcol th:first-child,.slide.grpcol td:first-child{white-space:nowrap}
-.road2{display:flex;flex-direction:column;gap:1.3em}
-.rrow{border-top:3px solid #12305e;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
-.rrow.lb{border-top-color:#e87f1c}
-.rhead{font-size:.78em;font-weight:700;color:#52677e;margin-bottom:-.9em!important}
-.ri{padding:.5em .9em .2em;border-left:1px solid #c4d1da;min-width:0}.ri:first-child{border-left:0;padding-left:0}
-.ri .rn{font-size:1.55em;font-weight:700;color:#0f8f8c;line-height:1.1}.rrow.lb .rn{color:#b35c0a}
-.ri .rt{font-weight:700;color:#12305e;line-height:1.3;margin-top:.15em}
-.ri .rd{font-size:.8em;color:#3b4a5e;line-height:1.45;margin-top:.25em}
+.road3{display:flex;flex-direction:column;gap:.7em}
+.rstrip{display:flex;align-items:baseline;gap:14px;padding:.45em .85em;border-left:6px solid #12305e;background:#fff;border-top:1px solid #d8e0ec;border-right:1px solid #d8e0ec;border-bottom:1px solid #d8e0ec}
+.rstrip.app{border-left-color:#5b6b80;background:#f6f8f8}
+.rstrip .rn{flex:none;font-weight:700;color:#12305e;font-size:.92em;white-space:nowrap}
+.rstrip.app .rn{color:#52677e}
+.rstrip .rt{flex:none;font-weight:700;color:#0f8f8c;font-size:.88em}
+.rstrip .rd{font-size:.8em;color:#3b4a5e;line-height:1.4}
+.rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.round{display:flex;flex-direction:column;border:1px solid #c4d1da;background:#fff}
+.round .rh{background:#12305e;color:#fff;font-size:.76em;font-weight:700;padding:.3em .75em;letter-spacing:.02em}
+.round .rblk{padding:.55em .8em;display:flex;flex-direction:column;gap:.2em;flex:1}
+.round .rblk.th{border-top:3px solid #0f8f8c}
+.round .rblk.lb{border-top:3px solid #e87f1c;background:#fffaf4}
+.round .rtag{font-size:.72em;font-weight:700;color:#0f8f8c;font-family:var(--mono)}
+.round .rblk.lb .rtag{color:#b35c0a}
+.round .rt{font-size:.88em;font-weight:700;color:#12305e;line-height:1.3}
+.round .rd{font-size:.76em;color:#3b4a5e;line-height:1.42}
+.round .rarr{text-align:center;font-size:.82em;font-weight:700;color:#e87f1c;line-height:1;padding:.18em 0;background:#f6f8f8;border-top:1px solid #e3e9ef;border-bottom:1px solid #e3e9ef}
 """ + D.WCSS
-E.JS += D.WJS % json.dumps(D.COMMITS, ensure_ascii=False)
+
+# รีเซ็ต GIF ให้เริ่มที่เฟรมแรกทุกครั้งที่สไลด์นั้นถูกเปิดแสดง (รองรับทั้ง data URI และไฟล์)
+GIF_JS = r"""
+(function(){
+  const deck=document.getElementById('deck');
+  if(!deck) return;
+  const isGif=s=>/^data:image\/gif/i.test(s)||/\.gif(?:[?#]|$)/i.test(s);
+  let seq=0;
+  function toBlob(uri){
+    const idx=uri.indexOf(',');
+    if(idx<0) return null;
+    const bin=atob(uri.slice(idx+1));
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    return new Blob([bytes],{type:'image/gif'});
+  }
+  function restartImg(im){
+    const orig=im.dataset.gifOrig;
+    if(!orig) return;
+    if(/^data:image\/gif/i.test(orig)){
+      try{
+        if(!im._gifBlob) im._gifBlob=toBlob(orig);
+        if(im._gifBlob){
+          const prev=im._gifUrl;
+          const next=URL.createObjectURL(im._gifBlob);
+          im._gifUrl=next;
+          im.src=next;
+          if(prev) setTimeout(()=>{ try{ URL.revokeObjectURL(prev); }catch(e){} },1000);
+          return;
+        }
+      }catch(e){}
+      im.src='';
+      requestAnimationFrame(()=>{ im.src=orig; });
+    }else{
+      const parts=orig.split('#');
+      const base=parts[0].replace(/([?&])_gif=\d+/g,'').replace(/[?&]$/,'');
+      const sep=base.includes('?')?'&':'?';
+      const hash=parts.length>1?'#'+parts.slice(1).join('#'):'';
+      im.src=base+sep+'_gif='+(++seq)+hash;
+    }
+  }
+  deck.querySelectorAll('.slide').forEach(slide=>{
+    const gifs=[...slide.querySelectorAll('img')].filter(im=>isGif(im.getAttribute('src')||''));
+    if(!gifs.length) return;
+    gifs.forEach(im=>{ im.dataset.gifOrig=im.getAttribute('src'); });
+    let wasActive=slide.classList.contains('active');
+    if(wasActive) gifs.forEach(restartImg);
+    new MutationObserver(()=>{
+      const nowActive=slide.classList.contains('active');
+      if(nowActive&&!wasActive) gifs.forEach(restartImg);
+      wasActive=nowActive;
+    }).observe(slide,{attributes:true,attributeFilter:['class']});
+  });
+})();
+"""
+
+E.JS += (D.WJS % json.dumps(D.COMMITS, ensure_ascii=False)) + GIF_JS
 
 # engine อ่านขนาดได้เฉพาะ PNG/JPEG จึงเพิ่มการอ่านขนาดของ GIF
 _png_jpg_size = E.img_size
@@ -141,6 +226,15 @@ def steps(items, start=1):
     return "".join('<div class="stp"><span class="n">%d</span><span>%s</span></div>' % (k + start, md(x)) for k, x in enumerate(items))
 
 
+def dchips(items):
+    """ชิปในหน้าคั่น · items = [ข้อความ หรือ (ข้อความ, True ถ้าเน้นสีส้ม)]"""
+    out = []
+    for it in items:
+        txt, hi = it if isinstance(it, tuple) else (it, False)
+        out.append('<span class="dchip%s">%s</span>' % (" hi" if hi else "", md(txt)))
+    return '<div class="dchips">%s</div>' % "".join(out)
+
+
 def dia(title, svg_, items, post="", flex=1.75, tag="", pg="", maxfs=1.25):
     """แผนภาพ SVG ด้านซ้าย + คำอธิบายเรียงเลขด้านขวา"""
     sl = S(title, '<div class="ex"><div class="svgbox" style="flex:%s 1 0">%s</div><div class="side fitbox">%s%s</div></div>'
@@ -163,10 +257,12 @@ def img(src, alt=""):
     return '<div class="fig">%s</div>' % E.img_tag({"t": "img", "src": src, "alt": alt})
 
 
-def shot(title, src, items, post="", tag=""):
+def shot(title, src, items, post="", tag="", cls=""):
     """ภาพหน้าจอจริงหรือ GIF ด้านซ้าย + ขั้นตอนด้านขวา"""
     sl = E.explain(title, src, items, post=post)
     sl["tag"] = tag
+    if cls:
+        sl["cls"] = (sl["cls"] + " " + cls).strip()
     return sl
 
 
@@ -241,8 +337,8 @@ def marked(text, marks):
     return '<pre class="code marked"><span class="t">%s</span></pre>' % "\n".join(rows)
 
 
-def art(d):
-    d["raw"] += D.cover_art()
+def art(d, svg_html=None):
+    d["raw"] += D.cover_art() if svg_html is None else svg_html
     return d
 
 
@@ -257,12 +353,29 @@ def cover_page():
 def roadmap():
     rows = table("ลำดับของบท", "ส่วน")["rows"]
 
-    def item(r):
-        name = re.sub(r"\[(.+?)\]\(.*?\)", r"\1", r[0])
-        return '<div class="ri"><div class="rn">%s</div><div class="rt">%s</div><div class="rd">%s</div></div>' % (name, md(r[1]), md(r[2]))
-    return ('<div class="road2"><div class="rhead">ทฤษฎีและสถานการณ์</div><div class="rrow">%s</div>'
-            '<div class="rhead">ลงมือทำใน Terminal ของ JupyterLab ใน container <code>devtools</code></div><div class="rrow lb">%s</div></div>'
-            % ("".join(item(r) for r in rows[:4]), "".join(item(r) for r in rows[4:])))
+    def name(r):
+        return re.sub(r"\[(.+?)\]\(.*?\)", r"\1", r[0])
+
+    def strip(r, cls=""):
+        n = name(r)
+        lbl = ("ส่วนที่ " + n) if n.isdigit() else n
+        return '<div class="rstrip %s"><span class="rn">%s</span><span class="rt">%s</span><span class="rd">%s</span></div>' % (cls, lbl, md(r[1]), md(r[2]))
+
+    def round_card(idx, th_row, lab_row):
+        return (
+            '<div class="round"><div class="rh">รอบที่ %d · ทฤษฎี → ลงมือทันที</div>'
+            '<div class="rblk th"><div class="rtag">ส่วนที่ %s</div><div class="rt">%s</div><div class="rd">%s</div></div>'
+            '<div class="rarr">↓ ลงมือทำ</div>'
+            '<div class="rblk lb"><div class="rtag">%s</div><div class="rt">%s</div><div class="rd">%s</div></div></div>'
+            % (idx, name(th_row), md(th_row[1]), md(th_row[2]), name(lab_row), md(lab_row[1]), md(lab_row[2]))
+        )
+
+    r_html = "".join([
+        round_card(1, rows[1], rows[2]),
+        round_card(2, rows[3], rows[4]),
+        round_card(3, rows[5], rows[6]),
+    ])
+    return '<div class="road3">%s<div class="rounds">%s</div>%s</div>' % (strip(rows[0]), r_html, strip(rows[7], "app"))
 
 
 def embed_assets(path):
@@ -280,6 +393,7 @@ def embed_assets(path):
         return cache[rel]
 
     page = re.sub('src="(assets/[^"]+)"', lambda m: 'src="%s"' % uri(m.group(1)), page)
+    page = re.sub(r'url\((assets/[^)]+)\)', lambda m: 'url(%s)' % uri(m.group(1)), page)
     left = re.findall('(?:src="|url[(])assets/', page)
     assert not left, "ยังมีไฟล์ที่ไม่ได้ฝัง: %d" % len(left)
     open(path, "w", encoding="utf-8", newline="\n").write(page)
@@ -290,18 +404,7 @@ AF, ED, BF, B0, F1 = [c[0] for c in D.COMMITS]
 
 
 def build():
-    # ============================================================ เปิดเรื่อง
-    CTX.update(kicker="", group="เริ่มต้น")
-    add(cover_page())
-    CTX["kicker"] = "ลำดับของบท"
-    add(S("บทนี้เรียนทฤษฎีให้ครบก่อน แล้วจึงลงมือทำ 3 LAB ต่อเนื่องกัน", roadmap(), cls="mid", maxfs=1.25))
-
-    # ============================================================ 1 · ทฤษฎี Git
-    CTX.update(kicker="", group="1 · ทฤษฎี Git")
-    add(art(E.divider("ส่วนที่ 1", "ทฤษฎี Git",
-                      "<p>เนื้อหาหลัก (1.1–1.6): ปัญหา · version control และกำเนิด Git · GitHub และ token · commit · พื้นที่ 3 ส่วน · <code>origin/main</code></p>"
-                      "<p>ส่วนอ้างอิง (1.7–1.10): <code>git fetch</code> กับ <code>git pull</code> · <code>git init</code> · <code>git config</code> · สรุปคำสั่ง</p>"
-                      "<p>จบส่วนนี้ ผู้เรียนบอกได้ว่า Git เกิดจากปัญหาใด ใครสร้าง และอธิบาย distributed version control, commit กับ parent, พื้นที่ 3 ส่วน, <code>origin/main</code> และ token ได้</p>")))
+    WEB, TERM = "ทำในเบราว์เซอร์ที่ github.com", "ทำใน Terminal ของ JupyterLab"
 
     def ref(sl, pg="", cls=""):
         sl["tag"] = "อ้างอิง"
@@ -311,15 +414,45 @@ def build():
             sl["cls"] = (sl["cls"] + " " + cls).strip()
         return sl
 
-    # 1.1 ปัญหาของการเก็บรุ่นด้วยชื่อไฟล์
-    CTX["kicker"] = "ทฤษฎี Git · 1.1 ปัญหาของการเก็บรุ่นด้วยชื่อไฟล์"
+    # ============================================================ เปิดเรื่อง
+    CTX.update(kicker="", group="เริ่มต้น")
+    add(cover_page())
+    CTX["kicker"] = "ลำดับของบท"
+    add(S("บทนี้สลับทฤษฎีกับการลงมือทำเป็น 3 รอบ เรียนเฉพาะที่ LAB ถัดไปต้องใช้แล้วลงมือทันที", roadmap(), cls="mid", maxfs=1.2))
+
+    # ============================================================ 1 · สถานการณ์ของสัปดาห์นี้
+    CTX.update(kicker="", group="1 · สถานการณ์ของสัปดาห์นี้")
+    add(art(E.divider("ส่วนที่ 1", "สถานการณ์ของสัปดาห์นี้<br>งานอยู่ในเครื่องเดียว",
+                      "<p>เรื่องเดียวกับ Week 01: ร้านค้าออนไลน์ที่ต้องการโมเดลทำนายคำร้องเร่งด่วน</p>"
+                      "<p>ผู้เรียนรับบทนักศึกษาฝึกงานในทีม ML และตอบคำถามสามข้อของพี่เลี้ยง</p>")))
+    CTX["kicker"] = "สถานการณ์ของสัปดาห์นี้ · งานอยู่ในเครื่องเดียว"
+    add(dia("ทีม ML ต้องการโมเดลที่ทำนายว่าคำร้องเรื่องใดเร่งด่วน", D.business(), [
+        "ร้านค้าออนไลน์ได้รับคำร้องจากลูกค้าวันละหลายพันเรื่อง",
+        "โมเดลทำนายว่า **คำร้องเรื่องใดเร่งด่วน**",
+        "คำร้องเร่งด่วนถูกส่งให้เจ้าหน้าที่ดูแลก่อน",
+        "คุณเป็นนักศึกษาฝึกงานในทีม ML"]))
+    add(shot("วันศุกร์ได้ accuracy 0.905 แต่วันจันทร์รันซ้ำได้ 0.865", A + "story-01.jpg", [
+        "วันศุกร์คุณเทรนโมเดลเสร็จใน `devtools` ได้ accuracy 0.905 และรายงานพี่เลี้ยงไปแล้ว",
+        "วันจันทร์พี่เลี้ยงขอดูโค้ด คุณรันซ้ำให้ดู ได้ 0.865",
+        "พี่เลี้ยงถามสามข้อ: ตัวเลขไหนคือของจริง โค้ดอยู่ที่ไหนนอกจากในเครื่องของคุณ และถ้า container นี้ถูกลบ งานที่ทำมาจะเหลืออะไร"], tag="ภาพประกอบสร้างด้วย AI"))
+    add(E.tbl("ข้อมูลคือ complaints.csv จำนวน 2,000 แถว หนึ่งแถวคือหนึ่งคำร้อง", table("1. สถานการณ์", "คอลัมน์"), tag="ข้อมูลสมมติ"))
+    add(wide("LAB 1 เตรียมที่เก็บกลาง, LAB 2 ตอบคำถามทั้งสามข้อ และ LAB 3 หาว่าทำไมผลเปลี่ยน", D.labmap(),
+             "LAB 1 เตรียมที่เก็บกลางบน GitHub, LAB 2 ตอบข้อ 1–3 และ LAB 3 ตอบคำถามที่จะตามมาคือ \"แล้วทำไมผลถึงเปลี่ยน\""))
+
+    # ============================================================ 2 · พื้นฐาน Git, GitHub และ token
+    CTX.update(kicker="", group="2 · พื้นฐาน Git, GitHub และ token")
+    add(art(E.divider("ส่วนที่ 2", "พื้นฐาน Git, GitHub และ token",
+                      "<p>ปูพื้นที่ต้องใช้ใน LAB 1: ทำไมต้องมี version control, Git กับ GitHub ต่างกันอย่างไร และทำไม GitHub ต้องใช้ token แทนรหัสผ่าน</p>"
+                      + dchips(["2.1 ปัญหาชื่อไฟล์", "2.2 VCS และกำเนิด Git", "2.3 Git กับ GitHub", "2.4 Personal Access Token"]))))
+
+    # 2.1 ปัญหาของการเก็บรุ่นด้วยชื่อไฟล์
+    CTX["kicker"] = "พื้นฐาน Git · 2.1 ปัญหาของการเก็บรุ่นด้วยชื่อไฟล์"
     sl4 = shot("การเก็บรุ่นด้วยชื่อไฟล์ทำให้ไม่สามารถระบุได้ว่าไฟล์ใดใหม่กว่าและตรงกับผลที่รายงาน", A + "git-01-pain.jpg", [
         "ทุกครั้งที่จะแก้ไขโค้ด เรากลัวว่าโค้ดเดิมที่ใช้ได้จะเสียหาย จึงคัดลอกไฟล์เก็บไว้ก่อนแล้วตั้งชื่อใหม่",
         "หลังเทรนโมเดลมาสองสัปดาห์ โฟลเดอร์งานจึงมีไฟล์ชื่อคล้ายกันตั้งแต่ `train.py` ถึง `train_final_ใช้อันนี้.py`",
         "วิธีนี้คือ **การเก็บรุ่นด้วยชื่อไฟล์** ใช้ได้ในช่วงสองสามวันแรก แต่เมื่อจำนวนไฟล์เพิ่มขึ้น ชื่อไฟล์ไม่สามารถบอกได้ว่าไฟล์ใดใหม่กว่าและไฟล์ใดตรงกับผลที่รายงาน",
         "เมื่อทำงานเป็นทีม การส่งไฟล์คัดลอกไปมาทำให้ไม่มีบันทึกตรวจสอบว่าใครแก้อะไรและเมื่อไร"],
-        tag="ภาพจำลองสร้างด้วย AI")
-    sl4["cls"] = "nwcode"
+        tag="ภาพจำลองสร้างด้วย AI", cls="nwcode")
     add(sl4)
     add(shot("การเก็บรุ่นด้วยชื่อไฟล์ทำให้เกิดปัญหา 3 ประการในงาน Machine Learning", A + "git-02-three-problems.jpg", [
         "**ไม่รู้ว่าไฟล์ใดคือรุ่นที่ให้ผลในรายงาน** — รายงาน `accuracy = 0.905` ไปแล้ว แต่บอกไม่ได้ว่าได้จาก `train_v2_fix.py` หรือ `train_final.py`",
@@ -328,11 +461,11 @@ def build():
         post=note("เปรียบได้กับจุดบันทึกในวิดีโอเกม (save point) ที่ให้เราบันทึกสถานะของงานไว้เป็นจุดที่ชัดเจนและตรวจสอบย้อนหลังได้โดยไม่ต้องคัดลอกไฟล์ซ้ำหลายชื่อ", label="แนวคิดการแก้ปัญหา"),
         tag="ภาพประกอบสร้างด้วย AI"))
 
-    # 1.2 version control และกำเนิดของ Git
-    CTX["kicker"] = "ทฤษฎี Git · 1.2 version control และกำเนิดของ Git"
-    add(E.tbl("ระบบ version control ตอบความต้องการทั้ง 4 ด้านจากปัญหาการเก็บรุ่นด้วยชื่อไฟล์", table("1.2", "สิ่งที่ต้องการ"),
+    # 2.2 version control และกำเนิดของ Git
+    CTX["kicker"] = "พื้นฐาน Git · 2.2 version control และกำเนิดของ Git"
+    add(E.tbl("ระบบ version control ตอบความต้องการทั้ง 4 ด้านจากปัญหาการเก็บรุ่นด้วยชื่อไฟล์", table("2.2", "สิ่งที่ต้องการ"),
               pre=p("เครื่องมือที่ช่วยเปรียบเทียบสิ่งที่แก้ไขและเก็บรุ่นของไฟล์ไว้เปิดดูย้อนหลังเมื่อเราสั่งบันทึกเรียกว่า **version control system (VCS)**"),
-              post=note("ในกรณีของ Git ระบบจะเก็บรุ่นของงานเมื่อเราสั่ง `commit` ซึ่งตอบความต้องการทั้ง 4 ด้านจากปัญหาในข้อ 1.1", label="สรุป"), tag=""))
+              post=note("ในกรณีของ Git ระบบจะเก็บรุ่นของงานเมื่อเราสั่ง `commit` ซึ่งตอบความต้องการทั้ง 4 ด้านจากปัญหาในข้อ 2.1", label="สรุป"), tag=""))
     add(shot("สถาปัตยกรรมแบบ Distributed ทำให้บันทึก commit ในเครื่องได้แม้ไม่มีเครือข่าย", A + "git-05-centralized-vs-distributed.jpg", [
         "ระบบ version control แบ่งตามสถาปัตยกรรมได้เป็น 2 แบบ ซึ่งเห็นความแตกต่างชัดเจนเมื่อพิจารณาในสถานการณ์ที่ไม่มีเครือข่าย",
         "**Centralized VCS** (เช่น Subversion) เก็บประวัติไว้ที่เซิร์ฟเวอร์กลาง ผู้ใช้แก้ไขไฟล์ในเครื่องได้แต่ต้องเชื่อมต่อเซิร์ฟเวอร์กลางจึงจะ commit ได้",
@@ -350,39 +483,204 @@ def build():
         "การที่ Git เป็นระบบแบบ distributed ทำให้ผู้พัฒนาบันทึกการทดลองเป็น commit ในเครื่องของตนเองได้ทันทีแม้ไม่มีอินเทอร์เน็ต",
         "เมื่อสั่ง `git push` สำเร็จไปยัง remote repository จึงจะมีสำเนาของประวัติการทดลองเก็บไว้นอกเครื่อง"]))
 
-    # 1.3 Git, GitHub และ token
-    CTX["kicker"] = "ทฤษฎี Git · 1.3 Git, GitHub และ token"
+    # 2.3 Git กับ GitHub
+    CTX["kicker"] = "พื้นฐาน Git · 2.3 Git กับ GitHub"
     add(shot("Git ทำงานในเครื่องของเรา ส่วน GitHub คือบริการคลาวด์สำหรับเก็บ repository", A + "git-07-git-vs-github.jpg", [
         "**Git** คือโปรแกรม open source ที่ติดตั้งและทำงานในเครื่องของเรา (ในวิชานี้คือใน container `devtools`)",
         "**GitHub** คือบริการคลาวด์สำหรับเก็บ Git repository บนอินเทอร์เน็ตเพื่อให้ทีมเข้าถึงร่วมกันได้ โดยไม่ใช่ open source และมีทั้งแผนใช้งานฟรีและแบบชำระเงิน",
         "ใช้ `git clone` คัดลอก repository พร้อมประวัติจาก GitHub ลงมาในเครื่องครั้งเดียวตอนเริ่มต้น และใช้ `git push` ส่ง commit ใหม่ขึ้นไปยัง `origin`",
         "repository ชื่อ `complaint-urgency` ตั้งเป็น **private repository** ซึ่งมองเห็นได้เฉพาะเจ้าของและผู้ที่ได้รับเชิญ"],
         tag="ภาพประกอบสร้างด้วย AI"))
-    add(E.tbl("คำศัพท์หลัก 5 คำอธิบายความสัมพันธ์ระหว่างเครื่องของเรากับ GitHub", table("1.3", "คำ"),
+    add(E.tbl("คำศัพท์หลัก 5 คำอธิบายความสัมพันธ์ระหว่างเครื่องของเรากับ GitHub", table("2.3", "คำ"),
               post=note("commit ที่สร้างในเครื่องแต่ยังไม่ได้ `git push` จะอยู่ใน `devtools` เท่านั้น หาก container ถูกลบก่อนส่งขึ้น GitHub งานส่วนนั้นจะสูญหาย", label="ข้อควรระวัง"), tag=""))
-    add(dia("GitHub ไม่รับรหัสผ่านบัญชีเมื่อใช้ Git ผ่าน HTTPS จึงต้องใช้ personal access token แทน", D.tok_why(), [
-        "เมื่อใช้ Git ผ่าน HTTPS GitHub ไม่รับรหัสผ่านบัญชี",
-        "เราต้องใช้ **personal access token** แทน",
-        "token เป็นข้อความยาวที่ขึ้นต้นด้วย `github_pat_`",
-        "token มีค่าเท่ากับรหัสผ่าน"]))
-    add(dia("วิชานี้ใช้ token ชนิด fine-grained เพราะจำกัดสิทธิ์การเข้าถึงได้ 3 ด้าน", D.tok_limits(), [
-        "**repository ที่เข้าถึงได้** จำกัดเฉพาะ `complaint-urgency` ถ้า token หลุด repository อื่นไม่ถูกกระทบ",
-        "**สิทธิ์** ตั้งเป็น **Contents: Read and write** พอสำหรับ `clone` และ `push`",
-        "**อายุ** 90 วัน ครอบคลุมช่วงที่เรียนเรื่อง Git และหมดอายุเอง"]))
-    add(dia("token มีค่าเท่ากับรหัสผ่าน จึงต้องปฏิบัติตามข้อห้าม 3 ข้ออย่างเคร่งครัด", D.tok_dont(), [
-        "ห้ามใส่ token ใน URL เช่น `https://<token>@github.com/...` เพราะ Git จะบันทึกลงไฟล์ `.git/config` และคำสั่งจะค้างในประวัติของ shell",
-        "ห้ามเขียน token ลงในไฟล์ของโปรเจกต์",
-        "ห้ามส่ง token ให้ผู้อื่นหรือถ่ายภาพหน้าจอที่เห็น token"]))
 
-    # 1.4 commit: ภาพถ่ายและสายโซ่ linked list
-    CTX["kicker"] = "ทฤษฎี Git · 1.4 commit: ภาพถ่ายและสายโซ่ linked list"
+    # 2.4 Personal Access Token (PAT)
+    CTX["kicker"] = ""
+    add(E.divider("PAT", "Personal Access Token<br>กุญแจดิจิทัลสำหรับคุยกับ GitHub",
+                  "<p>ทำไม GitHub ไม่รับรหัสผ่าน<br>และเราจะสร้างกุญแจแบบจำกัดสิทธิ์ได้อย่างไร</p>"
+                  + dchips(["ทำไมต้องใช้ PAT", "Fine-grained 3 ขอบเขต", "3 ข้อห้ามสำคัญ"]),
+                  img=A + "git-12-pat-divider.jpg", small="2.4 · Personal Access Token"))
+    CTX["kicker"] = "พื้นฐาน Git · 2.4 Personal Access Token"
+    add(shot("GitHub ไม่รับรหัสผ่านเมื่อใช้ Git ผ่าน HTTPS จึงต้องใช้ PAT แทนเหมือนคีย์การ์ดเฉพาะงาน", A + "git-13-pat-why.jpg", [
+        "รหัสผ่านบัญชีเปรียบเหมือนกุญแจที่ไขได้ทุกอย่างในบัญชี GitHub จึงไม่รับรหัสผ่านเมื่อใช้ Git ผ่าน HTTPS",
+        "เราต้องใช้ **personal access token (PAT)** ที่ขึ้นต้นด้วย `github_pat_` แทนรหัสผ่านตอน `git clone` และ `git push`",
+        "ถ้า token หลุด เราลบเฉพาะ token นั้นทิ้งได้โดยไม่ต้องเปลี่ยนรหัสผ่านบัญชี"],
+        tag="ภาพประกอบสร้างด้วย AI"))
+    add(shot("วิชานี้เลือก Fine-grained PAT เพราะจำกัดขอบเขตความเสียหายได้ 3 ด้าน", A + "git-14-pat-fine-grained.jpg", [
+        "**repository ที่เข้าถึงได้**: จำกัดเฉพาะ `complaint-urgency` — ถ้า token หลุด repository อื่นไม่ถูกกระทบ",
+        "**สิทธิ์**: ตั้งเป็น **Contents: Read and write** — พอสำหรับ `clone` และ `push` (ถ้าเป็น Read-only จะ `push` ใน LAB 2 ไม่ผ่าน)",
+        "**อายุ**: `90 วัน` — ครอบคลุมช่วงที่เรียนเรื่อง Git และหมดอายุเอง"],
+        post=note("GitHub ยังมี token แบบ classic (ขึ้นต้นด้วย `ghp_`) ซึ่งวิชานี้ไม่ใช้ เพราะ token ใบเดียวเข้าถึงได้ทุก repository ของบัญชี", label="หมายเหตุ"),
+        tag="ภาพประกอบสร้างด้วย AI"))
+    add(shot("token มีค่าเท่ากับรหัสผ่าน — ห้ามทำ 3 อย่างนี้เด็ดขาด", A + "git-15-pat-dont.jpg", [
+        "ห้ามใส่ token ใน URL เช่น<br>`https://<token>@github.com/...`<br>เพราะ Git จะบันทึกลงไฟล์ `.git/config` และคำสั่งจะค้างในประวัติของ shell",
+        "ห้ามเขียน token ลงในไฟล์ของโปร\u2060เจกต์ เช่น โค้ดหรือไฟล์ `.env`",
+        "ห้ามส่ง token ให้ผู้อื่นหรือถ่ายภาพหน้าจอที่เห็น token"],
+        post=note("**ถ้า token หลุดหรือหาย:** ให้ลบ token นั้นในหน้า **Settings → Developer settings → Personal access tokens** แล้วสร้างใหม่", kind="warn"),
+        tag="ภาพประกอบสร้างด้วย AI", cls="nwcode paturl"))
+    add(wide("token ใน LAB 1 ใช้ 4 จังหวะ จากเบราว์เซอร์สู่ Terminal", D.pat_flow(),
+             "พร้อมแล้วไปลงมือสร้าง repository และ Fine-grained token จริงใน LAB 1"))
+
+    # ============================================================ LAB 1
+    L = lab_steps(1)
+    title, ps = lab_head(1)
+    CTX.update(kicker="", group="LAB 1 · private repository, token และ clone")
+    add(art(E.divider("LAB 1", title, small="LAB 1 จาก 3",
+                      sub_html="".join(p(x) for x in ps)
+                      + dchips([
+                          "ช่วง 1 · สร้าง private repository (ขั้น 1–2 · github.com)",
+                          "ช่วง 2 · สร้าง token (ขั้น 3–7 · github.com)",
+                          "ช่วง 3 · ตั้งค่า Git และ clone (ขั้น 8–11 · Terminal)",
+                      ]))))
+
+    def k1(n, where):
+        CTX["kicker"] = "LAB 1 · ขั้นที่ %s จาก 11 · %s" % (n, where)
+
+    k1(1, WEB)
+    add(shot("สร้าง repository ชื่อ complaint-urgency แบบ Private และเปิด Add README", A + "lab1-a-create-repo.gif", [
+        "เปิด `github.com/new` หรือกดปุ่ม **+** มุมขวาบน แล้วเลือก **New repository**",
+        "ช่อง **Repository name** พิมพ์ `complaint-urgency` รอจนขึ้นข้อความสีเขียว `complaint-urgency is available.`",
+        "ที่ **Choose visibility** คลิกปุ่ม **Public** แล้วเลือก **Private**",
+        "เปิดสวิตช์ **Add README** ให้เป็น **On** แล้วกด **Create repository**"]))
+    add(shot("ค่าที่ตั้งสองค่ามีเหตุผล: Private และ Add README", A + "lab1-03-repo-readme-create.png", [
+        "**Private**: โค้ดและผลของทีมไม่ควรเปิดให้ทุกคนเห็น",
+        "**Add README**: ทำให้ repository มี commit แรก จึง `clone` ลงมาแล้วมี branch `main` พร้อมใช้",
+        "ตรวจสองค่านี้ แล้วกด **Create repository**"]))
+    k1(2, WEB)
+    add(shot("repository ที่ได้ต้องมีป้าย Private และไฟล์ README.md", A + "lab1-04-repo-created.png", [
+        "ป้าย **Private** อยู่ข้างชื่อ repository",
+        "ไฟล์ `README.md` อยู่ในรายการไฟล์",
+        "ต้องเห็นครบทั้ง 2 อย่างก่อนไปขั้นถัดไป"]))
+
+    # หน้าคั่นย่อยช่วงสร้าง Fine-grained PAT (ก่อนขั้นที่ 3)
+    CTX["kicker"] = ""
+    add(art(E.divider("ขั้นที่ 3–7", "สร้าง Fine-grained Personal Access Token",
+                      "<p>ทำในเบราว์เซอร์ที่ <code>github.com</code> ทีละขั้น เลขในกรอบแดงตรงกับเลขข้อด้านขวา</p>"
+                      "<p>ระหว่างทางถ้า GitHub ขอยืนยันรหัสผ่านหรือ 2FA (sudo mode) ให้ยืนยันตามปกติ</p>"
+                      + dchips([
+                          "① ไปหน้าสร้าง token (ขั้น 3)",
+                          "② ชื่อ + 90 วัน + 1 Repo (ขั้น 4–5)",
+                          "③ Contents: Read and write (ขั้น 6)",
+                          "④ Generate & Copy (ขั้น 7)",
+                      ]),
+                      small="LAB 1 · ช่วงที่ 2 (ขั้นที่ 3–7 จาก 11)")))
+
+    k1(3, WEB)
+    add(shot("ไปที่หน้าสร้าง token ผ่านเมนู Settings ของบัญชี", A + "lab1-p1-token-menu.gif", [
+        "คลิก **รูปโปรไฟล์** มุมขวาบน แล้วเลือก **Settings**",
+        "เลื่อนเมนูด้านซ้ายลงล่างสุด คลิก **Developer settings**",
+        "คลิก **Personal access tokens** แล้วเลือก **Fine-grained tokens**",
+        "กด **Generate new token**"],
+        post=note("พิมพ์<br>`github.com/settings/personal-access-tokens/new`<br>ในแถบที่อยู่ จะไปถึงฟอร์มเดียวกัน", label="ทางลัด"),
+        cls="patgif"))
+    k1("4–5", WEB)
+    add(shot("ตั้งชื่อ token อายุ 90 วัน และจำกัดสิทธิ์ไว้เฉพาะ complaint-urgency", A + "lab1-p2-token-form.gif", [
+        "ช่อง **Token name** พิมพ์ `devtools-mlops`",
+        "ที่ **Expiration** เลือก **90 days** (ช่อง **Resource owner** ปล่อยเป็นชื่อบัญชีของเรา)",
+        "ที่ **Repository access** เลือก **Only select repositories**",
+        "คลิก **Select repositories** พิมพ์ `complaint-urgency` แล้วติ๊กเลือก ปิดหน้าต่างแล้วตรวจว่าขึ้น **Selected 1 repository.**"],
+        cls="patgif"))
+    k1(6, WEB)
+    add(shot("ให้สิทธิ์ Contents แบบ Read and write", A + "lab1-p3-token-permission.gif", [
+        "ที่หัวข้อ **Permissions** กด **Add permissions** พิมพ์ `Contents` แล้วติ๊กเลือก",
+        "ที่แถว **Contents** คลิกปุ่ม **Access: Read-only** แล้วเลือก **Read and write**",
+        "ตรวจว่าแถว Contents เป็น **Read and write** ส่วน **Metadata: Read-only** GitHub เพิ่มให้เอง ไม่ต้องแก้"],
+        post=note("ถ้าปล่อย Contents เป็น Read-only ขั้นที่ 10 จะ `clone` ได้ แต่ `git push` ใน LAB 2 จะไม่ผ่าน", kind="warn"),
+        cls="patgif"))
+    k1(7, WEB)
+    add(shot("สร้าง token และคัดลอกเก็บไว้ทันทีก่อนปิดหน้า", A + "lab1-p4-token-generate.gif", [
+        "เลื่อนลงล่างสุด กด **Generate token**",
+        "GitHub แสดงสรุป: 2\u00a0permissions for 1\u00a0repository กด **Generate token** อีกครั้ง",
+        "กดปุ่มคัดลอกท้ายช่อง token แล้ววางเก็บไว้ในที่ปลอดภัยบนเครื่อง เช่น โปรแกรมจัดการรหัสผ่าน **ห้ามเก็บไว้ในโฟลเดอร์ของโปร\u2060เจกต์** (ต้องใช้ token นี้อีกใน Week\u00a003 และ\u00a004)"],
+        post=note("**GitHub แสดง token ให้เห็นครั้งเดียว** — ถ้าปิดหน้านี้ก่อนคัดลอก ต้องลบ token แล้วสร้างใหม่ตั้งแต่ขั้นที่ 3", kind="bad"),
+        cls="patgif"))
+
+    k1(8, TERM)
+    add(lab("ตั้งชื่อและอีเมลของผู้ commit ด้วย git config", [
+        p("เปิด JupyterLab ที่ `localhost:8885/lab` คลิก **Terminal** แล้วพิมพ์ทีละคำสั่ง ใช้ชื่อและอีเมลของตัวเอง"),
+        cmd(cb(L[8], "bash")),
+        steps(["`user.name` และ `user.email` คือชื่อและอีเมลที่จะถูกบันทึกในทุก commit ควรใช้อีเมลเดียวกับบัญชี GitHub",
+               "`init.defaultBranch main` ให้ repository ที่สร้างใหม่ในเครื่องใช้ชื่อ branch หลักว่า `main` เหมือน GitHub ตั้งครั้งเดียวแล้วใช้ได้ตลอดวิชา"])],
+        gif(A + "lab1-e-git-config.gif", "ภาพเคลื่อนไหวจาก Terminal จริงใน `devtools` ครอบคลุมขั้นที่ 8 และ 9"), lf=1, rf=1))
+    k1(9, TERM)
+    add(lab("ให้ Git จำ token ไว้ในหน่วยความจำ 4 ชั่วโมง", [
+        cmd(cb(L[9], "bash")), lb("ผลที่ต้องได้"), out(cb(L[9], "text"), hl=["credential.helper"])],
+        '<div class="side">%s</div>' % steps([
+            "`credential.helper cache` ทำให้ Git จำ token ไว้ในหน่วยความจำ 14,400 วินาที (4 ชั่วโมง)",
+            "เราจึงวาง token ครั้งเดียวต่อคาบ",
+            "Git ไม่เขียน token ลงไฟล์"]), rf=0.8))
+    k1(10, TERM)
+    add(lab("clone repository ลงมาที่ /workspace และวาง token ที่ช่อง Password", [
+        p("เปลี่ยน `<ชื่อผู้ใช้>` เป็นชื่อบัญชี GitHub ของตัวเอง"), cmd(cb(L[10], "bash")),
+        lb("Git จะถาม 2 อย่าง"), out(cb(L[10], "text"), hl=["Username", "Password"])],
+        '<div class="side">%s</div>' % steps([
+            "ที่ `Username` พิมพ์ชื่อบัญชี GitHub แล้วกด Enter",
+            "ที่ `Password` **วาง token** (ไม่ใช่รหัสผ่านบัญชี) ด้วย `Ctrl+Shift+V` หรือคลิกขวาแล้วเลือก **Paste** จากนั้นกด Enter",
+            "ขณะวางจะไม่มีตัวอักษรหรือ `*` ขึ้นบนจอ ให้วางครั้งเดียว"])))
+    k1(11, TERM)
+    add(lab("ตรวจว่าเชื่อมต่อแล้ว ด้วย git status และ git log --oneline", [
+        cmd(cb(L[11], "bash")), lb("ผลที่ต้องได้ (รหัส commit ของแต่ละคนไม่เหมือนกัน)"),
+        out(cb(L[11], "text", 0), hl=["up to date"]), out(cb(L[11], "text", 1)),
+        p("`Initial commit` คือ commit ที่ GitHub สร้างให้ตอนเราเปิด **Add README** ในขั้นที่ 1"),
+        p("ข้อความในวงเล็บคือป้ายบอกตำแหน่ง: `HEAD -> main` คือจุดที่เราอยู่ และ `origin/main` คือจุดที่ GitHub อยู่ ตอนนี้ทั้งสองอยู่ที่ commit เดียวกัน")],
+        gif(A + "lab1-f-check-clone.gif", "ภาพเคลื่อนไหวจาก Terminal จริงใน `devtools`")))
+    CTX["kicker"] = "LAB 1 · ถ้าไม่ได้ผลตามนี้"
+    add(E.tbl("อาการที่พบบ่อยของ LAB 1 มี 5 แบบ ส่วนใหญ่มาจากการวาง token", tb(L[11], "อาการ"), tag=""))
+
+    # ============================================================ 3 · ผลของโมเดลขึ้นกับอะไร และ Git เก็บงานอย่างไร
+    CTX.update(kicker="", group="3 · ผลของโมเดลและกลไก Git")
+    add(art(E.divider("ส่วนที่ 3", "ผลของโมเดลขึ้นกับอะไร<br>และ Git เก็บงานอย่างไร",
+                      "<p>ปูพื้นที่ต้องใช้ใน LAB 2: ทำไมต้องตั้ง <code>random_state</code> และ Git บันทึกงานจากโฟลเดอร์ขึ้น GitHub ผ่านพื้นที่ใดบ้าง</p>"
+                      + dchips(["3.1 โค้ดอย่างเดียวไม่พอ", "3.2 reproducibility", "3.3 commit", "3.4 พื้นที่ 3 ส่วน", "3.5 origin/main"]))))
+
+    # 3.1 โค้ดอย่างเดียวไม่พอจะได้ผลเดิม
+    CTX["kicker"] = "ผลของโมเดลและกลไก Git · 3.1 โค้ดอย่างเดียวไม่พอจะได้ผลเดิม"
+    add(dia("ในงาน ML ผลของการเทรนขึ้นกับ 4 อย่าง ไม่ใช่โค้ดอย่างเดียว", D.factors(False), [
+        "ในซอฟต์แวร์ทั่วไป โค้ดรุ่นเดียวกันให้ผลเหมือนกันทุกครั้ง",
+        "ในงาน ML ผลขึ้นกับ **โค้ด** และ **ค่าที่ตั้ง** เช่น `test_size=0.2`",
+        "ผลยังขึ้นกับ **ข้อมูล** เช่น `complaints.csv`",
+        "และขึ้นกับ **การสุ่ม** เช่น การแบ่ง train/test"], pg="1/2"))
+    add(dia("แต่ละปัจจัยมีผู้เก็บรุ่นต่างกัน Git เก็บได้ 2 จาก 4", D.factors(True), [
+        "โค้ดและค่าที่ตั้ง เก็บรุ่นด้วย **Git** เพราะค่าที่ตั้งอยู่ในโค้ด",
+        "ข้อมูล เก็บรุ่นด้วย **DVC** ซึ่งเรียนหลังจบหัวข้อ Git",
+        "การสุ่ม ควบคุมด้วยการตั้ง `random_state` ให้คงที่"], pg="2/2"))
+
+    # 3.2 reproducibility
+    CTX["kicker"] = "ผลของโมเดลและกลไก Git · 3.2 reproducibility"
+    add(dia("Reproducibility คือการรันซ้ำแล้วได้ผลเท่าเดิม", D.repro(), [
+        "**Reproducibility** คือการที่คนอื่นหรือตัวเราในอนาคตรันซ้ำแล้วได้ผลเท่าเดิม",
+        "ถ้าทำซ้ำไม่ได้ เราจะตอบไม่ได้ว่าโมเดลรุ่นใหม่ดีขึ้นจริง",
+        "หรือแค่การสุ่มรอบนี้เข้าข้าง"]))
+    add(dia("รัน train.py สามครั้งโดยไม่ตั้ง random_state ผลแกว่งถึง 0.04", D.runs_plot(), [
+        "ครั้งที่ 1 ได้ 0.865 ครั้งที่ 2 ได้ 0.905 และครั้งที่ 3 ได้ 0.885",
+        "โค้ดและข้อมูลเหมือนเดิมทุกครั้ง",
+        "ต่างกันแค่การสุ่มแบ่งข้อมูล"], tag="ผลรันจริงของบทนี้"))
+    add(dia("train_test_split สุ่มแบ่งข้อมูลใหม่ทุกครั้ง ชุดทดสอบจึงไม่ใช่ชุดเดิม", D.split(False), [
+        "`test_size=0.2` แบ่งข้อมูล 80% ไว้เทรน และ 20% ไว้วัดผล",
+        "ทุกครั้งที่รัน แถวที่ถูกเลือกเป็นชุดทดสอบเปลี่ยนไป",
+        "วัดผลบนชุดทดสอบคนละชุด accuracy จึงไม่เท่ากัน"], pg="1/2"))
+    add(dia("random_state คือเลขตั้งต้นของการสุ่ม เมื่อเลขเท่าเดิม การแบ่งข้อมูลก็เหมือนเดิม", D.split(True), [
+        "เพิ่ม `random_state=42` ในบรรทัดที่แบ่งข้อมูล",
+        "ชุดทดสอบเป็นชุดเดิมทุกครั้งที่รัน",
+        "ทุกครั้งได้ `accuracy = 0.880` และเท่ากับของเพื่อนทุกคน"], pg="2/2"))
+    add(widget("ทดลอง: รัน train.py หลายครั้ง แล้วเปิด random_state=42", D.w_run()))
+
+    # หน้าคั่นย่อย: กลไกของ Git (3.3–3.5)
+    CTX["kicker"] = ""
+    add(art(E.divider("กลไกของ Git", "commit, พื้นที่ 3 ส่วน และ origin/main",
+                      "<p>จากไฟล์โค้ดในโฟลเดอร์งาน สู่ประวัติ commit ในเครื่อง และส่งขึ้น GitHub ใน LAB 2</p>"
+                      + dchips(["3.3 commit & linked list", "3.4 พื้นที่ 3 ส่วน", "3.5 main vs origin/main"]),
+                      small="ส่วนที่ 3 · หัวข้อ 3.3–3.5")))
+
+    # 3.3 commit: ภาพถ่ายและสายโซ่ linked list
+    CTX["kicker"] = "ผลของโมเดลและกลไก Git · 3.3 commit: ภาพถ่ายและสายโซ่ linked list"
     add(shot("commit คือภาพถ่ายของสิ่งที่อยู่ใน staging area ทำให้มีไฟล์ train.py เพียงไฟล์เดียวเสมอ", A + "git-03-commit-snapshot.jpg", [
         "**commit** คือภาพถ่าย (snapshot) ของสิ่งที่อยู่ใน staging area ณ ตอนสั่ง commit ซึ่งเริ่มต้นเท่ากับ commit ล่าสุด แล้ว `git add` จะนำเนื้อหารุ่นใหม่ของไฟล์ที่เลือกเข้าไปแทน",
         "ไฟล์ที่ไม่ได้แก้ไข (อย่าง `README.md`) ยังอยู่ใน commit ใหม่ด้วยรุ่นเดิม ไม่ใช่มีเฉพาะไฟล์ที่เพิ่งสั่ง `git add` ในรอบนั้น",
         "โฟลเดอร์งานจึงมี `train.py` เพียงไฟล์เดียวเสมอ ส่วนรุ่นก่อนหน้าทั้งหมดเก็บอยู่ในประวัติ",
         "ข้อความ commit ในภาพย่อมาจากข้อความเต็มที่ใช้ใน LAB ได้แก่ `Add training script with fixed random_state` และ `Ignore data and model files, track result`"],
         tag="ภาพประกอบสร้างด้วย AI"))
-    add(E.tbl("หนึ่ง commit ประกอบด้วยข้อมูลหลัก 4 ส่วนตามโครงสร้างภายในของ Git", table("1.4", "ส่วนของ commit"), tag=""))
+    add(E.tbl("หนึ่ง commit ประกอบด้วยข้อมูลหลัก 4 ส่วนตามโครงสร้างภายในของ Git", table("3.3", "ส่วนของ commit"), tag=""))
     add(shot("ประวัติ commit แบบสายเดียวอ่านย้อนจากใหม่ไปเก่าตามรหัส parent แบบ linked list", A + "git-08-commit-linked-list.jpg", [
         "commit ใหม่แต่ละตัวเก็บค่า `parent` ชี้กลับไปยัง commit ก่อนหน้า ยกเว้น commit แรกสุด (`af1c8f3`) ที่ไม่มี `parent`",
         "วิธีอ่านเริ่มที่ `bfc8b3e` ซึ่งป้าย `HEAD -> main` ชี้อยู่ อ่านช่อง `parent` พบ `ed212b4` แล้วตามต่ออีกครั้งถึง `af1c8f3` ซึ่งเป็นรุ่นแรก",
@@ -391,9 +689,9 @@ def build():
         tag="ภาพประกอบสร้างด้วย AI"))
     add(lab("คำสั่ง git log และ git cat-file แสดงความสัมพันธ์ parent และข้อมูลภายในของ commit", [
         lb("ดูความสัมพันธ์ parent ด้วยคำสั่ง"),
-        cmd(E.codes("1.4", "bash")[0]["text"]),
+        cmd(E.codes("3.3", "bash")[0]["text"]),
         lb("ผลลัพธ์จากการรันจริงกับ repository ทดลอง"),
-        out(E.codes("1.4", "text")[0]["text"], hl=["parent=", "tree ", "parent "], cls="lg")],
+        out(E.codes("3.3", "text")[0]["text"], hl=["parent=", "tree ", "parent "], cls="lg")],
         '<div class="side">%s</div>' % steps([
             "ตัวอย่างนี้ได้จากการรันจริงกับ repository ทดลอง รหัส commit จึงไม่ตรงกับของ LAB",
             "ผลของ `git log --format` แสดงให้เห็นว่า `89c79c8` มี `parent=f296bde`, `f296bde` มี `parent=f51c303` และ `f51c303` ซึ่งเป็น commit แรกสุดไม่มี `parent`",
@@ -402,12 +700,12 @@ def build():
     add(dia("การระบุรหัส commit กำกับค่า accuracy สนับสนุน reproducibility ในงาน MLOps", D.commit_mlops(), [
         "ในงาน MLOps เมื่อรายงานค่า accuracy ให้ใส่รหัส commit กำกับไว้ด้วย",
         "เพื่อนร่วมทีมสามารถเปิดดู `train.py` และ `result.txt` ของรุ่นเดียวกันแล้วลองรันซ้ำเพื่อเทียบผลได้",
-        "แนวปฏิบัตินี้สนับสนุนแนวคิด **reproducibility** ที่จะอธิบายต่อในหัวข้อ 2"]))
+        "แนวปฏิบัตินี้สนับสนุนแนวคิด **reproducibility** ในหัวข้อ 3.2"]))
     add(widget("การกด git commit จะสร้างสายประวัติของ commit ต่อเนื่องกันทีละรายการ", D.w_chain(),
                "commit ทั้ง 5 ตัวคือ commit จริงของ LAB 1 ถึง LAB 3 ป้าย `HEAD -> main` อยู่ที่ commit ล่าสุดเสมอ"))
 
-    # 1.5 พื้นที่ 3 ส่วนในเครื่องและวงจรสู่ remote
-    CTX["kicker"] = "ทฤษฎี Git · 1.5 พื้นที่ 3 ส่วนในเครื่องและวงจรสู่ remote"
+    # 3.4 พื้นที่ 3 ส่วนในเครื่องและวงจรสู่ remote
+    CTX["kicker"] = "ผลของโมเดลและกลไก Git · 3.4 พื้นที่ 3 ส่วนในเครื่องและวงจรสู่ remote"
     add(shot("Git แบ่งพื้นที่ทำงานในเครื่องเป็น 3 ส่วนเพื่อให้เลือกไฟล์ก่อนบันทึกเป็น commit", A + "git-04-three-areas.jpg", [
         "หาก Git บันทึกทุกไฟล์ในโฟลเดอร์ทุกครั้ง ไฟล์ที่ทดลองค้างอยู่และไฟล์โมเดลขนาดใหญ่จะติดเข้าไปในประวัติด้วย Git จึงแบ่งพื้นที่ทำงานเป็น 3 ส่วน",
         "**Working directory** (โต๊ะทำงาน) คือโฟลเดอร์งานที่เราเห็นและแก้ไขไฟล์ ตรวจสอบด้วย `git status`",
@@ -451,27 +749,15 @@ def build():
                 "**Working directory**: ไฟล์เดิมครบทั้ง 6 ไฟล์ · **Staging area**: ไม่มีอะไรรอ commit",
                 "**Repository**: Local และ `origin` มี `ed212b4` ต่อจาก `af1c8f3` ตรงกัน"], pg="5/5"))
     add(widget("การเตรียมเนื้อหาใน staging area และบันทึก commit ทำให้ผลของ git status เปลี่ยนตามแต่ละขั้นตอน", D.w_areas()))
-    sl29 = lab("ไฟล์ .gitignore ใช้ระบุชื่อหรือรูปแบบของไฟล์ที่ยังไม่ได้ติดตามเพื่อไม่ให้ Git ติดตาม", [
-        lb("ตัวอย่างเนื้อหาไฟล์ .gitignore (หนึ่งกฎต่อหนึ่งบรรทัด)"),
-        out(E.codes("1.5", "text")[0]["text"]),
-        p("ใน LAB 3 จะสร้าง `.gitignore` ด้วย 3 บรรทัดแรกตามไฟล์จริงของโปรเจกต์")],
-        '<div class="side">%s</div>' % steps([
-            "เครื่องหมาย `/` ท้ายชื่ออย่าง `__pycache__/` หมายถึงโฟลเดอร์ ส่วน `*.log` เป็นตัวอย่างรูปแบบไฟล์ที่ลงท้ายด้วย `.log`",
-            "`.gitignore` มีผลเฉพาะกับไฟล์ที่ Git ยังไม่ได้ติดตามเท่านั้น หากไฟล์ใดเคยถูกติดตามอยู่แล้ว `.gitignore` จะไม่มีผลกับไฟล์นั้น",
-            "การระบุชื่อไฟล์ใน `git add` ทำได้ครั้งละหลายไฟล์ เช่น `git add train.py make_data.py`",
-            "ใน LAB ของสัปดาห์นี้ให้ระบุชื่อไฟล์เองใน `git add` และไม่ใช้ `git add .` เพื่อป้องกันการนำไฟล์ข้อมูลหรือโมเดลเข้า staging area โดยไม่ตั้งใจ"]),
-        lf=1.0, rf=1.25)
-    sl29["cls"] = "nwcode"
-    add(sl29)
     add(shot("เส้นทางไฟล์ใน Git เชื่อมพื้นที่ 3 ส่วนในเครื่องเข้ากับ remote repository บน GitHub", A + "git-09-workflow-four-areas.jpg", [
-        "**Working directory**: โฟลเดอร์งานที่มี `train.py` และ `make_data.py` โดยมี `.gitignore` กัน `complaints.csv` และ `model.pkl` ไม่ให้ถูกติดตาม",
+        "**Working directory**: โฟลเดอร์งานที่มี `train.py` และ `make_data.py` โดยมี `.gitignore` กัน `complaints.csv` และ `model.pkl` ไม่ให้ถูกติดตาม (รายละเอียดในหัวข้อ 4.2)",
         "**Staging area**: ใช้ `git add` เตรียมเนื้อหารุ่นใหม่ของ `train.py` และ `make_data.py` ไว้สำหรับ commit ถัดไป",
         "**Local repository (`.git`)**: ใช้ `git commit` บันทึกภาพถ่ายจาก staging area เป็น commit ใหม่ในเครื่อง (ข้อมูลยังไม่ถูกส่งขึ้น GitHub โดยอัตโนมัติ)",
         "**Remote repository (`origin`)**: ใช้ `git push` ส่ง commit ขึ้นไปยัง GitHub และใช้ `git pull` เมื่อต้องการรับความเปลี่ยนแปลงจาก GitHub กลับมาในเครื่อง"],
         tag="ภาพประกอบสร้างด้วย AI"))
 
-    # 1.6 main กับ remote-tracking branch origin/main
-    CTX["kicker"] = "ทฤษฎี Git · 1.6 main กับ remote-tracking branch origin/main"
+    # 3.5 main กับ remote-tracking branch origin/main
+    CTX["kicker"] = "ผลของโมเดลและกลไก Git · 3.5 main กับ remote-tracking branch origin/main"
     add(shot("ป้าย main บอกตำแหน่งงานในเครื่อง ส่วน origin/main จดจำตำแหน่งล่าสุดที่เห็นบน GitHub", A + "git-10-remote-tracking-branch.jpg", [
         "ป้าย **`main`** บอกว่าเราทำงานถึง commit ใด และจะขยับไปข้างหน้าเมื่อทำ `git commit` ขณะอยู่บน `main`",
         "ป้าย **`origin/main`** คือ **remote-tracking branch** (รูปแบบ `<remote>/<branch>`) ที่จดจำว่าเครื่องเราเห็น `main` บน GitHub อยู่ที่ตำแหน่งใดล่าสุด",
@@ -485,240 +771,6 @@ def build():
         "หากต้องการทราบว่า GitHub เปลี่ยนหรือยัง ต้องสั่ง `git fetch` มาก่อน"]))
     add(widget("การทำ commit, push และลบ container แสดงความแตกต่างระหว่างงานในเครื่องกับบน GitHub", D.w_remote(),
                "commit สีส้มคือ commit ที่ GitHub ยังไม่มี จำนวนของ commit สีส้มตรงกับตัวเลขในข้อความ `ahead of 'origin/main'`"))
-
-    # 1.7 อ้างอิง: git fetch และ git pull
-    CTX["kicker"] = "ทฤษฎี Git · 1.7 อ้างอิง: git fetch และ git pull"
-    add(shot("คำสั่ง git fetch ดึงประวัติมาเก็บโดยไม่แก้ไขไฟล์ ส่วน git pull รวมความเปลี่ยนแปลงเข้าสู่โฟลเดอร์งาน", A + "git-11-fetch-vs-pull.jpg", [
-        "เมื่อมี commit ใหม่บน `origin` (เช่น จากเพื่อนร่วมทีมหรือจากอีกเครื่อง) มี 2 คำสั่งสำหรับรับข้อมูลลงมาคือ `git fetch` และ `git pull`",
-        "`git fetch` ดึงประวัติใหม่จาก remote มาเก็บใน `.git` และอัปเดต `origin/main` โดยไม่แตะไฟล์ใน working directory และไม่เปลี่ยน branch `main` จึงปลอดภัยในการรันเพื่อตรวจสอบทุกเมื่อ",
-        "`git pull` ทำงานเหมือน `git fetch` แล้วรวมความเปลี่ยนแปลงเข้ากับ branch ปัจจุบัน (`main`) พร้อมอัปเดตไฟล์ใน working directory เมื่อรวมสำเร็จ",
-        "หากมีงานแก้ไขค้างที่ชนกัน `git pull` จะหยุดและไม่เขียนทับ จึงควร commit งานที่แก้ไขค้างอยู่ในเครื่องให้เรียบร้อยก่อนรัน"],
-        tag="อ้างอิง"))
-    add(ref(lab("ผลจริงแสดงว่าไฟล์ใหม่จะปรากฏในโฟลเดอร์งานหลังจากสั่ง git pull เท่านั้น", [
-        lb("ผลลัพธ์จากการรันจริงกับ repository ทดลอง"),
-        out(E.codes("1.7", "text")[0]["text"], hl=["origin/main", "behind", "Fast-forward", "NOTE.md"], cls="lg")],
-        '<div class="side">%s</div>' % steps([
-            "ตัวอย่างนี้ได้จากการรันจริงกับ repository ทดลอง รหัส commit จึงไม่ตรงกับของ LAB",
-            "หลังสั่ง `git fetch` ระบบอัปเดต `origin/main` จาก `89c79c8` เป็น `5fe5700` โดยไฟล์ในโฟลเดอร์ยังไม่เปลี่ยนแปลง",
-            "`git status` แสดงว่าเครื่องเราตามหลัง `origin/main` อยู่ 1 commit (`behind 'origin/main' by 1 commit`)",
-            "ไฟล์ `NOTE.md` ปรากฏในโฟลเดอร์งานหลังจากสั่ง `git pull` สำเร็จแบบ `Fast-forward` แล้ว"]),
-        lf=1.55, rf=0.95, maxfs=1.25)))
-
-    # 1.8 อ้างอิง: เริ่มโปรเจกต์จากเครื่องก่อน (git init)
-    CTX["kicker"] = "ทฤษฎี Git · 1.8 อ้างอิง: เริ่มโปรเจกต์จากเครื่องก่อน (git init)"
-    add(ref(E.tbl("การเริ่มใช้งาน Git กับ GitHub มี 2 เส้นทางตามจุดเริ่มต้นของโปรเจกต์", table("1.8", "หัวข้อเปรียบเทียบ"),
-                  post=note("ใน LAB 1 ของสัปดาห์นี้ใช้เส้นทางที่ 1 ส่วนเส้นทางที่ 2 ใช้เมื่อมีโฟลเดอร์โค้ดในเครื่องอยู่แล้วและต้องการนำขึ้น repository ว่างบน GitHub", label="การเลือกใช้"),
-                  tag="อ้างอิง"), cls="cmdtbl"))
-    add(ref(lab("สร้าง repository ด้วย git\u00a0init ผูก remote ด้วย git\u00a0remote\u00a0add\u00a0origin แล้วส่งด้วย git\u00a0push\u00a0-u\u00a0origin\u00a0main", [
-        lb("ผลลัพธ์จากการรันจริงกับ repository ทดลอง"),
-        out(E.codes("1.8", "text")[0]["text"], hl=["Initialized", "origin\t", "set up to track"], cls="lg"),
-        p("มีขั้นตอน `git add` และ `git commit` แรกคั่นหลัง `git init` พาธและรหัส commit จึงไม่ตรงกับของ LAB")],
-        '<div class="side">%s</div>' % steps([
-            "`git init` สร้าง local repository ใหม่พร้อมโฟลเดอร์ซ่อน `.git` หนึ่งครั้งต่อโปรเจกต์ (หลังสั่งจะยังไม่มี commit ใด ๆ)",
-            "`git remote add origin <url>` ผูก local repository เข้ากับ remote ชื่อ `origin` และ `git remote -v` แสดงชื่อกับ URL ทั้งฝั่ง fetch และ push (ไม่ได้ทดสอบการเชื่อมต่อ)",
-            "`git branch -M main` เปลี่ยนชื่อ branch ปัจจุบันเป็น `main` ให้ตรงกับ GitHub ซึ่งตั้งแต่ 1 ตุลาคม 2020 ใช้ `main` เป็นชื่อเริ่มต้น (ข้ามได้ถ้าชื่อ `main` อยู่แล้ว)",
-            "`git push -u origin main` ส่ง commit ขึ้น `origin` ครั้งแรก โดย `-u` ให้ Git จำว่า `main` ติดตาม `origin/main` เพื่อให้ครั้งถัดไปพิมพ์เพียง `git push` ได้"]),
-        lf=1.45, rf=1.0, maxfs=1.25)))
-
-    # 1.9 อ้างอิง: การตั้งค่า Git (git config)
-    CTX["kicker"] = "ทฤษฎี Git · 1.9 อ้างอิง: การตั้งค่า Git (git config)"
-    t9 = table("1.9", "คำสั่ง")
-    add(ref(E.tbl("คำสั่ง git config ระดับ --global ที่ใช้ตั้งค่าเริ่มต้นใน LAB 1",
-                  {"head": t9["head"], "rows": t9["rows"][:5]},
-                  pre=p("ระดับ `--global` (เก็บใน `~/.gitconfig`) มีผลกับทุก repository ส่วนระดับ local (เก็บใน `.git/config`) มีผลเฉพาะ repository นั้นและมีผลเหนือกว่าเมื่อตั้งค่าเดียวกัน"),
-                  tag="อ้างอิง"), pg="1/2", cls="cmdtbl usecol"))
-    add(ref(E.tbl("คำสั่ง git config สำหรับตรวจดู ลบค่าตั้ง และล้าง token ในหน่วยความจำ",
-                  {"head": t9["head"], "rows": t9["rows"][5:]},
-                  post=note("`user.name` และ `user.email` คือชื่อและอีเมลที่ Git เขียนลงใน commit เท่านั้น ไม่ใช่บัญชีที่ใช้ยืนยันตัวตนกับ GitHub", label="ข้อสังเกต"),
-                  tag="อ้างอิง"), pg="2/2", cls="cmdtbl usecol"))
-
-    # 1.10 อ้างอิง: สรุปคำสั่ง Git ของสัปดาห์นี้
-    CTX["kicker"] = "ทฤษฎี Git · 1.10 อ้างอิง: สรุปคำสั่ง Git ของสัปดาห์นี้"
-    t10 = table("1.10", "กลุ่ม")
-    add(ref(E.tbl("คำสั่งกลุ่มตั้งค่า เริ่ม repository และบันทึกงานครอบคลุมการทำงานหลักในเครื่อง",
-                  {"head": t10["head"], "rows": t10["rows"][:8]}, tag="อ้างอิง"), pg="1/3", cls="cmdtbl grpcol"))
-    add(ref(E.tbl("คำสั่งกลุ่มดูประวัติใช้ตรวจสอบประวัติ commit และความต่างรายบรรทัด",
-                  {"head": t10["head"], "rows": t10["rows"][8:14]}, tag="อ้างอิง"), pg="2/3", cls="cmdtbl grpcol"))
-    add(ref(E.tbl("คำสั่งกลุ่มเชื่อม remote และส่งรับงานใช้จัดการ remote และสื่อสารกับ GitHub",
-                  {"head": t10["head"], "rows": t10["rows"][14:]},
-                  post=note("สัปดาห์นี้เน้นคำสั่งหลักที่ใช้ใน LAB 1–3 ทั้งหมดบน branch `main` ส่วนคำสั่งที่ระบุว่าอ้างอิงใช้เปิดตรวจสอบเมื่อพบสถานการณ์จริง และยังไม่ใช้การแตก branch, `merge`, `restore`, `reset` หรือ `revert`", label="ขอบเขต"),
-                  tag="อ้างอิง"), pg="3/3", cls="cmdtbl grpcol"))
-
-    # ============================================================ 2 · ทฤษฎี MLOps
-    CTX.update(kicker="", group="2 · ทฤษฎี MLOps")
-    add(art(E.divider("ส่วนที่ 2", "ทฤษฎี MLOps<br>ผลของโมเดลขึ้นกับอะไร",
-                      "<p>โค้ดอย่างเดียวไม่พอจะได้ผลเดิม · reproducibility · อะไรควรอยู่ใน Git</p>"
-                      "<p>จบส่วนนี้ ผู้เรียนบอกได้ว่าผลของโมเดลขึ้นกับอะไร และอะไรไม่ควรอยู่ใน Git</p>")))
-    CTX["kicker"] = "ทฤษฎี MLOps · 2.1 โค้ดอย่างเดียวไม่พอจะได้ผลเดิม"
-    add(dia("ในงาน ML ผลของการเทรนขึ้นกับ 4 อย่าง ไม่ใช่โค้ดอย่างเดียว", D.factors(False), [
-        "ในซอฟต์แวร์ทั่วไป โค้ดรุ่นเดียวกันให้ผลเหมือนกันทุกครั้ง",
-        "ในงาน ML ผลขึ้นกับ **โค้ด** และ **ค่าที่ตั้ง** เช่น `test_size=0.2`",
-        "ผลยังขึ้นกับ **ข้อมูล** เช่น `complaints.csv`",
-        "และขึ้นกับ **การสุ่ม** เช่น การแบ่ง train/test"], pg="1/2"))
-    add(dia("แต่ละปัจจัยมีผู้เก็บรุ่นต่างกัน Git เก็บได้ 2 จาก 4", D.factors(True), [
-        "โค้ดและค่าที่ตั้ง เก็บรุ่นด้วย **Git** เพราะค่าที่ตั้งอยู่ในโค้ด",
-        "ข้อมูล เก็บรุ่นด้วย **DVC** ซึ่งเรียนหลังจบหัวข้อ Git",
-        "การสุ่ม ควบคุมด้วยการตั้ง `random_state` ให้คงที่"], pg="2/2"))
-    CTX["kicker"] = "ทฤษฎี MLOps · 2.2 reproducibility"
-    add(dia("Reproducibility คือการรันซ้ำแล้วได้ผลเท่าเดิม", D.repro(), [
-        "**Reproducibility** คือการที่คนอื่นหรือตัวเราในอนาคตรันซ้ำแล้วได้ผลเท่าเดิม",
-        "ถ้าทำซ้ำไม่ได้ เราจะตอบไม่ได้ว่าโมเดลรุ่นใหม่ดีขึ้นจริง",
-        "หรือแค่การสุ่มรอบนี้เข้าข้าง"]))
-    add(dia("รัน train.py สามครั้งโดยไม่ตั้ง random_state ผลแกว่งถึง 0.04", D.runs_plot(), [
-        "ครั้งที่ 1 ได้ 0.865 ครั้งที่ 2 ได้ 0.905 และครั้งที่ 3 ได้ 0.885",
-        "โค้ดและข้อมูลเหมือนเดิมทุกครั้ง",
-        "ต่างกันแค่การสุ่มแบ่งข้อมูล"], tag="ผลรันจริงของบทนี้"))
-    add(dia("train_test_split สุ่มแบ่งข้อมูลใหม่ทุกครั้ง ชุดทดสอบจึงไม่ใช่ชุดเดิม", D.split(False), [
-        "`test_size=0.2` แบ่งข้อมูล 80% ไว้เทรน และ 20% ไว้วัดผล",
-        "ทุกครั้งที่รัน แถวที่ถูกเลือกเป็นชุดทดสอบเปลี่ยนไป",
-        "วัดผลบนชุดทดสอบคนละชุด accuracy จึงไม่เท่ากัน"], pg="1/2"))
-    add(dia("random_state คือเลขตั้งต้นของการสุ่ม เมื่อเลขเท่าเดิม การแบ่งข้อมูลก็เหมือนเดิม", D.split(True), [
-        "เพิ่ม `random_state=42` ในบรรทัดที่แบ่งข้อมูล",
-        "ชุดทดสอบเป็นชุดเดิมทุกครั้งที่รัน",
-        "ทุกครั้งได้ `accuracy = 0.880` และเท่ากับของเพื่อนทุกคน"], pg="2/2"))
-    add(widget("ทดลอง: รัน train.py หลายครั้ง แล้วเปิด random_state=42", D.w_run()))
-
-    CTX["kicker"] = "ทฤษฎี MLOps · 2.3 อะไรควรอยู่ใน Git"
-    add(shot("ไฟล์ข้อความขนาดเล็กควรอยู่ใน Git ส่วนข้อมูล โมเดล และความลับอยู่นอก Git", A + "story-02.jpg", [
-        "**ควร**: โค้ด เช่น `train.py` และ `make_data.py` เป็นไฟล์ข้อความขนาดเล็ก ดูความต่างรายบรรทัดได้",
-        "**ควร**: ผลวัดขนาดเล็ก เช่น `result.txt` ทำให้เห็นว่า commit ใดได้ผลเท่าไร",
-        "**ไม่ควร**: ข้อมูล เช่น `complaints.csv` และโมเดล เช่น `model.pkl`",
-        "**ห้าม**: ความลับ เช่น token และไฟล์ `.env`"], tag="ภาพประกอบสร้างด้วย AI"))
-    add(dia("ข้อมูลมีขนาดใหญ่ และโมเดลสร้างใหม่ได้ จึงไม่ควรอยู่ใน Git", D.not_in_git(), [
-        "ข้อมูลจริงมีขนาดใหญ่ และ GitHub ปฏิเสธไฟล์เกิน 100 MB",
-        "โมเดล เช่น `model.pkl` เป็นไฟล์ที่สร้างใหม่ได้จากโค้ดกับข้อมูล",
-        "Git แสดงความต่างของไฟล์โมเดลไม่ได้"]))
-    add(dia("ความลับที่เข้า Git แล้ว ลบออกจากประวัติยาก", D.secret(), [
-        "ความลับ เช่น token และไฟล์ `.env` ห้ามอยู่ใน Git",
-        "ใครเข้าถึง repository ได้ก็เห็น",
-        "ลบออกจากประวัติยาก เพราะ commit เก่ายังเก็บไฟล์นั้นไว้"]))
-    add(widget("ทดลอง: ไฟล์ 6 ตัวของบทนี้ ตัวใดควรอยู่ใน Git", D.w_sort()))
-
-    # ============================================================ 3 · Git ช่วยงาน ML ตรงไหน
-    CTX.update(kicker="", group="3 · Git ช่วยงาน ML ตรงไหน")
-    add(art(E.divider("ส่วนที่ 3", "Git ช่วยงาน ML ตรงไหน",
-                      "<p>จับคู่คำถามในงาน ML กับคำสั่ง Git ทีละข้อ รวม 5 ข้อ</p><p>ปิดท้ายด้วยสิ่งที่ Git ไม่ได้ช่วย</p>")))
-    CTX["kicker"] = "Git ช่วยงาน ML ตรงไหน · คำถามในงาน ML กับคำตอบของ Git"
-    heads = ["โค้ดเทรนอยู่ที่ไหน: private repository บน GitHub และ git push",
-             "ผลที่รายงานมาจากโค้ดรุ่นใด: commit ที่มีทั้ง train.py และ result.txt",
-             "ผลตกจากเมื่อวาน เราแก้อะไรไป: git status และ git diff",
-             "รุ่นก่อนหน้าได้ผลเท่าไร: git log และ git diff HEAD~1 HEAD",
-             "กันโมเดลกับข้อมูลไม่ให้ขึ้น repository: ไฟล์ .gitignore"]
-    for k, h in enumerate(heads):
-        add(wide(h, D.match(k + 1), pg="%d/5" % (k + 1)))
-    add(dia("Git ไม่เก็บรุ่นของข้อมูลและโมเดล", D.no_help(), [
-        "Git **ไม่เก็บ** รุ่นของข้อมูลและโมเดล",
-        "ถ้า `complaints.csv` เปลี่ยน ประวัติใน Git จะไม่บอกอะไร",
-        "เรื่องนี้แก้ด้วย **DVC** หลังจบหัวข้อ Git"]))
-
-    # ============================================================ 4 · สถานการณ์
-    CTX.update(kicker="", group="4 · สถานการณ์ของสัปดาห์นี้")
-    add(art(E.divider("ส่วนที่ 4", "สถานการณ์ของสัปดาห์นี้<br>งานอยู่ในเครื่องเดียว",
-                      "<p>เรื่องเดียวกับ Week 01: ร้านค้าออนไลน์ที่ต้องการโมเดลทำนายคำร้องเร่งด่วน</p>"
-                      "<p>ผู้เรียนรับบทนักศึกษาฝึกงานในทีม ML</p>")))
-    CTX["kicker"] = "สถานการณ์ของสัปดาห์นี้ · งานอยู่ในเครื่องเดียว"
-    add(dia("ทีม ML ต้องการโมเดลที่ทำนายว่าคำร้องเรื่องใดเร่งด่วน", D.business(), [
-        "ร้านค้าออนไลน์ได้รับคำร้องจากลูกค้าวันละหลายพันเรื่อง",
-        "โมเดลทำนายว่า **คำร้องเรื่องใดเร่งด่วน**",
-        "คำร้องเร่งด่วนถูกส่งให้เจ้าหน้าที่ดูแลก่อน",
-        "คุณเป็นนักศึกษาฝึกงานในทีม ML"]))
-    add(shot("วันศุกร์ได้ accuracy 0.905 แต่วันจันทร์รันซ้ำได้ 0.865", A + "story-01.jpg", [
-        "วันศุกร์คุณเทรนโมเดลเสร็จใน `devtools` ได้ accuracy 0.905 และรายงานพี่เลี้ยงไปแล้ว",
-        "วันจันทร์พี่เลี้ยงขอดูโค้ด คุณรันซ้ำให้ดู ได้ 0.865",
-        "พี่เลี้ยงถามสามข้อ: ตัวเลขไหนคือของจริง โค้ดอยู่ที่ไหนนอกจากในเครื่องของคุณ และถ้า container นี้ถูกลบ งานที่ทำมาจะเหลืออะไร"], tag="ภาพประกอบสร้างด้วย AI"))
-    add(E.tbl("ข้อมูลคือ complaints.csv จำนวน 2,000 แถว หนึ่งแถวคือหนึ่งคำร้อง", table("4. สถานการณ์", "คอลัมน์"), tag="ข้อมูลสมมติ"))
-    add(wide("LAB 2 ตอบคำถามของพี่เลี้ยงทั้งสามข้อ และ LAB 3 ตอบคำถามที่จะตามมา", D.labmap(),
-             "LAB 1 เตรียมที่เก็บกลางบน GitHub ก่อน จึงยังไม่ตอบคำถามข้อใดโดยตรง"))
-
-    # ============================================================ LAB 1
-    WEB, TERM = "ทำในเบราว์เซอร์ที่ github.com", "ทำใน Terminal ของ JupyterLab"
-    L = lab_steps(1)
-    title, ps = lab_head(1)
-    CTX.update(kicker="", group="LAB 1 · private repository, token และ clone")
-    add(art(E.divider("LAB 1", title, small="LAB 1 จาก 3", sub_html="".join(p(x) for x in ps) + "<p>ขั้นที่ 1–7 ทำในเบราว์เซอร์ที่ github.com · ขั้นที่ 8–11 ทำใน Terminal ของ JupyterLab</p>")))
-
-    def k1(n, where):
-        CTX["kicker"] = "LAB 1 · ขั้นที่ %d จาก 11 · %s" % (n, where)
-
-    k1(1, WEB)
-    add(shot("สร้าง repository ชื่อ complaint-urgency แบบ Private และเปิด Add README", A + "lab1-a-create-repo.gif", [
-        "เปิด `github.com/new` หรือกดปุ่ม **+** มุมขวาบน แล้วเลือก **New repository**",
-        "ช่อง **Repository name** พิมพ์ `complaint-urgency` รอจนขึ้นข้อความสีเขียว `complaint-urgency is available.`",
-        "ที่ **Choose visibility** คลิกปุ่ม **Public** แล้วเลือก **Private**",
-        "เปิดสวิตช์ **Add README** ให้เป็น **On** แล้วกด **Create repository**"]))
-    add(shot("ค่าที่ตั้งสองค่ามีเหตุผล: Private และ Add README", A + "lab1-03-repo-readme-create.png", [
-        "**Private**: โค้ดและผลของทีมไม่ควรเปิดให้ทุกคนเห็น",
-        "**Add README**: ทำให้ repository มี commit แรก จึง `clone` ลงมาแล้วมี branch `main` พร้อมใช้",
-        "ตรวจสองค่านี้ แล้วกด **Create repository**"]))
-    k1(2, WEB)
-    add(shot("repository ที่ได้ต้องมีป้าย Private และไฟล์ README.md", A + "lab1-04-repo-created.png", [
-        "ป้าย **Private** อยู่ข้างชื่อ repository",
-        "ไฟล์ `README.md` อยู่ในรายการไฟล์",
-        "ต้องเห็นครบทั้ง 2 อย่างก่อนไปขั้นถัดไป"]))
-    k1(3, WEB)
-    add(shot("ไปที่หน้าสร้าง token: รูปโปรไฟล์ แล้ว Settings แล้ว Developer settings", A + "lab1-b-token-menu.gif", [
-        "คลิก **รูปโปรไฟล์** มุมขวาบน แล้วเลือก **Settings**",
-        "เลื่อนเมนูด้านซ้ายลงล่างสุด คลิก **Developer settings**",
-        "คลิก **Personal access tokens** แล้วเลือก **Fine-grained tokens**",
-        "กด **Generate new token**"],
-        post=note("พิมพ์ `github.com/settings/personal-access-tokens/new` ในแถบที่อยู่ จะไปถึงฟอร์มเดียวกัน", label="ทางลัด")))
-    k1(4, WEB)
-    add(shot("ตั้งชื่อ token ว่า devtools-mlops และตั้งอายุ 90 วัน", A + "lab1-c-token-form.gif", [
-        "ช่อง **Token name** พิมพ์ `devtools-mlops`",
-        "ที่ **Expiration** คลิกปุ่ม แล้วเลือก **90 days**",
-        "ช่อง **Resource owner** ปล่อยเป็นชื่อบัญชีของเรา",
-        "ภาพเคลื่อนไหวนี้แสดงต่อถึงขั้นที่ 5"]))
-    k1(5, WEB)
-    add(two("จำกัดให้ token เข้าถึง repository เดียว คือ complaint-urgency", A + "lab1-11-token-repo.png", A + "lab1-12-token-repo-selected.png", [
-        "ที่ **Repository access** เลือก **Only select repositories**",
-        "คลิก **Select repositories** พิมพ์ `complaint-urgency` ในช่องค้นหา แล้วติ๊กเลือก",
-        "ปิดหน้าต่างเลือก แล้วตรวจว่าขึ้น **Selected 1 repository.** และชื่อ repository ของเรา"]))
-    k1(6, WEB)
-    add(two("ให้สิทธิ์ Contents แบบ Read and write", A + "lab1-13-token-permission.png", A + "lab1-14-token-read-write.png", [
-        "ที่หัวข้อ **Permissions** กด **Add permissions** พิมพ์ `Contents` แล้วติ๊กเลือก",
-        "ที่แถว **Contents** คลิกปุ่ม **Access: Read-only** แล้วเลือก **Read and write**",
-        "GitHub เพิ่มสิทธิ์ **Metadata: Read-only** ให้เองหนึ่งแถว ไม่ต้องแก้"]))
-    k1(7, WEB)
-    add(shot("ตรวจสิทธิ์ แล้วกด Generate token สองครั้ง", A + "lab1-d-token-permission.gif", [
-        "ตรวจว่าแถว Contents เป็น **Read and write** แล้วกด **Generate token**",
-        "GitHub แสดงสรุป: 2 permissions for 1 repository กด **Generate token** อีกครั้ง",
-        "ภาพเคลื่อนไหวนี้ทวนขั้นที่ 6 และ 7 ต่อเนื่องกัน ค่า token ในภาพถูกแทนด้วยตัวอักษร X"]))
-    add(shot("GitHub แสดง token ให้เห็นครั้งเดียว ต้องคัดลอกเก็บทันที", A + "lab1-17-token-created.png", [
-        "กดปุ่มคัดลอกท้ายช่อง token",
-        "วางเก็บไว้ในที่ปลอดภัยบนเครื่องของเรา เช่น โปรแกรมจัดการรหัสผ่าน ห้ามเก็บไว้ในโฟลเดอร์ของโปรเจกต์",
-        "ต้องใช้ token นี้อีกใน Week 03 และ 04",
-        "ถ้าปิดหน้านี้ก่อนคัดลอก ต้องลบ token แล้วสร้างใหม่ตั้งแต่ขั้นที่ 3"]))
-    k1(8, TERM)
-    add(lab("ตั้งชื่อและอีเมลของผู้ commit ด้วย git config", [
-        p("เปิด JupyterLab ที่ `localhost:8885/lab` คลิก **Terminal** แล้วพิมพ์ทีละคำสั่ง ใช้ชื่อและอีเมลของตัวเอง"),
-        cmd(cb(L[8], "bash")),
-        steps(["`user.name` และ `user.email` คือชื่อและอีเมลที่จะถูกบันทึกในทุก commit ควรใช้อีเมลเดียวกับบัญชี GitHub",
-               "`init.defaultBranch main` ให้ repository ที่สร้างใหม่ในเครื่องใช้ชื่อ branch หลักว่า `main` เหมือน GitHub ตั้งครั้งเดียวแล้วใช้ได้ตลอดวิชา"])],
-        gif(A + "lab1-e-git-config.gif", "ภาพเคลื่อนไหวจาก Terminal จริงใน `devtools` ครอบคลุมขั้นที่ 8 และ 9"), lf=1, rf=1))
-    k1(9, TERM)
-    add(lab("ให้ Git จำ token ไว้ในหน่วยความจำ 4 ชั่วโมง", [
-        cmd(cb(L[9], "bash")), lb("ผลที่ต้องได้"), out(cb(L[9], "text"), hl=["credential.helper"])],
-        '<div class="side">%s</div>' % steps([
-            "`credential.helper cache` ทำให้ Git จำ token ไว้ในหน่วยความจำ 14,400 วินาที (4 ชั่วโมง)",
-            "เราจึงวาง token ครั้งเดียวต่อคาบ",
-            "Git ไม่เขียน token ลงไฟล์"]), rf=0.8))
-    k1(10, TERM)
-    add(lab("clone repository ลงมาที่ /workspace และวาง token ที่ช่อง Password", [
-        p("เปลี่ยน `<ชื่อผู้ใช้>` เป็นชื่อบัญชี GitHub ของตัวเอง"), cmd(cb(L[10], "bash")),
-        lb("Git จะถาม 2 อย่าง"), out(cb(L[10], "text"), hl=["Username", "Password"])],
-        '<div class="side">%s</div>' % steps([
-            "ที่ `Username` พิมพ์ชื่อบัญชี GitHub แล้วกด Enter",
-            "ที่ `Password` **วาง token** (ไม่ใช่รหัสผ่านบัญชี) ด้วย `Ctrl+V` หรือคลิกขวาแล้วเลือก **Paste** จากนั้นกด Enter",
-            "ขณะวางจะไม่มีตัวอักษรขึ้นบนจอ ให้วางครั้งเดียว"])))
-    k1(11, TERM)
-    add(lab("ตรวจว่าเชื่อมต่อแล้ว ด้วย git status และ git log --oneline", [
-        cmd(cb(L[11], "bash")), lb("ผลที่ต้องได้ (รหัส commit ของแต่ละคนไม่เหมือนกัน)"),
-        out(cb(L[11], "text", 0), hl=["up to date"]), out(cb(L[11], "text", 1)),
-        p("`Initial commit` คือ commit ที่ GitHub สร้างให้ตอนเราเปิด **Add README** ในขั้นที่ 1"),
-        p("ข้อความในวงเล็บคือป้ายบอกตำแหน่ง: `HEAD -> main` คือจุดที่เราอยู่ และ `origin/main` คือจุดที่ GitHub อยู่ ตอนนี้ทั้งสองอยู่ที่ commit เดียวกัน")],
-        gif(A + "lab1-f-check-clone.gif", "ภาพเคลื่อนไหวจาก Terminal จริงใน `devtools`")))
-    CTX["kicker"] = "LAB 1 · ถ้าไม่ได้ผลตามนี้"
-    add(E.tbl("อาการที่พบบ่อยของ LAB 1 มี 4 แบบ ส่วนใหญ่มาจากการวาง token", tb(L[11], "อาการ"), tag=""))
 
     # ============================================================ LAB 2
     L = lab_steps(2)
@@ -803,6 +855,57 @@ def build():
     CTX["kicker"] = "LAB 2 · ถ้าไม่ได้ผลตามนี้"
     add(E.tbl("อาการที่พบบ่อยของ LAB 2 มี 5 แบบ", tb(L[10], "อาการ"), tag=""))
 
+    # ============================================================ 4 · คุมสิ่งที่เข้า Git และไล่หาความต่าง
+    CTX.update(kicker="", group="4 · คุมสิ่งที่เข้า Git และไล่หาความต่าง")
+    add(art(E.divider("ส่วนที่ 4", "คุมสิ่งที่เข้า Git<br>และไล่หาความต่าง",
+                      "<p>ปูพื้นที่ต้องใช้ใน LAB 3: ไฟล์ใดควรอยู่ใน Git วิธีกันไฟล์ที่ไม่ควรขึ้น และคำสั่งที่ใช้หาว่าอะไรเปลี่ยน</p>"
+                      + dchips(["4.1 อะไรควรอยู่ใน Git", "4.2 .gitignore", "4.3 Git ช่วยงาน ML ตรงไหน"]))))
+
+    # 4.1 อะไรควรอยู่ใน Git
+    CTX["kicker"] = "คุมสิ่งที่เข้า Git · 4.1 อะไรควรอยู่ใน Git"
+    add(shot("ไฟล์ข้อความขนาดเล็กควรอยู่ใน Git ส่วนข้อมูล โมเดล และความลับอยู่นอก Git", A + "story-02.jpg", [
+        "**ควร**: โค้ด เช่น `train.py` และ `make_data.py` เป็นไฟล์ข้อความขนาดเล็ก ดูความต่างรายบรรทัดได้",
+        "**ควร**: ผลวัดขนาดเล็ก เช่น `result.txt` ทำให้เห็นว่า commit ใดได้ผลเท่าไร",
+        "**ไม่ควร**: ข้อมูล เช่น `complaints.csv` และโมเดล เช่น `model.pkl`",
+        "**ห้าม**: ความลับ เช่น token และไฟล์ `.env`"], tag="ภาพประกอบสร้างด้วย AI"))
+    add(dia("ข้อมูลมีขนาดใหญ่ และโมเดลสร้างใหม่ได้ จึงไม่ควรอยู่ใน Git", D.not_in_git(), [
+        "ข้อมูลจริงมีขนาดใหญ่ และ GitHub ปฏิเสธไฟล์เกิน 100 MB",
+        "โมเดล เช่น `model.pkl` เป็นไฟล์ที่สร้างใหม่ได้จากโค้ดกับข้อมูล",
+        "Git แสดงความต่างของไฟล์โมเดลไม่ได้"]))
+    add(dia("ความลับที่เข้า Git แล้ว ลบออกจากประวัติยาก", D.secret(), [
+        "ความลับ เช่น token และไฟล์ `.env` ห้ามอยู่ใน Git",
+        "ใครเข้าถึง repository ได้ก็เห็น",
+        "ลบออกจากประวัติยาก เพราะ commit เก่ายังเก็บไฟล์นั้นไว้"]))
+    add(widget("ทดลอง: ไฟล์ 6 ตัวของบทนี้ ตัวใดควรอยู่ใน Git", D.w_sort()))
+
+    # 4.2 .gitignore: กันไฟล์ไม่ให้เข้า Git
+    CTX["kicker"] = "คุมสิ่งที่เข้า Git · 4.2 .gitignore: กันไฟล์ไม่ให้เข้า Git"
+    sl_ign = lab("ไฟล์ .gitignore ใช้ระบุชื่อหรือรูปแบบของไฟล์ที่ยังไม่ได้ติดตามเพื่อไม่ให้ Git ติดตาม", [
+        lb("ตัวอย่างเนื้อหาไฟล์ .gitignore (หนึ่งกฎต่อหนึ่งบรรทัด)"),
+        out(E.codes("4.2", "text")[0]["text"], cls="lg"),
+        p("ใน LAB 3 จะสร้าง `.gitignore` ด้วย 3 บรรทัดแรกตามไฟล์จริงของโปร\u2060เจกต์")],
+        '<div class="side">%s</div>' % steps([
+            "เขียนหนึ่งกฎต่อหนึ่งบรรทัด เพื่อระบุชื่อหรือรูปแบบของไฟล์ที่ Git ไม่ต้องติดตาม เช่น `complaints.csv` และ `model.pkl`",
+            "เครื่องหมาย `/` ท้ายชื่ออย่าง `__pycache__/` หมายถึงโฟลเดอร์ ส่วน `*.log` เป็นตัวอย่างรูปแบบไฟล์ที่ลงท้ายด้วย `.log`",
+            "`.gitignore` มีผลเฉพาะกับไฟล์ที่ Git ยังไม่ได้ติดตามเท่านั้น หากไฟล์ใดเคยถูกติดตามอยู่แล้ว `.gitignore` จะไม่มีผลกับไฟล์นั้น"]),
+        lf=1.0, rf=1.25, maxfs=1.18)
+    sl_ign["cls"] = "nwcode"
+    add(sl_ign)
+
+    # 4.3 Git ช่วยงาน ML ตรงไหน
+    CTX["kicker"] = "คุมสิ่งที่เข้า Git · 4.3 Git ช่วยงาน ML ตรงไหน"
+    heads = ["โค้ดเทรนอยู่ที่ไหน: private repository บน GitHub และ git push",
+             "ผลที่รายงานมาจากโค้ดรุ่นใด: commit ที่มีทั้ง train.py และ result.txt",
+             "ผลตกจากเมื่อวาน เราแก้อะไรไป: git status และ git diff",
+             "รุ่นก่อนหน้าได้ผลเท่าไร: git log และ git diff HEAD~1 HEAD",
+             "กันโมเดลกับข้อมูลไม่ให้ขึ้น repository: ไฟล์ .gitignore"]
+    for k, h in enumerate(heads):
+        add(wide(h, D.match(k + 1), pg="%d/5" % (k + 1)))
+    add(dia("Git ไม่เก็บรุ่นของข้อมูลและโมเดล", D.no_help(), [
+        "Git **ไม่เก็บ** รุ่นของข้อมูลและโมเดล",
+        "ถ้า `complaints.csv` เปลี่ยน ประวัติใน Git จะไม่บอกอะไร",
+        "เรื่องนี้แก้ด้วย **DVC** หลังจบหัวข้อ Git"]))
+
     # ============================================================ LAB 3
     L = lab_steps(3)
     title, ps = lab_head(3)
@@ -882,7 +985,7 @@ def build():
     CTX["kicker"] = "LAB 3 · ถ้าไม่ได้ผลตามนี้"
     add(E.tbl("อาการที่พบบ่อยของ LAB 3 มี 4 แบบ", tb(L[10], "อาการ"), tag=""))
 
-    # ============================================================ สรุป
+    # ============================================================ สรุปและสิ่งที่ต้องส่ง
     CTX.update(kicker="สรุปของสัปดาห์", group="สรุป")
     add(E.tbl("คำถามของพี่เลี้ยงทุกข้อมีคำตอบแล้ว หลังทำ LAB ครบ", table("สรุปของสัปดาห์", "คำถามของพี่เลี้ยง"), tag=""))
     CTX["kicker"] = "สิ่งที่ต้องส่ง"
@@ -891,7 +994,73 @@ def build():
                 "ลิงก์ repository `complaint-urgency` (ผู้สอนจะแจ้งวิธีเชิญเข้า repository)",
                 "ภาพหน้าจอผลของ `git log --oneline` ที่มี 5 commit",
                 "คำตอบสั้น ๆ 2 ข้อ: (ก) ทำไม `model.pkl` จึงไม่ควรอยู่ใน Git (ข) ถ้าเพื่อนรัน `train.py` ของเราแล้วได้ 0.880 เท่ากัน แปลว่าอะไร"]))
-    CTX.update(kicker="", group="สรุป")
+
+    # ============================================================ ภาคผนวก: อ้างอิงคำสั่ง Git ของสัปดาห์นี้
+    CTX.update(kicker="", group="ภาคผนวก · อ้างอิงคำสั่ง Git")
+    add(art(E.divider("ภาคผนวก", "อ้างอิงคำสั่ง Git ของสัปดาห์นี้",
+                      "<p>เปิดดูเมื่อพบสถานการณ์จริง ไม่ต้องใช้ใน LAB\u00a01–3 ยกเว้น <code>git config</code> ที่ใช้ใน LAB\u00a01 ขั้นที่ 8–9</p>"
+                      + dchips(["ก. git fetch / git pull", "ข. git init", "ค. git config", "ง. สรุปคำสั่งทั้งหมด"]))))
+
+    # ก. git fetch และ git pull
+    CTX["kicker"] = "ภาคผนวก · ก. git fetch และ git pull"
+    add(shot("คำสั่ง git fetch ดึงประวัติมาเก็บโดยไม่แก้ไขไฟล์ ส่วน git pull รวมความเปลี่ยนแปลงเข้าสู่โฟลเดอร์งาน", A + "git-11-fetch-vs-pull.jpg", [
+        "เมื่อมี commit ใหม่บน `origin` (เช่น จากเพื่อนร่วมทีมหรือจากอีกเครื่อง) มี 2 คำสั่งสำหรับรับข้อมูลลงมาคือ `git fetch` และ `git pull`",
+        "`git fetch` ดึงประวัติใหม่จาก remote มาเก็บใน `.git` และอัปเดต `origin/main` โดยไม่แตะไฟล์ใน working directory และไม่เปลี่ยน branch `main` จึงปลอดภัยในการรันเพื่อตรวจสอบทุกเมื่อ",
+        "`git pull` ทำงานเหมือน `git fetch` แล้วรวมความเปลี่ยนแปลงเข้ากับ branch ปัจจุบัน (`main`) พร้อมอัปเดตไฟล์ใน working directory เมื่อรวมสำเร็จ",
+        "หากมีงานแก้ไขค้างที่ชนกัน `git pull` จะหยุดและไม่เขียนทับ จึงควร commit งานที่แก้ไขค้างอยู่ในเครื่องให้เรียบร้อยก่อนรัน"],
+        tag="อ้างอิง"))
+    add(ref(lab("ผลจริงแสดงว่าไฟล์ใหม่จะปรากฏในโฟลเดอร์งานหลังจากสั่ง git pull เท่านั้น", [
+        lb("ผลลัพธ์จากการรันจริงกับ repository ทดลอง"),
+        out(E.codes("ก.", "text")[0]["text"], hl=["origin/main", "behind", "Fast-forward", "NOTE.md"], cls="lg")],
+        '<div class="side">%s</div>' % steps([
+            "ตัวอย่างนี้ได้จากการรันจริงกับ repository ทดลอง รหัส commit จึงไม่ตรงกับของ LAB",
+            "หลังสั่ง `git fetch` ระบบอัปเดต `origin/main` จาก `89c79c8` เป็น `5fe5700` โดยไฟล์ในโฟลเดอร์ยังไม่เปลี่ยนแปลง",
+            "`git status` แสดงว่าเครื่องเราตามหลัง `origin/main` อยู่ 1 commit (`behind 'origin/main' by 1 commit`)",
+            "ไฟล์ `NOTE.md` ปรากฏในโฟลเดอร์งานหลังจากสั่ง `git pull` สำเร็จแบบ `Fast-forward` แล้ว"]),
+        lf=1.55, rf=0.95, maxfs=1.25)))
+
+    # ข. เริ่มโปรเจกต์จากเครื่องก่อน (git init)
+    CTX["kicker"] = "ภาคผนวก · ข. เริ่มโปรเจกต์จากเครื่องก่อน (git init)"
+    add(ref(E.tbl("การเริ่มใช้งาน Git กับ GitHub มี 2 เส้นทางตามจุดเริ่มต้นของโปรเจกต์", table("ข.", "หัวข้อเปรียบเทียบ"),
+                  post=note("ใน LAB 1 ของสัปดาห์นี้ใช้เส้นทางที่ 1 ส่วนเส้นทางที่ 2 ใช้เมื่อมีโฟลเดอร์โค้ดในเครื่องอยู่แล้วและต้องการนำขึ้น repository ว่างบน GitHub", label="การเลือกใช้"),
+                  tag="อ้างอิง"), cls="cmdtbl"))
+    add(ref(lab("สร้าง repository ด้วย git\u00a0init ผูก remote ด้วย git\u00a0remote\u00a0add\u00a0origin แล้วส่งด้วย git\u00a0push\u00a0-u\u00a0origin\u00a0main", [
+        lb("ผลลัพธ์จากการรันจริงกับ repository ทดลอง"),
+        out(E.codes("ข.", "text")[0]["text"], hl=["Initialized", "origin\t", "set up to track"], cls="lg"),
+        p("มีขั้นตอน `git add` และ `git commit` แรกคั่นหลัง `git init` พาธและรหัส commit จึงไม่ตรงกับของ LAB")],
+        '<div class="side">%s</div>' % steps([
+            "`git init` สร้าง local repository ใหม่พร้อมโฟลเดอร์ซ่อน `.git` หนึ่งครั้งต่อโปรเจกต์ (หลังสั่งจะยังไม่มี commit ใด ๆ)",
+            "`git remote add origin <url>` ผูก local repository เข้ากับ remote ชื่อ `origin` และ `git remote -v` แสดงชื่อกับ URL ทั้งฝั่ง fetch และ push (ไม่ได้ทดสอบการเชื่อมต่อ)",
+            "`git branch -M main` เปลี่ยนชื่อ branch ปัจจุบันเป็น `main` ให้ตรงกับ GitHub ซึ่งตั้งแต่ 1 ตุลาคม 2020 ใช้ `main` เป็นชื่อเริ่มต้น (ข้ามได้ถ้าชื่อ `main` อยู่แล้ว)",
+            "`git push -u origin main` ส่ง commit ขึ้น `origin` ครั้งแรก โดย `-u` ให้ Git จำว่า `main` ติดตาม `origin/main` เพื่อให้ครั้งถัดไปพิมพ์เพียง `git push` ได้"]),
+        lf=1.45, rf=1.0, maxfs=1.25)))
+
+    # ค. การตั้งค่า Git (git config)
+    CTX["kicker"] = "ภาคผนวก · ค. การตั้งค่า Git (git config)"
+    t_cfg = table("ค.", "คำสั่ง")
+    add(ref(E.tbl("คำสั่ง git config ระดับ --global ที่ใช้ตั้งค่าเริ่มต้นใน LAB 1",
+                  {"head": t_cfg["head"], "rows": t_cfg["rows"][:5]},
+                  pre=p("ระดับ `--global` (เก็บใน `~/.gitconfig`) มีผลกับทุก repository ส่วนระดับ local (เก็บใน `.git/config`) มีผลเฉพาะ repository นั้นและมีผลเหนือกว่าเมื่อตั้งค่าเดียวกัน"),
+                  tag="อ้างอิง"), pg="1/2", cls="cmdtbl usecol"))
+    add(ref(E.tbl("คำสั่ง git config สำหรับตรวจดู ลบค่าตั้ง และล้าง token ในหน่วยความจำ",
+                  {"head": t_cfg["head"], "rows": t_cfg["rows"][5:]},
+                  post=note("`user.name` และ `user.email` คือชื่อและอีเมลที่ Git เขียนลงใน commit เท่านั้น ไม่ใช่บัญชีที่ใช้ยืนยันตัวตนกับ GitHub", label="ข้อสังเกต"),
+                  tag="อ้างอิง"), pg="2/2", cls="cmdtbl usecol"))
+
+    # ง. สรุปคำสั่ง Git ของสัปดาห์นี้
+    CTX["kicker"] = "ภาคผนวก · ง. สรุปคำสั่ง Git ของสัปดาห์นี้"
+    t_sum = table("ง.", "กลุ่ม")
+    add(ref(E.tbl("คำสั่งกลุ่มตั้งค่า เริ่ม repository และบันทึกงานครอบคลุมการทำงานหลักในเครื่อง",
+                  {"head": t_sum["head"], "rows": t_sum["rows"][:8]}, tag="อ้างอิง"), pg="1/3", cls="cmdtbl grpcol"))
+    add(ref(E.tbl("คำสั่งกลุ่มดูประวัติใช้ตรวจสอบประวัติ commit และความต่างรายบรรทัด",
+                  {"head": t_sum["head"], "rows": t_sum["rows"][8:14]}, tag="อ้างอิง"), pg="2/3", cls="cmdtbl grpcol"))
+    add(ref(E.tbl("คำสั่งกลุ่มเชื่อม remote และส่งรับงานใช้จัดการ remote และสื่อสารกับ GitHub",
+                  {"head": t_sum["head"], "rows": t_sum["rows"][14:]},
+                  post=note("สัปดาห์นี้เน้นคำสั่งหลักที่ใช้ใน LAB 1–3 ทั้งหมดบน branch `main` ส่วนคำสั่งที่ระบุว่าอ้างอิงใช้เปิดตรวจสอบเมื่อพบสถานการณ์จริง และยังไม่ใช้การแตก branch, `merge`, `restore`, `reset` หรือ `revert`", label="ขอบเขต"),
+                  tag="อ้างอิง"), pg="3/3", cls="cmdtbl grpcol"))
+
+    # ============================================================ จบ Week 02
+    CTX.update(kicker="", group="จบ Week 02")
     add(art(E.divider("จบ Week 02", "ถัดไป Week 03<br>แก้ปัญหาที่ค้างบน branch แยก",
                       "<p>คำเตือน <code>ConvergenceWarning</code> ยังอยู่ และ accuracy 0.880 ยังไม่ได้บอกว่าโมเดลจับคำร้องเร่งด่วนได้กี่เรื่อง</p>"
                       "<p>เราจะแก้ทั้งสองเรื่องบน branch แยก โดยไม่ทำให้รุ่นที่ใช้ได้บน <code>main</code> เสียหาย</p>"

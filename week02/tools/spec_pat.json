@@ -1,0 +1,1367 @@
+{
+ "src_dir": ".playwright-mcp/pat",
+ "out_dir": "week02/assets",
+ "images": [],
+ "gifs": [
+  {
+   "out": "lab1-p1-token-menu.gif",
+   "width": 1280,
+   "progress": true,
+   "frames": [
+    {
+     "src": "f01.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/student/complaint-urgency",
+     "masks": [
+      {
+       "b": [
+        104,
+        22,
+        63,
+        20
+       ],
+       "c": "#f6f8fa",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        72,
+        257,
+        64,
+        20
+       ],
+       "c": "#f6f8fa",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        316,
+        257,
+        63,
+        20
+       ],
+       "c": "#f6f8fa",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1005,
+        709,
+        64,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1071,
+        709,
+        61,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1223,
+        16,
+        32,
+        32
+       ],
+       "c": "#afb8c1",
+       "r": 16
+      },
+      {
+       "b": [
+        32,
+        122,
+        24,
+        24
+       ],
+       "c": "#afb8c1",
+       "r": 12
+      },
+      {
+       "b": [
+        46,
+        258,
+        20,
+        20
+       ],
+       "c": "#afb8c1",
+       "r": 10
+      },
+      {
+       "b": [
+        967,
+        703,
+        32,
+        32
+       ],
+       "c": "#afb8c1",
+       "r": 16
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fcfdfe"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        1223,
+        16,
+        32,
+        32
+       ],
+       "n": "1",
+       "p": "b"
+      }
+     ],
+     "caption": "คลิก<b>รูปโปรไฟล์</b>มุมขวาบน",
+     "sec": 2.0
+    },
+    {
+     "src": "f02.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/student/complaint-urgency",
+     "masks": [
+      {
+       "b": [
+        104,
+        22,
+        63,
+        20
+       ],
+       "c": "#f6f8fa",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        72,
+        257,
+        64,
+        20
+       ],
+       "c": "#f6f8fa",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        316,
+        257,
+        63,
+        20
+       ],
+       "c": "#f6f8fa",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1005,
+        709,
+        64,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1071,
+        709,
+        61,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1053,
+        66,
+        64,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1053,
+        84,
+        61,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1223,
+        16,
+        32,
+        32
+       ],
+       "c": "#afb8c1",
+       "r": 16
+      },
+      {
+       "b": [
+        32,
+        122,
+        24,
+        24
+       ],
+       "c": "#afb8c1",
+       "r": 12
+      },
+      {
+       "b": [
+        46,
+        258,
+        20,
+        20
+       ],
+       "c": "#afb8c1",
+       "r": 10
+      },
+      {
+       "b": [
+        967,
+        703,
+        32,
+        32
+       ],
+       "c": "#afb8c1",
+       "r": 16
+      },
+      {
+       "b": [
+        1015,
+        68,
+        32,
+        32
+       ],
+       "c": "#afb8c1",
+       "r": 16
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#ffffff"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        1007,
+        399,
+        240,
+        32
+       ],
+       "n": "1",
+       "p": "l"
+      }
+     ],
+     "caption": "เลือก <b>Settings</b> จากเมนู",
+     "sec": 2.0
+    },
+    {
+     "src": "f03.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/profile",
+     "masks": [
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        16,
+        596,
+        272,
+        33
+       ],
+       "n": "2",
+       "p": "r"
+      }
+     ],
+     "caption": "เลื่อนเมนูซ้ายลงล่างสุด คลิก <b>Developer settings</b>",
+     "sec": 2.5
+    },
+    {
+     "src": "f04.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/apps",
+     "masks": [
+      {
+       "b": [
+        1232,
+        16,
+        32,
+        32
+       ],
+       "c": "#afb8c1",
+       "r": 16
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        16,
+        154,
+        272,
+        65
+       ],
+       "n": "3",
+       "p": "r"
+      }
+     ],
+     "caption": "คลิก <b>Personal access tokens</b> เลือก <b>Fine-grained tokens</b>",
+     "sec": 2.5
+    },
+    {
+     "src": "f05.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens",
+     "masks": [
+      {
+       "b": [
+        1232,
+        16,
+        32,
+        32
+       ],
+       "c": "#afb8c1",
+       "r": 16
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        644,
+        329,
+        153,
+        32
+       ],
+       "n": "4",
+       "p": "l"
+      }
+     ],
+     "caption": "กดปุ่ม <b>Generate new token</b>",
+     "sec": 2.5
+    },
+    {
+     "src": "f06.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        374,
+        476,
+        64,
+        20
+       ],
+       "c": "#f6f8fa",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1223,
+        16,
+        32,
+        32
+       ],
+       "c": "#afb8c1",
+       "r": 16
+      },
+      {
+       "b": [
+        349,
+        478,
+        20,
+        20
+       ],
+       "c": "#afb8c1",
+       "r": 10
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        336,
+        88,
+        768,
+        36
+       ],
+       "n": "✓",
+       "p": "l"
+      }
+     ],
+     "caption": "✓ ถึงฟอร์มสร้าง token แล้ว",
+     "sec": 3.5
+    }
+   ]
+  },
+  {
+   "out": "lab1-p2-token-form.gif",
+   "width": 1280,
+   "progress": true,
+   "frames": [
+    {
+     "src": "f07.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        374,
+        476,
+        64,
+        20
+       ],
+       "c": "#f6f8fa",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1223,
+        16,
+        32,
+        32
+       ],
+       "c": "#afb8c1",
+       "r": 16
+      },
+      {
+       "b": [
+        349,
+        478,
+        20,
+        20
+       ],
+       "c": "#afb8c1",
+       "r": 10
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        336,
+        205,
+        580,
+        32
+       ],
+       "n": "1",
+       "p": "l"
+      }
+     ],
+     "caption": "ช่อง <b>Token name</b> พิมพ์ <code>devtools-mlops</code>",
+     "sec": 2.0
+    },
+    {
+     "src": "f08.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        374,
+        192,
+        64,
+        20
+       ],
+       "c": "#f6f8fa",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        349,
+        194,
+        20,
+        20
+       ],
+       "c": "#afb8c1",
+       "r": 10
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        344,
+        414,
+        190,
+        33
+       ],
+       "n": "2",
+       "p": "l"
+      }
+     ],
+     "caption": "ที่ <b>Expiration</b> เลือก <b>90 days</b>",
+     "sec": 2.5
+    },
+    {
+     "src": "f09.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        374,
+        72,
+        64,
+        20
+       ],
+       "c": "#f6f8fa",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        349,
+        74,
+        20,
+        20
+       ],
+       "c": "#afb8c1",
+       "r": 10
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        336,
+        428,
+        172,
+        18
+       ],
+       "n": "3",
+       "p": "l"
+      }
+     ],
+     "caption": "เลือก <b>Only select repositories</b>",
+     "sec": 2.5
+    },
+    {
+     "src": "f10.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        422,
+        490,
+        64,
+        20
+       ],
+       "c": "#f2f3f4",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        368,
+        484,
+        304,
+        57
+       ],
+       "n": "4",
+       "p": "l"
+      }
+     ],
+     "caption": "กด <b>Select repositories</b> เลือก <code>complaint-urgency</code>",
+     "sec": 2.5
+    },
+    {
+     "src": "f11.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        398,
+        426,
+        63,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        360,
+        383,
+        744,
+        72
+       ],
+       "n": "✓",
+       "p": "l"
+      }
+     ],
+     "caption": "✓ ครบ: ชื่อ · 90 วัน · 1 repository",
+     "sec": 3.5
+    }
+   ]
+  },
+  {
+   "out": "lab1-p3-token-permission.gif",
+   "width": 1280,
+   "progress": true,
+   "frames": [
+    {
+     "src": "f12.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        398,
+        186,
+        63,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        941,
+        347,
+        155,
+        32
+       ],
+       "n": "1",
+       "p": "l"
+      }
+     ],
+     "caption": "ที่ <b>Permissions</b> กด <b>Add permissions</b>",
+     "sec": 2.0
+    },
+    {
+     "src": "f13.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        398,
+        186,
+        63,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        783,
+        468,
+        304,
+        32
+       ],
+       "n": "1",
+       "p": "l"
+      }
+     ],
+     "caption": "พิมพ์ <code>Contents</code> แล้วติ๊กเลือก",
+     "sec": 2.5
+    },
+    {
+     "src": "f14.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        398,
+        186,
+        63,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        867,
+        486,
+        176,
+        32
+       ],
+       "n": "2",
+       "p": "l"
+      }
+     ],
+     "caption": "แถว Contents เปลี่ยน Access เป็น <b>Read and write</b>",
+     "sec": 2.5
+    },
+    {
+     "src": "f15.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        398,
+        186,
+        63,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        894,
+        414,
+        158,
+        28
+       ],
+       "n": "3",
+       "p": "l"
+      }
+     ],
+     "caption": "✓ Contents: <b>Read and write</b> · Metadata: Read-only มาเอง",
+     "sec": 4.0
+    }
+   ]
+  },
+  {
+   "out": "lab1-p4-token-generate.gif",
+   "width": 1280,
+   "progress": true,
+   "frames": [
+    {
+     "src": "f16.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        398,
+        63,
+        63,
+        20
+       ],
+       "c": "#ffffff",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        336,
+        547,
+        123,
+        32
+       ],
+       "n": "1",
+       "p": "l"
+      }
+     ],
+     "caption": "เลื่อนลงล่างสุด กด <b>Generate token</b>",
+     "sec": 2.0
+    },
+    {
+     "src": "f17.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens/new",
+     "masks": [
+      {
+       "b": [
+        398,
+        63,
+        63,
+        20
+       ],
+       "c": "#e9edf0",
+       "t": "student",
+       "fs": 14,
+       "fw": 600
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#e8ecef"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#e8ecef"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        821,
+        499,
+        123,
+        32
+       ],
+       "n": "2",
+       "p": "t"
+      }
+     ],
+     "caption": "ตรวจสรุป แล้วกด <b>Generate token</b> อีกครั้ง",
+     "sec": 2.5
+    },
+    {
+     "src": "f18.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens",
+     "masks": [
+      {
+       "b": [
+        1232,
+        16,
+        32,
+        32
+       ],
+       "c": "#afb8c1",
+       "r": 16
+      },
+      {
+       "b": [
+        353,
+        201,
+        20,
+        20
+       ],
+       "c": "#afb8c1",
+       "r": 10
+      },
+      {
+       "b": [
+        412,
+        305,
+        596,
+        21
+       ],
+       "c": "#f6f8fa",
+       "t": "github_pat_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+       "fs": 13,
+       "ff": "Consolas,monospace"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        401,
+        299,
+        670,
+        31
+       ],
+       "n": "3",
+       "p": "l"
+      }
+     ],
+     "caption": "กดปุ่มคัดลอกท้าย <code>github_pat_…</code> ทันที (เห็นครั้งเดียว)",
+     "sec": 2.5
+    },
+    {
+     "src": "f19.png",
+     "dpr": 1,
+     "crop": [
+      0,
+      0,
+      1280,
+      760
+     ],
+     "url": "github.com/settings/personal-access-tokens",
+     "masks": [
+      {
+       "b": [
+        1232,
+        16,
+        32,
+        32
+       ],
+       "c": "#afb8c1",
+       "r": 16
+      },
+      {
+       "b": [
+        353,
+        201,
+        20,
+        20
+       ],
+       "c": "#afb8c1",
+       "r": 10
+      },
+      {
+       "b": [
+        412,
+        305,
+        596,
+        21
+       ],
+       "c": "#f6f8fa",
+       "t": "github_pat_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+       "fs": 13,
+       "ff": "Consolas,monospace"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      },
+      {
+       "b": [
+        1234,
+        48,
+        46,
+        50
+       ],
+       "c": "#fdfdfd"
+      }
+     ],
+     "boxes": [
+      {
+       "b": [
+        1018,
+        299,
+        53,
+        31
+       ],
+       "n": "✓",
+       "p": "r"
+      }
+     ],
+     "caption": "✓ คัดลอกแล้ว เก็บไว้ในที่ปลอดภัย",
+     "sec": 4.0
+    }
+   ]
+  }
+ ]
+}

@@ -609,6 +609,99 @@ def headpair():
     return svg(900, 560, o)
 
 
+def pat_flow():
+    """วงจรการใช้ token ใน LAB 1 ทั้ง 4 จังหวะ จากเบราว์เซอร์สู่ Terminal (README 2.4)"""
+    # แถบกลุ่มด้านบน: กล่อง 1-2 ทำในเบราว์เซอร์ · กล่อง 3-4 ทำใน Terminal
+    o = r(20, 12, 686, 48, GHS, GH, 10, 2) + t(363, 43, "ทำในเบราว์เซอร์ (github.com)", 22, "middle", GH, 700)
+    o += r(748, 12, 686, 48, RPS, RP, 10, 2) + t(1091, 43, "ทำใน Terminal ของ JupyterLab (devtools)", 22, "middle", RP, 700)
+
+    cards = [
+        ("1", "สร้าง", GH, GHS,
+         ("pill", "Fine-grained tokens", GH),
+         ["Settings → Developer settings", "→ Fine-grained tokens"],
+         "LAB 1 · ขั้นที่ 3–7"),
+        ("2", "คัดลอกทันที", ORANGE, WDS,
+         ("warn", "เห็นครั้งเดียว!", "github_pat_XXXX…"),
+         ["GitHub แสดงให้เห็นครั้งเดียว", "เก็บไว้ในที่ปลอดภัยทันที"],
+         "LAB 1 · ขั้นที่ 7"),
+        ("3", "ให้ Git จำชั่วคราว", ST, STS,
+         ("term", "credential.helper cache"),
+         ["จำไว้ในหน่วยความจำ 4 ชม.", "ไม่เขียน token ลงไฟล์"],
+         "LAB 1 · ขั้นที่ 9"),
+        ("4", "วางแทนรหัสผ่าน", RP, RPS,
+         ("term", "Password: [วาง token]"),
+         ["วางที่ช่อง Password", "ตอนรันคำสั่ง git clone"],
+         "LAB 1 · ขั้นที่ 10"),
+    ]
+
+    xs = [20, 384, 748, 1112]
+    cw, cy, ch = 322, 80, 382
+    for k, (n, head, col, soft, mid, lines, foot) in enumerate(cards):
+        x = xs[k]
+        cx = x + cw / 2
+        if k:
+            ax1 = xs[k - 1] + cw + 4
+            ax2 = x - 4
+            o += arrow(ax1, cy + ch / 2, ax2, cy + ch / 2, ORANGE if k == 2 else MUT, 4.5 if k == 2 else 3.5, size=14)
+        # กรอบการ์ด + หัวการ์ด
+        o += r(x, cy, cw, ch, "#fff", col, 14, 2.5)
+        o += r(x, cy, cw, 68, col, col, 14, 2.5) + r(x, cy + 44, cw, 24, col, "none", 0)
+        o += '<circle cx="%.1f" cy="%.1f" r="20" fill="#fff"/>' % (x + 36, cy + 34)
+        o += t(x + 36, cy + 42, n, 23, "middle", col, 700)
+        o += t(x + 68, cy + 42, head, 25, fill="#fff", w=700)
+
+        # ส่วนกลาง (ป้าย/โค้ดเด่น)
+        if mid[0] == "pill":
+            o += r(x + 14, cy + 94, cw - 28, 70, soft, col, 10, 2)
+            o += t(cx, cy + 137, mid[1], 20.5, "middle", col, 700, True)
+        elif mid[0] == "warn":
+            o += r(x + 14, cy + 88, cw - 28, 82, "#fdecec", RED, 10, 2)
+            o += t(cx, cy + 120, mid[1], 22, "middle", RED, 700)
+            o += t(cx, cy + 153, mid[2], 19.5, "middle", INK, 600, True)
+        else:
+            o += r(x + 14, cy + 94, cw - 28, 70, "#0e1a2b", "none", 10)
+            o += t(cx, cy + 137, mid[1], 18.5 if k == 2 else 19.5, "middle", "#86e3ae" if k == 2 else "#ffd28a", 700, True)
+
+        # คำอธิบาย 2 บรรทัด
+        o += t(cx, cy + 216, lines[0], 20.5, "middle", INK, 600)
+        o += t(cx, cy + 250, lines[1], 20, "middle", MUT, 500)
+
+        # แถบขั้นของ LAB ด้านล่าง
+        o += ln(x + 20, cy + 288, x + cw - 20, cy + 288, LINE, 1.5)
+        o += r(x + 32, cy + 308, cw - 64, 46, soft, col, 23, 1.8)
+        o += t(cx, cy + 338, foot, 20, "middle", col, 700)
+
+    # หมายเหตุลำดับขั้น 9 -> 10 ด้านล่าง
+    o += r(20, 480, 1414, 52, "#f2f5f4", LINE, 10, 1.5)
+    o += rich(727, 513, [
+        ("ตั้ง ", False),
+        ("credential.helper cache", True),
+        (" (ขั้นที่ 9) ก่อนวาง token ตอน ", False),
+        ("git clone", True),
+        (" (ขั้นที่ 10) เพื่อให้ Git จำไว้ใช้ต่อถึง LAB 2–3", False),
+    ], 20, "middle", INK, 500)
+    return svg(1456, 544, o)
+
+
+def pat_sub_art():
+    """ลายเส้น SVG มินิมอลรูปโล่และกุญแจ สำหรับหน้าคั่นย่อยช่วงสร้าง Token ของ LAB 1"""
+    o = '<circle cx="300" cy="270" r="220" fill="none" stroke="#7fe3dc" stroke-width="2" opacity=".22" stroke-dasharray="10 10"/>'
+    o += '<circle cx="300" cy="270" r="168" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".18"/>'
+    # โล่
+    o += ('<path d="M300 92 L420 138 V264 C420 344 366 402 300 434 C234 402 180 344 180 264 V138 Z" '
+          'fill="rgba(15,143,140,.18)" stroke="#7fe3dc" stroke-width="4" stroke-linejoin="round"/>')
+    o += ('<path d="M300 120 L394 156 V260 C394 324 352 372 300 400 C248 372 206 324 206 260 V156 Z" '
+          'fill="none" stroke="#ffffff" stroke-width="2" opacity=".45" stroke-linejoin="round"/>')
+    # กุญแจด้านในโล่
+    o += '<circle cx="268" cy="252" r="34" fill="none" stroke="#ffd58a" stroke-width="6"/>'
+    o += '<circle cx="268" cy="252" r="12" fill="#e87f1c"/>'
+    o += '<path d="M302 252 H374 M346 252 V276 M366 252 V270" fill="none" stroke="#ffd58a" stroke-width="6" stroke-linecap="round"/>'
+    # ป้ายเล็กด้านล่าง
+    o += r(214, 466, 172, 34, "rgba(255,255,255,.12)", "#7fe3dc", 17, 1.5)
+    o += t(300, 489, "github_pat_", 17, "middle", "#ffffff", 700, True)
+    return '<svg class="dg art subart" viewBox="0 0 560 540" aria-hidden="true">%s</svg>' % o
+
+
 def cover_art():
     """ลายประกอบหน้าปกและหน้าคั่น: สาย commit 5 ตัวของสัปดาห์นี้"""
     o = ""
@@ -665,7 +758,7 @@ def commit_mlops():
     o += arrow(450, 366, 450, 420, GREEN, 4)
     o += r(70, 424, 760, 112, "#eef9f1", GREEN, 12, 2.5) + tick(116, 480, 22)
     o += t(156, 468, "เพื่อนร่วมทีมเปิดดูและลองรันซ้ำเพื่อเทียบผลได้", 23, fill=GREEN, w=700)
-    o += rich(156, 506, [("สนับสนุนแนวคิด ", False), ("reproducibility", True), (" (อธิบายต่อในหัวข้อ 2)", False)], 19, fill=INK)
+    o += rich(156, 506, [("สนับสนุนแนวคิด ", False), ("reproducibility", True), (" (ในหัวข้อ 3.2)", False)], 19, fill=INK)
     return svg(900, 560, o)
 
 
