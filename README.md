@@ -1,17 +1,5 @@
 # 📘 Machine Learning Operations (MLOps)
 
-<table align="center">
-  <tr>
-    <td align="center">
-      <a href="https://github.com/Tuchsanai/MLOps"><img src="images/qr_github_repo.png" alt="QR code ไปยัง github.com/Tuchsanai/MLOps" width="220"></a>
-      <br>
-      📱 สแกนเพื่อเปิดหน้ารายวิชา
-      <br>
-      <a href="https://github.com/Tuchsanai/MLOps">github.com/Tuchsanai/MLOps</a>
-    </td>
-  </tr>
-</table>
-
 ## 📝 Course Description
 
 กระบวนการทำเอ็มแอลอีอพ กระบวนการสร้างแบบจำลอง เช่น การนำเข้าข้อมูล การสอนแบบจำลอง การเตรียมแบบจำลองเพื่อสำหรับนำไปใช้งาน กระบวนการสำหรับการนำแบบจำลองไปใช้งาน เช่น การทดสอบโปรแกรม กระบวนการตรวจสอบแบบจำลอง เช่น การตรวจสอบแบบจำลอง การวิเคราะห์ประสิทธิภาพของแบบจำลอง การกำกับควบคุมการใช้แบบจำลอง MLOps Lifecycle, Build Pipeline: Data Ingestion, Model Training, Model Testing, Model Packaging and Registering, Deploy Pipeline: Application Testing, Monitoring Pipeline: Monitoring, Analysis, Governance.
