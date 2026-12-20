@@ -1,0 +1,174 @@
+LAB 4 · SSH สองหน้าต่างใน devtools · Git remote ทดสอบแยกใต้ /workspace/test-iris-3d53cca2
+ใช้ไฟล์ใน iris-starter ชุดเดียวกับแล็บ ไม่มีการส่งงานไป GitHub
+
+ขั้น 2 · มิน
+$ hostname
+devtools
+$ cd /workspace/test-iris-3d53cca2
+$ pwd
+/workspace/test-iris-3d53cca2
+$ mkdir min
+$ cd min
+$ git clone /workspace/test-iris-3d53cca2/Iris-demo.git
+Cloning into 'Iris-demo'...
+done.
+$ cd Iris-demo
+$ pwd
+/workspace/test-iris-3d53cca2/min/Iris-demo
+$ cat README.md
+# Iris Demo
+$ python3 iris.py
+Accuracy: 77.8%
+
+ขั้น 3 · มิน
+$ echo 'KNN (n_neighbors=3)' >> README.md
+$ echo 'Baseline Accuracy: 77.8%' >> README.md
+$ git add README.md
+ตั้งข้อมูลผู้ทำ commit ของผู้เรียนคนเดิมในสำเนานี้ เนื่องจากยังไม่มีชื่อและอีเมลใน devtools
+$ git commit -m "Record KNN parameters and baseline accuracy"
+[main 594cd36] Record KNN parameters and baseline accuracy
+ 1 file changed, 2 insertions(+)
+$ git push origin main
+To /workspace/test-iris-3d53cca2/Iris-demo.git
+   3230185..594cd36  main -> main
+
+ขั้น 4–5 · พลอย
+$ cd /workspace/test-iris-3d53cca2
+$ mkdir ploy
+$ cd ploy
+$ git clone /workspace/test-iris-3d53cca2/Iris-demo.git
+Cloning into 'Iris-demo'...
+done.
+$ cd Iris-demo
+$ pwd
+/workspace/test-iris-3d53cca2/ploy/Iris-demo
+$ cat README.md
+# Iris Demo
+KNN (n_neighbors=3)
+Baseline Accuracy: 77.8%
+$ python3 iris.py
+Accuracy: 77.8%
+$ sed -i 's/^X = .*/X = df/' iris.py
+$ python3 iris.py
+Accuracy: 100.0%
+$ echo 'Added petal length and width' >> README.md
+$ echo 'New Accuracy: 100.0%' >> README.md
+$ git add iris.py README.md
+ตั้งข้อมูลผู้ทำ commit ของผู้เรียนคนเดิมในสำเนานี้ เนื่องจากยังไม่มีชื่อและอีเมลใน devtools
+$ git commit -m "Add petal features and record accuracy"
+[main a6f4b15] Add petal features and record accuracy
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+$ git push origin main
+To /workspace/test-iris-3d53cca2/Iris-demo.git
+   594cd36..a6f4b15  main -> main
+
+ขั้น 6 · มิน
+$ pwd
+/workspace/test-iris-3d53cca2/min/Iris-demo
+$ git fetch origin
+From /workspace/test-iris-3d53cca2/Iris-demo
+   594cd36..a6f4b15  main       -> origin/main
+$ git status
+On branch main
+Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+
+nothing to commit, working tree clean
+$ cat README.md
+# Iris Demo
+KNN (n_neighbors=3)
+Baseline Accuracy: 77.8%
+$ python3 iris.py
+Accuracy: 77.8%
+$ git switch --detach origin/main
+HEAD is now at a6f4b15 Add petal features and record accuracy
+$ cat README.md
+# Iris Demo
+KNN (n_neighbors=3)
+Baseline Accuracy: 77.8%
+Added petal length and width
+New Accuracy: 100.0%
+$ python3 iris.py
+Accuracy: 100.0%
+
+ขั้น 7 · มิน
+$ git switch main
+Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+Previous HEAD position was a6f4b15 Add petal features and record accuracy
+Switched to branch 'main'
+$ git merge origin/main
+Updating 594cd36..a6f4b15
+Fast-forward
+ README.md | 2 ++
+ iris.py   | 2 +-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+$ cat README.md
+# Iris Demo
+KNN (n_neighbors=3)
+Baseline Accuracy: 77.8%
+Added petal length and width
+New Accuracy: 100.0%
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+$ python3 iris.py
+Accuracy: 100.0%
+
+ขั้น 8 · พลอย
+$ pwd
+/workspace/test-iris-3d53cca2/ploy/Iris-demo
+$ echo 'Train: 21, test: 9' >> README.md
+$ git add README.md
+$ git commit -m "Document KNN split"
+[main 12e112f] Document KNN split
+ 1 file changed, 1 insertion(+)
+$ git push origin main
+To /workspace/test-iris-3d53cca2/Iris-demo.git
+   a6f4b15..12e112f  main -> main
+
+ขั้น 9 · มิน
+$ pwd
+/workspace/test-iris-3d53cca2/min/Iris-demo
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+$ git pull
+Updating a6f4b15..12e112f
+Fast-forward
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
+From /workspace/test-iris-3d53cca2/Iris-demo
+   a6f4b15..12e112f  main       -> origin/main
+$ cat README.md
+# Iris Demo
+KNN (n_neighbors=3)
+Baseline Accuracy: 77.8%
+Added petal length and width
+New Accuracy: 100.0%
+Train: 21, test: 9
+
+ตรวจผล · มิน
+$ head -n 4 petals.csv
+sample_id,species,sepal_length_cm,sepal_width_cm,petal_length_cm,petal_width_cm
+1,setosa,5.1,3.5,1.4,0.2
+51,versicolor,7.0,3.2,4.7,1.4
+101,virginica,6.3,3.3,6.0,2.5
+$ python3 iris.py
+Accuracy: 100.0%
+$ cat README.md
+# Iris Demo
+KNN (n_neighbors=3)
+Baseline Accuracy: 77.8%
+Added petal length and width
+New Accuracy: 100.0%
+Train: 21, test: 9
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
