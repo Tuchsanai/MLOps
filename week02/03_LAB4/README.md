@@ -140,7 +140,7 @@ python3 iris.py
 
 **ผลรันจริง**
 
-![ผลรันจริงขั้นที่ 4 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-04.gif)
+![ผลรันจริงขั้นที่ 4 ใน devtools แบบพิมพ์ทีละคำสั่ง (บันทึกหน้าจอจริง)](images/lab4-run-04.gif)
 
 ```text
 devtools
@@ -176,19 +176,19 @@ git push origin main
 
 **ผลรันจริง**
 
-![ผลรันจริงขั้นที่ 5 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-05.gif)
+![ผลรันจริงขั้นที่ 5 ใน devtools แบบพิมพ์ทีละคำสั่ง (บันทึกหน้าจอจริง)](images/lab4-run-05.gif)
 
 ```text
-[main 5498caa] Record KNN parameters and baseline accuracy
+[main c748146] Record KNN parameters and baseline accuracy
  1 file changed, 2 insertions(+)
 Enumerating objects: 5, done.
 Counting objects: 100% (5/5), done.
 Delta compression using up to 32 threads
 Compressing objects: 100% (3/3), done.
-Writing objects: 100% (3/3), 391 bytes | 391.00 KiB/s, done.
+Writing objects: 100% (3/3), 392 bytes | 392.00 KiB/s, done.
 Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
 To https://github.com/OWNER/Iris-demo.git
-   f09631e..5498caa  main -> main
+   bc0a36c..c748146  main -> main
 ```
 
 > ถ้า Git แจ้ง `Author identity unknown` ให้ตั้งชื่อและอีเมลของคุณด้วย `git config user.name "YOUR_NAME"` และ `git config user.email "YOUR_EMAIL"` แล้วรันซ้ำตั้งแต่ `git commit`
@@ -220,7 +220,7 @@ python3 iris.py
 
 **ผลรันจริง**
 
-![ผลรันจริงขั้นที่ 6 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-06.gif)
+![ผลรันจริงขั้นที่ 6 ใน devtools แบบพิมพ์ทีละคำสั่ง (บันทึกหน้าจอจริง)](images/lab4-run-06.gif)
 
 ```text
 Cloning into 'Iris-demo'...
@@ -258,20 +258,20 @@ git push origin main
 
 **ผลรันจริง**
 
-![ผลรันจริงขั้นที่ 7 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-07.gif)
+![ผลรันจริงขั้นที่ 7 ใน devtools แบบพิมพ์ทีละคำสั่ง (บันทึกหน้าจอจริง)](images/lab4-run-07.gif)
 
 ```text
 Accuracy: 100.0%
-[main 7f0180f] Add petal features and record accuracy
+[main df96084] Add petal features and record accuracy
  2 files changed, 3 insertions(+), 1 deletion(-)
 Enumerating objects: 7, done.
 Counting objects: 100% (7/7), done.
 Delta compression using up to 32 threads
 Compressing objects: 100% (4/4), done.
-Writing objects: 100% (4/4), 464 bytes | 464.00 KiB/s, done.
+Writing objects: 100% (4/4), 467 bytes | 467.00 KiB/s, done.
 Total 4 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
 To https://github.com/OWNER/Iris-demo.git
-   5498caa..7f0180f  main -> main
+   c748146..df96084  main -> main
 ```
 
 ชุดทดสอบยังเป็น 9 แถวเดิม ผล 100.0% จากตัวอย่างเพียง 9 แถวยังสรุปไม่ได้ว่าโมเดลจะทายถูกทุกครั้งกับข้อมูลใหม่
@@ -294,7 +294,7 @@ python3 iris.py
 
 **ผลรันจริง**
 
-![ผลรันจริงขั้นที่ 8 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-08.gif)
+![ผลรันจริงขั้นที่ 8 ใน devtools แบบพิมพ์ทีละคำสั่ง (บันทึกหน้าจอจริง)](images/lab4-run-08.gif)
 
 ```text
 /workspace/min/Iris-demo
@@ -302,9 +302,9 @@ remote: Enumerating objects: 7, done.
 remote: Counting objects: 100% (7/7), done.
 remote: Compressing objects: 100% (4/4), done.
 remote: Total 4 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
-Unpacking objects: 100% (4/4), 444 bytes | 444.00 KiB/s, done.
+Unpacking objects: 100% (4/4), 447 bytes | 447.00 KiB/s, done.
 From https://github.com/OWNER/Iris-demo
-   5498caa..7f0180f  main       -> origin/main
+   c748146..df96084  main       -> origin/main
 On branch main
 Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
   (use "git pull" to update your local branch)
@@ -334,10 +334,10 @@ python3 iris.py
 
 **ผลรันจริง**
 
-![ผลรันจริงขั้นที่ 9 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-09.gif)
+![ผลรันจริงขั้นที่ 9 ใน devtools แบบพิมพ์ทีละคำสั่ง (บันทึกหน้าจอจริง)](images/lab4-run-09.gif)
 
 ```text
-HEAD is now at 7f0180f Add petal features and record accuracy
+HEAD is now at df96084 Add petal features and record accuracy
 # Iris Demo
 KNN (n_neighbors=3)
 Baseline Accuracy: 77.8%
@@ -364,14 +364,14 @@ python3 iris.py
 
 **ผลรันจริง**
 
-![ผลรันจริงขั้นที่ 10 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-10.gif)
+![ผลรันจริงขั้นที่ 10 ใน devtools แบบพิมพ์ทีละคำสั่ง (บันทึกหน้าจอจริง)](images/lab4-run-10.gif)
 
 ```text
-Previous HEAD position was 7f0180f Add petal features and record accuracy
+Previous HEAD position was df96084 Add petal features and record accuracy
 Switched to branch 'main'
 Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
   (use "git pull" to update your local branch)
-Updating 5498caa..7f0180f
+Updating c748146..df96084
 Fast-forward
  README.md | 2 ++
  iris.py   | 2 +-
@@ -408,20 +408,20 @@ git push origin main
 
 **ผลรันจริง**
 
-![ผลรันจริงขั้นที่ 11 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-11.gif)
+![ผลรันจริงขั้นที่ 11 ใน devtools แบบพิมพ์ทีละคำสั่ง (บันทึกหน้าจอจริง)](images/lab4-run-11.gif)
 
 ```text
 /workspace/ploy/Iris-demo
-[main 7318242] Document KNN split
+[main bd17d3a] Document KNN split
  1 file changed, 1 insertion(+)
 Enumerating objects: 5, done.
 Counting objects: 100% (5/5), done.
 Delta compression using up to 32 threads
 Compressing objects: 100% (3/3), done.
-Writing objects: 100% (3/3), 363 bytes | 363.00 KiB/s, done.
+Writing objects: 100% (3/3), 362 bytes | 362.00 KiB/s, done.
 Total 3 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
 To https://github.com/OWNER/Iris-demo.git
-   7f0180f..7318242  main -> main
+   df96084..bd17d3a  main -> main
 ```
 
 <a id="pull"></a>
@@ -441,7 +441,7 @@ cat README.md
 
 **ผลรันจริง**
 
-![ผลรันจริงขั้นที่ 12 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-12.gif)
+![ผลรันจริงขั้นที่ 12 ใน devtools แบบพิมพ์ทีละคำสั่ง (บันทึกหน้าจอจริง)](images/lab4-run-12.gif)
 
 ```text
 /workspace/min/Iris-demo
@@ -453,10 +453,10 @@ remote: Enumerating objects: 5, done.
 remote: Counting objects: 100% (5/5), done.
 remote: Compressing objects: 100% (3/3), done.
 remote: Total 3 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)
-Unpacking objects: 100% (3/3), 343 bytes | 343.00 KiB/s, done.
+Unpacking objects: 100% (3/3), 342 bytes | 342.00 KiB/s, done.
 From https://github.com/OWNER/Iris-demo
-   7f0180f..7318242  main       -> origin/main
-Updating 7f0180f..7318242
+   df96084..bd17d3a  main       -> origin/main
+Updating df96084..bd17d3a
 Fast-forward
  README.md | 1 +
  1 file changed, 1 insertion(+)
@@ -484,7 +484,7 @@ git status
 
 **ผลรันจริง**
 
-![ผลรันจริงขั้นที่ 13 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-13.gif)
+![ผลรันจริงขั้นที่ 13 ใน devtools แบบพิมพ์ทีละคำสั่ง (บันทึกหน้าจอจริง)](images/lab4-run-13.gif)
 
 ```text
 sample_id,species,sepal_length_cm,sepal_width_cm,petal_length_cm,petal_width_cm
