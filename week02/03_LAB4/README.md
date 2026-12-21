@@ -140,6 +140,8 @@ python3 iris.py
 
 **ผลรันจริง**
 
+![ผลรันจริงขั้นที่ 4 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-04.gif)
+
 ```text
 devtools
 /workspace
@@ -173,6 +175,8 @@ git push origin main
 ```
 
 **ผลรันจริง**
+
+![ผลรันจริงขั้นที่ 5 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-05.gif)
 
 ```text
 [main 5498caa] Record KNN parameters and baseline accuracy
@@ -216,6 +220,8 @@ python3 iris.py
 
 **ผลรันจริง**
 
+![ผลรันจริงขั้นที่ 6 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-06.gif)
+
 ```text
 Cloning into 'Iris-demo'...
 remote: Enumerating objects: 8, done.
@@ -252,6 +258,8 @@ git push origin main
 
 **ผลรันจริง**
 
+![ผลรันจริงขั้นที่ 7 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-07.gif)
+
 ```text
 Accuracy: 100.0%
 [main 7f0180f] Add petal features and record accuracy
@@ -285,6 +293,8 @@ python3 iris.py
 ```
 
 **ผลรันจริง**
+
+![ผลรันจริงขั้นที่ 8 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-08.gif)
 
 ```text
 /workspace/min/Iris-demo
@@ -324,6 +334,8 @@ python3 iris.py
 
 **ผลรันจริง**
 
+![ผลรันจริงขั้นที่ 9 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-09.gif)
+
 ```text
 HEAD is now at 7f0180f Add petal features and record accuracy
 # Iris Demo
@@ -351,6 +363,8 @@ python3 iris.py
 ```
 
 **ผลรันจริง**
+
+![ผลรันจริงขั้นที่ 10 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-10.gif)
 
 ```text
 Previous HEAD position was 7f0180f Add petal features and record accuracy
@@ -394,6 +408,8 @@ git push origin main
 
 **ผลรันจริง**
 
+![ผลรันจริงขั้นที่ 11 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-11.gif)
+
 ```text
 /workspace/ploy/Iris-demo
 [main 7318242] Document KNN split
@@ -424,6 +440,8 @@ cat README.md
 ```
 
 **ผลรันจริง**
+
+![ผลรันจริงขั้นที่ 12 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-12.gif)
 
 ```text
 /workspace/min/Iris-demo
@@ -465,6 +483,8 @@ git status
 ```
 
 **ผลรันจริง**
+
+![ผลรันจริงขั้นที่ 13 ใน devtools แบบพิมพ์ทีละคำสั่ง](images/lab4-run-13.gif)
 
 ```text
 sample_id,species,sepal_length_cm,sepal_width_cm,petal_length_cm,petal_width_cm
