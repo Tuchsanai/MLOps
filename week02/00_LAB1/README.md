@@ -581,5 +581,3 @@ Connection to localhost closed.
 ---
 
 [Week 02](../README.md) · [LAB 2 →](../01_LAB2/README.md)
-
-**เลือกวิธีเรียน** [ดาวน์โหลดชุด LAB 1–4](../assets/week02-labs.zip) แล้วแตกไฟล์ หรือทำตาม README นี้ได้ทันที

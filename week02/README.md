@@ -4,20 +4,29 @@
 
 สัปดาห์นี้เราจะตามรอยโค้ดตั้งแต่บันทึกรุ่นแรกในเครื่อง โคลนงานจาก GitHub เลือกไฟล์ที่จะส่งให้เพื่อน ไปจนถึงทดสอบงานของเพื่อนก่อนรวมเข้า `main`
 
-**[ดาวน์โหลดสไลด์และคู่มือ LAB 1–4](assets/week02-labs.zip)** แล้วแตก ZIP บนเครื่อง
+## วัตถุประสงค์
 
-เปิด [Week02_Git_Slides.html](Week02_Git_Slides.html) จากโฟลเดอร์ที่แตกไฟล์แล้วในเบราว์เซอร์ กด `O` เลือกเลขหน้า ใช้ลูกศรซ้ายขวาเปลี่ยนหน้า และกด `N` ดูคำอธิบายผู้สอน
+เมื่อจบสัปดาห์นี้ ผู้เรียนจะสามารถ
+
+1. บันทึกงานเป็น commit ในเครื่อง แล้วอ่านสถานะและประวัติเพื่อระบุรุ่นของโค้ดที่ใช้ทดลอง (LAB 1)
+2. โคลน Private repository ผ่าน HTTPS ด้วย Personal Access Token (PAT) และอธิบายความเสี่ยงของการใส่โทเคนใน URL ได้ (LAB 2)
+3. กันไฟล์ที่ไม่ควรเผยแพร่ด้วย `.gitignore` แล้วส่งประวัติขึ้น GitHub ด้วย `git push` (LAB 3)
+4. รับงานของเพื่อนด้วย `git fetch` ทดสอบก่อน `git merge` และเลือกได้ว่าเมื่อไรใช้ `git pull` (LAB 4)
+
+ดาวน์โหลดหรือโคลนรีโปนี้ลงเครื่อง แล้วเปิด [Week02_Git_Slides.html](Week02_Git_Slides.html) ในเบราว์เซอร์ กด `O` เลือกเลขหน้า ใช้ลูกศรซ้ายขวาเปลี่ยนหน้า และกด `N` ดูคำอธิบายผู้สอน
 
 ## เรียนตามสไลด์ 65 หน้า
 
 [หน้า 1–7](Week02_Git_Slides.html#1) เริ่มจากปัญหาการเก็บโค้ดหลายรุ่นในงาน ML จากนั้นดู [หน้า 8–14](Week02_Git_Slides.html#8) แล้ว[เข้า devtools ผ่าน SSH](00_LAB1/README.md#setup) ก่อนทำแล็บ
 
-| สไลด์ | คู่มือลงมือทำ | จุดเริ่มต้น | ตรวจผลเมื่อจบ |
-|---|---|---|---|
-| [15–35](Week02_Git_Slides.html#15) | [LAB 1 · บันทึกงานในเครื่อง](00_LAB1/README.md) | เริ่มด้วย `git init` ใน `git-local` | มี 5 commit บน `main` และต้นไม้ตัดสินใจลึก 3 ระดับ |
-| [36–45](Week02_Git_Slides.html#36) | [LAB 2 · โคลนจาก GitHub](01_LAB2/README.md) | สร้าง `complaint-urgency` แบบ Private **พร้อม README** | สองสำเนาใน devtools มีรหัส commit ล่าสุดตรงกับ GitHub |
-| [46–59](Week02_Git_Slides.html#46) | [LAB 3 · เลือกไฟล์แล้ว push](02_LAB3/README.md) | สร้าง `iris-remote-lab` แบบ Private **ว่าง** แล้วเริ่มประวัติในเครื่อง | GitHub มี 3 commit และเห็นเฉพาะ `.gitignore`, `README.md`, `iris.py` |
-| [60–65](Week02_Git_Slides.html#60) | [LAB 4 · ทดสอบก่อน merge แล้วลอง pull](03_LAB4/README.md) | สร้าง `Iris-demo` แบบ Private แล้ว **อัปโหลด 3 ไฟล์** ก่อนโคลน | มินทดสอบโค้ดพลอยได้ 100.0% ก่อน merge และยืนยันผลเดิมหลัง pull |
+| สไลด์ | คู่มือลงมือทำ | ขั้น | จุดเริ่มต้น | ตรวจผลเมื่อจบ |
+|---|---|---|---|---|
+| [15–35](Week02_Git_Slides.html#15) | [LAB 1 · บันทึกงานในเครื่อง](00_LAB1/README.md) | 13 | เริ่มด้วย `git init` ใน `git-local` | มี 5 commit บน `main` และต้นไม้ตัดสินใจลึก 3 ระดับ |
+| [36–45](Week02_Git_Slides.html#36) | [LAB 2 · โคลนจาก GitHub](01_LAB2/README.md) | 11 | สร้าง `complaint-urgency` แบบ Private **พร้อม README** | สองสำเนาใน devtools มีรหัส commit ล่าสุดตรงกับ GitHub |
+| [46–59](Week02_Git_Slides.html#46) | [LAB 3 · เลือกไฟล์แล้ว push](02_LAB3/README.md) | 12 | สร้าง `iris-remote-lab` แบบ Private **ว่าง** แล้วเริ่มประวัติในเครื่อง | GitHub มี 3 commit และเห็นเฉพาะ `.gitignore`, `README.md`, `iris.py` |
+| [60–65](Week02_Git_Slides.html#60) | [LAB 4 · ทดสอบก่อน merge แล้วลอง pull](03_LAB4/README.md) | 13 | สร้าง `Iris-demo` แบบ Private แล้ว **อัปโหลด 3 ไฟล์** ก่อนโคลน | มินทดสอบโค้ดพลอยได้ 100.0% ก่อน merge และยืนยันผลเดิมหลัง pull |
+
+คู่มือทุกแล็บมีวัตถุประสงค์ ภาพรวมของขั้นตอน ภาพเคลื่อนไหวประกอบ และ**ผลรันจริง**ให้เทียบ รหัส commit ของคุณจะต่างจากในคู่มือ ให้เทียบข้อความและลำดับแทน
 
 **แยกโฟลเดอร์ของแต่ละแล็บ** ใน devtools เริ่มจาก `/workspace` ทุกครั้ง แม้จะใช้ข้อมูล Iris เหมือนกัน แต่ LAB 1 ฝึกต้นไม้ด้วย `train.py` ส่วน LAB 3 ใช้ `iris.py` นับกลีบดอก และ LAB 4 ใช้ `iris.py` ฝึก KNN จาก `petals.csv` ให้ใช้ไฟล์ของแต่ละแล็บแยกกัน
 
@@ -66,6 +75,19 @@ git --version
 
 ควรเห็น `/workspace` และเลขรุ่น Git หากออกจาก SSH ไปแล้ว ให้เชื่อมต่อใหม่ก่อนทำแล็บถัดไป สำหรับ LAB 2–4 ให้เตรียมบัญชี GitHub และอินเทอร์เน็ตด้วย
 
+### สิทธิ์ของ PAT ที่แต่ละแล็บต้องใช้
+
+สร้าง PAT ครั้งแรกใน [LAB 2 ขั้นที่ 3](01_LAB2/README.md#pat) หากใช้แบบ Fine-grained ให้เพิ่ม repository และปรับสิทธิ์ **Contents** ตามตาราง ก่อนเริ่ม LAB 3 และ 4
+
+| แล็บ | Repository ที่เลือก | Contents | เพราะต้องใช้ |
+|---|---|---|---|
+| LAB 1 | ไม่ใช้ GitHub | – | ทำในเครื่องทั้งหมด |
+| LAB 2 | `complaint-urgency` | Read-only | `git clone` |
+| LAB 3 | `iris-remote-lab` | Read and write | `git push` |
+| LAB 4 | `Iris-demo` | Read and write | `git clone`, `git push`, `git fetch` และ `git pull` |
+
+**`OWNER` ในคู่มือเป็นตัวแทนชื่อบัญชี** ให้ใช้ URL ที่คัดลอกจาก repository ของคุณเองเสมอ
+
 ### ก่อนบันทึกงาน ให้รู้ว่ากำลังใช้ชื่อใคร
 
 ใน [LAB 1 ขั้นที่ 2–3](00_LAB1/README.md#setup) ตรวจค่าเดิมก่อนตั้งค่า แล้วรันชุดตรวจนี้อีกครั้งหลังตั้งค่า
@@ -81,6 +103,8 @@ git config --global --get user.email
 - `--global` มีผลกับบัญชีผู้ใช้ในสภาพแวดล้อมที่รันคำสั่ง ในที่นี้คือผู้ใช้ใน devtools ส่วนค่าที่ตั้งภายใน repo โดยไม่ใส่ `--global` มีผลเฉพาะ repo นั้น
 
 ## LAB 1 · จากไฟล์สามไฟล์สู่ประวัติห้ารุ่น
+
+![ภาพรวม LAB 1 ทั้ง 13 ขั้น ตั้งแต่เข้า devtools ตั้งค่า Git ฝึกเขียนไฟล์ บันทึก 5 commit จนถึงตรวจผล](00_LAB1/images/lab1-00-overview.png)
 
 [ตั้งค่าสาขาเริ่มต้นเป็น main พร้อมชื่อและอีเมลผู้เขียน](00_LAB1/README.md#setup) แล้ว[สร้าง git-local และใช้ git init](00_LAB1/README.md#offline) เพื่อเริ่มเก็บประวัติในโฟลเดอร์นี้
 
@@ -272,6 +296,8 @@ python train.py
 
 ## LAB 2 · โคลนโปรเจกต์ส่วนตัวจาก GitHub
 
+![ภาพรวม LAB 2 ทั้ง 11 ขั้น เตรียม GitHub เข้า devtools แล้วโคลนด้วยวิธีที่ 1 และวิธีที่ 2](01_LAB2/images/lab2-00-overview.png)
+
 เป้าหมายคือรับไฟล์และประวัติที่มีอยู่บน GitHub ลงมาใน devtools ด้วย `git clone` เราจะใช้ `complaint-urgency` ที่มี README เป็นหลักฐานสำหรับเทียบ commit แรก
 
 ### แยกชื่อผู้เขียนออกจากสิทธิ์เข้าถึง
@@ -289,7 +315,7 @@ python train.py
 1. [สร้าง repository บน GitHub](01_LAB2/README.md#repo) เลือก **Private** เปิด **Add README** และเว้น .gitignore กับ license ไว้ จากหน้า Code คัดลอก HTTPS URL ของตัวเอง
 2. [เตรียม Personal Access Token (PAT)](01_LAB2/README.md#pat) เพื่อใช้แทนรหัสผ่านเมื่อ Git ถามระหว่างโคลนผ่าน HTTPS สำหรับ Fine-grained PAT เลือก `complaint-urgency` และให้สิทธิ์ **Contents → Read-only** ก็เพียงพอ
 3. [วิธีที่ 1 · หน้า 44](01_LAB2/README.md#clone) เริ่มที่ `/workspace` ใช้ URL ที่คัดลอกมา แล้วกรอกชื่อบัญชีและ PAT เมื่อ Git ถาม จะได้ `/workspace/complaint-urgency`
-4. [วิธีที่ 2 · หน้า 45](01_LAB2/README.md#clone-pat) ดูการสาธิตส่งโทเคนฝึกใน URL แยกไว้ที่ `/workspace/pat-lab/complaint-urgency` แล้วเปลี่ยน URL ของ `origin` ให้ไม่มีโทเคน
+4. [วิธีที่ 2 · หน้า 45](01_LAB2/README.md#clone-pat) ดูการสาธิตส่งโทเคนฝึกใน URL แยกไว้ที่ `/workspace/pat-lab/complaint-urgency` แล้วใช้ `git remote set-url origin` เปลี่ยน URL ให้ไม่มีโทเคน เพราะ Git เก็บ URL ที่ใช้โคลนไว้ใน `.git/config`
 
 > **เมื่อใช้บัญชีจริง ให้ใช้วิธีที่ 1** คลิปวิธีที่ 2 ใช้เซิร์ฟเวอร์จำลองและโทเคนฝึก การใส่ PAT จริงใน URL อาจทิ้งค่าไว้ในประวัติคำสั่งหรือไฟล์ตั้งค่า Git หากต้องการเทียบสองโฟลเดอร์ด้วยบัญชีจริง ให้ทำวิธีที่ 1 ซ้ำจาก `/workspace/pat-lab` หลังสร้างโฟลเดอร์นี้แล้ว
 
@@ -300,7 +326,7 @@ git status
 git log --oneline -1
 ```
 
-ทั้งสองสำเนาควรแสดง `working tree clean` และรหัส commit ล่าสุดตรงกับสาขา `main` บน GitHub ของตนเอง หากโคลนไม่ได้ ให้[ตรวจ URL และสิทธิ์](01_LAB2/README.md#help)
+ทั้งสองสำเนาควรแสดง `working tree clean` และรหัส commit ล่าสุดตรงกับสาขา `main` บน GitHub ของตนเอง ในสำเนาของวิธีที่ 2 ให้รัน `git config --get remote.origin.url` ด้วย ต้องไม่เห็นโทเคนใน URL หากโคลนไม่ได้ ให้[ตรวจ URL และสิทธิ์](01_LAB2/README.md#help)
 
 ### ทำไมสองโฟลเดอร์จึงมีรหัสเดียวกัน
 
@@ -312,13 +338,15 @@ git log --oneline -1
 
 ## LAB 3 · เลือกไฟล์ที่จะส่งขึ้น GitHub
 
+![ภาพรวม LAB 3 ทั้ง 12 ขั้น สร้าง repo ว่าง เริ่มโปรเจกต์ บันทึก 2 commit กันไฟล์ด้วย .gitignore แล้วส่งขึ้น GitHub](02_LAB3/images/lab3-00-overview.png)
+
 คราวนี้ประวัติจะเริ่มในเครื่อง จึงต้อง[สร้าง iris-remote-lab บน GitHub](02_LAB3/README.md#github) แบบ **Private** ปิด **Add README** และไม่เพิ่ม .gitignore หรือ license เมื่อเห็น **Quick setup** ให้คัดลอก HTTPS URL ไว้
 
 ตรวจสิทธิ์ PAT อีกครั้ง หากใช้ Fine-grained PAT ให้เลือก `iris-remote-lab` และตั้ง **Contents → Read and write** เพราะขั้นนี้ต้องเขียนข้อมูลลงอีก repository หนึ่ง
 
 ### ทดลองก่อนและหลังเขียน .gitignore
 
-1. [เริ่มโปรเจกต์ใหม่](02_LAB3/README.md#start) ที่ `/workspace/iris-remote-lab` แล้ว[บันทึกสองรุ่นแรก](02_LAB3/README.md#commits) ด้วยข้อความ `Start Iris lab` สำหรับ README และ `Count short petals` สำหรับ `iris.py`
+1. [เริ่มโปรเจกต์ใหม่](02_LAB3/README.md#start) ที่ `/workspace/iris-remote-lab` ตั้งชื่อและอีเมลผู้เขียนเฉพาะ repo นี้โดยไม่ใช้ `--global` แล้ว[บันทึกสองรุ่นแรก](02_LAB3/README.md#commits) ด้วยข้อความ `Start Iris lab` สำหรับ README และ `Count short petals` สำหรับ `iris.py`
 2. [สร้างไฟล์ทดลอง](02_LAB3/README.md#ignore-practice) โปรแกรมนับความยาวที่น้อยกว่า 2 จาก `[1.4, 1.6, 4.5]` จึงได้ `Short petals: 2` ใน `report.txt` จากนั้นสร้าง `data/sample.csv`, `debug.log` และ `.env` แล้วดู `git status --short`
 3. [เขียนกฎใน .gitignore](02_LAB3/README.md#write-rules) ให้ข้าม `.env`, `data/`, `*.log` และ `report.txt` เมื่อดูสถานะอีกครั้งควรเหลือเพียง `?? .gitignore` บันทึกไฟล์กฎเป็นรุ่นที่สามด้วยข้อความ `Ignore local data and generated reports`
 
@@ -378,6 +406,8 @@ git log --oneline -1
 
 ## LAB 4 · มินทดสอบโค้ดของพลอยก่อนรวมเข้า main
 
+![ภาพรวม LAB 4 ทั้ง 13 ขั้น เตรียมโปรเจกต์ มินส่ง v2 พลอยส่ง v3 มินทดสอบแล้วรวม พลอยส่ง v4 มิน pull แล้วตรวจผล](03_LAB4/images/lab4-00-overview.png)
+
 [หน้า 61](Week02_Git_Slides.html#61) แสดงเส้นทางของไฟล์และ commit เริ่มที่ความเร็ว 2× ปรับได้ จากนั้นเปิด [หน้า 62 · Iris Demo](Week02_Git_Slides.html#62) กด **ถัดไป** ทีละฉาก เมื่อพลอย push ลองทายก่อนว่าถ้ามินรัน `python3 iris.py` ตอนนี้จะได้คะแนนเท่าไร
 
 ### เตรียม GitHub และสองโฟลเดอร์
@@ -385,7 +415,7 @@ git log --oneline -1
 1. [หน้า 63](Week02_Git_Slides.html#63) [ดาวน์โหลด iris-starter.zip จาก GitHub](https://github.com/Tuchsanai/Master_MLOps/raw/refs/heads/main/week02/03_LAB4/iris-starter.zip) แล้วแตกไฟล์ [ดูเนื้อหาทั้งสามไฟล์](03_LAB4/README.md) ก่อนอัปโหลด
 2. [หน้า 64](Week02_Git_Slides.html#64) [สร้าง Private repository ชื่อ Iris-demo](03_LAB4/README.md#new) ปิด **Add README** เพราะชุดตั้งต้นมี `README.md` อยู่แล้ว
 3. [หน้า 65](Week02_Git_Slides.html#65) [อัปโหลดไฟล์](03_LAB4/README.md#upload) ลากเฉพาะ `README.md`, `iris.py` และ `petals.csv` ไปที่ GitHub เมื่อบันทึก commit แรกแล้ว ตรวจว่าทั้งสามไฟล์อยู่ที่หน้าแรกของ `main` และคัดลอก HTTPS URL ของตัวเอง
-4. หลังจบหน้า 65 ให้ทำต่อใน **[คู่มือ LAB 4 ขั้นที่ 2](03_LAB4/README.md#part1)** นักศึกษาหนึ่งคนใช้ GitHub บัญชีเดียว สวมบทมินและพลอย เปิด PowerShell ของมินก่อน แล้วเปิดอีกหน้าต่างให้พลอยเมื่อถึงขั้นที่ 4 ทั้งสองหน้าต่างเข้า devtools ด้วย `ssh -p 2222 root@localhost` และใช้ URL เดียวกัน
+4. หลังจบหน้า 65 ให้ทำต่อใน **[คู่มือ LAB 4 ขั้นที่ 4](03_LAB4/README.md#part1)** นักศึกษาหนึ่งคนใช้ GitHub บัญชีเดียว สวมบทมินและพลอย เปิด PowerShell ของมินก่อน แล้วเปิดอีกหน้าต่างให้พลอยเมื่อถึง[ขั้นที่ 6](03_LAB4/README.md#part3) ทั้งสองหน้าต่างเข้า devtools ด้วย `ssh -p 2222 root@localhost` และใช้ URL เดียวกัน
 
 | หน้าต่าง | สร้างโฟลเดอร์แล้วโคลนที่ไหน | เริ่มเมื่อไร |
 |---|---|---|
@@ -448,7 +478,9 @@ git log --oneline -1
 | อ่านประวัติและเทียบรหัส commit | `git log` | LAB 1–3 |
 | รับโปรเจกต์ลงโฟลเดอร์ใหม่ | `git clone` ตามด้วย HTTPS URL | LAB 2 และ 4 |
 | กำหนดปลายทางแล้วส่งสาขาครั้งแรก | `git remote add origin` ตามด้วย URL แล้ว `git push -u origin main` | LAB 3 |
-| รับ commit ใหม่ไว้ตรวจ แล้วค่อยรวมเมื่อพร้อม | `git fetch origin` แล้วทดสอบตาม [ขั้นที่ 6](03_LAB4/README.md#part4) ก่อนกลับ `main` และใช้ `git merge origin/main` | LAB 4 |
+| รับ commit ใหม่ไว้ตรวจ แล้วค่อยรวมเมื่อพร้อม | `git fetch origin` → `git switch --detach origin/main` เพื่อ[ทดสอบในขั้นที่ 9](03_LAB4/README.md#preview) → `git switch main` → `git merge origin/main` | LAB 4 |
+| ส่ง commit ใหม่ขึ้น `main` หลังโคลน | `git push origin main` | LAB 4 |
+| แก้ URL ปลายทางที่ผิดหรือมีโทเคนติดอยู่ | `git remote set-url origin` ตามด้วย URL | LAB 2 และ 3 |
 | รับและรวมงานเมื่อสาขาพร้อม | `git pull` | LAB 4 |
 
 ## อ่านต่อ
