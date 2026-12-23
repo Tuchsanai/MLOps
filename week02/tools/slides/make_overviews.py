@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEEK = os.path.normpath(os.path.join(HERE, '..', '..'))
-DECK = os.path.join(WEEK, 'Week02_Git_Slides.html')
+DECK = os.path.join(WEEK, 'Week02_Git_Slides_53.html')
 FOLDER = {1: '00_LAB1', 2: '01_LAB2', 3: '02_LAB3', 4: '03_LAB4'}
 
 JS = """n => {

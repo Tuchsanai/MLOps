@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT = ROOT.parent.parent / 'Week02_Git_Slides.html'
+DEFAULT = ROOT.parent.parent / 'Week02_Git_Slides_53.html'
 LABS = ('เปิดเรื่อง', 'บันทึกงานในเครื่อง', 'รับงานจาก GitHub', 'ส่งงานขึ้น GitHub', 'ทำงานกับเพื่อน', 'สรุป')
 AREAS = (('Working Directory', 'โฟลเดอร์งาน'), ('Staging Area', 'ไฟล์ที่เลือก'), ('Repository', 'ประวัติในเครื่อง'))
 NOTES = json.loads((ROOT / 'notes.json').read_text(encoding='utf-8'))

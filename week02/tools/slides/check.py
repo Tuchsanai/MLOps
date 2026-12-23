@@ -10,7 +10,7 @@ import re, sys, os, json, asyncio
 sys.stdout.reconfigure(encoding='utf-8')
 HERE = os.path.dirname(os.path.abspath(__file__)); R = os.environ.get('WEEK02') or os.path.normpath(os.path.join(HERE, '..', '..')); R = R.replace('\\', '/') + '/'
 REC = os.environ.get('REC') or os.path.join(HERE, 'rec')
-deck = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else R + 'Week02_Git_Slides.html'
+deck = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else R + 'Week02_Git_Slides_53.html'
 LAB = {1: '00_LAB1', 2: '01_LAB2', 3: '02_LAB3', 4: '03_LAB4'}
 norm = lambda s: re.sub(r'\s+', ' ', s.replace('\xa0', ' ')).strip()
 G, RUN = {}, {}

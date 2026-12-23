@@ -1,10 +1,12 @@
-# สร้าง Week02_Git_Slides.html ใหม่
+# เครื่องมือของสไลด์ทางเลือก 53 หน้า
+
+> สไลด์หลักที่ใช้สอนคือ `week02/Week02_Git_Slides.html` แบบ 64 หน้า เครื่องมือนี้สร้างไฟล์แยกชื่อ `Week02_Git_Slides_53.html` และเลขหน้าไม่ตรงกับ README ห้ามรัน `make_overviews.py` เพราะจะเขียนทับภาพภาพรวมของแล็บ
 
 ใช้ Python 3.10 ขึ้นไป ส่วนการตรวจและทำภาพภาพรวมต้องมี Playwright, Pillow และ Google Chrome
 
 ```bash
 cd week02/tools/slides
-python content.py          # สร้าง week02/Week02_Git_Slides.html
+python content.py          # สร้าง week02/Week02_Git_Slides_53.html
 python check.py            # เทียบทุกคำสั่งและผลรันกับคู่มือและการทดลองจริง แล้วตรวจการจัดวางทุกจังหวะ
 python make_overviews.py   # ทำภาพภาพรวมของ LAB 1–4 ให้เลขหน้าตรงกับสไลด์
 ```
