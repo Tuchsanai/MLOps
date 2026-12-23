@@ -104,7 +104,7 @@ git config --global --get user.email
 
 ## LAB 1 · จากไฟล์สามไฟล์สู่ประวัติห้ารุ่น
 
-![ภาพรวม LAB 1 แบ่งเป็น 5 ส่วน: 1 เข้า devtools · 2 ตั้งค่า Git · 3 ฝึกเขียนไฟล์ · 4 บันทึก 5 commit · 5 ตรวจผลว่า main มี 5 commit](00_LAB1/images/lab1-00-overview.png)
+![ภาพรวม LAB 1 แบ่งเป็น 5 ส่วน: 1 เข้า devtools · 2 ตั้งค่า Git · 3 ฝึกเขียนไฟล์ · 4 บันทึก 5 commit · 5 ตรวจผลว่า main มี 5 commit](00_LAB1/images/lab1-overview-v2.png)
 
 [ตั้งค่าสาขาเริ่มต้นเป็น main พร้อมชื่อและอีเมลผู้เขียน](00_LAB1/README.md#setup) แล้ว[สร้าง git-local และใช้ git init](00_LAB1/README.md#offline) เพื่อเริ่มเก็บประวัติในโฟลเดอร์นี้
 
@@ -297,7 +297,7 @@ python train.py
 
 ## LAB 2 · โคลนโปรเจกต์ส่วนตัวจาก GitHub
 
-![ภาพรวม LAB 2 แบ่งเป็น 5 ส่วน: 1 เตรียม GitHub · 2 เข้า devtools · 3 วิธีที่ 1 กรอก PAT · 4 วิธีที่ 2 PAT ใน URL · 5 ตรวจว่าสองโฟลเดอร์มี commit ตรงกัน](01_LAB2/images/lab2-00-overview.png)
+![ภาพรวม LAB 2 แบ่งเป็น 5 ส่วน: 1 เตรียม GitHub · 2 เข้า devtools · 3 วิธีที่ 1 กรอก PAT · 4 วิธีที่ 2 PAT ใน URL · 5 ตรวจว่าสองโฟลเดอร์มี commit ตรงกัน](01_LAB2/images/lab2-overview-v2.png)
 
 เป้าหมายคือรับไฟล์และประวัติที่มีอยู่บน GitHub ลงมาใน devtools ด้วย `git clone` เราจะใช้ `complaint-urgency` ที่มี README เป็นหลักฐานสำหรับเทียบ commit แรก
 
@@ -339,7 +339,7 @@ git log --oneline -1
 
 ## LAB 3 · เลือกไฟล์ที่จะส่งขึ้น GitHub
 
-![ภาพรวม LAB 3 แบ่งเป็น 6 ส่วน: 1 เตรียม GitHub · 2 เริ่มโปรเจกต์ · 3 บันทึก 2 commit · 4 กันไฟล์ด้วย .gitignore · 5 ส่งขึ้น GitHub · 6 ตรวจว่า GitHub มี 3 ไฟล์ 3 commit](02_LAB3/images/lab3-00-overview.png)
+![ภาพรวม LAB 3 แบ่งเป็น 6 ส่วน: 1 เตรียม GitHub · 2 เริ่มโปรเจกต์ · 3 บันทึก 2 commit · 4 กันไฟล์ด้วย .gitignore · 5 ส่งขึ้น GitHub · 6 ตรวจว่า GitHub มี 3 ไฟล์ 3 commit](02_LAB3/images/lab3-overview-v2.png)
 
 คราวนี้ประวัติจะเริ่มในเครื่อง จึงต้อง[สร้าง iris-remote-lab บน GitHub](02_LAB3/README.md#github) แบบ **Private** ปิด **Add README** และไม่เพิ่ม .gitignore หรือ license เมื่อเห็น **Quick setup** ให้คัดลอก HTTPS URL ไว้
 
@@ -407,7 +407,7 @@ git log --oneline -1
 
 ## LAB 4 · มินทดสอบโค้ดของพลอยก่อนรวมเข้า main
 
-![ภาพรวม LAB 4 แบ่งเป็น 6 ส่วน: 1 เตรียมโปรเจกต์ สร้าง repo กลาง v1 ที่มี 3 ไฟล์ · 2 มิน v2 · 3 พลอย v3 · 4 มินรับ v3 · 5 v4 และ pull · 6 ตรวจผล](03_LAB4/images/lab4-00-overview.png)
+![ภาพรวม LAB 4 แบ่งเป็น 6 ส่วน: 1 เตรียมโปรเจกต์ สร้าง repo กลาง v1 ที่มี 3 ไฟล์ · 2 มิน v2 · 3 พลอย v3 · 4 มินรับ v3 · 5 v4 และ pull · 6 ตรวจผล](03_LAB4/images/lab4-overview-v2.png)
 
 ภาพแบ่งงานเป็น 6 ส่วน ให้เดินตามเลข 1–6 รูปหน้าใต้แต่ละงานบอกว่าใครเป็นคนทำ **วงเขียวคือมิน วงม่วงคือพลอย** ทุกครั้งที่คนหนึ่งส่งรุ่นใหม่ อีกคนต้องรับลงมาเอง
 
