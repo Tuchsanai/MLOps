@@ -336,8 +336,10 @@ Untracked files:
 	config.py
 
 nothing added to commit but untracked files present (use "git add" to track)
-d2d0420 Add Iris script
+d2d0420 (HEAD -> main) Add Iris script
 ```
+
+`(HEAD -> main)` ท้ายรหัสบอกว่าตอนนี้เราอยู่ที่ commit นี้บนสาขา `main` และจะเลื่อนไปอยู่ที่ commit ใหม่ทุกครั้ง (ในคลิปของแล็บนี้ไม่ได้แสดงส่วนนี้)
 
 **ตรวจผล** เหลือ README.md กับ config.py ใต้ Untracked files บรรทัดแรกของ `git log --oneline` ต้องมีข้อความ `Add Iris script` รวมทั้งหมด 1 รายการ
 
@@ -377,7 +379,7 @@ git log --oneline
  create mode 100644 config.py
 On branch main
 nothing to commit, working tree clean
-4d173de Add config and README
+4d173de (HEAD -> main) Add config and README
 d2d0420 Add Iris script
 ```
 
@@ -408,7 +410,7 @@ Run python train.py
  1 file changed, 1 insertion(+)
 On branch main
 nothing to commit, working tree clean
-f7c0d06 Add run instructions
+f7c0d06 (HEAD -> main) Add run instructions
 4d173de Add config and README
 d2d0420 Add Iris script
 ```
@@ -451,7 +453,7 @@ git log --oneline
  1 file changed, 3 insertions(+)
 On branch main
 nothing to commit, working tree clean
-98fa5c9 Load Iris data
+98fa5c9 (HEAD -> main) Load Iris data
 f7c0d06 Add run instructions
 4d173de Add config and README
 d2d0420 Add Iris script
@@ -498,7 +500,7 @@ git log --oneline
  1 file changed, 5 insertions(+)
 On branch main
 nothing to commit, working tree clean
-6f3696c Train Iris tree
+6f3696c (HEAD -> main) Train Iris tree
 98fa5c9 Load Iris data
 f7c0d06 Add run instructions
 4d173de Add config and README
@@ -531,7 +533,7 @@ git log -1 --format="%an <%ae>"
 main
 On branch main
 nothing to commit, working tree clean
-6f3696c Train Iris tree
+6f3696c (HEAD -> main) Train Iris tree
 98fa5c9 Load Iris data
 f7c0d06 Add run instructions
 4d173de Add config and README

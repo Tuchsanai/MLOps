@@ -1,0 +1,287 @@
+[
+ {
+  "n": 1,
+  "title": "สร้าง Private repository ว่างบน GitHub",
+  "cmds": []
+ },
+ {
+  "n": 2,
+  "title": "ล็อกอินเข้า devtools ผ่าน SSH",
+  "cmds": []
+ },
+ {
+  "n": 3,
+  "title": "สร้างโฟลเดอร์งานและเริ่มใช้ Git",
+  "cmds": [
+   {
+    "cwd": "/root",
+    "cmd": "cd /workspace",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "mkdir iris-remote-lab && cd iris-remote-lab",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "pwd",
+    "out": "/workspace/iris-remote-lab"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git init",
+    "out": "Initialized empty Git repository in /workspace/iris-remote-lab/.git/"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git branch --show-current",
+    "out": "main"
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "title": "ตั้งชื่อและอีเมลของผู้เขียน",
+  "cmds": [
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git config user.name \"ML Student\"",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git config user.email \"student@example.com\"",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git config --get user.name",
+    "out": "ML Student"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git config --get user.email",
+    "out": "student@example.com"
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "title": "บันทึก README.md เป็น commit แรก และเปลี่ยนชื่อสาขาเป็น main",
+  "cmds": [
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "echo \"# Iris remote lab\" > README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git add README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git commit -m \"Start Iris lab\"",
+    "out": "[main (root-commit) 81663bb] Start Iris lab\n 1 file changed, 1 insertion(+)\n create mode 100644 README.md"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git log --oneline",
+    "out": "81663bb (HEAD -> main) Start Iris lab"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git branch -M main",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git branch --show-current",
+    "out": "main"
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "title": "บันทึกโปรแกรม iris.py เป็น commit ที่สอง",
+  "cmds": [
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "echo 'print(\"Short petals:\", sum(x < 2 for x in [1.4, 1.6, 4.5]))' > iris.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git add iris.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git commit -m \"Count short petals\"",
+    "out": "[main b790f7b] Count short petals\n 1 file changed, 1 insertion(+)\n create mode 100644 iris.py"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git status",
+    "out": "On branch main\nnothing to commit, working tree clean"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git log --oneline",
+    "out": "b790f7b (HEAD -> main) Count short petals\n81663bb Start Iris lab"
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "title": "สร้างไฟล์ที่ไม่ควรส่งขึ้น GitHub",
+  "cmds": [
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "python3 iris.py > report.txt",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "cat report.txt",
+    "out": "Short petals: 2"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "mkdir data",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "echo 1.4 > data/sample.csv",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "echo demo > debug.log",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "echo MODE=demo > .env",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git status --short",
+    "out": "?? .env\n?? data/\n?? debug.log\n?? report.txt"
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "title": "เขียนกฎใน .gitignore",
+  "cmds": [
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "echo \".env\" > .gitignore",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "echo \"data/\" >> .gitignore",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "echo \"*.log\" >> .gitignore",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "echo \"report.txt\" >> .gitignore",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "cat .gitignore",
+    "out": ".env\ndata/\n*.log\nreport.txt"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git status --short",
+    "out": "?? .gitignore"
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "title": "บันทึก .gitignore เป็น commit ที่สาม",
+  "cmds": [
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git add .gitignore",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git commit -m \"Ignore local data and generated reports\"",
+    "out": "[main 4c4b8eb] Ignore local data and generated reports\n 1 file changed, 4 insertions(+)\n create mode 100644 .gitignore"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git status --ignored --short",
+    "out": "!! .env\n!! data/\n!! debug.log\n!! report.txt"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "cat report.txt",
+    "out": "Short petals: 2"
+   }
+  ]
+ },
+ {
+  "n": 10,
+  "title": "เชื่อม repository ในเครื่องกับ GitHub",
+  "cmds": [
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git remote add origin https://github.com/OWNER/iris-remote-lab.git",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git remote -v",
+    "out": "origin\thttps://github.com/OWNER/iris-remote-lab.git (fetch)\norigin\thttps://github.com/OWNER/iris-remote-lab.git (push)"
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "title": "ส่งงานขึ้น GitHub ด้วย git push",
+  "cmds": [
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git push -u origin main",
+    "out": "Username for 'https://github.com': OWNER\nPassword for 'https://OWNER@github.com': \nbranch 'main' set up to track 'origin/main'.\nEverything up-to-date"
+   }
+  ]
+ },
+ {
+  "n": 12,
+  "title": "ตรวจว่าเครื่องกับ GitHub ตรงกัน",
+  "cmds": [
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git status",
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git log --oneline",
+    "out": "4c4b8eb (HEAD -> main, origin/main) Ignore local data and generated reports\nb790f7b Count short petals\n81663bb Start Iris lab"
+   },
+   {
+    "cwd": "/workspace/iris-remote-lab",
+    "cmd": "git status --ignored --short",
+    "out": "!! .env\n!! data/\n!! debug.log\n!! report.txt"
+   }
+  ]
+ }
+]

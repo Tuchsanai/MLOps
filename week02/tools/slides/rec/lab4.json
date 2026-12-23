@@ -1,0 +1,357 @@
+[
+ {
+  "n": 1,
+  "title": "รู้จักโปรเจกต์ Iris Demo และสามไฟล์ตั้งต้น",
+  "cmds": []
+ },
+ {
+  "n": 2,
+  "title": "สร้าง Private repository แล้วอัปโหลดสามไฟล์ (v1)",
+  "cmds": []
+ },
+ {
+  "n": 3,
+  "title": "คัดลอก HTTPS URL สำหรับมินและพลอย",
+  "cmds": []
+ },
+ {
+  "n": 4,
+  "title": "มินเข้า devtools โคลน v1 แล้วลองรัน",
+  "cmds": [
+   {
+    "cwd": "/root",
+    "cmd": "hostname",
+    "out": "devtools"
+   },
+   {
+    "cwd": "/root",
+    "cmd": "cd /workspace",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "pwd",
+    "out": "/workspace"
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "mkdir min",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "cd min",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/min",
+    "cmd": "git clone https://github.com/OWNER/Iris-demo.git",
+    "out": "Cloning into 'Iris-demo'...\nUsername for 'https://github.com': OWNER\nPassword for 'https://OWNER@github.com': \nremote: Enumerating objects: 5, done.\nremote: Counting objects: 100% (5/5), done.\nremote: Compressing objects: 100% (4/4), done.\nremote: Total 5 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)\nReceiving objects: 100% (5/5), done."
+   },
+   {
+    "cwd": "/workspace/min",
+    "cmd": "cd Iris-demo",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "pwd",
+    "out": "/workspace/min/Iris-demo"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "cat README.md",
+    "out": "# Iris Demo"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "python3 iris.py",
+    "out": "Accuracy: 77.8%"
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "title": "มินจดพารามิเตอร์และผลครั้งแรก แล้ว push เป็น v2",
+  "cmds": [
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "echo 'KNN (n_neighbors=3)' >> README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "echo 'Baseline Accuracy: 77.8%' >> README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git add README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git commit -m \"Record KNN parameters and baseline accuracy\"",
+    "out": "[main cb8c3a4] Record KNN parameters and baseline accuracy\n 1 file changed, 2 insertions(+)"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git push origin main",
+    "out": "Username for 'https://github.com': OWNER\nPassword for 'https://OWNER@github.com': \nEnumerating objects: 5, done.\nCounting objects: 100% (5/5), done.\nDelta compression using up to 32 threads\nCompressing objects: 100% (3/3), done.\nWriting objects: 100% (3/3), 395 bytes | 395.00 KiB/s, done.\nTotal 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)\nTo https://github.com/OWNER/Iris-demo.git\n   74f799d..cb8c3a4  main -> main"
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "title": "พลอยโคลน v2 แล้วตรวจผลเดิม",
+  "cmds": [
+   {
+    "cwd": "/root",
+    "cmd": "cd /workspace",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "mkdir ploy",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "cd ploy",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/ploy",
+    "cmd": "git clone https://github.com/OWNER/Iris-demo.git",
+    "out": "Cloning into 'Iris-demo'...\nUsername for 'https://github.com': OWNER\nPassword for 'https://OWNER@github.com': \nremote: Enumerating objects: 8, done.\nremote: Counting objects: 100% (8/8), done.\nremote: Compressing objects: 100% (7/7), done.\nremote: Total 8 (delta 0), reused 3 (delta 0), pack-reused 0 (from 0)\nReceiving objects: 100% (8/8), done."
+   },
+   {
+    "cwd": "/workspace/ploy",
+    "cmd": "cd Iris-demo",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "pwd",
+    "out": "/workspace/ploy/Iris-demo"
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "cat README.md",
+    "out": "# Iris Demo\nKNN (n_neighbors=3)\nBaseline Accuracy: 77.8%"
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "python3 iris.py",
+    "out": "Accuracy: 77.8%"
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "title": "พลอยเพิ่ม 2 features ใน iris.py แล้ว push เป็น v3",
+  "cmds": [
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "sed -i 's/^X = .*/X = df/' iris.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "python3 iris.py",
+    "out": "Accuracy: 100.0%"
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "echo 'Added petal length and width' >> README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "echo 'New Accuracy: 100.0%' >> README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "git add iris.py README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "git commit -m \"Add petal features and record accuracy\"",
+    "out": "[main 6fb03d2] Add petal features and record accuracy\n 2 files changed, 3 insertions(+), 1 deletion(-)"
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "git push origin main",
+    "out": "Username for 'https://github.com': OWNER\nPassword for 'https://OWNER@github.com': \nEnumerating objects: 7, done.\nCounting objects: 100% (7/7), done.\nDelta compression using up to 32 threads\nCompressing objects: 100% (4/4), done.\nWriting objects: 100% (4/4), 465 bytes | 465.00 KiB/s, done.\nTotal 4 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)\nremote: Resolving deltas: 100% (1/1), completed with 1 local object.\nTo https://github.com/OWNER/Iris-demo.git\n   cb8c3a4..6fb03d2  main -> main"
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "title": "มินรับประวัติด้วย git fetch",
+  "cmds": [
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "pwd",
+    "out": "/workspace/min/Iris-demo"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git fetch origin",
+    "out": "Username for 'https://github.com': OWNER\nPassword for 'https://OWNER@github.com': \nremote: Enumerating objects: 7, done.\nremote: Counting objects: 100% (7/7), done.\nremote: Compressing objects: 100% (3/3), done.\nremote: Total 4 (delta 1), reused 4 (delta 1), pack-reused 0 (from 0)\nUnpacking objects: 100% (4/4), 445 bytes | 445.00 KiB/s, done.\nFrom https://github.com/OWNER/Iris-demo\n   cb8c3a4..6fb03d2  main       -> origin/main"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git status",
+    "out": "On branch main\nYour branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.\n  (use \"git pull\" to update your local branch)\n\nnothing to commit, working tree clean"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "cat README.md",
+    "out": "# Iris Demo\nKNN (n_neighbors=3)\nBaseline Accuracy: 77.8%"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "python3 iris.py",
+    "out": "Accuracy: 77.8%"
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "title": "มินเปิด v3 ชั่วคราวเพื่อทดสอบ",
+  "cmds": [
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git switch --detach origin/main",
+    "out": "HEAD is now at 6fb03d2 Add petal features and record accuracy"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "cat README.md",
+    "out": "# Iris Demo\nKNN (n_neighbors=3)\nBaseline Accuracy: 77.8%\nAdded petal length and width\nNew Accuracy: 100.0%"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "python3 iris.py",
+    "out": "Accuracy: 100.0%"
+   }
+  ]
+ },
+ {
+  "n": 10,
+  "title": "มินกลับ main แล้ว merge",
+  "cmds": [
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git switch main",
+    "out": "Previous HEAD position was 6fb03d2 Add petal features and record accuracy\nSwitched to branch 'main'\nYour branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.\n  (use \"git pull\" to update your local branch)"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git merge origin/main",
+    "out": "Updating cb8c3a4..6fb03d2\nFast-forward\n README.md | 2 ++\n iris.py   | 2 +-\n 2 files changed, 3 insertions(+), 1 deletion(-)"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "cat README.md",
+    "out": "# Iris Demo\nKNN (n_neighbors=3)\nBaseline Accuracy: 77.8%\nAdded petal length and width\nNew Accuracy: 100.0%"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git status",
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "python3 iris.py",
+    "out": "Accuracy: 100.0%"
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "title": "พลอยบันทึกวิธีแบ่งข้อมูลเป็น v4",
+  "cmds": [
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "pwd",
+    "out": "/workspace/ploy/Iris-demo"
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "echo 'Train: 21, test: 9' >> README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "git add README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "git commit -m \"Document KNN split\"",
+    "out": "[main 033be54] Document KNN split\n 1 file changed, 1 insertion(+)"
+   },
+   {
+    "cwd": "/workspace/ploy/Iris-demo",
+    "cmd": "git push origin main",
+    "out": "Username for 'https://github.com': OWNER\nPassword for 'https://OWNER@github.com': \nEnumerating objects: 5, done.\nCounting objects: 100% (5/5), done.\nDelta compression using up to 32 threads\nCompressing objects: 100% (3/3), done.\nWriting objects: 100% (3/3), 365 bytes | 365.00 KiB/s, done.\nTotal 3 (delta 1), reused 0 (delta 0), pack-reused 0 (from 0)\nremote: Resolving deltas: 100% (1/1), completed with 1 local object.\nTo https://github.com/OWNER/Iris-demo.git\n   6fb03d2..033be54  main -> main"
+   }
+  ]
+ },
+ {
+  "n": 12,
+  "title": "มินใช้ git pull รับ v4",
+  "cmds": [
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "pwd",
+    "out": "/workspace/min/Iris-demo"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git status",
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git pull",
+    "out": "Username for 'https://github.com': OWNER\nPassword for 'https://OWNER@github.com': \nremote: Enumerating objects: 5, done.\nremote: Counting objects: 100% (5/5), done.\nremote: Compressing objects: 100% (2/2), done.\nremote: Total 3 (delta 1), reused 3 (delta 1), pack-reused 0 (from 0)\nUnpacking objects: 100% (3/3), 345 bytes | 345.00 KiB/s, done.\nFrom https://github.com/OWNER/Iris-demo\n   6fb03d2..033be54  main       -> origin/main\nUpdating 6fb03d2..033be54\nFast-forward\n README.md | 1 +\n 1 file changed, 1 insertion(+)"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "cat README.md",
+    "out": "# Iris Demo\nKNN (n_neighbors=3)\nBaseline Accuracy: 77.8%\nAdded petal length and width\nNew Accuracy: 100.0%\nTrain: 21, test: 9"
+   }
+  ]
+ },
+ {
+  "n": 13,
+  "title": "ตรวจผลสุดท้าย",
+  "cmds": [
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "head -n 4 petals.csv",
+    "out": "sample_id,species,sepal_length_cm,sepal_width_cm,petal_length_cm,petal_width_cm\n1,setosa,5.1,3.5,1.4,0.2\n51,versicolor,7.0,3.2,4.7,1.4\n101,virginica,6.3,3.3,6.0,2.5"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "python3 iris.py",
+    "out": "Accuracy: 100.0%"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "cat README.md",
+    "out": "# Iris Demo\nKNN (n_neighbors=3)\nBaseline Accuracy: 77.8%\nAdded petal length and width\nNew Accuracy: 100.0%\nTrain: 21, test: 9"
+   },
+   {
+    "cwd": "/workspace/min/Iris-demo",
+    "cmd": "git status",
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"
+   }
+  ]
+ }
+]

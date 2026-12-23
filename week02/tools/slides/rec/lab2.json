@@ -1,0 +1,134 @@
+[
+ {
+  "n": 1,
+  "title": "สร้าง Private repository บน GitHub",
+  "cmds": []
+ },
+ {
+  "n": 2,
+  "title": "คัดลอก HTTPS URL สำหรับโคลน",
+  "cmds": []
+ },
+ {
+  "n": 3,
+  "title": "สร้าง Personal Access Token (PAT)",
+  "cmds": []
+ },
+ {
+  "n": 4,
+  "title": "ล็อกอินเข้า devtools ผ่าน SSH",
+  "cmds": []
+ },
+ {
+  "n": 5,
+  "title": "เข้าโฟลเดอร์ /workspace",
+  "cmds": [
+   {
+    "cwd": "/root",
+    "cmd": "cd /workspace",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "pwd",
+    "out": "/workspace"
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "title": "วิธีที่ 1 · โคลนแล้วกรอก Username และ PAT",
+  "cmds": [
+   {
+    "cwd": "/workspace",
+    "cmd": "git clone https://github.com/OWNER/complaint-urgency.git",
+    "out": "Cloning into 'complaint-urgency'...\nUsername for 'https://github.com': OWNER\nPassword for 'https://OWNER@github.com': \nremote: Enumerating objects: 3, done.\nremote: Counting objects: 100% (3/3), done.\nremote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)\nReceiving objects: 100% (3/3), done."
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "title": "ตรวจสถานะด้วย git status",
+  "cmds": [
+   {
+    "cwd": "/workspace",
+    "cmd": "cd /workspace/complaint-urgency",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/complaint-urgency",
+    "cmd": "git status",
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "title": "เทียบ commit กับ GitHub",
+  "cmds": [
+   {
+    "cwd": "/workspace/complaint-urgency",
+    "cmd": "git log --oneline",
+    "out": "5529096 (HEAD -> main, origin/main, origin/HEAD) Initial commit"
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "title": "วิธีที่ 2 · เตรียมโฟลเดอร์ pat-lab",
+  "cmds": [
+   {
+    "cwd": "/workspace",
+    "cmd": "mkdir -p pat-lab",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "cd pat-lab",
+    "out": ""
+   }
+  ]
+ },
+ {
+  "n": 10,
+  "title": "วิธีที่ 2 · โคลนด้วย PAT ใน URL แล้วลบโทเคนออกจาก .git/config",
+  "cmds": [
+   {
+    "cwd": "/workspace/pat-lab",
+    "cmd": "git clone https://Tuchsanai:XXXXXXXX@github.com/Tuchsanai/complaint-urgency.git",
+    "out": "Cloning into 'complaint-urgency'...\nremote: Enumerating objects: 3, done.\nremote: Counting objects: 100% (3/3), done.\nremote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)\nReceiving objects: 100% (3/3), done."
+   },
+   {
+    "cwd": "/workspace/pat-lab",
+    "cmd": "cd complaint-urgency",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/pat-lab/complaint-urgency",
+    "cmd": "git remote set-url origin https://github.com/Tuchsanai/complaint-urgency.git",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/pat-lab/complaint-urgency",
+    "cmd": "git config --get remote.origin.url",
+    "out": "https://github.com/OWNER/complaint-urgency.git"
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "title": "ตรวจผลเทียบกับวิธีที่ 1",
+  "cmds": [
+   {
+    "cwd": "/workspace/pat-lab/complaint-urgency",
+    "cmd": "git status",
+    "out": "On branch main\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean"
+   },
+   {
+    "cwd": "/workspace/pat-lab/complaint-urgency",
+    "cmd": "git log --oneline -1",
+    "out": "5529096 (HEAD -> main, origin/main, origin/HEAD) Initial commit"
+   }
+  ]
+ }
+]

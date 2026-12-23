@@ -11,6 +11,8 @@ solution/
 hackathon/
 *.env
 
+multi_agent_guide/
+
 tp_start.sh
 
 

@@ -13,18 +13,18 @@
 3. กันไฟล์ที่ไม่ควรเผยแพร่ด้วย `.gitignore` แล้วส่งประวัติขึ้น GitHub ด้วย `git push` (LAB 3)
 4. รับงานของเพื่อนด้วย `git fetch` ทดสอบก่อน `git merge` และเลือกได้ว่าเมื่อไรใช้ `git pull` (LAB 4)
 
-ดาวน์โหลดหรือโคลนรีโปนี้ลงเครื่อง แล้วเปิด [Week02_Git_Slides.html](Week02_Git_Slides.html) ในเบราว์เซอร์ กด `O` เลือกเลขหน้า ใช้ลูกศรซ้ายขวาเปลี่ยนหน้า และกด `N` ดูคำอธิบายผู้สอน
+ดาวน์โหลดหรือโคลนรีโปนี้ลงเครื่อง แล้วเปิด [Week02_Git_Slides.html](Week02_Git_Slides.html) ในเบราว์เซอร์ กดลูกศรขวาเดินทีละจังหวะ กด `O` ดูสารบัญ และกด `N` ดูคำอธิบายผู้สอน
 
-## เรียนตามสไลด์ 65 หน้า
+## เรียนตามสไลด์ 53 หน้า
 
-[หน้า 1–7](Week02_Git_Slides.html#1) เริ่มจากปัญหาการเก็บโค้ดหลายรุ่นในงาน ML จากนั้นดู [หน้า 8–14](Week02_Git_Slides.html#8) แล้ว[เข้า devtools ผ่าน SSH](00_LAB1/README.md#setup) ก่อนทำแล็บ
+[หน้า 1–5](Week02_Git_Slides.html#1) เปิดด้วยคำถามว่าทำไมมินกับพลอยได้คะแนนไม่เท่ากัน แล้วดูรายการคำสั่งทั้งบท จากนั้นเรียนทีละแล็บตามตาราง คำสั่งที่พิมพ์ต่อกันอยู่หน้าเดียวกัน เดินทีละจังหวะพร้อมภาพและผลรันจริง ท้ายแต่ละช่วงมีหน้า "พร้อมทำ LAB" ที่บอกว่าแต่ละขั้นอธิบายอยู่หน้าไหน และ[หน้า 53](Week02_Git_Slides.html#53) สรุปทุกคำสั่งในภาพเดียว
 
 | สไลด์ | คู่มือลงมือทำ | ขั้น | จุดเริ่มต้น | ตรวจผลเมื่อจบ |
 |---|---|---|---|---|
-| [15–35](Week02_Git_Slides.html#15) | [LAB 1 · บันทึกงานในเครื่อง](00_LAB1/README.md) | 13 | เริ่มด้วย `git init` ใน `git-local` | มี 5 commit บน `main` และต้นไม้ตัดสินใจลึก 3 ระดับ |
-| [36–45](Week02_Git_Slides.html#36) | [LAB 2 · โคลนจาก GitHub](01_LAB2/README.md) | 11 | สร้าง `complaint-urgency` แบบ Private **พร้อม README** | สองสำเนาใน devtools มีรหัส commit ล่าสุดตรงกับ GitHub |
-| [46–59](Week02_Git_Slides.html#46) | [LAB 3 · เลือกไฟล์แล้ว push](02_LAB3/README.md) | 12 | สร้าง `iris-remote-lab` แบบ Private **ว่าง** แล้วเริ่มประวัติในเครื่อง | GitHub มี 3 commit และเห็นเฉพาะ `.gitignore`, `README.md`, `iris.py` |
-| [60–65](Week02_Git_Slides.html#60) | [LAB 4 · ทดสอบก่อน merge แล้วลอง pull](03_LAB4/README.md) | 13 | สร้าง `Iris-demo` แบบ Private แล้ว **อัปโหลด 3 ไฟล์** ก่อนโคลน | มินทดสอบโค้ดพลอยได้ 100.0% ก่อน merge และยืนยันผลเดิมหลัง pull |
+| [6–17](Week02_Git_Slides.html#6) | [LAB 1 · บันทึกงานในเครื่อง](00_LAB1/README.md) | 13 | เริ่มด้วย `git init` ใน `git-local` | มี 5 commit บน `main` และต้นไม้ตัดสินใจลึก 3 ระดับ |
+| [18–27](Week02_Git_Slides.html#18) | [LAB 2 · โคลนจาก GitHub](01_LAB2/README.md) | 11 | สร้าง `complaint-urgency` แบบ Private **พร้อม README** | สองสำเนาใน devtools มีรหัส commit ล่าสุดตรงกับ GitHub |
+| [28–38](Week02_Git_Slides.html#28) | [LAB 3 · เลือกไฟล์แล้ว push](02_LAB3/README.md) | 12 | สร้าง `iris-remote-lab` แบบ Private **ว่าง** แล้วเริ่มประวัติในเครื่อง | GitHub มี 3 commit และเห็นเฉพาะ `.gitignore`, `README.md`, `iris.py` |
+| [39–52](Week02_Git_Slides.html#39) | [LAB 4 · ทดสอบก่อน merge แล้วลอง pull](03_LAB4/README.md) | 13 | สร้าง `Iris-demo` แบบ Private แล้ว **อัปโหลด 3 ไฟล์** ก่อนโคลน | มินทดสอบโค้ดพลอยได้ 100.0% ก่อน merge และยืนยันผลเดิมหลัง pull |
 
 คู่มือทุกแล็บมีวัตถุประสงค์ ภาพรวมของขั้นตอน ภาพเคลื่อนไหวประกอบ และ**ผลรันจริง**ให้เทียบ รหัส commit ของคุณจะต่างจากในคู่มือ ให้เทียบข้อความและลำดับแทน
 
@@ -314,8 +314,8 @@ python train.py
 
 1. [สร้าง repository บน GitHub](01_LAB2/README.md#repo) เลือก **Private** เปิด **Add README** และเว้น .gitignore กับ license ไว้ จากหน้า Code คัดลอก HTTPS URL ของตัวเอง
 2. [เตรียม Personal Access Token (PAT)](01_LAB2/README.md#pat) เพื่อใช้แทนรหัสผ่านเมื่อ Git ถามระหว่างโคลนผ่าน HTTPS สำหรับ Fine-grained PAT เลือก `complaint-urgency` และให้สิทธิ์ **Contents → Read-only** ก็เพียงพอ
-3. [วิธีที่ 1 · หน้า 44](01_LAB2/README.md#clone) เริ่มที่ `/workspace` ใช้ URL ที่คัดลอกมา แล้วกรอกชื่อบัญชีและ PAT เมื่อ Git ถาม จะได้ `/workspace/complaint-urgency`
-4. [วิธีที่ 2 · หน้า 45](01_LAB2/README.md#clone-pat) ดูการสาธิตส่งโทเคนฝึกใน URL แยกไว้ที่ `/workspace/pat-lab/complaint-urgency` แล้วใช้ `git remote set-url origin` เปลี่ยน URL ให้ไม่มีโทเคน เพราะ Git เก็บ URL ที่ใช้โคลนไว้ใน `.git/config`
+3. [วิธีที่ 1](01_LAB2/README.md#clone) ([สไลด์หน้า 25](Week02_Git_Slides.html#25)) เริ่มที่ `/workspace` ใช้ URL ที่คัดลอกมา แล้วกรอกชื่อบัญชีและ PAT เมื่อ Git ถาม จะได้ `/workspace/complaint-urgency`
+4. [วิธีที่ 2](01_LAB2/README.md#clone-pat) ([สไลด์หน้า 26](Week02_Git_Slides.html#26)) ดูการสาธิตส่งโทเคนฝึกใน URL แยกไว้ที่ `/workspace/pat-lab/complaint-urgency` แล้วใช้ `git remote set-url origin` เปลี่ยน URL ให้ไม่มีโทเคน เพราะ Git เก็บ URL ที่ใช้โคลนไว้ใน `.git/config`
 
 > **เมื่อใช้บัญชีจริง ให้ใช้วิธีที่ 1** คลิปวิธีที่ 2 ใช้เซิร์ฟเวอร์จำลองและโทเคนฝึก การใส่ PAT จริงใน URL อาจทิ้งค่าไว้ในประวัติคำสั่งหรือไฟล์ตั้งค่า Git หากต้องการเทียบสองโฟลเดอร์ด้วยบัญชีจริง ให้ทำวิธีที่ 1 ซ้ำจาก `/workspace/pat-lab` หลังสร้างโฟลเดอร์นี้แล้ว
 
@@ -408,14 +408,14 @@ git log --oneline -1
 
 ![ภาพรวม LAB 4 ทั้ง 13 ขั้น เตรียมโปรเจกต์ มินส่ง v2 พลอยส่ง v3 มินทดสอบแล้วรวม พลอยส่ง v4 มิน pull แล้วตรวจผล](03_LAB4/images/lab4-00-overview.png)
 
-[หน้า 61](Week02_Git_Slides.html#61) แสดงเส้นทางของไฟล์และ commit เริ่มที่ความเร็ว 2× ปรับได้ จากนั้นเปิด [หน้า 62 · Iris Demo](Week02_Git_Slides.html#62) กด **ถัดไป** ทีละฉาก เมื่อพลอย push ลองทายก่อนว่าถ้ามินรัน `python3 iris.py` ตอนนี้จะได้คะแนนเท่าไร
+[หน้า 44–51](Week02_Git_Slides.html#44) เดินเรื่องของมินกับพลอยทีละคำสั่ง ภาพขวาบอกว่ามิน GitHub และพลอยมีรุ่นไหนแล้วบ้าง เมื่อพลอย push ลองทายก่อนว่าถ้ามินรัน `python3 iris.py` ตอนนี้จะได้คะแนนเท่าไร
 
 ### เตรียม GitHub และสองโฟลเดอร์
 
-1. [หน้า 63](Week02_Git_Slides.html#63) [ดาวน์โหลด iris-starter.zip จาก GitHub](https://github.com/Tuchsanai/Master_MLOps/raw/refs/heads/main/week02/03_LAB4/iris-starter.zip) แล้วแตกไฟล์ [ดูเนื้อหาทั้งสามไฟล์](03_LAB4/README.md) ก่อนอัปโหลด
-2. [หน้า 64](Week02_Git_Slides.html#64) [สร้าง Private repository ชื่อ Iris-demo](03_LAB4/README.md#new) ปิด **Add README** เพราะชุดตั้งต้นมี `README.md` อยู่แล้ว
-3. [หน้า 65](Week02_Git_Slides.html#65) [อัปโหลดไฟล์](03_LAB4/README.md#upload) ลากเฉพาะ `README.md`, `iris.py` และ `petals.csv` ไปที่ GitHub เมื่อบันทึก commit แรกแล้ว ตรวจว่าทั้งสามไฟล์อยู่ที่หน้าแรกของ `main` และคัดลอก HTTPS URL ของตัวเอง
-4. หลังจบหน้า 65 ให้ทำต่อใน **[คู่มือ LAB 4 ขั้นที่ 4](03_LAB4/README.md#part1)** นักศึกษาหนึ่งคนใช้ GitHub บัญชีเดียว สวมบทมินและพลอย เปิด PowerShell ของมินก่อน แล้วเปิดอีกหน้าต่างให้พลอยเมื่อถึง[ขั้นที่ 6](03_LAB4/README.md#part3) ทั้งสองหน้าต่างเข้า devtools ด้วย `ssh -p 2222 root@localhost` และใช้ URL เดียวกัน
+1. [หน้า 40](Week02_Git_Slides.html#40) [ดาวน์โหลด iris-starter.zip จาก GitHub](https://github.com/Tuchsanai/Master_MLOps/raw/refs/heads/main/week02/03_LAB4/iris-starter.zip) แล้วแตกไฟล์ [ดูเนื้อหาทั้งสามไฟล์](03_LAB4/README.md) ก่อนอัปโหลด
+2. [หน้า 41](Week02_Git_Slides.html#41) [สร้าง Private repository ชื่อ Iris-demo](03_LAB4/README.md#new) ปิด **Add README** เพราะชุดตั้งต้นมี `README.md` อยู่แล้ว
+3. [หน้า 42](Week02_Git_Slides.html#42) [อัปโหลดไฟล์](03_LAB4/README.md#upload) ลากเฉพาะ `README.md`, `iris.py` และ `petals.csv` ไปที่ GitHub เมื่อบันทึก commit แรกแล้ว ตรวจว่าทั้งสามไฟล์อยู่ที่หน้าแรกของ `main` และคัดลอก HTTPS URL ของตัวเอง
+4. หลังจบหน้า 42 ให้ทำต่อใน **[คู่มือ LAB 4 ขั้นที่ 4](03_LAB4/README.md#part1)** นักศึกษาหนึ่งคนใช้ GitHub บัญชีเดียว สวมบทมินและพลอย เปิด PowerShell ของมินก่อน แล้วเปิดอีกหน้าต่างให้พลอยเมื่อถึง[ขั้นที่ 6](03_LAB4/README.md#part3) ทั้งสองหน้าต่างเข้า devtools ด้วย `ssh -p 2222 root@localhost` และใช้ URL เดียวกัน
 
 | หน้าต่าง | สร้างโฟลเดอร์แล้วโคลนที่ไหน | เริ่มเมื่อไร |
 |---|---|---|

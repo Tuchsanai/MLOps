@@ -1,0 +1,418 @@
+[
+ {
+  "n": 1,
+  "title": "ล็อกอินเข้า devtools ผ่าน SSH",
+  "cmds": []
+ },
+ {
+  "n": 2,
+  "title": "เข้าโฟลเดอร์งานและตรวจค่าเดิม",
+  "cmds": [
+   {
+    "cwd": "/root",
+    "cmd": "cd /workspace",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "pwd",
+    "out": "/workspace"
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "whoami",
+    "out": "root"
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "git --version",
+    "out": "git version 2.56.1"
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "git var GIT_DEFAULT_BRANCH",
+    "out": "master"
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "git config --global --get user.name",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "git config --global --get user.email",
+    "out": ""
+   }
+  ]
+ },
+ {
+  "n": 3,
+  "title": "กรอกชื่อและอีเมล แล้วตรวจผล",
+  "cmds": [
+   {
+    "cwd": "/workspace",
+    "cmd": "git config --global init.defaultBranch main",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "git config --global user.name \"Somchai Student\"",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "git config --global user.email \"student@example.com\"",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "git var GIT_DEFAULT_BRANCH",
+    "out": "main"
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "git config --global --get user.name",
+    "out": "Somchai Student"
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "git config --global --get user.email",
+    "out": "student@example.com"
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "title": "สร้างโฟลเดอร์ว่างแล้วให้ Git เริ่มเก็บประวัติ",
+  "cmds": [
+   {
+    "cwd": "/workspace",
+    "cmd": "mkdir git-local && cd git-local",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "pwd",
+    "out": "/workspace/git-local"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git init",
+    "out": "Initialized empty Git repository in /workspace/git-local/.git/"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "ls -la",
+    "out": "total 12\ndrwxr-xr-x 3 root root 4096 Dec 22 11:45 .\ndrwxr-xr-x 1 root root 4096 Dec 22 11:45 ..\ndrwxr-xr-x 6 root root 4096 Dec 22 11:45 .git"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git status",
+    "out": "On branch main\n\nNo commits yet\n\nnothing to commit (create/copy files and use \"git add\" to track)"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git branch",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git branch --show-current",
+    "out": "main"
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "title": "อ่านคำสั่งก่อนลงมือ",
+  "cmds": []
+ },
+ {
+  "n": 6,
+  "title": "ฝึกเขียน train.py ใน Bash",
+  "cmds": [
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "echo 'Iris'",
+    "out": "Iris"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "echo 'print(\"Iris\")' > train.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "echo 'print(\"Rose\")' >> train.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "cat train.py",
+    "out": "print(\"Iris\")\nprint(\"Rose\")"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "echo 'scores = [80, 90, 100]\ntotal = sum(scores)' > train.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "echo 'mean = total / len(scores)\nprint(\"Mean:\", mean)' >> train.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "python train.py",
+    "out": "Mean: 90.0"
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "title": "เตรียมสามไฟล์สำหรับโปรเจกต์ Iris",
+  "cmds": [
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "echo 'dataset = \"Iris\"\nprint(dataset)' > train.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "echo 'SEED = 42\nMAX_DEPTH = 3' > config.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "echo '# Iris\nTrain a decision tree.' > README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "ls -1",
+    "out": "README.md\nconfig.py\ntrain.py"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git status",
+    "out": "On branch main\n\nNo commits yet\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tREADME.md\n\tconfig.py\n\ttrain.py\n\nnothing added to commit but untracked files present (use \"git add\" to track)"
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "title": "Commit 1 · เลือกเฉพาะ train.py",
+  "cmds": [
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git add train.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git status",
+    "out": "On branch main\n\nNo commits yet\n\nChanges to be committed:\n  (use \"git rm --cached <file>...\" to unstage)\n\tnew file:   train.py\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tREADME.md\n\tconfig.py"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git commit -m \"Add Iris script\"",
+    "out": "[main (root-commit) d2d0420] Add Iris script\n 1 file changed, 2 insertions(+)\n create mode 100644 train.py"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git status",
+    "out": "On branch main\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tREADME.md\n\tconfig.py\n\nnothing added to commit but untracked files present (use \"git add\" to track)"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git log --oneline",
+    "out": "d2d0420 (HEAD -> main) Add Iris script"
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "title": "Commit 2 · บันทึกสองไฟล์พร้อมกัน",
+  "cmds": [
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git add .",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git status",
+    "out": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tnew file:   README.md\n\tnew file:   config.py"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git commit -m \"Add config and README\"",
+    "out": "[main 4d173de] Add config and README\n 2 files changed, 4 insertions(+)\n create mode 100644 README.md\n create mode 100644 config.py"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git status",
+    "out": "On branch main\nnothing to commit, working tree clean"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git log --oneline",
+    "out": "4d173de (HEAD -> main) Add config and README\nd2d0420 Add Iris script"
+   }
+  ]
+ },
+ {
+  "n": 10,
+  "title": "Commit 3 · เพิ่มวิธีรันใน README.md",
+  "cmds": [
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "echo 'Run python train.py' >> README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "cat README.md",
+    "out": "# Iris\nTrain a decision tree.\nRun python train.py"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git add README.md",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git commit -m \"Add run instructions\"",
+    "out": "[main f7c0d06] Add run instructions\n 1 file changed, 1 insertion(+)"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git status",
+    "out": "On branch main\nnothing to commit, working tree clean"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git log --oneline",
+    "out": "f7c0d06 (HEAD -> main) Add run instructions\n4d173de Add config and README\nd2d0420 Add Iris script"
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "title": "Commit 4 · โหลดข้อมูล Iris",
+  "cmds": [
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "echo 'from sklearn.datasets import load_iris\nX, y = load_iris(return_X_y=True)\nprint(X.shape)' >> train.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "python train.py",
+    "out": "Iris\n(150, 4)"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git add train.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git commit -m \"Load Iris data\"",
+    "out": "[main 98fa5c9] Load Iris data\n 1 file changed, 3 insertions(+)"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git status",
+    "out": "On branch main\nnothing to commit, working tree clean"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git log --oneline",
+    "out": "98fa5c9 (HEAD -> main) Load Iris data\nf7c0d06 Add run instructions\n4d173de Add config and README\nd2d0420 Add Iris script"
+   }
+  ]
+ },
+ {
+  "n": 12,
+  "title": "Commit 5 · ฝึกต้นไม้ตัดสินใจ",
+  "cmds": [
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "echo 'from sklearn import tree\nmodel = tree.DecisionTreeClassifier(\n    max_depth=3, random_state=42)\nmodel.fit(X, y)\nprint(model.get_depth())' >> train.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "python train.py",
+    "out": "Iris\n(150, 4)\n3"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git add train.py",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git commit -m \"Train Iris tree\"",
+    "out": "[main 6f3696c] Train Iris tree\n 1 file changed, 5 insertions(+)"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git status",
+    "out": "On branch main\nnothing to commit, working tree clean"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git log --oneline",
+    "out": "6f3696c (HEAD -> main) Train Iris tree\n98fa5c9 Load Iris data\nf7c0d06 Add run instructions\n4d173de Add config and README\nd2d0420 Add Iris script"
+   }
+  ]
+ },
+ {
+  "n": 13,
+  "title": "ตรวจประวัติบน main",
+  "cmds": [
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "pwd",
+    "out": "/workspace/git-local"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git branch --show-current",
+    "out": "main"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git status",
+    "out": "On branch main\nnothing to commit, working tree clean"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git log --oneline",
+    "out": "6f3696c (HEAD -> main) Train Iris tree\n98fa5c9 Load Iris data\nf7c0d06 Add run instructions\n4d173de Add config and README\nd2d0420 Add Iris script"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git rev-list --count HEAD",
+    "out": "5"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "git log -1 --format=\"%an <%ae>\"",
+    "out": "Somchai Student <student@example.com>"
+   },
+   {
+    "cwd": "/workspace/git-local",
+    "cmd": "cd /workspace",
+    "out": ""
+   },
+   {
+    "cwd": "/workspace",
+    "cmd": "pwd",
+    "out": "/workspace"
+   }
+  ]
+ }
+]

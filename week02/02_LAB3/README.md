@@ -16,9 +16,9 @@
 
 ## ภาพรวมของแล็บ
 
-![ภาพรวม LAB 3 ทั้ง 12 ขั้น เรียงตามเส้นทาง: เตรียม GitHub (ขั้น 1) เริ่มโปรเจกต์ใน devtools (ขั้น 2–4) บันทึกงาน 2 commit (ขั้น 5–6) กันไฟล์ด้วย .gitignore (ขั้น 7–9) และส่งขึ้น GitHub (ขั้น 10–12)](images/lab3-00-overview.png)
+![ภาพรวม LAB 3 ทั้ง 12 ขั้น เรียงตามเส้นทาง: เตรียม GitHub (ขั้น 1) เริ่มโปรเจกต์ใน devtools (ขั้น 2–4) บันทึกงาน 2 commit (ขั้น 5–6) กันไฟล์ด้วย .gitignore (ขั้น 7–9) และส่งขึ้น GitHub (ขั้น 10–12) แต่ละขั้นมีเลขหน้าสไลด์ Week 02 ที่อธิบายเนื้อหานั้น](images/lab3-00-overview.png)
 
-แล็บนี้มี 12 ขั้นตามเส้นทางในภาพ เมื่อจบแล็บ GitHub ต้องมี 3 ไฟล์และ 3 commit ส่วนไฟล์อีก 4 รายการยังอยู่ใน `devtools` เท่านั้น
+แล็บนี้มี 12 ขั้นตามเส้นทางในภาพ ป้ายใต้แต่ละขั้นบอกหน้าของสไลด์ Week 02 ที่อธิบายเนื้อหาของขั้นนั้น เมื่อจบแล็บ GitHub ต้องมี 3 ไฟล์และ 3 commit ส่วนไฟล์อีก 4 รายการยังอยู่ใน `devtools` เท่านั้น
 
 **วิธีอ่านเทอร์มินัลในภาพ** คำสั่งอยู่หลังเครื่องหมาย `#` ของพรอมต์ ส่วนข้อความถัดมาคือผลลัพธ์ ให้คัดลอกเฉพาะคำสั่งในกรอบโค้ด
 
@@ -458,7 +458,7 @@ On branch main
 Your branch is up to date with 'origin/main'.
 
 nothing to commit, working tree clean
-4c4b8eb (HEAD -> main, origin/main, origin/HEAD) Ignore local data and generated reports
+4c4b8eb (HEAD -> main, origin/main) Ignore local data and generated reports
 b790f7b Count short petals
 81663bb Start Iris lab
 !! .env
