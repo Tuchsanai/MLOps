@@ -21,7 +21,7 @@
 
 | เรื่อง | หลักที่ต้องจำ | เจอในขั้น |
 |---|---|---|
-| commit | จุดบันทึกของทั้งโปรเจกต์ มีรหัส และจำ commit ก่อนหน้า (Parent) ยกเว้น commit แรก | 3, 7 |
+| commit | จุดบันทึกของทั้งโปรเจกต์ มีรหัส และจำ commit ก่อนหน้า (Parent) ยกเว้น commit แรก | 2, 3, 7 |
 | branch | ชื่อที่ชี้ไปยัง commit หนึ่งตัว สร้างแล้วไม่ได้คัดลอกไฟล์ | 5 |
 | HEAD | บอกว่าตอนนี้เราอยู่ที่ branch ไหน `git switch` และ `git checkout` คือการย้าย HEAD | 4, 6, 8 |
 | commit ใหม่ | เลื่อนเฉพาะ branch ที่ HEAD ชี้อยู่ | 7 |
@@ -30,19 +30,19 @@
 
 ## ภาพรวมของแล็บ
 
-![ภาพรวม LAB 1 แบ่งเป็น 5 ส่วน: 1 เข้า devtools · 2 commit แรก · 3 รู้จัก HEAD · 4 ทดลองใน branch ใหม่ · 5 ตรวจว่า main ยังได้ 0.722](images/lab1-overview.png)
+![ภาพรวม LAB 1 แบ่งเป็น 5 ส่วน: 1 เข้า devtools · 2 3 commit แรก · 3 รู้จัก HEAD · 4 ทดลองใน branch ใหม่ · 5 ตรวจว่า main ยังได้ 0.722](images/lab1-overview-v2.png)
 
 ภาพแบ่งงานเป็น 5 ส่วน ให้เดินตามถนนตามเลข 1–5 คู่มือนี้แบ่งงานในภาพเป็น 8 ขั้นให้ลงมือทำตาม คุณเล่นทั้งบทมินและก้องในหน้าต่าง SSH เดียว ทุก LAB ของสัปดาห์นี้ใช้โฟลเดอร์ `/workspace/wine-lab` เดียวกันต่อเนื่องไปจนจบ LAB 5
 
 | ส่วนในภาพ | ทำอะไร | ทำในขั้น | สไลด์หน้า |
 | --- | --- | --- | --- |
 | 1 · เข้า devtools | ล็อกอินผ่าน SSH และตั้งชื่อผู้เขียนถ้ายังไม่เคยตั้ง | 1 | [9](../Week03_Git_Slides.html#9) |
-| 2 · commit แรก | สร้าง `wine-lab` รันโมเดลให้ได้ 0.722 แล้วบันทึก | 2–3 | [10](../Week03_Git_Slides.html#10) |
+| 2 · 3 commit แรก | สร้าง `wine-lab` อ่านข้อมูล ทำโมเดลให้ได้ 0.722 และเขียน README บันทึกเรื่องละ commit | 2–3 | [10](../Week03_Git_Slides.html#10) |
 | 3 · รู้จัก HEAD | ดูว่าอยู่ที่ไหน สร้าง branch แล้วย้าย HEAD ไปหา | 4–6 | [11](../Week03_Git_Slides.html#11) |
-| 4 · ทดลองใน branch ใหม่ | ปรับสเกลแล้ว commit ได้ 0.944 | 7 | [12](../Week03_Git_Slides.html#12) |
+| 4 · ทดลองใน branch ใหม่ | ปรับสเกลได้ 0.944 แล้วบันทึก 2 commit | 7 | [12](../Week03_Git_Slides.html#12) |
 | 5 · ตรวจผล | กลับ `main` แล้วรันได้ 0.722 เท่าเดิม | 8 | [12–14](../Week03_Git_Slides.html#12) |
 
-> รหัส commit เช่น `4d1ec7f` ของคุณจะไม่ตรงกับคู่มือ ให้เทียบ**ข้อความ**และ**ลำดับ**แทน ในภาพกราฟเราตั้งชื่อโนดให้เรียกง่าย เช่น `1` คือ Add KNN baseline และ `S1` คือ Scale features before KNN ชื่อเหล่านี้ตรงกับในสไลด์
+> รหัส commit ของคุณจะไม่ตรงกับคู่มือ ให้เทียบ**ข้อความ**และ**ลำดับ**แทน ในภาพกราฟเราตั้งชื่อโนดให้เรียกง่าย เช่น `1` `2` `3` คือ commit บน `main` และ `S1` `S2` คืองานปรับสเกลของมิน ชื่อเหล่านี้ตรงกับในสไลด์
 
 <a id="setup"></a>
 
@@ -60,6 +60,7 @@ ssh -p 2222 root@localhost
 
 ถ้ายังไม่เคยตั้งชื่อผู้เขียนใน Week 02 ให้ตั้งก่อน
 
+<!-- skip -->
 ```bash
 git config --global user.name "Somchai Student"
 git config --global user.email "student@example.com"
@@ -67,24 +68,115 @@ git config --global user.email "student@example.com"
 
 > ⚠️ ชื่อและอีเมลข้างบนเป็นตัวอย่าง ให้แก้เป็นของคุณก่อนกด Enter
 
-## 2. สร้างโปรเจกต์ wine-lab
+## 2. สร้างโปรเจกต์ แล้วบันทึก commit แรก
 
-มินเริ่มจากโมเดล KNN ที่ง่ายที่สุด โปรเจกต์มีแค่สองไฟล์
+ขั้นนี้มี 4 ช่วง ทำทีละช่วง ดูผลให้ตรงกับภาพก่อนไปช่วงถัดไป
 
-| ไฟล์ | หน้าที่ |
-|---|---|
-| `params.json` | เก็บค่า `k` (จำนวนเพื่อนบ้านที่ KNN ใช้โหวต) |
-| `train.py` | อ่านค่า `k` ฝึกโมเดลด้วยข้อมูล Wine ที่มากับ scikit-learn แล้วพิมพ์ Accuracy |
+> ⚠️ พิมพ์ `ls /workspace` ดูก่อน ถ้ามี `wine-lab` อยู่แล้ว ให้เปลี่ยนชื่อเก็บไว้ก่อนด้วย `mv /workspace/wine-lab /workspace/wine-lab-old`
 
-![สองไฟล์เริ่มต้นในโฟลเดอร์ wine-lab คือ params.json และ train.py](images/lab1-02-graph.png)
+**ก. สร้างโฟลเดอร์ แล้วเริ่มใช้ Git**
 
-> ⚠️ พิมพ์ `ls /workspace` ดูก่อน ถ้ามี `wine-lab` อยู่แล้ว อย่าเพิ่งรันชุดนี้ เพราะจะเขียนทับไฟล์เดิม ให้เปลี่ยนชื่อเก็บไว้ก่อนด้วย `mv /workspace/wine-lab /workspace/wine-lab-old`
+เข้า `/workspace` สร้างโฟลเดอร์ `wine-lab` เข้าไปข้างใน แล้วสั่ง `git init` ให้ Git เริ่มเก็บประวัติของโฟลเดอร์นี้
 
 ```bash
 cd /workspace
 mkdir wine-lab
 cd wine-lab
 git init -b main
+```
+
+![LAB 1 ขั้น 2ก สร้างโฟลเดอร์ แล้วเริ่มใช้ Git](images/lab1-02a.gif)
+
+```text
+$ git init -b main
+Initialized empty Git repository in /workspace/wine-lab/.git/
+```
+
+`-b main` ตั้งชื่อ branch แรกว่า `main` (เอกสารเก่าเรียก `master` ซึ่งคือสิ่งเดียวกันคนละชื่อ) ตอนนี้โฟลเดอร์ยังว่าง และยังไม่มี commit
+
+**ข. สร้างไฟล์แรก**
+
+`load_data.py` อ่านข้อมูล Wine ที่มากับ scikit-learn แล้วบอกว่ามีกี่แถว กี่ feature คำสั่ง `cat > ชื่อไฟล์ <<'EOF'` เขียนทุกบรรทัดลงไฟล์จนถึงคำว่า `EOF`
+
+```bash
+cat > load_data.py <<'EOF'
+from sklearn.datasets import load_wine
+
+X, y = load_wine(return_X_y=True)
+print("Rows:", len(X), " Features:", X.shape[1])
+EOF
+ls
+```
+
+![LAB 1 ขั้น 2ข สร้างไฟล์แรก](images/lab1-02b.gif)
+
+```text
+$ cat > load_data.py <<'EOF' ...
+$ ls
+load_data.py
+```
+
+**ค. รันก่อนบันทึก**
+
+ตรวจว่าไฟล์ทำงานได้จริง ก่อนจะเก็บลงประวัติ
+
+```bash
+python load_data.py
+```
+
+![LAB 1 ขั้น 2ค รันก่อนบันทึก](images/lab1-02c.gif)
+
+```text
+$ python load_data.py
+Rows: 178  Features: 13
+```
+
+ข้อมูลมี 178 แถว 13 feature
+
+**ง. บันทึกเป็น commit ที่ 1**
+
+ดูก่อนว่า Git เห็นไฟล์อะไร แล้วเลือกไฟล์ด้วย `git add` และบันทึกด้วย `git commit`
+
+```bash
+git status
+git add load_data.py
+git commit -m "Load wine data"
+git log --oneline
+```
+
+![LAB 1 ขั้น 2ง บันทึกเป็น commit ที่ 1](images/lab1-02d.gif)
+
+```text
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	load_data.py
+
+nothing added to commit but untracked files present (use "git add" to track)
+$ git add load_data.py
+$ git commit -m "Load wine data"
+[main (root-commit) 1c940b2] Load wine data
+ 1 file changed, 4 insertions(+)
+ create mode 100644 load_data.py
+$ git log --oneline
+1c940b2 (HEAD -> main) Load wine data
+```
+
+`Untracked files` แปลว่าไฟล์ที่ Git ยังไม่เคยเก็บ หลัง commit ประวัติมีหนึ่งบรรทัด คือ checkpoint แรกของโปรเจกต์
+
+## 3. ทำงานต่อจนมี 3 commit
+
+ประวัติที่มี commit เดียวยังไม่เห็นว่า `main` ทำอะไร ขั้นนี้มินทำงานต่ออีกสองเรื่อง บันทึกเรื่องละหนึ่ง commit แล้วดูว่าประวัติยาวขึ้นอย่างไร
+
+**ก. สร้างไฟล์ของโมเดล**
+
+`params.json` เก็บค่า `k` (จำนวนเพื่อนบ้านที่ KNN ใช้โหวต) ส่วน `train.py` อ่านค่า `k` ฝึกโมเดล แล้วพิมพ์ Accuracy
+
+```bash
 echo '{"k": 5}' > params.json
 cat > train.py <<'EOF'
 import json
@@ -101,27 +193,34 @@ model = KNeighborsClassifier(n_neighbors=k)
 model.fit(X_train, y_train)
 print(f"k={k} Accuracy: {model.score(X_test, y_test):.3f}")
 EOF
+ls
+```
+
+![LAB 1 ขั้น 3ก สร้างไฟล์ของโมเดล](images/lab1-03a.gif)
+
+```text
+$ echo '{"k": 5}' > params.json
+$ cat > train.py <<'EOF' ...
+$ ls
+load_data.py  params.json  train.py
+```
+
+**ข. ฝึกโมเดลแล้วดูคะแนน**
+
+```bash
 python train.py
 ```
 
-**ผลรันจริง**
-
-![LAB 1 ขั้นที่ 2 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab1-02.gif)
+![LAB 1 ขั้น 3ข ฝึกโมเดลแล้วดูคะแนน](images/lab1-03b.gif)
 
 ```text
-$ git init -b main
-Initialized empty Git repository in /workspace/wine-lab/.git/
-$ echo '{"k": 5}' > params.json
-$ cat > train.py <<'EOF' ...
 $ python train.py
 k=5 Accuracy: 0.722
 ```
 
-`git init -b main` สร้าง repository และตั้งชื่อ branch แรกว่า `main` (เอกสารเก่าหลายแห่งเรียก branch แรกว่า `master` ซึ่งคือสิ่งเดียวกันคนละชื่อ)
+ต้องได้ `0.722` เท่ากันทุกคน เพราะแบ่งข้อมูลทดสอบ 54 แถวแบบเดิมทุกครั้งด้วย `random_state=42`
 
-**ตรวจผล** บรรทัดสุดท้ายต้องได้ `k=5 Accuracy: 0.722` ข้อมูลมี 178 แถว แบ่งไว้ทดสอบ 54 แถวแบบเดิมทุกครั้งเพราะกำหนด `random_state=42` ทุกคนจึงได้คะแนนเท่ากัน
-
-## 3. บันทึก commit แรกบน main
+**ค. บันทึกเป็น commit ที่ 2**
 
 ```bash
 git add params.json train.py
@@ -129,102 +228,176 @@ git commit -m "Add KNN baseline"
 git log --oneline
 ```
 
-**ผลรันจริง**
-
-![LAB 1 ขั้นที่ 3 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab1-03.gif)
+![LAB 1 ขั้น 3ค บันทึกเป็น commit ที่ 2](images/lab1-03c.gif)
 
 ```text
 $ git add params.json train.py
 $ git commit -m "Add KNN baseline"
-[main (root-commit) 4d1ec7f] Add KNN baseline
+[main dcda060] Add KNN baseline
  2 files changed, 14 insertions(+)
  create mode 100644 params.json
  create mode 100644 train.py
 $ git log --oneline
-4d1ec7f (HEAD -> main) Add KNN baseline
+dcda060 (HEAD -> main) Add KNN baseline
+1c940b2 Load wine data
 ```
 
-ในวงเล็บเขียนว่า `HEAD -> main` อ่านว่า **HEAD ชี้ที่ main และ main ชี้ที่ commit นี้** ขั้นต่อไปจะดูว่าสองคำนี้คืออะไร
+ประวัติมีสองบรรทัด ตัวใหม่อยู่บนสุด และคำว่า `main` ย้ายขึ้นมาอยู่ที่ตัวใหม่เอง
+
+**ง. เพิ่ม README แล้วบันทึกเป็น commit ที่ 3**
+
+```bash
+echo '# Wine KNN' > README.md
+git add README.md
+git commit -m "Add README"
+git log --oneline
+```
+
+![LAB 1 ขั้น 3ง เพิ่ม README แล้วบันทึกเป็น commit ที่ 3](images/lab1-03d.gif)
+
+```text
+$ echo '# Wine KNN' > README.md
+$ git add README.md
+$ git commit -m "Add README"
+[main c1a07d4] Add README
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+$ git log --oneline
+c1a07d4 (HEAD -> main) Add README
+dcda060 Add KNN baseline
+1c940b2 Load wine data
+```
+
+![main มี 3 commit เรียงจาก 1 ไป 3 และ main ชี้ตัวล่าสุด](images/lab1-03-graph.png)
+
+| โนดในภาพ | commit | สิ่งที่เพิ่ม |
+|---|---|---|
+| 1 | `Load wine data` | `load_data.py` |
+| 2 | `Add KNN baseline` | `params.json` และ `train.py` ได้ 0.722 |
+| 3 | `Add README` | `README.md` |
+
+**ตรวจผล** `git log --oneline` ต้องมี 3 บรรทัด อ่านจากล่างขึ้นบนคือลำดับที่ทำ ทุกครั้งที่ commit ชื่อ `main` เลื่อนไปที่ตัวล่าสุดเสมอ สามโนดนี้คือโนด 1–3 ในสไลด์หน้า 2–3
 
 ## 4. HEAD คืออะไร
 
-**HEAD** คือเครื่องหมายบอกว่า “ตอนนี้เรากำลังทำงานอยู่ที่ไหน” Git เก็บไว้ในไฟล์เล็ก ๆ ชื่อ `.git/HEAD`
+**HEAD** คือเครื่องหมายบอกว่า “ตอนนี้เรากำลังทำงานอยู่ที่ไหน”
 
 ![ลูกศร HEAD ชี้ที่ป้าย main ซึ่งติดอยู่บน commit](images/lab1-head.png)
 
+**ก. ถามว่าเราอยู่ branch ไหน**
+
 ```bash
 git branch
-cat .git/HEAD
 ```
 
-**ผลรันจริง**
-
-![LAB 1 ขั้นที่ 4 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab1-04.gif)
+![LAB 1 ขั้น 4ก ถามว่าเราอยู่ branch ไหน](images/lab1-04a.gif)
 
 ```text
 $ git branch
 * main
+```
+
+เครื่องหมาย `*` อยู่หน้า branch ที่กำลังใช้ ตอนนี้มี `main` อันเดียว
+
+**ข. ดูไฟล์ที่ Git ใช้จำ HEAD**
+
+```bash
+cat .git/HEAD
+```
+
+![LAB 1 ขั้น 4ข ดูไฟล์ที่ Git ใช้จำ HEAD](images/lab1-04b.gif)
+
+```text
 $ cat .git/HEAD
 ref: refs/heads/main
 ```
 
-| คำสั่ง | บอกอะไร |
-|---|---|
-| `git branch` | รายชื่อ branch ทั้งหมด เครื่องหมาย `*` อยู่หน้า branch ที่กำลังใช้ |
-| `cat .git/HEAD` | HEAD ชี้ไปที่ branch ไหน ตอนนี้คือ `main` |
+อ่านว่า HEAD ชี้ที่ `main` และจากขั้นที่ 3 `main` ชี้ที่ commit ที่ 3 ตรงกับ `(HEAD -> main)` ใน `git log`
 
 ## 5. สร้าง branch ใหม่ด้วย git branch
 
-มินสร้าง branch ชื่อ `add-scaling`
+มินจะลองปรับสเกลข้อมูล จึงสร้าง branch ชื่อ `add-scaling` ไว้ทดลอง
+
+**ก. สร้าง แล้วดูรายชื่อ**
 
 ```bash
 git branch add-scaling
 git branch
-git log --oneline
-cat .git/refs/heads/main
-cat .git/refs/heads/add-scaling
 ```
 
-**ผลรันจริง**
-
-![LAB 1 ขั้นที่ 5 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab1-05.gif)
+![LAB 1 ขั้น 5ก สร้าง แล้วดูรายชื่อ](images/lab1-05a.gif)
 
 ```text
 $ git branch add-scaling
 $ git branch
   add-scaling
 * main
-$ git log --oneline
-4d1ec7f (HEAD -> main, add-scaling) Add KNN baseline
-$ cat .git/refs/heads/main
-4d1ec7ff40f8ce40101cbbb4ef0fde9cb3839dc2
-$ cat .git/refs/heads/add-scaling
-4d1ec7ff40f8ce40101cbbb4ef0fde9cb3839dc2
 ```
 
-![git branch add-scaling สร้าง branch ใหม่ที่ commit เดิม HEAD ยังอยู่ที่ main](images/lab1-05-graph.png)
+`git branch add-scaling` สำเร็จแล้วไม่พิมพ์อะไร ส่วน `*` ยังอยู่หน้า `main` แปลว่า**สร้างแล้ว แต่ยังไม่ได้ย้ายไป**
 
-สังเกต 3 เรื่อง
+**ข. ดูว่า branch ใหม่อยู่ตรงไหนของประวัติ**
 
-- `git branch add-scaling` สำเร็จแล้วไม่พิมพ์อะไร ต้องใช้ `git branch` ดูเอง
-- `*` ยังอยู่หน้า `main` แปลว่า **สร้างแล้ว แต่ยังไม่ได้ย้ายไป**
-- สองไฟล์ใน `.git/refs/heads/` เก็บรหัส commit เดียวกัน branch จึงเป็นแค่**ป้ายที่ชี้ไปยัง commit** Git ไม่ได้คัดลอกไฟล์ให้อีกชุด
+```bash
+git log --oneline
+```
+
+![LAB 1 ขั้น 5ข ดูว่า branch ใหม่อยู่ตรงไหนของประวัติ](images/lab1-05b.gif)
+
+```text
+$ git log --oneline
+c1a07d4 (HEAD -> main, add-scaling) Add README
+dcda060 Add KNN baseline
+1c940b2 Load wine data
+```
+
+ทั้ง `main` และ `add-scaling` อยู่ที่ commit ที่ 3 เหมือนกัน
+
+**ค. ดูว่าข้างใน branch เก็บอะไร**
+
+```bash
+cat .git/refs/heads/main
+cat .git/refs/heads/add-scaling
+```
+
+![LAB 1 ขั้น 5ค ดูว่าข้างใน branch เก็บอะไร](images/lab1-05c.gif)
+
+```text
+$ cat .git/refs/heads/main
+c1a07d4c7a03c5caa0e8d31cb1bf4ceb086ba362
+$ cat .git/refs/heads/add-scaling
+c1a07d4c7a03c5caa0e8d31cb1bf4ceb086ba362
+```
+
+สองไฟล์เก็บรหัส commit เดียวกัน branch จึงเป็นแค่**ป้ายที่ชี้ไปยัง commit** Git ไม่ได้คัดลอกไฟล์ให้อีกชุด
+
+![git branch add-scaling สร้าง branch ใหม่ที่ commit 3 HEAD ยังอยู่ที่ main](images/lab1-05-graph-v2.png)
 
 ## 6. สลับไป branch ใหม่ด้วย git switch
 
+**ก. ย้าย HEAD**
+
 ```bash
 git switch add-scaling
-git branch
-cat .git/HEAD
 ```
 
-**ผลรันจริง**
-
-![LAB 1 ขั้นที่ 6 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab1-06.gif)
+![LAB 1 ขั้น 6ก ย้าย HEAD](images/lab1-06a.gif)
 
 ```text
 $ git switch add-scaling
 Switched to branch 'add-scaling'
+```
+
+**ข. ตรวจว่าย้ายแล้วจริง**
+
+```bash
+git branch
+cat .git/HEAD
+```
+
+![LAB 1 ขั้น 6ข ตรวจว่าย้ายแล้วจริง](images/lab1-06b.gif)
+
+```text
 $ git branch
 * add-scaling
   main
@@ -232,13 +405,15 @@ $ cat .git/HEAD
 ref: refs/heads/add-scaling
 ```
 
-![git switch add-scaling ย้าย HEAD จาก main ไป add-scaling](images/lab1-06-graph.png)
+![git switch add-scaling ย้าย HEAD จาก main ไป add-scaling](images/lab1-06-graph-v2.png)
 
 สิ่งที่ย้ายคือ **HEAD** เท่านั้น commit และไฟล์ยังเหมือนเดิม เพราะสอง branch ยังชี้ commit เดียวกัน
 
-## 7. ทดลองปรับสเกลแล้ว commit บน add-scaling
+## 7. ทดลองบน add-scaling แล้วบันทึก 2 commit
 
 ข้อมูลไวน์แต่ละคอลัมน์มีช่วงตัวเลขต่างกันมาก เช่น `proline` มีค่าหลักร้อยถึงพัน ส่วน `hue` มีค่าราว 1 KNN วัดระยะทางจึงถูกคอลัมน์ตัวเลขใหญ่ครอบงำ มินใส่ `StandardScaler` เพื่อปรับทุกคอลัมน์ให้อยู่ในช่วงใกล้กันก่อน
+
+**ก. แก้ train.py แล้วดูว่าเปลี่ยนไปกี่บรรทัด**
 
 ```bash
 cat > train.py <<'EOF'
@@ -259,66 +434,171 @@ model.fit(X_train, y_train)
 print(f"k={k} Accuracy: {model.score(X_test, y_test):.3f}")
 EOF
 git diff --stat
-python train.py
-git add train.py
-git commit -m "Scale features before KNN"
-git log --oneline
 ```
 
-**ผลรันจริง**
-
-![LAB 1 ขั้นที่ 7 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab1-07.gif)
+![LAB 1 ขั้น 7ก แก้ train.py แล้วดูว่าเปลี่ยนไปกี่บรรทัด](images/lab1-07a.gif)
 
 ```text
 $ cat > train.py <<'EOF' ...
 $ git diff --stat
  train.py | 4 +++-
  1 file changed, 3 insertions(+), 1 deletion(-)
-$ python train.py
-k=5 Accuracy: 0.944
-$ git add train.py
-$ git commit -m "Scale features before KNN"
-[add-scaling 58994a7] Scale features before KNN
- 1 file changed, 3 insertions(+), 1 deletion(-)
-$ git log --oneline
-58994a7 (HEAD -> add-scaling) Scale features before KNN
-4d1ec7f (main) Add KNN baseline
 ```
 
-![ได้ commit S1 ต่อจาก 1 ชื่อ add-scaling เลื่อนตามไป ส่วน main อยู่ที่เดิม](images/lab1-07-graph.png)
+เพิ่ม 3 บรรทัด ลบ 1 บรรทัด คือสองบรรทัดที่ `import` และบรรทัด `model =`
 
-**ตรวจผล** ได้ `0.944` และใน `git log` ป้าย `add-scaling` อยู่ที่ commit ใหม่ ส่วน `main` ยังอยู่ที่ commit เดิม กฎที่ต้องจำคือ **commit ใหม่จะเลื่อนเฉพาะ branch ที่ HEAD ชี้อยู่**
+**ข. ฝึกแล้วเทียบคะแนน**
+
+```bash
+python train.py
+```
+
+![LAB 1 ขั้น 7ข ฝึกแล้วเทียบคะแนน](images/lab1-07b.gif)
+
+```text
+$ python train.py
+k=5 Accuracy: 0.944
+```
+
+ได้ `0.944` ดีกว่าเดิมที่ได้ `0.722`
+
+**ค. บันทึกผลที่ดีขึ้น**
+
+```bash
+git add train.py
+git commit -m "Scale features"
+```
+
+![LAB 1 ขั้น 7ค บันทึกผลที่ดีขึ้น](images/lab1-07c.gif)
+
+```text
+$ git add train.py
+$ git commit -m "Scale features"
+[add-scaling 609d509] Scale features
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+```
+
+ในวงเล็บขึ้นต้นด้วย `add-scaling` แปลว่า commit นี้เข้า branch ของมิน ไม่ใช่ `main`
+
+**ง. จดวิธีลง README แล้วบันทึกอีกครั้ง**
+
+`>>` เขียนต่อท้ายไฟล์ ของเดิมไม่หาย (ถ้าใช้ `>` ตัวเดียวจะเขียนทับทั้งไฟล์)
+
+```bash
+echo 'Features are scaled before KNN' >> README.md
+cat README.md
+git add README.md
+git commit -m "Explain scaling"
+```
+
+![LAB 1 ขั้น 7ง จดวิธีลง README แล้วบันทึกอีกครั้ง](images/lab1-07d.gif)
+
+```text
+$ echo 'Features are scaled before KNN' >> README.md
+$ cat README.md
+# Wine KNN
+Features are scaled before KNN
+$ git add README.md
+$ git commit -m "Explain scaling"
+[add-scaling 1e4d36b] Explain scaling
+ 1 file changed, 1 insertion(+)
+```
+
+**จ. ดูประวัติของ branch นี้**
+
+```bash
+git log --oneline
+```
+
+![LAB 1 ขั้น 7จ ดูประวัติของ branch นี้](images/lab1-07e.gif)
+
+```text
+$ git log --oneline
+1e4d36b (HEAD -> add-scaling) Explain scaling
+609d509 Scale features
+c1a07d4 (main) Add README
+dcda060 Add KNN baseline
+1c940b2 Load wine data
+```
+
+![add-scaling มี S1 และ S2 ต่อจาก 3 ส่วน main อยู่ที่เดิม](images/lab1-07-graph-v2.png)
+
+**ตรวจผล** มี 5 บรรทัด `add-scaling` เลื่อนตามไปที่ตัวล่าสุด ส่วน `main` ยังอยู่ที่ `Add README` กฎที่ต้องจำคือ **commit ใหม่จะเลื่อนเฉพาะ branch ที่ HEAD ชี้อยู่**
 
 ## 8. กลับไป main ด้วย git checkout
 
 ก้องถามว่างานของตัวเองยังใช้ได้ไหม มินสลับกลับไปดู คราวนี้ใช้ `git checkout` ซึ่งเป็นคำสั่งรุ่นเก่าที่ยังพบบ่อย
 
+**ก. ย้ายกลับ แล้วดู README**
+
 ```bash
 git checkout main
-python train.py
-git log --oneline
-git log --oneline --all
+cat README.md
 ```
 
-**ผลรันจริง**
-
-![LAB 1 ขั้นที่ 8 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab1-08.gif)
+![LAB 1 ขั้น 8ก ย้ายกลับ แล้วดู README](images/lab1-08a.gif)
 
 ```text
 $ git checkout main
 Switched to branch 'main'
-$ python train.py
-k=5 Accuracy: 0.722
-$ git log --oneline
-4d1ec7f (HEAD -> main) Add KNN baseline
-$ git log --oneline --all
-58994a7 (add-scaling) Scale features before KNN
-4d1ec7f (HEAD -> main) Add KNN baseline
+$ cat README.md
+# Wine KNN
 ```
 
-![git checkout main ย้าย HEAD กลับมาที่ main ไฟล์กลับเป็นรุ่นที่ได้ 0.722](images/lab1-08-graph.png)
+เหลือบรรทัดเดียว เพราะบรรทัดที่สองอยู่บน `add-scaling`
 
-**ตรวจผล** ได้ `0.722` เท่าเดิม เมื่อสลับ branch Git เปลี่ยนไฟล์ในโฟลเดอร์ให้ตรงกับ commit ที่ branch นั้นชี้อยู่ งานทดลองของมินไม่ได้หาย ดูได้ด้วย `git log --oneline --all` ส่วน `git log` ที่ไม่ใส่ `--all` แสดงเฉพาะประวัติที่ย้อนจาก HEAD
+**ข. รันโมเดลของก้อง**
+
+```bash
+python train.py
+```
+
+![LAB 1 ขั้น 8ข รันโมเดลของก้อง](images/lab1-08b.gif)
+
+```text
+$ python train.py
+k=5 Accuracy: 0.722
+```
+
+ได้ `0.722` เท่าเดิม เมื่อสลับ branch Git เปลี่ยนไฟล์ในโฟลเดอร์ให้ตรงกับ commit ที่ branch นั้นชี้อยู่
+
+**ค. ดูประวัติจาก main**
+
+```bash
+git log --oneline
+```
+
+![LAB 1 ขั้น 8ค ดูประวัติจาก main](images/lab1-08c.gif)
+
+```text
+$ git log --oneline
+c1a07d4 (HEAD -> main) Add README
+dcda060 Add KNN baseline
+1c940b2 Load wine data
+```
+
+เห็นแค่ 3 commit เพราะ `git log` ไล่ย้อนจาก HEAD
+
+**ง. ดูทุก branch**
+
+```bash
+git log --oneline --all
+```
+
+![LAB 1 ขั้น 8ง ดูทุก branch](images/lab1-08d.gif)
+
+```text
+$ git log --oneline --all
+1e4d36b (add-scaling) Explain scaling
+609d509 Scale features
+c1a07d4 (HEAD -> main) Add README
+dcda060 Add KNN baseline
+1c940b2 Load wine data
+```
+
+![git checkout main ย้าย HEAD กลับมาที่ main ไฟล์กลับเป็นรุ่นที่ได้ 0.722](images/lab1-08-graph-v2.png)
+
+**ตรวจผล** งานของมินไม่ได้หาย `--all` แสดงครบ 5 commit
 
 <a id="compare"></a>
 
@@ -384,38 +664,41 @@ k=5 Accuracy: 0.722
 
 </details>
 
-**ข้อ 3** ไปที่ commit `Scale features before KNN` ด้วย**รหัส** โดยไม่ใช้ชื่อ branch แล้วกลับมาที่ `main` ให้ดูรหัสของคุณเองจาก `git log --oneline --all` ก่อน
+**ข้อ 3** ไปที่ commit `Scale features` (S1) ด้วย**รหัส** โดยไม่ใช้ชื่อ branch แล้วกลับมาที่ `main` ให้ดูรหัสของคุณเองจาก `git log --oneline --all` ก่อน
 
 <details><summary>ดูเฉลย</summary>
 
-> ⚠️ เปลี่ยน `58994a7` เป็นรหัสของคุณ
+> ⚠️ เปลี่ยน `609d509` เป็นรหัสของคุณ
 
 ```bash
 git log --oneline --all
-git switch --detach 58994a7
+git switch --detach 609d509
 git branch
 python train.py
+cat README.md
 git switch main
-python train.py
 ```
 
 ```text
 $ git log --oneline --all
-58994a7 (add-scaling) Scale features before KNN
-4d1ec7f (HEAD -> main) Add KNN baseline
-$ git switch --detach 58994a7
-HEAD is now at 58994a7 Scale features before KNN
+1e4d36b (add-scaling) Explain scaling
+609d509 Scale features
+c1a07d4 (HEAD -> main) Add README
+dcda060 Add KNN baseline
+1c940b2 Load wine data
+$ git switch --detach 609d509
+HEAD is now at 609d509 Scale features
 $ git branch
-* (HEAD detached at 58994a7)
+* (HEAD detached at 609d509)
   add-scaling
   main
 $ python train.py
 k=5 Accuracy: 0.944
+$ cat README.md
+# Wine KNN
 $ git switch main
-Previous HEAD position was 58994a7 Scale features before KNN
+Previous HEAD position was 609d509 Scale features
 Switched to branch 'main'
-$ python train.py
-k=5 Accuracy: 0.722
 ```
 
 HEAD ชี้ commit โดยตรง เรียกว่า **detached HEAD** ใช้ดูและรันของเก่าได้ ไม่ใช่ error ถ้าอยาก commit ต่อจากจุดนั้นให้สร้าง branch ก่อนด้วย `git switch -c ชื่อใหม่` ทำข้อนี้ให้จบเพื่อกลับมาอยู่บน `main` ก่อนเริ่ม LAB 2

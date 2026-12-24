@@ -28,7 +28,7 @@
 
 ## ภาพรวมของแล็บ
 
-![ภาพรวม LAB 3 แบ่งเป็น 5 ส่วน: 1 เริ่มแล็บ · 2 Fast-forward · 3 ทำงานพร้อมกัน · 4 Merge commit · 5 ตรวจว่า main ได้ 0.944 แล้วลบ branch](images/lab3-overview.png)
+![ภาพรวม LAB 3 แบ่งเป็น 5 ส่วน: 1 เริ่มแล็บ · 2 Fast-forward · 3 ทำงานพร้อมกัน · 4 Merge commit · 5 ตรวจว่า main ได้ 0.944 แล้วลบ branch](images/lab3-overview-v2.png)
 
 ภาพแบ่งงานเป็น 5 ส่วน ให้เดินตามถนนตามเลข 1–5 คู่มือนี้แบ่งงานในภาพเป็น 7 ขั้นให้ลงมือทำตาม ทำต่อในโฟลเดอร์ `/workspace/wine-lab` จาก LAB 2
 
@@ -36,9 +36,9 @@
 | --- | --- | --- | --- |
 | 1 · เริ่มแล็บ | ล็อกอินผ่าน SSH แล้วดูกราฟก่อน merge | เริ่มแล็บ, 1 | [22–23](../Week03_Git_Slides.html#22) |
 | 2 · Fast-forward | รวม `add-scaling` เข้า `main` แล้วลบ branch | 2–3 | [23](../Week03_Git_Slides.html#23) |
-| 3 · ทำงานพร้อมกัน | ก้องเพิ่ม `check_data.py` ส่วนมินเพิ่ม `README.md` | 4–5 | [24](../Week03_Git_Slides.html#24) |
+| 3 · ทำงานพร้อมกัน | ก้องทำไฟล์ตรวจข้อมูล 2 commit ส่วนมินทำงานต่อบน `main` 2 commit | 4–5 | [24](../Week03_Git_Slides.html#24) |
 | 4 · Merge commit | รวม `check-data` ได้ commit ที่มี Parent สองตัว | 6 | [25](../Week03_Git_Slides.html#25) |
-| 5 · ตรวจผล | รันซ้ำว่า `main` มีครบ 4 ไฟล์และได้ 0.944 แล้วจึงลบ branch | 7 | [25–26](../Week03_Git_Slides.html#25) |
+| 5 · ตรวจผล | รันซ้ำว่า `main` มีครบ 6 ไฟล์และได้ 0.944 แล้วจึงลบ branch | 7 | [25–26](../Week03_Git_Slides.html#25) |
 
 ## เริ่มแล็บ · ล็อกอินเข้า devtools
 
@@ -56,60 +56,123 @@ ssh -p 2222 root@localhost
 
 ## 1. ตรวจจุดเริ่มต้น
 
+**ก. เข้าโฟลเดอร์ แล้วดูสถานะ**
+
 ```bash
 cd /workspace/wine-lab
 git status
-git log --oneline --graph --all
-python train.py
 ```
 
-**ผลรันจริง**
-
-![LAB 3 ขั้นที่ 1 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab3-01.gif)
+![LAB 3 ขั้น 1ก เข้าโฟลเดอร์ แล้วดูสถานะ](images/lab3-01a.gif)
 
 ```text
 $ git status
 On branch main
 nothing to commit, working tree clean
+```
+
+ต้องอยู่บน `main` และขึ้น `working tree clean` แปลว่าไม่มีงานค้างที่ยังไม่ commit
+
+**ข. ดูกราฟของทุก branch**
+
+`--graph` วาดเส้นประวัติ และ `--all` แสดงทุก branch
+
+```bash
+git log --oneline --graph --all
+```
+
+![LAB 3 ขั้น 1ข ดูกราฟของทุก branch](images/lab3-01b.gif)
+
+```text
 $ git log --oneline --graph --all
-* 58994a7 (add-scaling) Scale features before KNN
-* 4d1ec7f (HEAD -> main) Add KNN baseline
+* 1e4d36b (add-scaling) Explain scaling
+* 609d509 Scale features
+* c1a07d4 (HEAD -> main) Add README
+* dcda060 Add KNN baseline
+* 1c940b2 Load wine data
+```
+
+`add-scaling` นำหน้า `main` อยู่ 2 commit คือ `Scale features` และ `Explain scaling` ส่วน `main` อยู่ที่ `Add README` และกราฟยังเป็นเส้นเดียว
+
+**ค. รันโมเดลบน main**
+
+```bash
+python train.py
+```
+
+![LAB 3 ขั้น 1ค รันโมเดลบน main](images/lab3-01c.gif)
+
+```text
 $ python train.py
 k=5 Accuracy: 0.722
 ```
 
-`--graph` วาดเส้นประวัติ และ `--all` แสดงทุก branch ตอนนี้ `add-scaling` นำหน้า `main` อยู่หนึ่ง commit
+`main` ยังเป็นโมเดลที่ไม่ได้ปรับสเกล จึงได้ `0.722`
 
 **ตรวจผล** ต้องอยู่บน `main` ขึ้น `working tree clean` และได้ `0.722` ถ้าอยู่ branch อื่น ให้พิมพ์ `git switch main` ก่อนทำขั้นที่ 2 ถ้ายังมี `try-b` หรือ `try-c` จากโจทย์ฝึก ให้ลบก่อน
 
 ## 2. Merge แบบ fast-forward
 
+**ก. ดึงงานจาก add-scaling เข้า main**
+
 ตามทฤษฎี ให้ HEAD **อยู่ที่ปลายทาง แล้วดึงงานเข้ามา** ปลายทางคือ `main` ซึ่งเราอยู่แล้ว
 
 ```bash
 git merge add-scaling
-git log --oneline --graph --all
-python train.py
 ```
 
-**ผลรันจริง**
-
-![LAB 3 ขั้นที่ 2 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab3-02.gif)
+![LAB 3 ขั้น 2ก ดึงงานจาก add-scaling เข้า main](images/lab3-02a.gif)
 
 ```text
 $ git merge add-scaling
-Updating 4d1ec7f..58994a7
+Updating c1a07d4..1e4d36b
 Fast-forward
- train.py | 4 +++-
- 1 file changed, 3 insertions(+), 1 deletion(-)
+ README.md | 1 +
+ train.py  | 4 +++-
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+```
+
+บรรทัด `Fast-forward` บอกว่า Git แค่เลื่อน `main` ไปข้างหน้า และ `README.md` กับ `train.py` เปลี่ยนตาม `add-scaling`
+
+**ข. ดูกราฟหลัง merge**
+
+```bash
+git log --oneline --graph --all
+```
+
+![LAB 3 ขั้น 2ข ดูกราฟหลัง merge](images/lab3-02b.gif)
+
+```text
 $ git log --oneline --graph --all
-* 58994a7 (HEAD -> main, add-scaling) Scale features before KNN
-* 4d1ec7f Add KNN baseline
+* 1e4d36b (HEAD -> main, add-scaling) Explain scaling
+* 609d509 Scale features
+* c1a07d4 Add README
+* dcda060 Add KNN baseline
+* 1c940b2 Load wine data
+```
+
+`main` เลื่อนจาก `Add README` ข้ามไป `Explain scaling` เส้นยังเป็นเส้นเดียว และไม่มี commit เพิ่ม
+
+![fast-forward: ชื่อ main เลื่อนจาก 3 ข้ามไป S2](images/lab3-02-graph-v2.png)
+
+**ค. ดูไฟล์ที่ได้ แล้วรันโมเดล**
+
+```bash
+cat README.md
+python train.py
+```
+
+![LAB 3 ขั้น 2ค ดูไฟล์ที่ได้ แล้วรันโมเดล](images/lab3-02c.gif)
+
+```text
+$ cat README.md
+# Wine KNN
+Features are scaled before KNN
 $ python train.py
 k=5 Accuracy: 0.944
 ```
 
-![fast-forward: ชื่อ main เลื่อนจาก 1 ไป S1](images/lab3-02-graph.png)
+`README.md` มี 2 บรรทัดแล้ว และคะแนนบน `main` ขึ้นจาก `0.722` เป็น `0.944`
 
 **ตรวจผล** เห็นคำว่า `Fast-forward` และคะแนนบน `main` ขึ้นเป็น `0.944` ตั้งแต่มินแยก branch ไป `main` ไม่มี commit ใหม่เลย Git จึงแค่เลื่อนป้าย `main` ไปที่เดียวกับ `add-scaling`
 
@@ -120,13 +183,11 @@ git branch -d add-scaling
 git branch
 ```
 
-**ผลรันจริง**
-
-![LAB 3 ขั้นที่ 3 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab3-03.gif)
+![LAB 3 ขั้น 3 ลบ branch ที่รวมแล้ว](images/lab3-03a.gif)
 
 ```text
 $ git branch -d add-scaling
-Deleted branch add-scaling (was 58994a7).
+Deleted branch add-scaling (was 1e4d36b).
 $ git branch
 * main
 ```
@@ -135,90 +196,202 @@ $ git branch
 
 ## 4. ก้องเพิ่มไฟล์ตรวจข้อมูลบน branch ใหม่
 
-ก่อนฝึกโมเดลควรรู้ว่าข้อมูลมีกี่แถวและมีค่าว่างหรือไม่ ก้องเขียน `check_data.py` บน branch `check-data`
+ก่อนฝึกโมเดลควรตรวจข้อมูลก่อน ก้องเขียน `check_data.py` บน branch `check-data` และบันทึก 2 commit
+
+**ก. สร้าง branch แล้วย้ายไป**
 
 ```bash
 git switch -c check-data
-cat > check_data.py <<'EOF'
-from sklearn.datasets import load_wine
-
-X, y = load_wine(return_X_y=True, as_frame=True)
-print("Rows:", len(X), " Features:", X.shape[1])
-print("Missing values:", X.isna().sum().sum())
-EOF
-python check_data.py
-git add check_data.py
-git commit -m "Add data check"
 ```
 
-**ผลรันจริง**
-
-![LAB 3 ขั้นที่ 4 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab3-04.gif)
+![LAB 3 ขั้น 4ก สร้าง branch แล้วย้ายไป](images/lab3-04a.gif)
 
 ```text
 $ git switch -c check-data
 Switched to a new branch 'check-data'
+```
+
+ตอนนี้ HEAD อยู่บน `check-data` commit ต่อจากนี้จะไม่ขยับ `main`
+
+**ข. สร้างไฟล์ตรวจค่าว่าง แล้วรัน**
+
+```bash
+cat > check_data.py <<'EOF'
+from sklearn.datasets import load_wine
+
+X, y = load_wine(return_X_y=True, as_frame=True)
+print("Missing values:", X.isna().sum().sum())
+EOF
+python check_data.py
+```
+
+![LAB 3 ขั้น 4ข สร้างไฟล์ตรวจค่าว่าง แล้วรัน](images/lab3-04b.gif)
+
+```text
 $ cat > check_data.py <<'EOF' ...
 $ python check_data.py
-Rows: 178  Features: 13
 Missing values: 0
+```
+
+`Missing values: 0` แปลว่าข้อมูลไม่มีค่าว่าง
+
+**ค. บันทึก commit แรกของ branch**
+
+```bash
+git add check_data.py
+git commit -m "Check missing values"
+```
+
+![LAB 3 ขั้น 4ค บันทึก commit แรกของ branch](images/lab3-04c.gif)
+
+```text
 $ git add check_data.py
-$ git commit -m "Add data check"
-[check-data 39ecf67] Add data check
- 1 file changed, 5 insertions(+)
+$ git commit -m "Check missing values"
+[check-data eef02e3] Check missing values
+ 1 file changed, 4 insertions(+)
  create mode 100644 check_data.py
 ```
 
-## 5. ระหว่างนั้น มินบันทึกผลลง main
+commit แรกของ `check-data` คือ `Check missing values`
+
+**ง. เพิ่มการนับแถวของแต่ละชนิด แล้วรันอีกครั้ง**
+
+`>>` เขียนต่อท้ายไฟล์ บรรทัดเดิมยังอยู่ครบ
+
+```bash
+echo 'print("Rows per class:", y.value_counts().sort_index().tolist())' >> check_data.py
+python check_data.py
+```
+
+![LAB 3 ขั้น 4ง เพิ่มการนับแถวของแต่ละชนิด แล้วรันอีกครั้ง](images/lab3-04d.gif)
+
+```text
+$ echo 'print("Rows per class:", y.value_counts().sort_index().tolist())' >> check_data.py
+$ python check_data.py
+Missing values: 0
+Rows per class: [59, 71, 48]
+```
+
+ข้อมูลมีไวน์ 3 ชนิด จำนวน `59`, `71` และ `48` แถว
+
+**จ. บันทึก commit ที่สอง**
+
+```bash
+git add check_data.py
+git commit -m "Check class balance"
+```
+
+![LAB 3 ขั้น 4จ บันทึก commit ที่สอง](images/lab3-04e.gif)
+
+```text
+$ git add check_data.py
+$ git commit -m "Check class balance"
+[check-data dae8c15] Check class balance
+ 1 file changed, 1 insertion(+)
+```
+
+ตอนนี้ `check-data` มี commit ใหม่ 2 ตัวที่ `main` ยังไม่มี
+
+## 5. ระหว่างนั้น มินทำงานต่อบน main
+
+**ก. กลับไปที่ main**
 
 ```bash
 git switch main
 ls
-echo '# Wine KNN: accuracy 0.944 (k=5)' > README.md
-git add README.md
-git commit -m "Record result in README"
-git log --oneline --graph --all
 ```
 
-**ผลรันจริง**
-
-![LAB 3 ขั้นที่ 5 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab3-05.gif)
+![LAB 3 ขั้น 5ก กลับไปที่ main](images/lab3-05a.gif)
 
 ```text
 $ git switch main
 Switched to branch 'main'
 $ ls
-params.json  train.py
-$ echo '# Wine KNN: accuracy 0.944 (k=5)' > README.md
-$ git add README.md
-$ git commit -m "Record result in README"
-[main 4faba0c] Record result in README
- 1 file changed, 1 insertion(+)
- create mode 100644 README.md
-$ git log --oneline --graph --all
-* 4faba0c (HEAD -> main) Record result in README
-| * 39ecf67 (check-data) Add data check
-|/
-* 58994a7 Scale features before KNN
-* 4d1ec7f Add KNN baseline
+README.md  load_data.py  params.json  train.py
 ```
 
-![main มี commit 2 ส่วน check-data มี commit D1 เส้นประวัติแยกออกจากกัน](images/lab3-05-graph.png)
+`ls` ไม่เห็น `check_data.py` เพราะไฟล์นั้นอยู่บน `check-data`
 
-`ls` ไม่เห็น `check_data.py` เพราะไฟล์นั้นอยู่บน `check-data` ในกราฟ เส้นประวัติแยกเป็นสองทางแล้ว ทั้งสอง branch มีงานที่อีกฝั่งไม่มี
+**ข. บันทึกรายชื่อ library**
+
+`requirements.txt` เก็บชื่อ library ที่โปรเจกต์ต้องใช้
+
+```bash
+echo 'scikit-learn' > requirements.txt
+git add requirements.txt
+git commit -m "Add requirements"
+```
+
+![LAB 3 ขั้น 5ข บันทึกรายชื่อ library](images/lab3-05b.gif)
+
+```text
+$ echo 'scikit-learn' > requirements.txt
+$ git add requirements.txt
+$ git commit -m "Add requirements"
+[main 9fcdcc9] Add requirements
+ 1 file changed, 1 insertion(+)
+ create mode 100644 requirements.txt
+```
+
+**ค. บันทึกผลลง README**
+
+```bash
+echo 'Accuracy 0.944 (k=5)' >> README.md
+git add README.md
+git commit -m "Record accuracy 0.944"
+```
+
+![LAB 3 ขั้น 5ค บันทึกผลลง README](images/lab3-05c.gif)
+
+```text
+$ echo 'Accuracy 0.944 (k=5)' >> README.md
+$ git add README.md
+$ git commit -m "Record accuracy 0.944"
+[main 6d1d3f2] Record accuracy 0.944
+ 1 file changed, 1 insertion(+)
+```
+
+`>>` เพิ่มบรรทัดใหม่ต่อท้าย `README.md` ตอนนี้ `main` มี commit ใหม่ 2 ตัวของตัวเอง
+
+**ง. ดูกราฟที่แยกเป็นสองทาง**
+
+```bash
+git log --oneline --graph --all
+```
+
+![LAB 3 ขั้น 5ง ดูกราฟที่แยกเป็นสองทาง](images/lab3-05d.gif)
+
+```text
+$ git log --oneline --graph --all
+* 6d1d3f2 (HEAD -> main) Record accuracy 0.944
+* 9fcdcc9 Add requirements
+| * dae8c15 (check-data) Check class balance
+| * eef02e3 Check missing values
+|/
+* 1e4d36b Explain scaling
+* 609d509 Scale features
+* c1a07d4 Add README
+* dcda060 Add KNN baseline
+* 1c940b2 Load wine data
+```
+
+`main` มี `Add requirements` กับ `Record accuracy 0.944` ส่วน `check-data` มี `Check missing values` กับ `Check class balance` เส้นแยกจาก `Explain scaling` ทั้งสอง branch มีงานที่อีกฝั่งไม่มี
+
+![main มี commit 4 และ 5 ส่วน check-data มี D1 และ D2 เส้นประวัติแยกจาก S2](images/lab3-05-graph-v2.png)
 
 ## 6. Merge แบบที่ Git สร้าง commit ให้
 
 ![มินส่ง README.md ก้องส่ง check_data.py รวมลงโฟลเดอร์ main](images/lab3-scene.png)
 
+**ก. รวม check-data เข้า main**
+
+ตอนนี้ HEAD อยู่บน `main` ซึ่งเป็นปลายทางแล้ว
+
 ```bash
 git merge --no-edit check-data
-git log --oneline --graph --all
 ```
 
-**ผลรันจริง**
-
-![LAB 3 ขั้นที่ 6 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab3-06.gif)
+![LAB 3 ขั้น 6ก รวม check-data เข้า main](images/lab3-06a.gif)
 
 ```text
 $ git merge --no-edit check-data
@@ -226,53 +399,95 @@ Merge made by the 'ort' strategy.
  check_data.py | 5 +++++
  1 file changed, 5 insertions(+)
  create mode 100644 check_data.py
-$ git log --oneline --graph --all
-*   64bef71 (HEAD -> main) Merge branch 'check-data'
-|\
-| * 39ecf67 (check-data) Add data check
-* | 4faba0c Record result in README
-|/
-* 58994a7 Scale features before KNN
-* 4d1ec7f Add KNN baseline
 ```
 
-![merge commit M1 มี parent สองตัวคือ 2 และ D1](images/lab3-06-graph.png)
-
-เลื่อนป้ายอย่างเดียวไม่พอแล้ว Git จึงสร้าง **merge commit** ที่มี Parent สองตัว และตั้งชื่อให้ว่า `Merge branch 'check-data'` งานรวมได้เองเพราะนับจากจุดแยก `Scale features before KNN` แต่ละไฟล์ถูกแก้แค่ฝั่งเดียว
+เลื่อนป้ายอย่างเดียวไม่พอแล้ว บรรทัด `Merge made by` บอกว่า Git สร้าง commit ใหม่ให้
 
 > ถ้าไม่ใส่ `--no-edit` Git จะเปิดโปรแกรมแก้ข้อความให้ตรวจชื่อ commit ก่อน ถ้าเผลอเข้าไปในหน้าจอ `vi` ให้กด `Esc` พิมพ์ `:wq` แล้วกด Enter
+
+**ข. ดูกราฟหลัง merge**
+
+```bash
+git log --oneline --graph --all
+```
+
+![LAB 3 ขั้น 6ข ดูกราฟหลัง merge](images/lab3-06b.gif)
+
+```text
+$ git log --oneline --graph --all
+*   1c4f5b7 (HEAD -> main) Merge branch 'check-data'
+|\
+| * dae8c15 (check-data) Check class balance
+| * eef02e3 Check missing values
+* | 6d1d3f2 Record accuracy 0.944
+* | 9fcdcc9 Add requirements
+|/
+* 1e4d36b Explain scaling
+* 609d509 Scale features
+* c1a07d4 Add README
+* dcda060 Add KNN baseline
+* 1c940b2 Load wine data
+```
+
+commit บนสุดคือ **merge commit** ที่มี Parent สองตัว ชื่อ `Merge branch 'check-data'` งานรวมได้เองเพราะนับจากจุดแยก `Explain scaling` แต่ละไฟล์ถูกแก้แค่ฝั่งเดียว
+
+![merge commit M1 มี Parent สองตัวคือ 5 และ D2](images/lab3-06-graph-v2.png)
 
 ## 7. ตรวจผลหลัง merge แล้วลบ branch
 
 Git รวมไฟล์ให้ แต่ไม่ได้ตรวจว่าโค้ดยังทำงานถูกต้อง ต้องรันเองทุกครั้ง
 
+**ก. ดูว่าไฟล์มาครบ**
+
 ```bash
 ls
+```
+
+![LAB 3 ขั้น 7ก ดูว่าไฟล์มาครบ](images/lab3-07a.gif)
+
+```text
+$ ls
+README.md  check_data.py  load_data.py  params.json  requirements.txt  train.py
+```
+
+มีทั้ง `check_data.py` จากก้อง และ `requirements.txt` จากมิน
+
+**ข. รันทั้งสองโปรแกรม**
+
+```bash
 python check_data.py
 python train.py
+```
+
+![LAB 3 ขั้น 7ข รันทั้งสองโปรแกรม](images/lab3-07b.gif)
+
+```text
+$ python check_data.py
+Missing values: 0
+Rows per class: [59, 71, 48]
+$ python train.py
+k=5 Accuracy: 0.944
+```
+
+ผลของทั้งสองโปรแกรมเหมือนก่อน merge งานที่รวมกันจึงยังใช้ได้
+
+**ค. ลบ branch ที่รวมแล้ว**
+
+```bash
 git branch -d check-data
 git branch
 ```
 
-**ผลรันจริง**
-
-![LAB 3 ขั้นที่ 7 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab3-07.gif)
+![LAB 3 ขั้น 7ค ลบ branch ที่รวมแล้ว](images/lab3-07c.gif)
 
 ```text
-$ ls
-README.md  check_data.py  params.json  train.py
-$ python check_data.py
-Rows: 178  Features: 13
-Missing values: 0
-$ python train.py
-k=5 Accuracy: 0.944
 $ git branch -d check-data
-Deleted branch check-data (was 39ecf67).
+Deleted branch check-data (was dae8c15).
 $ git branch
 * main
 ```
 
-**ตรวจผล** มีครบ 4 ไฟล์ ข้อมูล 178 แถวไม่มีค่าว่าง และโมเดลยังได้ `0.944`
+**ตรวจผล** มีครบ 6 ไฟล์ ข้อมูลไม่มีค่าว่าง และโมเดลยังได้ `0.944`
 
 ## สรุป
 

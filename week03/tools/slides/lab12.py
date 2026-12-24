@@ -1,104 +1,347 @@
 """LAB 1 and LAB 2 pages, in the order of the LAB guides."""
-from deck import *
-import theory
-from deck import _tp,rich
-from labs9 import graph,folder,out,scene,opener,qa,rec,C,clean_hash
 import html
-C['X1']=(clean_hash('lab2',4,3),)+C['X1'][1:]
+import re
+import theory
+from deck import free, group, img, mark, rich, table
+from labs9 import F, chip, clean_hash, folder, graph, layout, opener, out, qa, rec, scene
+from story import FONT, MONO, LANE, _dash, _ghost, arr, edge, node, note, svg, tag
+
+
+def win(name,tag_,body):
+    return f'<div class="win"><h4>{name}<span>{tag_}</span></h4><pre>{body}</pre></div>'
+
+
+def B(st, **k):
+    return {**st, 'b': {**st['b'], **k.pop('b', {})}, **k}
+
+
+def commands(lab, step, start=0, stop=None):
+    """Keep the command box in the same order as the recorded terminal."""
+    lines = []
+    for entry in rec(lab)[step]['cmds'][start:stop]:
+        cmd = entry['cmd']
+        lines.append(cmd.split(' <<', 1)[0] + ' …' if '\n' in cmd else cmd)
+    return lines
+
+
+def on(branch):
+    return f'อยู่ที่ <code>{branch}</code>'
+
+
+def head_move(old, new):
+    """Show the previous HEAD and route the arrow around the branch names."""
+    x, y = layout(old)[1]
+    u, v = layout(new)[1]
+    if new['head'].startswith('@'):
+        path = f'M{x+48} {y} H890 V48 H{u} V{v-30}'
+    elif old['head'] == 'add-scaling':
+        path = f'M{x} {y+28} Q{x} {v} {u+54} {v}'
+    elif new['head'] == 'add-scaling':
+        path = f'M{x+48} {y} Q{u} {y} {u} {v+30}'
+    else:
+        right = max(x, u) + 96
+        path = f'M{x+48} {y} C{right} {y} {right} {v} {u+56} {v}'
+    return _ghost(x, y) + _dash(path)
+
+
+def deleted_mark(x, y, width):
+    """Keep the branch name readable under a deletion mark at its corner."""
+    return (f'<g transform="translate({x+width/2-4} {y-20})"><g class="nw">'
+            '<circle r="15" fill="#d62828" stroke="white" stroke-width="3"/>'
+            '<path d="M-6 -6L6 6M6 -6L-6 6" stroke="white" stroke-width="4" stroke-linecap="round"/></g></g>')
+
+
+def side_act(lines, pos, target, size=21):
+    """Horizontal counterpart of graph's vertical act, ending just outside the target."""
+    x, y = pos
+    box, w, h = chip(x, y, lines, fs=size)
+    tx, ty = target
+    sx, sy = x+w, min(max(ty, y+16), y+h-16)
+    return _dash(f'M{sx} {sy} Q{sx+12} {ty} {tx} {ty}', '#d8741a') + box
+
+
+def panel(state, lines=(), *, pos=(24, 30), size=21, bounds=(990, 530), previous=None, extra='', act=None):
+    """Use graph's act above commits and connect side boxes to the edge of a branch."""
+    labels, _ = layout(state)
+    if act in state['n'] and state['b'].get(state['head']) == (act, 'u'):
+        x, y = state['n'][act]
+        extra += side_act(lines, pos, (x-50, y-24), size)
+    elif act in state['n']:
+        x, y = state['n'][act]
+        state = B(state, act=(lines, act, pos[0]-x, pos[1]-y))
+    elif act:
+        x, y, width = labels[act]
+        extra += side_act(lines, pos, (x-width/2-10, y), size)
+    elif lines:
+        extra += chip(*pos, lines, fs=size)[0]
+    for name in state.get('gone', ()):
+        extra += deleted_mark(*labels[name])
+    drawing = graph(B(state, gone=[]))
+    if previous:
+        extra += head_move(previous, state)
+    drawing = re.sub(r'viewBox="[^"]+"', f'viewBox="0 0 {bounds[0]} {bounds[1]}" data-wine=""', drawing)
+    return drawing.replace('</svg>', extra + '</svg>')
+
+
 # ==================== LAB 1 ====================
 group('01 LAB 1 · สร้างและสลับ branch')
 opener('LAB 1: มินอยากทดลองโมเดล โดยไม่ให้งานของก้องพัง','LAB 1','lab1','ก้องใช้ main ได้ 0.722 ส่วนมินทดลองบน add-scaling ได้ 0.944',
- ['กราฟในหน้า 2–7 เป็นตัวอย่าง จากหน้านี้เรา**เริ่มโปรเจกต์ใหม่เอง**ใน `/workspace/wine-lab`','ก้องใช้โมเดลบน `main` ทุกวัน มินจะลองปรับสเกลบน `add-scaling`','เมื่อเห็น `root@devtools` ให้ตรวจว่าใน `/workspace` ยังไม่มีโฟลเดอร์ `wine-lab`'],
- [('เข้า devtools','ssh'),('สร้างไฟล์','`params` `train`'),('commit แรก','`git commit`'),('ดู HEAD','`git branch`'),('สร้าง branch','`git branch ชื่อ`'),('ย้าย HEAD','`git switch`'),('ทดลอง','0.944'),('กลับ main','`git checkout`')],
- 'เลขในวงกลมของหน้าถัดไปคือเลขขั้นใน LAB จะได้เปิดคู่มือตามได้ทันที',
- q='ก่อนเริ่มต้องตรวจอะไร',a='เข้า devtools แล้ว ตั้ง `user.name` และ `user.email` แล้ว และ `ls /workspace` ยังไม่มีโฟลเดอร์ `wine-lab` ถ้ามีให้เปลี่ยนชื่อเก็บไว้ก่อน รหัส commit ของแต่ละคนจะต่างจากในสไลด์ ให้เทียบข้อความแทน')
-TR=rec('lab1')[2]['cmds'][5]['cmd'].split('\n')[1:-1]; T2=rec('lab1')[7]['cmds'][0]['cmd'].split('\n')[1:-1]
-def code(L,hl=()): return '\n'.join('<mark>'+html.escape(l,quote=False)+'</mark>' if any(h in l for h in hl) else html.escape(l,quote=False) for l in L)
-def win(name,tag_,body): return f'<div class="win"><h4>{name}<span>{tag_}</span></h4><pre>{body}</pre></div>'
-W2='<div class="cf"><div>'+win('params.json','เก็บค่า k','<mark>{"k": 5}</mark>')+'<p class="cfn">'+rich('KNN ดูเพื่อนบ้าน **k ตัว** ที่ใกล้ที่สุดแล้วให้โหวตว่าเป็นไวน์ชนิดไหน เก็บ k แยกไว้ในไฟล์นี้ จะได้เปลี่ยนค่าโดยไม่ต้องแก้โค้ด')+'</p></div>'+win('train.py','ฝึกโมเดลแล้วพิมพ์ Accuracy',code(TR,('params.json','KNeighborsClassifier(n','Accuracy')))+'</div>'
-EMPTY='<div class="cf one"><div class="big">'+rich('โฟลเดอร์ `wine-lab` เป็น Git repo แล้ว')+'<br>'+rich('แต่**ยังไม่มีไฟล์ และยังไม่มี commit**')+'<small>'+rich('`git init -b main` สร้างโฟลเดอร์ซ่อน `.git` ไว้เก็บประวัติ และตั้งชื่อ branch แรกว่า `main`')+'</small></div></div>'
-A=(150,250)
-f0='<div class="fold"><div class="fh"><b>wine-lab</b><span>ยังไม่มีไฟล์</span></div><div class="ff"><b>.git</b><span>โฟลเดอร์ซ่อนของ Git</span></div></div>'
-one={'n':{'1':A},'b':{'main':('1','r')},'head':'main'}
-scene('จุดเริ่มต้น: มีไฟล์อะไรบ้าง ก่อนจะมี commit แรก','LAB 1 ขั้น 2-3',[
- ('2','สร้าง repo',EMPTY,f0+out('lab1',2,[0,1,2,3]),('สร้าง repo ว่าง','ยังไม่มีโนด เพราะยังไม่ได้ commit อะไร','ได้โฟลเดอร์ `wine-lab` ที่ Git ดูแล พร้อม branch ชื่อ `main`')),
- ('2','สร้างสองไฟล์',W2,folder('1','ยังไม่ commit',{'params.json':'new','train.py':'new'}),('มีสองไฟล์แล้ว','ยังไม่มีโนด ไฟล์อยู่ในโฟลเดอร์เฉย ๆ Git ยังไม่ได้บันทึก','`train.py` อ่านค่า k จาก `params.json` แล้วใช้ฝึกโมเดล KNN')),
- ('2','รันก่อนบันทึก',W2,folder('1','ยังไม่ commit',{'params.json':'new','train.py':'new'},acc=True)+out('lab1',2,6),('รันให้ผ่านก่อน','ยังไม่มีโนดเหมือนเดิม การรันไม่ได้บันทึกประวัติ','ทายถูก 0.722 คือราว 72% ใช้เป็นคะแนนเริ่มต้นของทั้งโปรเจกต์')),
- ('3','commit แรก',graph({**one,'new':['1','main'],'act':(['git add params.json train.py','git commit -m "Add KNN baseline"'],'1',-70,-190)}),folder('1','อยู่ที่ <code>main</code>')+out('lab1',3,2),('ได้โนดแรก','ได้ commit 1 ที่เก็บทั้งสองไฟล์ไว้ HEAD ชี้ `main` และ `main` ชี้ 1','จากนี้กลับมาที่รุ่น 0.722 ได้เสมอ')),
-],q='ทำไมรันก่อนแล้วค่อย commit',a='commit คือ checkpoint ที่เราตั้งใจกลับมาใช้ จึงควรเป็นรุ่นที่รันได้ เอกสารเก่าเรียก branch แรกว่า `master` ความหมายเหมือน `main`')
-A=(150,250); mk={'main':('1','r')}; both={'main':('1','r'),'add-scaling':('1','d')}
-g1={'n':{'1':A},'b':mk,'head':'main'}; g2={'n':{'1':A},'b':both,'head':'main'}; g3={'n':{'1':A},'b':both,'head':'add-scaling'}
+ ['**3 commit แรก** คือโนด 1–3 ที่เพิ่งเรียนในหน้า 2–3 คราวนี้เราสร้างเอง รหัสจึงต่างจากตัวอย่าง',
+  'ก้องใช้ `main` ได้ 0.722 มินจะลองปรับสเกลบน `add-scaling`',
+  'เข้า devtools แล้วพิมพ์ `ls /workspace` ถ้ามี `wine-lab` ให้เปลี่ยนชื่อเก็บไว้ก่อน'],
+ [('เข้า devtools','ssh'),('สร้าง + commit 1','`load_data.py`'),('ครบ 3 commit','โมเดล + README'),('ดู HEAD','`git branch`'),('สร้าง branch','`git branch ชื่อ`'),('ย้าย HEAD','`git switch`'),('ทดลอง','S1 และ S2'),('กลับ main','`git checkout`')],
+ 'เปิดคู่มือตามเลขขั้นและตัวอักษร เช่น 2ข–ค คือขั้น 2 ช่วง ข และ ค',
+ q='ถ้ารหัส commit ต่างจากในสไลด์ จะตรวจอย่างไรว่าทำถูก',a='เทียบข้อความและลำดับใน `git log --oneline` ก่อนเริ่มให้ตั้ง `user.name` และ `user.email` ถ้ายังไม่เคยตั้ง')
+
+
+def lab1(step, start=0, stop=None):
+    return commands('lab1', step, start, stop)
+
+
+def load_data():
+    source = rec('lab1')[2]['cmds'][4]['cmd'].splitlines()[1:-1]
+    code = ''.join(f'<text x="78" y="{284+34*i}" font-family="{MONO}" font-size="22">{html.escape(line)}</text>'
+                   for i, line in enumerate(source))
+    return svg(860, 470, chip(56, 40, lab1(2, 4, 7), fs=23)[0]
+               + '<rect x="56" y="190" width="748" height="232" rx="12" fill="#fbfcfd" stroke="#cfd8e3" stroke-width="2"/>'
+               + note(78, 235, 'load_data.py', '#12305e', 25) + code)
+
+
+start = svg(860, 470, chip(285, 70, lab1(2, 0, 4), fs=24)[0]
+            + note(198, 302, 'Git เก็บประวัติไว้ในโฟลเดอร์ซ่อน .git', '#12305e', 28)
+            + note(216, 352, 'ตอนนี้ยังไม่มีไฟล์งานและยังไม่มี commit', '#4b5d73', 23))
+empty = '<div class="fold"><div class="fh"><b>wine-lab</b><span>ยังไม่มีไฟล์งาน</span></div><div class="ff"><b>.git</b><span>โฟลเดอร์ซ่อนของ Git</span></div></div>'
+base = {'1': (94, 290), '2': (269, 290), '3': (444, 290)}
+
+
+def history(n, lines, commit=True):
+    tip = str(n)
+    state = {'n': dict(list(base.items())[:n]), 'b': {'main': (tip, 'r')}, 'head': 'main', 'gap': 16}
+    if not commit:
+        return graph(state).replace('</svg>', chip(30, 56, lines)[0] + '</svg>')
+    return graph(B(state, new=[tip], act=(lines, tip, -64 if n == 1 else -170, -234)))
+
+
+scene('สร้างโปรเจกต์ทีละช่วง จนมี 3 commit','LAB 1 ขั้น 2–3',[
+ ('2ก','เริ่มใช้ Git',start,empty+out('lab1',2,3),
+  ('สร้างโฟลเดอร์','ยังไม่มีโนด เพราะ `git init` แค่เริ่มเก็บประวัติ','ได้โฟลเดอร์ `wine-lab` และตั้งชื่อ branch แรกว่า `main`')),
+ ('2ข–ค','อ่านข้อมูล',load_data(),folder('1','ยังไม่ commit',{'load_data.py':'new'})+out('lab1',2,[5,6]),
+  ('รันไฟล์แรก','ยังไม่มีโนด การรันไฟล์ไม่ได้สร้าง commit','`load_data.py` อ่านข้อมูลไวน์ได้ 178 แถว 13 คอลัมน์ที่ใช้ทำนาย')),
+ ('2ง','commit 1',history(1,lab1(2,7)),folder('1',on('main'))+out('lab1',2,7,keep=['Untracked files','load_data.py'])+out('lab1',2,[9,10]),
+  ('เก็บไฟล์แรก','ได้โนด 1 ชื่อ `Load wine data` และ `main` ชี้มาที่นี่','ก่อนบันทึก Git แสดงไฟล์ในกลุ่ม Untracked files หลังบันทึก `git log` มี 1 บรรทัด')),
+ ('3ก–ข','ฝึกโมเดล',history(1,lab1(3,0,4),False),folder('2','ไฟล์ใหม่ยังไม่ commit',{'params.json':'new','train.py':'new'},acc=True)+out('lab1',3,[2,3]),
+  ('ลองใช้ KNN','ยังมีแค่โนด 1 ไฟล์ใหม่ทั้งสองยังอยู่ในโฟลเดอร์เท่านั้น','`train.py` อ่าน k=5 จาก `params.json` แล้วฝึกโมเดล ได้คะแนน 0.722')),
+ ('3ค','commit 2',history(2,lab1(3,4,7)),folder('2',on('main'))+out('lab1',3,[5,6]),
+  ('เก็บโมเดล','โนด 2 ต่อจาก 1 และ `main` เลื่อนมาชี้ 2','ประวัติมี 2 บรรทัด ตัวล่าสุดอยู่บนสุด เก็บทั้ง `params.json` และ `train.py`')),
+ ('3ง','commit 3',history(3,lab1(3,7)),folder('3',on('main'),{'README.md':'new'})+out('lab1',3,10),
+  ('เพิ่ม README','โนด 3 ต่อจาก 2 ตอนนี้ `main` ชี้ 3','อ่านประวัติจากล่างขึ้นบน เราเก็บไฟล์อ่านข้อมูล โมเดล และ README ทีละเรื่อง')),
+],q='ทำไมตอนฝึกโมเดลได้ 0.722 ครั้งแรกจึงยังมีแค่โนด 1',a='ตอนนั้นเพิ่งรันไฟล์ ต้องเลือกไฟล์ด้วย `git add` แล้วบันทึกด้วย `git commit` จึงจะได้โนด 2 จากนั้นเพิ่ม README เป็นโนด 3')
+
+def inspect_head(state, lines):
+    x, y = layout(state)[1]
+    box, _, h = chip(x-110, 140, lines)
+    arrow = _dash(f'M{x} {140+h} V{y-32}', '#d8741a')
+    return graph(state).replace('</svg>', arrow + box + '</svg>')
+
+
+g1 = {'n':base,'b':{'main':('3','r')},'head':'main','gap':18}
+g2 = B(g1,b={'add-scaling':('3','d')})
+g3 = B(g2,head='add-scaling')
+# graph reserves space for a side-by-side act but only draws vertical arrows.
+create_scaling = graph(B(g2,new=['add-scaling'],act=(lab1(5,0,2),'add-scaling',122,-26)))
+bx, by, bw = layout(g2)[0]['add-scaling']
+create_scaling = create_scaling.replace('</svg>', _dash(f'M{bx+122} {by} H{bx+bw/2+6}', '#d8741a') + '</svg>')
+main_files = folder('3',on('main'))
+scale_files = folder('3',on('add-scaling'))
 mark('list'); mark('new'); mark('switch')
-scene('สร้าง add-scaling แล้วย้าย HEAD ไปหา','LAB 1 ขั้น 4-6',[
- ('4','ดูว่าอยู่ที่ไหน',graph({**g1,'act':(['git branch'],'main',-40,-120)}),folder('1','อยู่ที่ <code>main</code>')+out('lab1',4,[0,1]),('ดูก่อนเริ่ม','มี branch เดียว HEAD ชี้ `main`','`*` หน้า `main` และไฟล์ `.git/HEAD` บอกตรงกันว่าเราอยู่ที่ `main`')),
- ('5','สร้าง branch',graph({**g2,'new':['add-scaling'],'act':(['git branch add-scaling'],'add-scaling',190,-22)}),folder('1','อยู่ที่ <code>main</code>')+out('lab1',5,[0,1]),('สร้างอย่างเดียว','มีชื่อ `add-scaling` เพิ่ม ชี้ commit 1 เหมือน `main` แต่ HEAD ยังอยู่ที่ `main`','ไฟล์ไม่เปลี่ยน และไม่มีการคัดลอกไฟล์เพิ่ม')),
- ('5','ข้างในคืออะไร',graph({**g2}),folder('1','อยู่ที่ <code>main</code>')+out('lab1',5,[3,4]),('ข้างในของ branch','สองชื่อเก็บรหัสเดียวกัน จึงชี้มาที่โนดเดียวกัน','ที่นี่ Git เก็บรหัสของแต่ละชื่อไว้ในไฟล์เล็ก ๆ บรรทัดเดียว สร้าง branch จึงเร็วและไม่เปลืองที่')),
- ('6','ย้าย HEAD',graph({**g3,'prev':g2,'cmd':['git switch add-scaling']}),folder('1','อยู่ที่ <code>add-scaling</code>')+out('lab1',6,[0,1]),('ย้ายไป `add-scaling`','HEAD ย้ายจาก `main` มาชี้ `add-scaling`','ไฟล์ยังเหมือนเดิม เพราะสอง branch ชี้ commit เดียวกัน')),
-],q='ถ้าสร้าง branch แล้วลืม `git switch` งานที่ commit จะไปอยู่ที่ไหน',a='ไปอยู่บน `main` เพราะ commit ใหม่ต่อที่ branch ที่ HEAD ชี้เสมอ จึงควรพิมพ์ `git branch` ดู `*` ก่อน commit')
-A,S=(120,330),(330,150); s1={'n':{'1':A,'S1':S},'b':{'main':('1','r'),'add-scaling':('S1','r')}}
-g3b={'n':{'1':A},'b':both,'head':'add-scaling'}; NW='<div class="cf two">'+win('train.py เดิม (commit 1)','ใช้ KNN ตรง ๆ',code([l for l in TR if 'neighbors' in l],('KNeighborsClassifier(n',)))+win('train.py ที่มินแก้','ปรับสเกลก่อนเข้า KNN',code([l for l in T2 if any(k in l for k in ('neighbors','pipeline','preprocessing','make_pipeline'))],('pipeline','Scaler')))+'<p class="cfn">'+rich('คอลัมน์ `proline` มีค่าหลักร้อยถึงพัน ส่วน `hue` มีค่าราว 1 KNN วัดระยะทาง คอลัมน์ที่ตัวเลขใหญ่จึงมีผลมากเกินไป **StandardScaler** ปรับทุกคอลัมน์ให้อยู่ในช่วงใกล้กันก่อน')+'</p></div>'
+scene('สร้าง add-scaling แล้วย้าย HEAD ไปหา','LAB 1 ขั้น 4–6',[
+ ('4ก','ดู branch',graph(B(g1,act=(lab1(4,0,1),'main',-100,-140))),main_files+out('lab1',4,0),
+  ('เราอยู่ที่ไหน','ตอนนี้มีแค่ `main` ชี้โนด 3','เครื่องหมาย `*` หน้า `main` บอกว่ากำลังใช้ branch นี้')),
+ ('4ข','ดู HEAD',inspect_head(g1,lab1(4,1)),main_files+out('lab1',4,1),
+  ('อ่านไฟล์ HEAD','HEAD ชี้ชื่อ `main` แล้ว `main` ชี้โนด 3','ท้ายบรรทัดในไฟล์ `.git/HEAD` คือชื่อ branch ที่เราใช้อยู่')),
+ ('5ก','สร้างชื่อ',create_scaling,main_files+out('lab1',5,[0,1]),
+  ('สร้าง add-scaling','ป้าย `add-scaling` ชี้โนด 3 เหมือน `main`','มีชื่อใหม่ แต่ `*` ยังอยู่หน้า `main` เพราะยังไม่ได้สลับ branch')),
+ ('5ข','ดูประวัติ',graph(B(g2,act=(lab1(5,2,3),'3',-140,-140))),main_files+out('lab1',5,2),
+  ('สองชื่อที่โนด 3','ทั้งสองชื่ออยู่ที่ `Add README`','ประวัติยังมี 3 บรรทัด การสร้าง branch ไม่ได้เพิ่ม commit')),
+ ('5ค','เทียบรหัส',graph(B(g2,act=(lab1(5,3),'3',-215,-166))),main_files+out('lab1',5,[3,4]),
+  ('ชื่อเก็บอะไรไว้','ทั้งสองไฟล์เก็บรหัสเดียวกัน จึงชี้โนดเดียวกัน','Git เก็บแค่รหัส commit ไว้ในแต่ละชื่อ ไม่ต้องคัดลอกไฟล์ทั้งโฟลเดอร์')),
+ ('6ก','ย้าย HEAD',graph(B(g3,prev=g2,cmd=lab1(6,0,1),chipat=(-455,-192))),scale_files+out('lab1',6,0),
+  ('สลับ branch','HEAD ย้ายจาก `main` ไปชี้ `add-scaling`','ไฟล์ยังเหมือนเดิม เพราะทั้งสองชื่อชี้โนด 3')),
+ ('6ข','ตรวจอีกครั้ง',inspect_head(g3,lab1(6,1)),scale_files+out('lab1',6,[1,2]),
+  ('ตรวจว่าอยู่ถูกที่','HEAD ชี้ `add-scaling` ซึ่งยังชี้โนด 3','ทั้ง `*` และไฟล์ `.git/HEAD` บอกตรงกันว่าเราอยู่บน `add-scaling`')),
+],q='ถ้าสร้าง branch แล้วลืมสลับไป งานที่ commit จะไปอยู่ที่ไหน',a='บน `main` เพราะ commit ใหม่เลื่อนเฉพาะ branch ที่ HEAD ชี้ ก่อนบันทึกให้ดู `*` ใน `git branch`')
+
+scaled = {'n':{'1':(85,366),'2':(245,366),'3':(405,366),'S1':(575,206),'S2':(739,206)},
+          'b':{'main':('3','r'),'add-scaling':('S2','u')},'head':'add-scaling','gap':45}
+before = B(scaled,n={k:v for k,v in scaled['n'].items() if k in base},b={'add-scaling':('3','d')})
+first = B(scaled,n={k:v for k,v in scaled['n'].items() if k!='S2'},b={'add-scaling':('S1','u')},new=['S1'])
+back = B(scaled,head='main')
+detached = B(scaled,head='@S1')
 mark('checkout')
-scene('ทดลองบน add-scaling แล้วกลับ main มาดูว่าอะไรเปลี่ยน','LAB 1 ขั้น 7-8',[
- ('7','แก้ไฟล์',NW,folder('S1','อยู่ที่ <code>add-scaling</code>',{'train.py':'edit'},acc=True)+out('lab1',7,[1,2]),('แก้ `train.py` แล้วรัน','ยังไม่มีโนดใหม่ เพราะยังไม่ได้ commit','ได้ 0.944 ดีขึ้นจาก 0.722 แต่งานยังอยู่แค่ในโฟลเดอร์')),
- ('7','commit',graph({**s1,'head':'add-scaling','new':['S1'],'act':(['git add train.py','git commit -m "Scale features before KNN"'],'S1',-90,-140)},Hh=540),folder('S1','อยู่ที่ <code>add-scaling</code>')+out('lab1',7,[4,5]),('บันทึกเป็น S1','ได้โนด S1 และ `add-scaling` เลื่อนมาชี้ S1 ส่วน `main` ยังชี้ 1','commit ใหม่เลื่อนเฉพาะ branch ที่ HEAD ชี้อยู่')),
- ('8','กลับ main',graph({**s1,'head':'main','prev':{**s1,'head':'add-scaling'},'cmd':['git checkout main']},Hh=540),folder('1','อยู่ที่ <code>main</code>',{'train.py':'mod'},acc=True)+out('lab1',8,[0,1]),('กลับมาที่ `main`','HEAD ย้ายกลับมาชี้ `main` (`git checkout` เป็นคำสั่งแบบเก่าของ `git switch`)','`train.py` กลับเป็นรุ่นเดิม ได้ 0.722 งานของก้องไม่กระทบ')),
- ('8','งานมินหายไหม',graph({**s1,'head':'main'},Hh=540),folder('1','อยู่ที่ <code>main</code>')+out('lab1',8,[2,3]),('งานมินยังอยู่','S1 ยังอยู่บน `add-scaling` แค่ไม่ได้อยู่บนเส้นของ `main`','`git log` ธรรมดาไม่แสดง S1 ต้องเติม `--all` จึงเห็นทุก branch')),
-],q='ทำไม `train.py` เปลี่ยนกลับเองตอนย้ายมา `main`',a='Git เปลี่ยนไฟล์ในโฟลเดอร์ให้ตรงกับ commit ที่ branch นั้นชี้อยู่ รุ่นที่ปรับสเกลไม่ได้หาย เก็บอยู่ใน S1')
+scene('ทดลองบน add-scaling แล้วกลับ main มาดูว่าอะไรเปลี่ยน','LAB 1 ขั้น 7–8',[
+ ('7ก–ข','ปรับสเกล',panel(before,lab1(7,0,3)),folder('S1',on('add-scaling'),{'train.py':'edit'},acc=True)+out('lab1',7,[1,2]),
+  ('ปรับแล้วลองรัน','ยังไม่มีโนดใหม่ มินเพิ่งแก้ `train.py` ในโฟลเดอร์','StandardScaler ปรับแต่ละคอลัมน์ให้มีสเกลใกล้กัน คะแนนเพิ่มจาก 0.722 เป็น 0.944')),
+ ('7ค','เก็บ S1',panel(first,lab1(7,3,5),act='S1',pos=(34,140)),folder('S1',on('add-scaling'),acc=True)+out('lab1',7,4),
+  ('เก็บโมเดลที่ดีขึ้น','S1 ต่อจาก 3 และ `add-scaling` เลื่อนมาชี้ S1 ส่วน `main` ยังชี้ 3','เมื่อ commit จะเลื่อนเฉพาะ branch ที่ HEAD ชี้อยู่')),
+ ('7ง','เก็บ S2',panel(B(scaled,new=['S2']),lab1(7,5,9),act='S2',size=18,pos=(16,12)),folder('S2',on('add-scaling'),{'README.md':'mod'})+out('lab1',7,[6,8]),
+  ('จดวิธีปรับสเกล','S2 ต่อจาก S1 ตอนนี้ `add-scaling` ชี้ S2','`>>` เขียนต่อท้าย README จึงมี 2 บรรทัด คะแนนยังเป็น 0.944')),
+ ('7จ','ดู 5 โนด',panel(scaled,lab1(7,9)),folder('S2',on('add-scaling'))+out('lab1',7,9),
+  ('ไล่จาก S2','จาก S2 ย้อนผ่าน S1 ไปถึง 3 แล้วต่อไปถึง 2 และ 1','ประวัติมี 5 บรรทัด สองบรรทัดบนเป็นงานของมิน ส่วน `main` ยังชี้ 3')),
+ ('8ก','กลับ main',panel(back,lab1(8,0,2),previous=scaled,pos=(687,403)),folder('3',on('main'),{'train.py':'mod','README.md':'mod'})+out('lab1',8,[0,1]),
+  ('กลับไปดู README','HEAD กลับมาชี้ `main` ที่โนด 3 ส่วน `add-scaling` ยังชี้ S2','README เหลือบรรทัดเดียว เพราะมินเพิ่มบรรทัดที่สองไว้ที่ S2')),
+ ('8ข','รันอีกครั้ง',panel(back,lab1(8,2,3)),folder('3',on('main'),acc=True)+out('lab1',8,2),
+  ('ตรวจโมเดลของก้อง','HEAD ยังชี้ `main` ที่โนด 3','`train.py` กลับเป็นรุ่นที่ยังไม่ปรับสเกล จึงได้ 0.722 เท่าเดิม')),
+ ('8ค','ดู main',panel(back,lab1(8,3,4)),main_files+out('lab1',8,3),
+  ('ไล่จาก main','จากโนด 3 ย้อนตาม Parent ได้แค่ 2 และ 1','`git log` เริ่มจาก HEAD จึงแสดง 3 บรรทัด')),
+ ('8ง','ดูทั้งหมด',panel(back,lab1(8,4)),main_files+out('lab1',8,4),
+  ('งานมินยังอยู่','`add-scaling` ชี้ S2 ซึ่งมี S1 เป็น Parent','เติม `--all` เพื่อดูทุก branch จึงเห็นครบ 5 commit')),
+],q='ทำไมกลับ main แล้วคะแนนและ README เปลี่ยนพร้อมกัน',a='Git เปลี่ยนไฟล์ทั้งโฟลเดอร์ให้ตรงกับโนด 3 ส่วนโมเดลที่ได้ 0.944 อยู่ที่ S1 และมินเพิ่มคำอธิบายลง README ที่ S2')
+
 table('เลือกคำสั่งไหน: git branch, git switch หรือ git checkout','LAB 1 ขั้น 8',['อยากทำอะไร','คำสั่งที่แนะนำ','แบบเก่าที่ให้ผลเหมือนกัน','HEAD ย้ายไหม'],[
  ['ดูรายชื่อ branch','`git branch`','-','ไม่ย้าย'],['สร้างอย่างเดียว','`git branch ชื่อ`','-','ไม่ย้าย'],['ย้ายไป branch ที่มีอยู่','`git switch ชื่อ`','`git checkout ชื่อ`','**ย้าย**'],['สร้างแล้วย้ายทันที','`git switch -c ชื่อ`','`git checkout -b ชื่อ`','**ย้าย**']],
  'วิชานี้ใช้ `git switch` เป็นหลัก และจะใช้ `git switch -c` ใน LAB 2 ส่วน `git checkout` ต้องอ่านออกเพราะเอกสารเก่าใช้บ่อย',
  q='ทำไม Git ต้องเพิ่ม `git switch` ในเมื่อมี `git checkout` แล้ว',a='`git checkout` ทำได้หลายอย่าง ทั้งย้าย branch และคืนไฟล์เป็นรุ่นเก่า จึงสับสนง่าย `git switch` ทำเรื่อง branch อย่างเดียว')
-at1={**s1,'head':'main'}; at2={**s1,'head':'add-scaling'}; dt={**s1,'head':'@S1'}
+
 qa('ลองทาย: HEAD อยู่ไหน และรันได้เท่าไร','LAB 1 ขั้น 8',[
- ('โจทย์ 1',graph(at1,Hh=560),['ตอนนี้อยู่ที่ `main`','พิมพ์ `git checkout add-scaling` แล้ว `python train.py`','HEAD ชี้ที่ไหน และได้กี่คะแนน'],'คิดก่อน แล้วกดลูกศรขวาเพื่อดูเฉลย'),
- ('เฉลย 1',graph({**at2,'prev':at1,'cmd':['git checkout add-scaling']},Hh=560),['HEAD ชี้ `add-scaling`','ไฟล์เป็นรุ่น S1 จึงได้ **0.944**'],'ถามตัวเองสองข้อ: HEAD ชี้ branch ไหน และ branch นั้นชี้ commit ไหน'),
- ('โจทย์ 2',graph(at2,Hh=560),['ตอนนี้อยู่ที่ `add-scaling`','อยากกลับไปใช้โมเดลของก้องที่ได้ 0.722 ต้องพิมพ์อะไร'],'โมเดลของก้องอยู่ที่ branch ไหน'),
- ('เฉลย 2',graph({**at1,'prev':at2,'cmd':['git switch main']},Hh=560),['`git switch main` หรือ `git checkout main` ก็ได้','รันแล้วกลับมาได้ 0.722'],'ไฟล์เปลี่ยนตาม commit ที่ branch นั้นชี้'),
- ('โจทย์ 3',graph(at1,Hh=560),['อยู่ที่ `main` แต่อยากไปที่ S1 ด้วย**รหัส** ไม่ใช้ชื่อ branch','ต้องพิมพ์อะไร และ HEAD จะชี้อะไร'],'ย้อนดูหน้า 6 ได้'),
- ('เฉลย 3',graph({**dt,'prev':at1,'cmd':['git switch --detach 58994a7']},Hh=560),['หา**รหัสของตัวเอง**ก่อนด้วย `git log --oneline --all`','`git switch --detach` ตามด้วยรหัสนั้น HEAD ชี้ S1 โดยตรง ได้ 0.944','กลับด้วย `git switch main` ได้ 0.722'],'จบ LAB 1: อยู่ที่ `main` (0.722) และมี `add-scaling` (0.944) รอไว้ใช้ใน LAB 3'),
-],q='ในเครื่องของนักศึกษารหัสจะเป็น `58994a7` ไหม',a='ไม่ รหัสขึ้นกับชื่อผู้ทำและเวลา ให้ดูรหัสของตัวเองจากแถว Scale features before KNN ใน `git log --oneline --all`')
+ ('โจทย์ 1',panel(back),['ตอนนี้อยู่ที่ `main`','ถ้าพิมพ์ `git checkout add-scaling` แล้วรัน `python train.py`','HEAD จะชี้ที่ไหน และได้กี่คะแนน'],'คิดก่อน แล้วกดลูกศรขวาเพื่อดูเฉลย'),
+ ('เฉลย 1',panel(scaled,commands('p1',1),previous=back),['HEAD ชี้ `add-scaling` ที่โนด S2','S2 ใช้โมเดลที่ปรับสเกลตั้งแต่ S1 จึงได้ **0.944**'],'เริ่มจาก HEAD แล้วดูว่าชื่อ branch ชี้ commit ไหน'),
+ ('โจทย์ 2',panel(scaled),['ตอนนี้อยู่ที่ `add-scaling`','อยากกลับไปใช้โมเดลของก้องที่ได้ 0.722 ต้องพิมพ์อะไร'],'โมเดลของก้องอยู่ที่ branch ไหน'),
+ ('เฉลย 2',panel(back,commands('p1',2),previous=scaled),['`git switch main` หรือ `git checkout main` ก็ได้','HEAD ชี้ `main` ที่โนด 3 รันแล้วได้ **0.722**'],'ไฟล์เปลี่ยนตาม commit ที่ branch นั้นชี้'),
+ ('โจทย์ 3',panel(back),['อยู่ที่ `main` อยากดู S1 ด้วย**รหัส** โดยไม่ใช้ชื่อ branch','ต้องพิมพ์อะไร แล้ว HEAD จะชี้อะไร'],'S1 คือ Scale features ส่วนปลายของ add-scaling ตอนนี้คือ S2'),
+ ('เฉลย 3',panel(detached,commands('p1',3,0,5),previous=back),['ดูรหัสของ `Scale features` ในเครื่องตัวเอง แล้วใช้แทน `609d509`','HEAD ชี้ S1 โดยตรง ได้ **0.944** และ README มีบรรทัดเดียว','`add-scaling` ยังชี้ S2'],'ตรวจเสร็จแล้วพิมพ์ `git switch main` เพื่อกลับไปที่โนด 3 ก่อนเริ่ม LAB 2'),
+],q='ทำไมไม่ใช้ `git switch add-scaling` เพื่อดู S1',a='ชื่อ branch ชี้ S2 แล้ว ถ้าจะดู S1 ให้หารหัสของ Scale features ด้วย `git log --oneline --all` แล้วใช้ `git switch --detach` ตามด้วยรหัสนั้น เรียกว่า detached HEAD')
 # ==================== LAB 2 ====================
 theory.t_label()
 group('02 LAB 2 · เปลี่ยนชื่อและลบ branch')
-opener('LAB 2: ทดลองแล้วไม่ดีขึ้น จะเก็บกวาด branch อย่างไร','LAB 2','lab2-delete','-d มีผู้คุมห้ามไว้ ส่วน -D ลบทันที',
- ['การทดลองส่วนใหญ่ไม่ได้ผลดีขึ้น ถ้าเก็บทุก branch ไว้ ทีมจะไม่รู้ว่ายังใช้อันไหนอยู่','ก้องลอง `k=101` ได้ 0.667 จึงเปลี่ยนชื่อ branch ให้ชัดก่อนลบ','ก่อนลบ ลองไล่ตาม Parent จาก `main` ไปถึง commit ที่ก้องทดลองไว้ไหม'],
- [('ตรวจจุดเริ่ม','`git status`'),('ลบ idea','`git branch -d`'),('สร้าง+ย้าย','`switch -c`'),('ลอง k=101','0.667'),('เปลี่ยนชื่อ','`git branch -m`'),('ลบไม่ได้','error'),('ย้ายออก','`git switch`'),('-d ไม่ยอม','error'),('-D ลบเลย','`git branch -D`')],
- 'ขั้น 6 และ 8 จะขึ้น error ซึ่งเป็นผลที่ถูกต้อง เราตั้งใจให้เจอเพื่ออ่านให้เป็น',
- q='ก่อนเริ่ม LAB 2 ต้องเห็นอะไร',a='`git status` บอก On branch main และ working tree clean ส่วน `git branch` มี `add-scaling` กับ `* main`')
-A,S,X=(150,300),(370,130),(370,470); H2=570
-b0={'n':{'1':A,'S1':S},'b':{'main':('1','r'),'add-scaling':('S1','r')},'head':'main'}
-bx={'n':{'1':A,'S1':S,'X1':X},'b':{'main':('1','r'),'add-scaling':('S1','r')}}
-def B(st,**k): return {**st,'b':{**st['b'],**k.pop('b',{})},**k}
-idea=B(b0,b={'idea':('1','d')}); ex0=B(b0,b={'experiment':('1','d')})
+
+opener('LAB 2: ทดลองแล้วไม่ดีขึ้น จะลบ branch อย่างไร','LAB 2','lab2-delete','Git เตือนเมื่อใช้ -d ส่วน -D ยืนยันลบ',
+ ['เริ่มที่ `main` ของก้อง ค่าตั้งต้น k=5 ได้ **0.722**',
+  'ก้องลอง k=31, 51 และ 101 บน `experiment` เก็บครั้งละ commit ได้ X1, X2 และ X3',
+  'ทั้งสามครั้งได้คะแนนต่ำกว่าเดิม ก่อนลบลองดูว่าจาก `main` ย้อนตาม Parent ไปถึง X3 ไหม'],
+ [('ตรวจจุดเริ่ม','`git status`'),('ลบ idea','`git branch -d`'),('สร้างแล้วย้าย','`switch -c`'),('ลอง k 3 ค่า','31 · 51 · 101'),('เปลี่ยนชื่อ','`git branch -m`'),('ลบไม่ได้','ยังใช้อยู่'),('ย้ายออก','`git switch`'),('-d เตือน','ยังไม่รวมงาน'),('ยืนยันลบ','`git branch -D`')],
+ 'ขั้น 6 และ 8 จะขึ้น error ลองอ่านดูว่า Git ห้ามลบด้วยเหตุผลเดียวกันไหม',
+ q='ก่อนเริ่ม LAB 2 ต้องเห็นอะไร',a='`git status` บอก On branch main และ working tree clean ส่วน `git branch` แสดง `add-scaling` กับ `* main`')
+
+
+def lab2(step, start=0, stop=None):
+    return commands('lab2', step, start, stop)
+
+
+# Leave the bottom row free for the experiment. All the other nodes stay put.
+initial = {'n':{'1':(82,240),'2':(242,240),'3':(422,240),'S1':(583,70),'S2':(747,70)},
+           'b':{'main':('3','r'),'add-scaling':('S2','r')},'head':'main','gap':40}
+experiments = {'X1':(574,406),'X2':(688,406),'X3':(802,406)}
+idea = B(initial,b={'idea':('3','d')})
+experiment = B(initial,b={'experiment':('3','d')},head='experiment')
+
+
+def lab2_graph(state, lines, **opts):
+    drawing = panel(state, lines, bounds=(1050,565), **opts)
+    # Give the curve down to X1 or T3 room beside the caption of commit 3.
+    x, y = state['n']['3']
+    return drawing.replace(f'x="{x}" y="{y+80}"', f'x="{x-13}" y="{y+80}"')
+
+
+def trial_state(n, name='experiment'):
+    subset = dict(list(experiments.items())[:n])
+    return B(initial,n={**initial['n'],**subset},b={name:(f'X{n}','d')},head=name)
+
+
+def trial(n, letter, k):
+    tip = f'X{n}'
+    start = 4*(n-1)
+    state = B(trial_state(n),new=[tip])
+    files = folder(tip,on('experiment'),{'params.json':'mod'},acc=True)
+    result = out('lab2',4,[start+1,start+3])
+    parent = '3' if n==1 else f'X{n-1}'
+    return ('4'+letter, f'k={k}',lab2_graph(state,lab2(4,start,start+4),act=tip,pos=(605,166)),files+result,
+            (f'ลอง k={k}',f'{tip} ต่อจาก {parent} และ `experiment` เลื่อนมาชี้ {tip} ส่วน `main` ยังชี้ 3',
+             f'k={k} ได้ {F[tip]["acc"]} ต่ำกว่า 0.722 บน `main`'))
+
+
+k101 = trial_state(3,'k101')
 mark('rename'); mark('switchc')
-scene('สร้าง ทดลอง และเปลี่ยนชื่อ branch','LAB 2 ขั้น 2-5',[
- ('2','สร้าง idea',graph({**idea,'new':['idea'],'act':(['git branch idea'],'idea',120,-22)},Hh=H2),folder('1','อยู่ที่ <code>main</code>')+out('lab2',2,[0,1]),('สร้างแล้วเปลี่ยนใจ','`idea` ชี้ commit 1 เหมือน `main` ไม่มี commit ของตัวเอง','ก้องยังไม่ได้ทำงานอะไรบน branch นี้')),
- ('2','ลบ idea',graph({**idea,'gone':['idea'],'act':(['git branch -d idea'],'idea',120,-22)},Hh=H2),folder('1','อยู่ที่ <code>main</code>')+out('lab2',2,[2,3]),('ลบด้วย `-d` ได้ทันที','หายแค่ชื่อ `idea` ส่วน commit 1 ยังอยู่ เพราะ `main` ยังชี้','การลบ branch คือลบชื่อ ไม่ได้ลบ commit หรือไฟล์')),
- ('3','สร้างแล้วย้าย',graph({**ex0,'head':'experiment','prev':b0,'cmd':['git switch -c experiment']},Hh=H2),folder('1','อยู่ที่ <code>experiment</code>')+out('lab2',3,[0,1]),('คำสั่งเดียวได้สองอย่าง','สร้าง `experiment` ที่ commit 1 แล้ว HEAD ย้ายไปทันที','`-c` ย่อจาก create เท่ากับ `git branch` ต่อด้วย `git switch`')),
- ('4','ลอง k=101',graph({**B(bx,b={'experiment':('X1','r')}),'head':'experiment','new':['X1'],'act':(['echo \'{"k": 101}\' > params.json','git add params.json','git commit -m "Try k=101"'],'X1',110,-195)},Hh=H2),folder('X1','อยู่ที่ <code>experiment</code>',{'params.json':'mod'},acc=True)+out('lab2',4,[1,3]),('ผลแย่ลง','ได้โนด X1 บน `experiment` ส่วน `main` ยังชี้ 1','ให้เพื่อนบ้าน 101 จาก 124 แถวช่วยโหวต จึงเหลือ 0.667 ต่ำกว่า 0.722')),
- ('5','เปลี่ยนชื่อ',graph({**B(bx,b={'k101':('X1','r')}),'head':'k101','act':(['git branch -m k101'],'k101',-60,-120)},Hh=H2),folder('X1','อยู่ที่ <code>k101</code>')+out('lab2',5,[0,1]),('ตั้งชื่อให้รู้ว่าลองอะไร','`experiment` กลายเป็น `k101` โนด X1 และรหัสเหมือนเดิม','ใส่ชื่อเดียวหลัง `-m` คือเปลี่ยนชื่อ branch ที่เราอยู่')),
-],q='เปลี่ยนชื่อ branch แล้ว commit เปลี่ยนไหม',a='ไม่ รหัส commit ยังเป็นตัวเดิม เปลี่ยนแค่ชื่อที่ชี้ไปหา')
-k1=B(bx,b={'k101':('X1','r')}); kb=B(bx,b={'k101-bad':('X1','r')})
+scene('สร้าง branch ลองค่า k สามครั้ง แล้วเปลี่ยนชื่อ','LAB 2 ขั้น 2–5',[
+ ('2ก','สร้าง idea',lab2_graph(B(idea,new=['idea']),lab2(2,0,2),act='idea',pos=(64,353)),main_files+out('lab2',2,[0,1]),
+  ('เพิ่มชื่อ idea','`idea` กับ `main` ชี้โนด 3 เหมือนกัน','ยังไม่มีงานใหม่บน `idea` และ `*` ยังอยู่หน้า `main`')),
+ ('2ข','ลบ idea',lab2_graph(B(idea,gone=['idea']),lab2(2,2),act='idea',pos=(32,353)),main_files+out('lab2',2,[2,3]),
+  ('ลบด้วย -d','ป้าย `idea` หายไป แต่ `main` ยังชี้โนด 3','ลบได้ทันที เพราะ `idea` ยังไม่มี commit ที่ต่างจาก `main`')),
+ ('3','สร้างแล้วย้าย',lab2_graph(experiment,lab2(3),previous=initial,pos=(678,389)),folder('3',on('experiment'))+out('lab2',3,[0,1]),
+  ('คำสั่งเดียวทำสองอย่าง','สร้าง `experiment` ที่โนด 3 แล้ว HEAD ย้ายไปชี้ชื่อนี้','`-c` ย่อจาก create เท่ากับสั่ง `git branch` แล้วตามด้วย `git switch`')),
+ trial(1,'ก',31),
+ trial(2,'ข',51),
+ trial(3,'ค',101),
+ ('4ง','ดูประวัติ',lab2_graph(trial_state(3),lab2(4,12)),folder('X3',on('experiment'))+out('lab2',4,12),
+  ('ทดลองครบ 3 ค่า','จาก X3 ย้อนไป X2 และ X1 แล้วถึงโนด 3 ที่ `main` ชี้อยู่','มี 6 บรรทัด สามบรรทัดบนเป็นงานทดลอง ไม่มีค่าไหนดีกว่า k=5')),
+ ('5ก–ข','เปลี่ยนชื่อ',lab2_graph(k101,lab2(5),act='k101',pos=(216,444)),folder('X3',on('k101'))+out('lab2',5,[1,2]),
+  ('ตั้งชื่อให้รู้ว่าลองอะไร','`experiment` เปลี่ยนชื่อเป็น `k101` ยังชี้ X3 เหมือนเดิม','ใส่ชื่อใหม่ชื่อเดียวหลัง `-m` เพื่อเปลี่ยนชื่อ branch ที่กำลังใช้ รหัสทั้ง 3 ตัวคงเดิม')),
+],q='รู้ได้อย่างไรว่าเปลี่ยนชื่อแล้ว commit ยังอยู่ครบ',a='เทียบสามบรรทัดบนในขั้น 4ง กับขั้น 5ข รหัสและข้อความของ X3, X2, X1 เหมือนเดิมทุกตัว')
+
+outside = B(k101,head='main')
+bad = B(trial_state(3,'k101-bad'),head='main')
+removed = B(initial,n=bad['n'],fade=list(experiments))
 mark('delete')
-scene('ลบ k101: เจอ error สองแบบที่ความหมายไม่เหมือนกัน','LAB 2 ขั้น 6-9',[
- ('6','ลบที่ที่เราอยู่',graph({**k1,'head':'k101','act':(['git branch -d k101'],'k101',-60,-120),'notes':[(500,545,'ลบไม่ได้ HEAD อยู่ที่นี่',"#d62828")]},Hh=H2),'<div class="pane mini">'+img('sitting','ก้องกำลังเลื่อยกิ่ง k101 ที่ตัวเองนั่งอยู่')+'</div>'+out('lab2',6,0),('error แบบที่ 1','HEAD ยังชี้ `k101` อยู่ Git จึงไม่ให้ลบ เหมือนเลื่อยกิ่งที่ตัวเองนั่ง','ใช้ `-D` ก็ลบไม่ได้ ต้องย้ายออกไปก่อน')),
- ('7','ย้ายออก',graph({**k1,'head':'main','prev':{**k1,'head':'k101'},'cmd':['git switch main']},Hh=H2),folder('1','อยู่ที่ <code>main</code>',{'params.json':'mod'})+out('lab2',7,0),('ย้ายออกก่อน','HEAD กลับมาที่ `main` ส่วน `k101` ยังชี้ X1','`params.json` กลับเป็น k=5 เพราะไฟล์เปลี่ยนตาม branch')),
- ('7','เปลี่ยนชื่ออีกครั้ง',graph({**kb,'head':'main','new':['k101-bad'],'act':(['git branch -m k101 k101-bad'],'k101-bad',-60,-120)},Hh=H2),folder('1','อยู่ที่ <code>main</code>')+out('lab2',7,[1,2]),('เปลี่ยนชื่อจากข้างนอก','`k101` กลายเป็น `k101-bad` โดย HEAD อยู่ที่ `main` ตลอด','ใส่สองชื่อ คือชื่อเก่าแล้วชื่อใหม่ ไม่ต้องย้ายไปก่อน')),
- ('8','-d ไม่ยอม',graph({**kb,'head':'main','act':(['git branch -d k101-bad'],'k101-bad',-60,-120),'notes':[(500,545,'X1 ยังไม่ได้ merge เข้า main',"#d62828")]},Hh=H2),folder('1','อยู่ที่ <code>main</code>')+out('lab2',8,1,cut=1),('error แบบที่ 2','ถ้าลบชื่อนี้ จะไม่มี branch ไหนชี้ถึง X1 อีก','`not fully merged` คือ Git เตือนว่ายังมีงานที่ไม่ได้รวม ยังไม่มีอะไรถูกลบ')),
- ('9','-D ลบทันที',graph({**kb,'head':'main','gone':['k101-bad'],'fade':['X1'],'act':(['git branch -D k101-bad'],'k101-bad',-60,-120)},Hh=H2),folder('1','อยู่ที่ <code>main</code>',acc=True)+out('lab2',9,[0,1]),('ตั้งใจทิ้งจริง','ชื่อหายไป และ `git log --all` ไม่แสดง X1 แล้ว','`main` ยังได้ 0.722 เท่าเดิม การทดลองที่ล้มเหลวไม่ทิ้งร่องรอยในงานจริง')),
-],q='error สองแบบนี้แก้ต่างกันอย่างไร',a='`used by worktree` แก้ด้วยการย้าย HEAD ออกไปก่อน ส่วน `not fully merged` ต้องตัดสินใจ: ถ้ายังอยากได้งานให้ merge ถ้าไม่เอาแล้วจึงใช้ `-D`')
-free('เลือก -d หรือ -D และถ้าลบผิดทำอย่างไร','LAB 2 ขั้น 9','<div class="dd"><div class="pane">'+img('lab2-delete','-d มีผู้คุมห้ามไว้ ส่วน -D ลบทันที')+'</div><div><table><tr><th>สถานการณ์</th><th><code>-d</code></th><th><code>-D</code></th></tr>'+''.join('<tr>'+''.join(f'<td>{rich(c)}</td>' for c in r)+'</tr>' for r in (('HEAD อยู่ที่ branch นั้น','ลบไม่ได้','ลบไม่ได้'),('merge แล้ว หรือไม่มี commit ใหม่','ลบได้','ลบได้'),('มีงานที่ยังไม่ได้ merge และยังไม่ได้ push','**ไม่ลบ ขึ้น error**','**ลบทันที**')))+'</table><div class="res"><b>'+rich('ถ้าลบผิด (อ่านไว้ ไม่ต้องรันใน LAB)')+'</b><span>'+rich('ดูรหัสหลังคำว่า `was` ตอนลบ แล้วสร้าง branch ใหม่ที่รหัสนั้น งานจะกลับมาครบ')+'</span>'+out('lab2b',1,[1,2])+'</div></div></div>',
- 'เริ่มจาก `-d` ทุกครั้ง ถ้า Git ไม่ยอมลบ ให้หยุดคิดก่อนใช้ `-D`',
- q='กู้คืนได้ตลอดไปไหม',a='ไม่ commit ที่ไม่มี branch ไหนชี้ถึงจะถูก Git เก็บกวาดในภายหลัง จึงควรกู้ทันที ถ้า branch ถูก push ขึ้น upstream ครบแล้ว `-d` อาจลบได้พร้อมคำเตือน')
-q0={'n':{'1':(150,300)},'b':{'main':('1','r')},'head':'main'}
-qt={'n':{'1':(150,250),'X1':(400,420)},'b':{'main':('1','r')},'head':'main'}
-C['T3']=(clean_hash('p2',2,-1,'Try k=3'),'Try k=3','k101',['1'])
-qt={'n':{'1':(150,250),'T3':(400,420)},'b':{'main':('1','r'),'try-b':('T3','r')},'head':'main'}
+scene('ลบ k101 ทำไม Git จึงเตือนสองครั้ง','LAB 2 ขั้น 6–9',[
+ ('6','ลองลบ',lab2_graph(k101,lab2(6),act='k101',pos=(340,504)),'<div class="pane mini">'+img('sitting','ก้องกำลังเลื่อยกิ่ง k101 ที่ตัวเองนั่งอยู่')+'</div>'+out('lab2',6,0),
+  ('ยังใช้ branch นี้อยู่','HEAD ชี้ `k101` อยู่ Git จึงไม่ให้ลบ','`used by worktree` บอกว่าโฟลเดอร์นี้กำลังใช้ branch นี้อยู่ ใช้ `-D` ก็ลบไม่ได้')),
+ ('7ก','ย้ายออก',lab2_graph(outside,lab2(7,0,1),previous=k101,pos=(783,174)),folder('3',on('main'),{'params.json':'mod'})+out('lab2',7,0),
+  ('สลับกลับ main','HEAD ย้ายกลับมาชี้ `main` ส่วน `k101` ยังชี้ X3','`params.json` กลับเป็น k=5 ตามไฟล์ที่โนด 3')),
+ ('7ข','เปลี่ยนชื่อ',lab2_graph(B(bad,new=['k101-bad']),lab2(7,1),act='k101-bad',pos=(130,480)),main_files+out('lab2',7,[1,2]),
+  ('เปลี่ยนชื่อจาก main','`k101` กลายเป็น `k101-bad` โดย HEAD ยังอยู่ที่ `main`','ใส่ชื่อเก่าแล้วตามด้วยชื่อใหม่ เพื่อเปลี่ยนชื่อ branch อื่น')),
+ ('8ก','ดูก่อนลบ',lab2_graph(bad,lab2(8,0,1)),main_files+out('lab2',8,0,cut=7),
+  ('ไล่ตาม Parent','จาก `main` ย้อนได้จาก 3 ไป 2 และ 1 แต่ไปไม่ถึง X1, X2 และ X3','งานทดลอง 3 commit อยู่บน `k101-bad` เท่านั้น')),
+ ('8ข–ค','-d เตือน',lab2_graph(bad,lab2(8,1),act='k101-bad',pos=(195,480)),main_files+out('lab2',8,1,cut=1)+out('lab2',8,2),
+  ('ยังไม่ได้รวมงาน','`k101-bad` ยังชี้ X3 ถ้าลบชื่อนี้จะไม่มี branch ไหนชี้ถึงงานทดลองทั้งสามครั้ง','`not fully merged` เตือนว่ายังไม่ได้รวมงาน Git จึงเก็บชื่อนี้ไว้')),
+ ('9ก','ยืนยัน -D',lab2_graph(B(bad,gone=['k101-bad'],fade=list(experiments)),lab2(9,0,2),act='k101-bad',pos=(195,480)),main_files+out('lab2',9,[0,1]),
+  ('ตั้งใจทิ้งผลทดลอง','ป้าย `k101-bad` ถูกลบ โนด X1, X2 และ X3 จางลงเพราะไม่มีชื่อไหนชี้ถึงแล้ว','เหลือ `main` และ `add-scaling` จดรหัสหลังคำว่า `was` ไว้เผื่อกู้คืน')),
+ ('9ข','ดูทั้งหมด',lab2_graph(removed,lab2(9,2,3)),main_files+out('lab2',9,2),
+  ('ดู 5 commit ที่เหลือ','จากสองชื่อที่เหลืออยู่ ไล่ถึงแค่ 1, 2, 3, S1 และ S2','แม้เติม `--all` ก็ไม่เห็น X1, X2 และ X3 ในประวัติแล้ว')),
+ ('9ค','ตรวจ main',lab2_graph(removed,lab2(9,3)),folder('3',on('main'),acc=True)+out('lab2',9,3),
+  ('ตรวจงานของก้อง','HEAD ชี้ `main` ที่โนด 3 ส่วน `add-scaling` ชี้ S2 รอใช้ใน LAB 3','k=5 ได้ 0.722 เท่าเดิม งานทดลองไม่ได้เปลี่ยนโมเดลบน `main`')),
+],q='error ในขั้น 6 กับ 8 ต่างกันอย่างไร',a='ขั้น 6 กำลังใช้ branch นี้อยู่ ต้องย้ายออกก่อน ขั้น 8 ยังไม่ได้รวมงาน ถ้าต้องการเก็บไว้ให้รวมงานก่อน ใช้ `-D` เมื่อแน่ใจว่าจะทิ้งเท่านั้น')
+
+rows = [('กำลังใช้ branch นั้นอยู่','ลบไม่ได้','ลบไม่ได้'),
+        ('รวมงานแล้ว หรือไม่มี commit ใหม่','ลบได้','ลบได้'),
+        ('ยังไม่ได้ merge และยังไม่ได้ push','**ไม่ลบ ขึ้น error**','**ลบทันที**')]
+rules = ''.join('<tr>'+''.join(f'<td>{rich(c)}</td>' for c in row)+'</tr>' for row in rows)
+recovery = rich('สร้างชื่อใหม่ที่รหัสหลัง `was` ทันที จะได้คืนครบ **3 commit** เพราะแต่ละตัวจำ Parent จึงย้อนจาก X3 ไป X2 และ X1 ได้')
+free('เลือก -d หรือ -D และถ้าลบผิดทำอย่างไร','LAB 2 ขั้น 9',
+     '<div class="dd"><div class="pane">'+img('lab2-delete','-d เตือนเมื่อยังไม่รวมงาน ส่วน -D ยืนยันลบ')+
+     '</div><div><table><tr><th>สถานการณ์</th><th><code>-d</code></th><th><code>-D</code></th></tr>'+rules+
+     '</table><div class="res"><b>ถ้าลบผิด (อ่านไว้ ไม่ต้องรันใน LAB)</b><span>'+recovery+'</span>'+
+     out('lab2b',1,[0,1,3])+'</div></div></div>',
+     'เริ่มจาก `-d` ทุกครั้ง ถ้า Git เตือน ให้ตรวจงานก่อนใช้ `-D`',
+     q='รหัส fbb6884 มาจากไหน กู้ได้ตลอดไปไหม',a='เป็นรหัส X3 ในตัวอย่าง ให้ใช้รหัสหลัง was ในเครื่องของตัวเองและกู้ทันที เพราะ Git อาจเก็บกวาด commit ที่ไม่มีชื่อชี้ถึงในภายหลัง')
+
+
+# The practice commit belongs only to try-b, outside the shared LAB history.
+def try_b(deleted=False):
+    x, y = 590, 427
+    colour = LANE['try-b']
+    commit = clean_hash('p2',2,4)
+    branch = edge(practice['n']['3'],(x,y),corner=True,c=colour) + node(x,y,'T3','try-b')
+    branch += (f'<text x="{x}" y="{y+58}" text-anchor="middle" font-family="{MONO}" font-size="19" font-weight="700" fill="{colour}">{commit}</text>'
+               f'<text x="{x}" y="{y+80}" text-anchor="middle" font-family="{FONT}" font-size="18" font-weight="700">Try k=3</text>')
+    label, width = tag(x+115,y,'try-b',fs=21)
+    if deleted:
+        branch = f'<g opacity=".2">{branch}</g>'
+        label += deleted_mark(x+115, y, width)
+        action = chip(750, 175, commands('p2',2,6))[0] + _dash(f'M785 249 C785 350 705 320 705 {y-34}', '#d8741a')
+    else:
+        action = side_act(commands('p2',2,0,6), (56,378), (x-48,y+19), size=19)
+    branch += arr(x+70,y,x+41,y,colour) + label
+    return lab2_graph(practice,(),extra=branch+action)
+
+
+practice = B(initial,n={k:(x,280 if k in base else y) for k,(x,y) in initial['n'].items()})
+qa_a = B(practice,b={'try-a':('3','d')})
+qa_c = B(practice,b={'try-c':('3','d')},head='try-c')
 qa('ลองทาย: ลบ branch เหล่านี้ด้วยคำสั่งอะไร','LAB 2 ขั้น 9',[
- ('โจทย์ 1',graph({**q0,'b':{'main':('1','r'),'try-a':('1','d')}}),['สร้าง `try-a` แล้วเปลี่ยนใจ ยังไม่ได้ commit','ตอนนี้อยู่ที่ `main` จะลบด้วยอะไร'],'ดูว่า branch นี้มี commit ที่ `main` ไม่มีหรือเปล่า'),
- ('เฉลย 1',graph({**q0,'b':{'main':('1','r'),'try-a':('1','d')},'gone':['try-a'],'act':(['git branch -d try-a'],'try-a',130,-22)}),['`git branch -d try-a`','ไม่มีงานใหม่ `-d` จึงลบได้เลย'],'หายแค่ชื่อ commit 1 ยังมี `main` ชี้อยู่'),
- ('โจทย์ 2',graph(qt,Hh=560),['ลอง k=3 บน `try-b` แล้ว commit ผลแย่กว่าเดิม','กลับมาที่ `main` แล้ว จะลบด้วยอะไร'],'งานนี้ยังไม่ได้ merge'),
- ('เฉลย 2',graph({**qt,'gone':['try-b'],'fade':['T3'],'act':(['git branch -D try-b'],'try-b',-60,-120)},Hh=560),['`-d` จะขึ้น `not fully merged`','ดูคะแนนแล้วไม่ใช้แน่ จึงใช้ `git branch -D try-b`'],'`-D` ใช้เมื่อตัดสินใจทิ้งงานแล้วเท่านั้น'),
- ('โจทย์ 3',graph({**q0,'b':{'main':('1','r'),'try-c':('1','d')},'head':'try-c'}),['เพิ่ง `git switch -c try-c` และยังอยู่ที่นี่','พิมพ์ `git branch -d try-c` จะเกิดอะไร'],'ดูว่า HEAD อยู่ที่ไหน'),
- ('เฉลย 3',graph({**q0,'b':{'main':('1','r'),'try-c':('1','d')},'head':'main','gone':['try-c'],'prev':{**q0,'b':{'main':('1','r'),'try-c':('1','d')},'head':'try-c'},'cmd':['git switch main','git branch -d try-c']}),['ขึ้น error เพราะ HEAD ยังอยู่ที่ `try-c`','`git switch main` ก่อน แล้ว `git branch -d try-c` จึงลบได้'],'จบ LAB 2: อยู่ที่ `main` และเหลือ `add-scaling` ไว้รวมใน LAB 3'),
-],q='ก่อนลบ branch ควรดูอะไรสองอย่าง',a='HEAD อยู่ที่ branch นั้นไหม และงานบน branch นั้น merge แล้วหรือยัง')
+ ('โจทย์ 1',lab2_graph(qa_a,commands('p2',1,0,2),act='try-a',pos=(14,387),size=19),['อยู่ที่ `main` เพิ่งสร้าง `try-a` แล้วเปลี่ยนใจ ยังไม่ได้ commit','จะลบ `try-a` ด้วยอะไร'],'ดูว่า branch นี้มี commit ที่ main ไม่มีหรือเปล่า'),
+ ('เฉลย 1',lab2_graph(B(qa_a,gone=['try-a']),commands('p2',1,2),act='try-a',pos=(34,381)),['`git branch -d try-a`','ทั้งสองชื่อชี้โนด 3 ไม่มีงานใหม่ จึงลบได้เลย'],'หายแค่ชื่อ try-a ส่วน main ยังชี้โนด 3'),
+ ('โจทย์ 2',try_b(),['ลอง k=3 บน `try-b` ได้ 0.685 แล้วบันทึกเป็น T3','กลับมาที่ `main` แล้ว ถ้าแน่ใจว่าจะทิ้งงานนี้ จะลบอย่างไร'],'T3 ยังไม่ได้รวมเข้า main'),
+ ('เฉลย 2',try_b(True),['`-d` เตือนว่า `not fully merged` เพราะจาก `main` ย้อนไปไม่ถึง T3','เมื่อแน่ใจว่าไม่ใช้แล้วจึงสั่ง `git branch -D try-b`'],'ใช้ -D เฉพาะเมื่อตัดสินใจทิ้งงานแล้ว'),
+ ('โจทย์ 3',lab2_graph(qa_c,commands('p2',3,0,2),act='try-c',pos=(22,387)),['เพิ่งสร้างและสลับมา `try-c` ยังไม่ได้ commit','ถ้าลบด้วย `-d` ทันที จะเกิดอะไรขึ้น'],'ดูว่า HEAD ชี้ชื่อไหน'),
+ ('เฉลย 3',lab2_graph(B(qa_c,head='main',gone=['try-c']),commands('p2',3,2),previous=qa_c,act='try-c',pos=(34,387)),['กำลังใช้ `try-c` อยู่ ใช้ `-D` ก็ลบไม่ได้','สั่ง `git switch main` ก่อน แล้วจึงใช้ `git branch -d try-c` ได้'],'จบ LAB 2 อยู่ที่ main และเหลือ add-scaling ไว้รวมใน LAB 3'),
+],q='ก่อนลบ branch ควรดูอะไรสองอย่าง',a='กำลังใช้ branch นั้นอยู่ไหม และมี commit ที่ยังไม่ได้รวมเข้ากับ main หรือเปล่า')
+

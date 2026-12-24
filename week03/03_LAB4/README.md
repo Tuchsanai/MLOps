@@ -38,7 +38,7 @@
 | ส่วนในภาพ | ทำอะไร | ทำในขั้น | สไลด์หน้า |
 | --- | --- | --- | --- |
 | 1 · เริ่มแล็บ | ล็อกอินผ่าน SSH แล้วเข้าโฟลเดอร์ `wine-lab` | เริ่มแล็บ | [30](../Week03_Git_Slides.html#30) |
-| 2 · แก้บรรทัดเดียวกัน | มินตั้ง k=15 ได้ 0.981 ส่วนก้องตั้ง k=75 ได้ 0.870 | 1–2 | [31](../Week03_Git_Slides.html#31) |
+| 2 · แก้บรรทัดเดียวกัน | มินลอง k=11 แล้วตั้ง k=15 ได้ 0.981 ส่วนก้องตั้ง k=75 ได้ 0.870 | 1–2 | [31](../Week03_Git_Slides.html#31) |
 | 3 · เจอ conflict | merge แล้วชน อ่านเครื่องหมาย แล้วถอยกลับ | 3–5 | [32](../Week03_Git_Slides.html#32) |
 | 4 · แก้แล้วรวม | เลือก k=15 จากคะแนน แล้ว `add` และ `commit` | 6 | [33](../Week03_Git_Slides.html#33) |
 | 5 · ตรวจผล | `main` ได้ 0.981 แล้วลบ branch | 7 | [33–34](../Week03_Git_Slides.html#33) |
@@ -57,21 +57,19 @@ ssh -p 2222 root@localhost
 
 ในภาพเข้าโฟลเดอร์ `wine-lab` แล้วตรวจต่อด้วย `git status` และ `git branch` เครื่องของคุณต้องอยู่บน `main` (ถ้าไม่ใช่ ให้พิมพ์ `git switch main`) ขึ้น `working tree clean` และมี branch `main` อันเดียว เหมือนกัน
 
-## 1. มินลอง k=15 บน branch
+## 1. มินลองค่า k บน branch
+
+**ก. แยก branch ไว้ทดลอง**
+
+เข้า `wine-lab` ตรวจว่าไม่มีงานค้าง แล้วสร้าง `min-k15` พร้อมสลับไปทันที
 
 ```bash
 cd /workspace/wine-lab
 git status
 git switch -c min-k15
-echo '{"k": 15}' > params.json
-python train.py
-git add params.json
-git commit -m "Set k to 15"
 ```
 
-**ผลรันจริง**
-
-![LAB 4 ขั้นที่ 1 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab4-01.gif)
+![LAB 4 ขั้น 1ก แยก branch ไว้ทดลอง](images/lab4-01a.gif)
 
 ```text
 $ git status
@@ -79,14 +77,55 @@ On branch main
 nothing to commit, working tree clean
 $ git switch -c min-k15
 Switched to a new branch 'min-k15'
+```
+
+ขึ้น `Switched to a new branch 'min-k15'` จากนี้ commit ใหม่จะเข้า branch ของมิน ส่วน `main` อยู่ที่เดิม
+
+**ข. ลอง k=11 แล้วบันทึก**
+
+```bash
+echo '{"k": 11}' > params.json
+python train.py
+git add params.json
+git commit -m "Try k=11"
+```
+
+![LAB 4 ขั้น 1ข ลอง k=11 แล้วบันทึก](images/lab4-01b.gif)
+
+```text
+$ echo '{"k": 11}' > params.json
+$ python train.py
+k=11 Accuracy: 0.963
+$ git add params.json
+$ git commit -m "Try k=11"
+[min-k15 5115ab0] Try k=11
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+```
+
+ได้ `0.963` ดีกว่าเดิมที่ได้ `0.944` จึงบันทึกไว้เป็น commit แรกของ branch นี้
+
+**ค. ลอง k=15 แล้วบันทึก**
+
+```bash
+echo '{"k": 15}' > params.json
+python train.py
+git add params.json
+git commit -m "Set k to 15"
+```
+
+![LAB 4 ขั้น 1ค ลอง k=15 แล้วบันทึก](images/lab4-01c.gif)
+
+```text
 $ echo '{"k": 15}' > params.json
 $ python train.py
 k=15 Accuracy: 0.981
 $ git add params.json
 $ git commit -m "Set k to 15"
-[min-k15 c481b45] Set k to 15
+[min-k15 b4d2507] Set k to 15
  1 file changed, 1 insertion(+), 1 deletion(-)
 ```
+
+ได้ `0.981` ดีขึ้นอีก ตอนนี้ `min-k15` มีสอง commit และค่าล่าสุดใน `params.json` คือ `k=15`
 
 จดไว้: **มิน k=15 ได้ 0.981**
 
@@ -94,64 +133,123 @@ $ git commit -m "Set k to 15"
 
 ก้องรีบแก้บน `main` ตรง ๆ
 
+**ก. กลับมาที่ main**
+
 ```bash
 git switch main
-echo '{"k": 75}' > params.json
-python train.py
-git add params.json
-git commit -m "Set k to 75"
-git log --oneline --graph --all
+cat params.json
 ```
 
-**ผลรันจริง**
-
-![LAB 4 ขั้นที่ 2 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab4-02.gif)
+![LAB 4 ขั้น 2ก กลับมาที่ main](images/lab4-02a.gif)
 
 ```text
 $ git switch main
 Switched to branch 'main'
+$ cat params.json
+{"k": 5}
+```
+
+ยังเป็น `k=5` เพราะงานของมินอยู่บน `min-k15`
+
+**ข. ลอง k=75**
+
+```bash
+echo '{"k": 75}' > params.json
+python train.py
+```
+
+![LAB 4 ขั้น 2ข ลอง k=75](images/lab4-02b.gif)
+
+```text
 $ echo '{"k": 75}' > params.json
 $ python train.py
 k=75 Accuracy: 0.870
-$ git add params.json
-$ git commit -m "Set k to 75"
-[main 8f9bae2] Set k to 75
- 1 file changed, 1 insertion(+), 1 deletion(-)
-$ git log --oneline --graph --all
-* 8f9bae2 (HEAD -> main) Set k to 75
-| * c481b45 (min-k15) Set k to 15
-|/
-*   64bef71 Merge branch 'check-data'
-|\
-| * 39ecf67 Add data check
-* | 4faba0c Record result in README
-|/
-* 58994a7 Scale features before KNN
-* 4d1ec7f Add KNN baseline
 ```
 
-![main มี commit k=75 ส่วน min-k15 มี commit k=15 แก้บรรทัดเดียวกัน](images/lab4-02-graph.png)
+ได้ `0.870`
 
-จุดแยกของสองฝั่งคือ `Merge branch 'check-data'` ซึ่งมี `k=5` มินแก้เป็น 15 ก้องแก้เป็น 75 บรรทัดเดียวกัน คนละค่า ตรงกับกรณีสุดท้ายในตารางทฤษฎี
+**ค. บันทึกบน main**
+
+```bash
+git add params.json
+git commit -m "Set k to 75"
+```
+
+![LAB 4 ขั้น 2ค บันทึกบน main](images/lab4-02c.gif)
+
+```text
+$ git add params.json
+$ git commit -m "Set k to 75"
+[main f5fa487] Set k to 75
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+```
+
+ในวงเล็บขึ้นต้นด้วย `main` แปลว่า commit นี้เข้า `main` ของก้อง
+
+**ง. ดูประวัติของทั้งสอง branch**
+
+```bash
+git log --oneline --graph --all
+```
+
+![LAB 4 ขั้น 2ง ดูประวัติของทั้งสอง branch](images/lab4-02d.gif)
+
+```text
+$ git log --oneline --graph --all
+* f5fa487 (HEAD -> main) Set k to 75
+| * b4d2507 (min-k15) Set k to 15
+| * 5115ab0 Try k=11
+|/
+*   1c4f5b7 Merge branch 'check-data'
+|\
+| * dae8c15 Check class balance
+| * eef02e3 Check missing values
+* | 6d1d3f2 Record accuracy 0.944
+* | 9fcdcc9 Add requirements
+|/
+* 1e4d36b Explain scaling
+* 609d509 Scale features
+* c1a07d4 Add README
+* dcda060 Add KNN baseline
+* 1c940b2 Load wine data
+```
+
+เส้นแยกเป็นสองทาง `Set k to 75` อยู่บน `main` ส่วน `Try k=11` และ `Set k to 15` อยู่บน `min-k15`
+
+![main มี commit k=75 ส่วน min-k15 มีสอง commit คือ K1 (k=11) และ K2 (k=15)](images/lab4-02-graph-v2.png)
+
+จุดแยกของสองฝั่งคือ `Merge branch 'check-data'` ซึ่งมี `k=5` ฝั่งมินตอนนี้เป็น 15 ฝั่งก้องเป็น 75 บรรทัดเดียวกัน คนละค่า ตรงกับกรณีสุดท้ายในตารางทฤษฎี
 
 จดไว้: **ก้อง k=75 ได้ 0.870** ต่ำกว่าเดิมที่ได้ 0.944 คะแนนบน `main` จึงตกทันที นี่คือเหตุผลที่ควรทดลองบน branch ก่อนเสมอ
 
 ## 3. Merge แล้วเกิด conflict
 
+**ก. รวมงานของมินเข้า main**
+
 ```bash
 git merge min-k15
-git status
 ```
 
-**ผลรันจริง**
-
-![LAB 4 ขั้นที่ 3 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab4-03.gif)
+![LAB 4 ขั้น 3ก รวมงานของมินเข้า main](images/lab4-03a.gif)
 
 ```text
 $ git merge min-k15
 Auto-merging params.json
 CONFLICT (content): Merge conflict in params.json
 Automatic merge failed; fix conflicts and then commit the result.
+```
+
+ขึ้น `CONFLICT` ที่ `params.json` และ merge ยังไม่เสร็จ
+
+**ข. ถาม Git ว่าค้างอะไรอยู่**
+
+```bash
+git status
+```
+
+![LAB 4 ขั้น 3ข ถาม Git ว่าค้างอะไรอยู่](images/lab4-03b.gif)
+
+```text
 $ git status
 On branch main
 You have unmerged paths.
@@ -169,14 +267,13 @@ no changes added to commit (use "git add" and/or "git commit -a")
 
 ## 4. อ่านเครื่องหมาย conflict
 
+**ก. เปิดดูไฟล์ที่ชน**
+
 ```bash
 cat params.json
-python train.py
 ```
 
-**ผลรันจริง**
-
-![LAB 4 ขั้นที่ 4 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab4-04.gif)
+![LAB 4 ขั้น 4ก เปิดดูไฟล์ที่ชน](images/lab4-04a.gif)
 
 ```text
 $ cat params.json
@@ -185,6 +282,25 @@ $ cat params.json
 =======
 {"k": 15}
 >>>>>>> min-k15
+```
+
+| บรรทัด | ความหมาย |
+|---|---|
+| `<<<<<<< HEAD` | เริ่มส่วนของ branch ที่เรายืนอยู่ (`main` ของก้อง) |
+| `{"k": 75}` | ค่าบน `main` |
+| `=======` | เส้นแบ่งสองฝั่ง |
+| `{"k": 15}` | ค่าจาก branch ที่กำลังรวมเข้ามา |
+| `>>>>>>> min-k15` | จบส่วนของ `min-k15` |
+
+**ข. ลองรันทั้งที่ยังไม่แก้**
+
+```bash
+python train.py
+```
+
+![LAB 4 ขั้น 4ข ลองรันทั้งที่ยังไม่แก้](images/lab4-04b.gif)
+
+```text
 $ python train.py
 Traceback (most recent call last):
   File "/workspace/wine-lab/train.py", line 8, in <module>
@@ -204,64 +320,108 @@ Traceback (most recent call last):
 json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
 ```
 
-| บรรทัด | ความหมาย |
-|---|---|
-| `<<<<<<< HEAD` | เริ่มส่วนของ branch ที่เรายืนอยู่ (`main` ของก้อง) |
-| `{"k": 75}` | ค่าบน `main` |
-| `=======` | เส้นแบ่งสองฝั่ง |
-| `{"k": 15}` | ค่าจาก branch ที่กำลังรวมเข้ามา |
-| `>>>>>>> min-k15` | จบส่วนของ `min-k15` |
-
 ตอนนี้ `train.py` รันไม่ได้ เพราะเครื่องหมายเหล่านี้อยู่ในไฟล์จริง ไฟล์จึงไม่ใช่ JSON ที่ถูกต้อง เวลา Python ขึ้น error ยาว ๆ ให้อ่าน**บรรทัดสุดท้าย**ก่อน
 
 ## 5. ยังไม่พร้อมแก้ ให้ถอยกลับก่อน
 
+**ก. ยกเลิก merge**
+
 ```bash
 git merge --abort
 git status
-cat params.json
 ```
 
-**ผลรันจริง**
-
-![LAB 4 ขั้นที่ 5 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab4-05.gif)
+![LAB 4 ขั้น 5ก ยกเลิก merge](images/lab4-05a.gif)
 
 ```text
 $ git merge --abort
 $ git status
 On branch main
 nothing to commit, working tree clean
+```
+
+`git merge --abort` ยกเลิก merge ที่ค้างอยู่ ใช้ได้จนกว่าจะ commit แต่สิ่งที่แก้ค้างไว้จะหายไป `working tree clean` แปลว่าไม่มีอะไรค้างแล้ว
+
+**ข. ตรวจไฟล์**
+
+```bash
+cat params.json
+```
+
+![LAB 4 ขั้น 5ข ตรวจไฟล์](images/lab4-05b.gif)
+
+```text
 $ cat params.json
 {"k": 75}
 ```
 
-`git merge --abort` ยกเลิก merge ที่ค้างอยู่ แล้วพาไฟล์กลับไปเป็นแบบก่อนสั่ง merge ใช้ได้จนกว่าจะ commit แต่สิ่งที่แก้ค้างไว้จะหายไป
+ไฟล์กลับเป็น `k=75` แบบก่อนสั่ง merge
 
 ## 6. Merge อีกครั้ง แล้วเลือก k=15
 
 สองคนดูคะแนนที่จดไว้ `k=15` ได้ 0.981 ส่วน `k=75` ได้ 0.870 จึงตกลงใช้ `k=15` วิธีแก้คือทำให้ไฟล์เหลือเฉพาะเนื้อหาที่ต้องการ และ**ไม่เหลือเครื่องหมาย conflict**
 
+**ก. สั่ง merge อีกครั้ง**
+
 ```bash
 git merge min-k15
-echo '{"k": 15}' > params.json
-python train.py
-git add params.json
-git status
-git commit -m "Merge min-k15, keep k=15"
 ```
 
-**ผลรันจริง**
-
-![LAB 4 ขั้นที่ 6 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab4-06.gif)
+![LAB 4 ขั้น 6ก สั่ง merge อีกครั้ง](images/lab4-06a.gif)
 
 ```text
 $ git merge min-k15
 Auto-merging params.json
 CONFLICT (content): Merge conflict in params.json
 Automatic merge failed; fix conflicts and then commit the result.
+```
+
+ขึ้น `CONFLICT` เหมือนเดิม คราวนี้เราจะแก้ให้จบ
+
+**ข. แก้ไฟล์ให้เหลือค่าเดียว**
+
+```bash
+echo '{"k": 15}' > params.json
+cat params.json
+```
+
+![LAB 4 ขั้น 6ข แก้ไฟล์ให้เหลือค่าเดียว](images/lab4-06b.gif)
+
+```text
 $ echo '{"k": 15}' > params.json
+$ cat params.json
+{"k": 15}
+```
+
+เหลือบรรทัดเดียว ไม่มีเครื่องหมายแล้ว ในไฟล์นี้มีบรรทัดเดียวจึงใช้ `echo` เขียนทับได้ ถ้าไฟล์ยาวให้เปิดด้วย `nano params.json` หรือ VS Code แล้วลบเฉพาะบรรทัดเครื่องหมายกับค่าที่ไม่ใช้
+
+> คำตอบของ conflict ไม่จำเป็นต้องเป็นของฝั่งใดฝั่งหนึ่ง จะเอาทั้งสองฝั่งหรือเขียนใหม่ก็ได้ ขอให้ทีมตกลงกันและรันผ่าน
+
+**ค. รันตรวจก่อนบันทึก**
+
+```bash
+python train.py
+```
+
+![LAB 4 ขั้น 6ค รันตรวจก่อนบันทึก](images/lab4-06c.gif)
+
+```text
 $ python train.py
 k=15 Accuracy: 0.981
+```
+
+รันได้แล้ว และได้ `0.981`
+
+**ง. บอก Git ว่าแก้เสร็จ**
+
+```bash
+git add params.json
+git status
+```
+
+![LAB 4 ขั้น 6ง บอก Git ว่าแก้เสร็จ](images/lab4-06d.gif)
+
+```text
 $ git add params.json
 $ git status
 On branch main
@@ -271,52 +431,93 @@ All conflicts fixed but you are still merging.
 Changes to be committed:
 	modified:   params.json
 
-$ git commit -m "Merge min-k15, keep k=15"
-[main 4728099] Merge min-k15, keep k=15
 ```
 
-![merge commit M2 รวมสองเส้น main ได้ 0.981](images/lab4-06-graph.png)
+`All conflicts fixed but you are still merging.` แปลว่าแก้ครบแล้ว เหลือแค่ commit
 
-ลำดับคือ **แก้ไฟล์ → รันตรวจ → `git add` → `git commit`** ในไฟล์นี้มีบรรทัดเดียวจึงใช้ `echo` เขียนทับได้ ถ้าไฟล์ยาวให้เปิดด้วย `nano params.json` หรือ VS Code แล้วลบเฉพาะบรรทัดเครื่องหมายกับค่าที่ไม่ใช้
+**จ. commit ให้ merge จบ**
 
-> คำตอบของ conflict ไม่จำเป็นต้องเป็นของฝั่งใดฝั่งหนึ่ง จะเอาทั้งสองฝั่งหรือเขียนใหม่ก็ได้ ขอให้ทีมตกลงกันและรันผ่าน
+```bash
+git commit -m "Merge min-k15, keep k=15"
+```
+
+![LAB 4 ขั้น 6จ commit ให้ merge จบ](images/lab4-06e.gif)
+
+```text
+$ git commit -m "Merge min-k15, keep k=15"
+[main 9f42869] Merge min-k15, keep k=15
+```
+
+ลำดับคือ **แก้ไฟล์ → รันตรวจ → `git add` → `git commit`**
+
+![merge commit M2 มี Parent สองตัว คือ 6 (k=75) และ K2 (k=15)](images/lab4-06-graph-v2.png)
 
 ## 7. ตรวจประวัติแล้วลบ branch
 
 ![มินกับก้องเห็นผล k = 15 ได้ 0.981 ตรงกัน](images/lab4-fixed.png)
 
+**ก. ตรวจว่า main ใช้ค่าที่ตกลงกัน**
+
 ```bash
 cat params.json
 python train.py
-git log --oneline --graph
-git branch -d min-k15
-git branch
 ```
 
-**ผลรันจริง**
-
-![LAB 4 ขั้นที่ 7 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab4-07.gif)
+![LAB 4 ขั้น 7ก ตรวจว่า main ใช้ค่าที่ตกลงกัน](images/lab4-07a.gif)
 
 ```text
 $ cat params.json
 {"k": 15}
 $ python train.py
 k=15 Accuracy: 0.981
+```
+
+`main` มี `k=15` และได้ `0.981`
+
+**ข. ดูประวัติ**
+
+```bash
+git log --oneline --graph
+```
+
+![LAB 4 ขั้น 7ข ดูประวัติ](images/lab4-07b.gif)
+
+```text
 $ git log --oneline --graph
-*   4728099 (HEAD -> main) Merge min-k15, keep k=15
+*   9f42869 (HEAD -> main) Merge min-k15, keep k=15
 |\
-| * c481b45 (min-k15) Set k to 15
-* | 8f9bae2 Set k to 75
+| * b4d2507 (min-k15) Set k to 15
+| * 5115ab0 Try k=11
+* | f5fa487 Set k to 75
 |/
-*   64bef71 Merge branch 'check-data'
+*   1c4f5b7 Merge branch 'check-data'
 |\
-| * 39ecf67 Add data check
-* | 4faba0c Record result in README
+| * dae8c15 Check class balance
+| * eef02e3 Check missing values
+* | 6d1d3f2 Record accuracy 0.944
+* | 9fcdcc9 Add requirements
 |/
-* 58994a7 Scale features before KNN
-* 4d1ec7f Add KNN baseline
+* 1e4d36b Explain scaling
+* 609d509 Scale features
+* c1a07d4 Add README
+* dcda060 Add KNN baseline
+* 1c940b2 Load wine data
+```
+
+สองเส้นกลับมารวมกันที่ `Merge min-k15, keep k=15` ซึ่งอยู่บนสุด
+
+**ค. ลบ branch ที่รวมแล้ว**
+
+```bash
+git branch -d min-k15
+git branch
+```
+
+![LAB 4 ขั้น 7ค ลบ branch ที่รวมแล้ว](images/lab4-07c.gif)
+
+```text
 $ git branch -d min-k15
-Deleted branch min-k15 (was c481b45).
+Deleted branch min-k15 (was b4d2507).
 $ git branch
 * main
 ```

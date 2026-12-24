@@ -1,96 +1,386 @@
 """LAB 3 and LAB 4 pages, in the order of the LAB guides."""
-from deck import *
+import html
+import re
+
+import labs9
+import story
 import theory
-from deck import rich
-from labs9 import graph,folder,out,scene,opener,qa,C
-from lab12 import win,B
-import html,labs9
-on=lambda b:f'อยู่ที่ <code>{b}</code>'
+from deck import clean, group, img, mark
+from lab12 import win
+from labs9 import folder, opener, out, qa, rec
+
+
+def files(at, changes=None, *, branch='main', **options):
+    return folder(at, f'อยู่ที่ <code>{branch}</code>', changes or {}, **options)
+
+
+def commands(lab, step, start=0, stop=None):
+    """Use the same recording for the command panel and terminal, including repeated runs."""
+    rows = rec(lab)[step]['cmds'][start:stop]
+    return [c['cmd'].split(' <<')[0] + ' …' if '\n' in c['cmd'] else c['cmd'] for c in rows]
+
+
+def graph(state):
+    """Clear M1's long caption and give the two parents distinct arrowheads."""
+    svg = labs9.graph(state)
+    nodes = state['n']
+    for parent, child in [('M1', 'K1'), ('D2', 'M1'), ('K2', 'M2')]:
+        if parent not in nodes or child not in nodes:
+            continue
+        start, end = nodes[parent], nodes[child]
+        new = child in state.get('new', ())
+        merge = len(labs9.C[child][3]) == 2
+        color = story.LANE[labs9.C[parent if merge else child][2]]
+        original = story.edge(start, end, new, corner=True, c=color)
+        target = (end[0] + 6, end[1] + 24) if merge else end
+        svg = svg.replace(original, story.edge(start, target, new, corner=merge, c=color))
+    return svg
+
+
+def panel(state, lines, *, act=None, prev=None, chipat=(0, 0), extra='', y=28):
+    """Anchor graph changes to their targets and keep read-only commands above the graph."""
+    w, h = 1000, 555
+    if act:
+        state = dict(state, act=(lines, *act))
+    elif prev:
+        state = dict(state, prev=prev, cmd=lines, chipat=chipat)
+        # Leave room for the turn around the old HEAD. share() applies it to the whole page.
+        w = max(w, labs9.layout(prev)[1][0] + 80)
+    elif state.get('gone'):
+        # A vertical arrow to a deleted branch would cross the commit caption above it.
+        branch = state['gone'][0]
+        x, y, width = labs9.layout(state)[0][branch]
+        end = x - width / 2 - 20
+        _, cw, ch = labs9.chip(0, 0, lines)
+        state = dict(state, act=(lines, branch, end - x - 70 - cw, -24))
+        h = max(h, y - 24 + ch + 12)
+        extra += story._dash(f'M{end-70} {y} H{end}', labs9.CURB)
+    else:
+        width = max(map(len, lines)) * 21 * .6 + 48
+        extra += labs9.chip((w - width) / 2, y, lines)[0]
+    drawing = re.sub(r'viewBox="[^"]+"', f'viewBox="0 0 {w} {h}"', graph(state), count=1)
+    return drawing.replace('>', '>' + extra, 1)
+
+
+def scene(title, lab, items, **notes):
+    # The standalone B build has the original fixed-width step circles.
+    style = '''<style class="lab34">
+    .slide:has(.lab34) .chip i {width:auto;min-width:32px;padding:0 8px;border-radius:99px}
+    .slide:has(.lab34) .fold.many .ff:not(.edit) {grid-template-columns:170px 1fr auto}
+    </style>'''
+    n, title1, g, right, caption = items[0]
+    items[0] = (n, title1, g, style + right, caption)
+    return labs9.scene(title, lab, items, **notes)
+
+
 # ==================== LAB 3 ====================
 theory.t_merge()
 group('03 LAB 3 · รวมงานด้วย git merge')
-opener('LAB 3: ผลดีแล้ว จะรวมงานเข้า main อย่างไร','LAB 3','lab3','มินส่ง README.md ก้องส่ง check_data.py รวมลงโฟลเดอร์ main',
- ['งานปรับสเกลบน `add-scaling` ได้ 0.944 ดีกว่า `main` ที่ได้ 0.722 จึงถึงเวลารวม','ครั้งแรก S1 ต่อจาก 1 ได้เลย ลองดูว่า **Fast-forward** ทำให้ชื่อไหนขยับ','ครั้งที่สอง มินเพิ่ม README ส่วนก้องเพิ่มไฟล์ตรวจข้อมูล ลองหา Parent ทั้งสองของ **merge commit**'],
- [('ตรวจจุดเริ่ม','`git log --graph`'),('merge ครั้งแรก','`git merge`'),('ลบ branch','`git branch -d`'),('ก้องเพิ่มไฟล์','`check_data.py`'),('มินเพิ่มไฟล์','`README.md`'),('merge ครั้งที่สอง','ได้โนดใหม่'),('รันตรวจ','0.944')],
- 'ก่อน merge ทุกครั้งให้ดูว่า HEAD อยู่ที่ `main` และ `git status` ขึ้น working tree clean',
- q='ถ้าไม่ได้อยู่ที่ `main` แล้วสั่ง `git merge add-scaling` จะเกิดอะไร',a='งานจะไปรวมเข้า branch ที่ HEAD ชี้อยู่แทน `main` จึงต้องดู `git branch` ก่อนทุกครั้ง')
-A,S=(120,260),(340,260); ff={'n':{'1':A,'S1':S},'b':{'main':('1','u'),'add-scaling':('S1','d')},'head':'main'}; fd={**ff,'b':{'main':('S1','u'),'add-scaling':('S1','d')}}
+opener('LAB 3 · รวมงานเข้า main ด้วย git merge', 'LAB 3', 'lab3',
+       'มินส่ง README.md ก้องส่ง check_data.py รวมลงโฟลเดอร์ main',
+       ['มินปรับสเกลบน `add-scaling` ได้ 0.944 ส่วน `main` ยังได้ 0.722',
+        'ครั้งแรก `main` อยู่ที่ 3 ส่วน `add-scaling` นำไปสอง commit คือ S1 และ S2 ลองดูว่า **fast-forward** เลื่อนป้ายไหน',
+        'ครั้งต่อมา ก้องตรวจข้อมูลบน `check-data` มินบันทึกงานบน `main` คนละสอง commit แล้วรวมกันที่ **M1**'],
+       [('ตรวจจุดเริ่ม', '3 → S1 → S2'), ('รวมครั้งแรก', 'fast-forward'), ('ลบ branch', '`add-scaling`'),
+        ('ก้องตรวจข้อมูล', 'D1 → D2'), ('มินทำต่อบน main', '4 → 5'), ('รวมครั้งที่สอง', 'ได้ M1'),
+        ('ตรวจแล้วลบ branch', '6 ไฟล์ · 0.944')],
+       'ก่อนรวมงาน ตรวจด้วย `git status` ว่าอยู่บน `main` และขึ้น working tree clean',
+       q='ถ้าจะรวมงานของมินเข้า `main` ต้องอยู่ที่ branch ไหน',
+       a='อยู่ที่ `main` แล้วสั่ง `git merge add-scaling` เพราะ Git นำงานเข้าที่ branch ที่ HEAD ชี้อยู่')
+
+history = {n: (80 + 180*i, 295) for i, n in enumerate(('1', '2', '3', 'S1', 'S2'))}
+before = dict(n=history, b={'main': ('3', 'u'), 'add-scaling': ('S2', 'd')}, head='main')
+after = dict(before, b={'main': ('S2', 'u'), 'add-scaling': ('S2', 'd')})
+
+
+def ff(state, step, start=0, stop=None):
+    lines = commands('lab3', step, start, stop)
+    if step == 2 and start == 0:
+        tags, (hx, hy) = labs9.layout(before)
+        x, y, _ = tags['main']
+        nx, _, width = labs9.layout(after)[0]['main']
+        old = story.tag(x, y, 'main', fs=21, cur=True)[0]
+        old += story.arr(x, y + 22, x, history['3'][1] - 41, labs9.CURB)
+        old += story.arr(hx - 42, hy, hx - 82, hy, story.RED)
+        move = f'<g opacity=".28">{old}</g>' + story._ghost(hx, hy)
+        move += story._dash(f'M{hx+48} {hy} H{nx-width/2-10}', labs9.CURB)
+        return panel(state, lines, act=('main', -235, -134), extra=move)
+    return panel(state, lines, y=52)
+
+
 mark('ff')
-scene('Fast-forward: main ไม่มีงานใหม่ Git แค่เลื่อนชื่อไปข้างหน้า','LAB 3 ขั้น 1-3',[
- ('1','ก่อน merge',graph(ff),folder('1',on('main'),acc=True)+out('lab3',1,[2,3]),('ดูกราฟก่อน','`main` ยังอยู่ที่ 1 และ S1 ต่อจาก 1 ตรง ๆ จึงเป็นเส้นเดียวกัน','ตั้งแต่แยก `add-scaling` ออกไป `main` ไม่มี commit ใหม่เลย')),
- ('2','merge',graph({**fd,'act':(['git merge add-scaling'],'main',-60,-125)}),folder('S1',on('main'),{'train.py':'mod'})+out('lab3',2,0),('ชื่อ `main` เลื่อนไปที่ S1','ไม่มีโนดใหม่ มีแค่ `main` กับ HEAD ที่เลื่อนจาก 1 มาที่ S1','เห็นคำว่า `Fast-forward` และ `train.py` บน `main` เป็นรุ่นปรับสเกลแล้ว')),
- ('2','รันตรวจ',graph(fd),folder('S1',on('main'),acc=True)+out('lab3',2,[1,2]),('รันให้แน่ใจ','สองชื่ออยู่ที่ S1 เหมือนกัน','คะแนนบน `main` ขึ้นจาก 0.722 เป็น 0.944 ก้องได้ใช้รุ่นใหม่แล้ว')),
- ('3','ลบ branch',graph({**fd,'gone':['add-scaling'],'act':(['git branch -d add-scaling'],'add-scaling',150,-22)}),folder('S1',on('main'))+out('lab3',3,[0,1]),('ลบชื่อที่ไม่ใช้แล้ว','หายแค่ชื่อ `add-scaling` ส่วน S1 ยังอยู่บน `main`','`-d` ลบได้โดยไม่เตือน ต่างจาก LAB 2 เพราะงานรวมแล้ว')),
-],q='ทำไมแบบนี้ไม่มี commit ใหม่',a='เพราะ `main` เป็นจุดที่อยู่ก่อน S1 บนเส้นเดียวกัน Git จึงเลื่อนชื่อไปข้างหน้าได้เลย เรียกว่า fast-forward')
-S,D,T,M=(120,250),(350,420),(350,250),(580,250)
-d0={'n':{'S1':S},'b':{'main':('S1','u')},'head':'main'}
-d1={'n':{'S1':S,'D1':D},'b':{'main':('S1','u'),'check-data':('D1','r')}}
-d2={'n':{'S1':S,'D1':D,'2':T},'b':{'main':('2','u'),'check-data':('D1','r')},'head':'main'}
-scene('สองคนทำงานพร้อมกัน: กราฟแยกเป็นสองเส้น','LAB 3 ขั้น 4-5',[
- ('4','ก้องเพิ่มไฟล์',graph({**d1,'head':'check-data','new':['D1'],'act':(['git switch -c check-data','cat > check_data.py …','git add check_data.py','git commit -m "Add data check"'],'D1',120,-225)}),folder('D1',on('check-data'),{'check_data.py':'new'})+out('lab3',4,[2,4]),('งานของก้อง','ได้โนด D1 บน `check-data` ส่วน `main` ยังอยู่ที่ S1','มีไฟล์ `check_data.py` ไว้ตรวจข้อมูลก่อนฝึกโมเดล')),
- ('5','กลับ main',graph({**d1,'head':'main','prev':{**d1,'head':'check-data'},'cmd':['git switch main']}),folder('S1',on('main'),{'check_data.py':'gone'})+out('lab3',5,[0,1]),('ไฟล์หายไปไหน','HEAD กลับมาที่ `main` ซึ่งยังอยู่ที่ S1','`ls` ไม่เห็น `check_data.py` เพราะไฟล์อยู่ใน D1 บน `check-data` เท่านั้น')),
- ('5','มินเพิ่มไฟล์',graph({**d2,'new':['2'],'act':(['echo \'# Wine KNN: accuracy 0.944 (k=5)\' > README.md','git add README.md','git commit -m "Record result in README"'],'main',-300,-185)}),folder('2',on('main'),{'README.md':'new','check_data.py':'gone'})+out('lab3',5,4),('งานของมิน','ได้โนด 2 บน `main` กราฟจึงแยกเป็นสองเส้นจาก S1','แต่ละฝั่งมีไฟล์ที่อีกฝั่งไม่มี เลื่อนชื่ออย่างเดียวไม่พอแล้ว')),
-],q='ตอนนี้ไฟล์ `check_data.py` อยู่ที่ไหน',a='อยู่ใน commit D1 บน `check-data` พอย้ายกลับไป `git switch check-data` จะเห็นไฟล์ในโฟลเดอร์อีกครั้ง')
-m1={'n':{'S1':S,'D1':D,'2':T,'M1':M},'b':{'main':('M1','u'),'check-data':('D1','d')},'head':'main'}
+scene('Fast-forward เมื่อ main ยังอยู่ที่จุดแยก', 'LAB 3 ขั้น 1–3', [
+    ('1ก', 'ตรวจสถานะ', ff(before, 1, 0, 2),
+     files('3') + out('lab3', 1, [0, 1]),
+     ('เริ่มบน main', 'HEAD ชี้ `main` ที่โนด 3', '`working tree clean` แปลว่าไม่มีงานค้าง')),
+    ('1ข', 'ดูก่อนรวม', ff(before, 1, 2, 3),
+     files('3') + out('lab3', 1, 2),
+     ('อ่านจากล่างขึ้นบน', 'จาก 3 ไป S1 แล้วถึง S2 เป็นเส้นเดียวกัน', '`add-scaling` นำหน้า `main` สอง commit')),
+    ('1ค', 'รันก่อนรวม', ff(before, 1, 3),
+     files('3', acc=True) + out('lab3', 1, 3),
+     ('จดคะแนนเดิม', '`main` ยังอยู่ที่ 3', 'โมเดลยังไม่ได้ปรับสเกล ใช้ k=5 ได้ 0.722')),
+    ('2ก', 'รวมงาน', ff(after, 2, 0, 1),
+     files('S2', {'train.py': 'mod', 'README.md': 'mod'}) + out('lab3', 2, 0),
+     ('เลื่อนป้าย main', '`main` เลื่อนจาก 3 ผ่าน S1 ไปที่ S2 โดยไม่มี commit เพิ่ม',
+      'เห็น `Fast-forward` และไฟล์ที่เปลี่ยนสองไฟล์ คือ `train.py` กับ `README.md`')),
+    ('2ข', 'ดูหลังรวม', ff(after, 2, 1, 2),
+     files('S2') + out('lab3', 2, 1),
+     ('สองชื่อที่ S2', 'ทั้ง `main` และ `add-scaling` ชี้ S2', 'ดูบรรทัดบนสุด ทั้งสองชื่ออยู่ที่รหัสเดียวกันคือ `1e4d36b`')),
+    ('2ค', 'รันหลังรวม', ff(after, 2, 2),
+     files('S2', acc=True) + out('lab3', 2, [2, 3]),
+     ('ตรวจไฟล์และคะแนน', 'HEAD อยู่ที่ `main` ซึ่งชี้ S2', '`README.md` มีสองบรรทัดแล้ว คะแนนเพิ่มจาก 0.722 เป็น 0.944')),
+    ('3', 'ลบ branch', ff(dict(after, gone=['add-scaling']), 3),
+     files('S2') + out('lab3', 3, [0, 1]),
+     ('ลบชื่อ add-scaling', 'S1 และ S2 ยังอยู่ในประวัติของ `main`', 'ใช้ `-d` ได้เพราะรวมงานครบแล้ว เหลือชื่อ `main` ชื่อเดียว')),
+], q='ทำไมการรวมครั้งนี้จึงไม่มี commit ใหม่',
+   a='จาก S2 ไล่ตาม Parent ผ่าน S1 กลับถึง 3 ได้เลย และ `main` ยังอยู่ที่ 3 จึงเลื่อนไป S2 ได้ทันที')
+
+# Zoom in from the branch point S2. Each lane keeps its coordinates through M1.
+data_xy = {'S2': (107, 220), '4': (333, 220), '5': (558, 220), 'M1': (793, 220),
+           'D1': (333, 390), 'D2': (604, 390)}
+
+
+def data_state(tip, check='D2', head='main', **options):
+    nodes = ['S2', 'D1'] + (['D2'] if check == 'D2' else [])
+    nodes += ['4', '5', 'M1'][:['S2', '4', '5', 'M1'].index(tip)]
+    branches = {'main': (tip, 'u' if tip == 'M1' else 'r'),
+                'check-data': (check, 'd' if tip == 'M1' else 'r')}
+    return dict(n={n: data_xy[n] for n in nodes}, b=branches, head=head, gap=16, **options)
+
+
+def data_panel(state, step, start=0, stop=None, **layout):
+    return panel(state, commands('lab3', step, start, stop), **layout)
+
+
+d1 = data_state('S2', 'D1', 'check-data', new=['D1'])
+d2 = data_state('S2', head='check-data', new=['D2'])
+split = data_state('5')
+scene('แยกจาก S2 แล้วทำงานคนละสอง commit', 'LAB 3 ขั้น 4–5', [
+    ('4ก–ค', 'ตรวจค่าว่าง', data_panel(d1, 4, 0, 5, act=('D1', -46, -286)),
+     files('D1', {'check_data.py': 'new'}, branch='check-data') + out('lab3', 4, [2, 4]),
+     ('ก้องเพิ่มไฟล์', 'ก้องสร้าง `check-data` จาก S2 แล้วบันทึก D1 ส่วน `main` ยังอยู่ที่ S2',
+      '`check_data.py` รายงาน Missing values เท่ากับ 0 ข้อมูลไม่มีค่าว่าง')),
+    ('4ง–จ', 'นับแถว', data_panel(d2, 4, 6, act=('D2', -154, -224),
+                               extra=labs9.chip(27, 48, commands('lab3', 4, 5, 6), fs=17)[0]),
+     files('D2', {'check_data.py': 'mod'}, branch='check-data') + out('lab3', 4, [6, 8]),
+     ('ก้องเพิ่มการนับแถว', '`check-data` เลื่อนจาก D1 ไป D2', '`>>` เขียนต่อท้ายไฟล์เดิม ไวน์สามชนิดมี 59, 71 และ 48 แถว')),
+    ('5ก', 'กลับ main', data_panel(data_state('S2'), 5, 0, 2, prev=d2, chipat=(-435, -160)),
+     files('S2', {'check_data.py': 'gone'}) + out('lab3', 5, [0, 1]),
+     ('ไฟล์หายไปไหน', 'HEAD กลับมาที่ `main` ซึ่งยังชี้ S2', '`ls` ไม่เห็น `check_data.py` เพราะไฟล์นี้อยู่บน `check-data`')),
+    ('5ข', 'เพิ่มรายชื่อ', data_panel(data_state('4', new=['4']), 5, 2, 5, act=('4', -225, -208)),
+     files('4', {'requirements.txt': 'new'}) + out('lab3', 5, 4),
+     ('มินบันทึกไลบรารี', '`main` เลื่อนจาก S2 ไปที่ 4 กราฟจึงแยกเป็นสองทาง', '`requirements.txt` ระบุว่าต้องใช้ scikit-learn')),
+    ('5ค', 'จดคะแนน', data_panel(dict(split, new=['5']), 5, 5, 8, act=('5', -276, -208)),
+     files('5', {'README.md': 'mod'}) + out('lab3', 5, 7),
+     ('มินต่อท้าย README', '`main` เลื่อนจาก 4 ไปที่ 5', '`README.md` มีบรรทัดที่สาม บันทึกคะแนน 0.944 ที่ k=5')),
+    ('5ง', 'ดูสองเส้น', data_panel(split, 5, 8),
+     files('5') + out('lab3', 5, 8, cut=6),
+     ('หาจุดแยก', 'จาก S2 มินมี 4 และ 5 ส่วนก้องมี D1 และ D2', 'ทั้งสองฝั่งมีงานใหม่ จึงรวมด้วย fast-forward ไม่ได้แล้ว')),
+], q='ทำไมก้องเพิ่มไฟล์แล้วมินยังมองไม่เห็น',
+   a='ไฟล์อยู่ใน D1 และ D2 บน `check-data` ส่วน 4 และ 5 บน `main` สืบมาจาก S2 ซึ่งยังไม่มีไฟล์นี้')
+
+m1 = data_state('M1')
 mark('mc')
-scene('Merge commit: Git สร้างโนดใหม่มารวมสองเส้น','LAB 3 ขั้น 6-7',[
- ('6','merge',graph({**m1,'new':['M1'],'act':(['git merge --no-edit check-data'],'main',-250,-115)}),folder('M1',on('main'),{'check_data.py':'new'})+out('lab3',6,0),('ได้โนด M1','M1 มี Parent สองตัว คือ 2 ของมิน และ D1 ของก้อง','โฟลเดอร์มีครบ 4 ไฟล์ Git รวมให้เองเพราะสองคนแก้คนละไฟล์')),
- ('6','ดูกราฟ',graph(m1),folder('M1',on('main'))+out('lab3',6,1),('อ่านจาก terminal','เส้นแยกหลัง S1 แล้วกลับมารวมที่ M1 เหมือนในภาพ','`--no-edit` ใช้ข้อความที่ Git ตั้งให้ ถ้าไม่ใส่จะเปิดหน้าแก้ข้อความก่อน')),
- ('7','รันตรวจ',graph(m1),folder('M1',on('main'),acc=True)+out('lab3',7,[1,2]),('ยังต้องรันเอง','กราฟไม่เปลี่ยน','ข้อมูล 178 แถวไม่มีค่าว่าง และยังได้ 0.944 Git รวมไฟล์ให้ แต่ไม่ได้ตรวจว่าโค้ดถูก')),
- ('7','ลบ branch',graph({**m1,'gone':['check-data'],'act':(['git branch -d check-data'],'check-data',150,-22)}),folder('M1',on('main'))+out('lab3',7,[3,4]),('เก็บกวาด','ชื่อ `check-data` หายไป ส่วน D1 ยังอยู่ในประวัติของ `main`','จบ LAB 3: เหลือ `main` อันเดียว มี 4 ไฟล์ ได้ 0.944')),
-],q='ถ้าลืมใส่ `--no-edit` แล้วเข้าไปในหน้าจอ vi ทำอย่างไร',a='กด Esc พิมพ์ `:wq` แล้วกด Enter จะได้ข้อความที่ Git ตั้งให้เหมือนกัน')
-A,K1,K=(120,250),(350,90),(350,250)
-f1={'n':{'M1':A,'K1':K1},'b':{'main':('M1','d'),'min-k15':('K1','r')},'head':'main'}; f2={'n':{'M1':A,'K1':K1,'3':K},'b':{'main':('3','r'),'min-k15':('K1','r')},'head':'main'}
-C['M']=('','งานรวมบน check-data','check-data',['D1','2'])
-dr={'n':{'S1':S,'D1':D,'2':T},'b':{'main':('2','r'),'check-data':('D1','r')},'head':'check-data'}
-qa('ลองทาย: merge แล้วจะได้แบบไหน','LAB 3 ขั้น 7',[
- ('โจทย์ 1',graph(f1),['อยู่ที่ `main` แล้วพิมพ์ `git merge min-k15`','ได้ fast-forward หรือ merge commit'],'ดูว่า `main` มี commit ที่ `min-k15` ไม่มีไหม'),
- ('เฉลย 1',graph({**f1,'b':{'main':('K1','u'),'min-k15':('K1','r')},'act':(['git merge min-k15'],'main',-370,-22)}),['**Fast-forward**','`main` ไม่มีงานใหม่ จึงเลื่อนไปที่ K1 ได้เลย'],'ไม่มีโนดใหม่เกิดขึ้น'),
- ('โจทย์ 2',graph(f2),['ก้อง commit โนด 3 บน `main` เพิ่มอีกหนึ่งตัว','พิมพ์คำสั่งเดิม ผลจะต่างไปไหม'],'ตอนนี้ทั้งสองฝั่งมีงานใหม่'),
- ('เฉลย 2',graph({**f2,'act':(['git merge min-k15'],'main',-40,80),'notes':[(60,440,'main ยังชี้ 3 จนกว่าจะแก้ค่าที่ชนกันแล้ว commit','#d62828')]}),['ต้องใช้ **merge commit** เพราะเส้นแยกแล้ว','แต่สองฝั่งแก้ค่า k บรรทัดเดียวกันไม่เหมือนกัน Git จึง**หยุดถามเราก่อน** เรียกว่า conflict'],'LAB 4 จะแก้จุดนี้จนได้ merge commit'),
- ('โจทย์ 3',graph(dr),['HEAD อยู่ที่ `check-data` แล้วพิมพ์ `git merge main`','branch ไหนได้งานเพิ่ม'],'งานถูกดึงเข้ามาหา HEAD'),
- ('เฉลย 3',graph({**dr,'n':{**dr['n'],'M':(580,420)},'b':{'main':('2','r'),'check-data':('M','r')},'new':['M'],'act':(['git merge main'],'M',-60,-130)},ex=True),['`check-data` ได้งานของ `main` เพิ่ม','`main` ไม่เปลี่ยน ถ้าอยากรวมเข้า `main` ต้อง `git switch main` ก่อน'],'ก่อน merge ให้ถามว่าตอนนี้ HEAD อยู่ที่ปลายทางหรือยัง'),
-],q='merge commit แปลว่ามี conflict เสมอไหม',a='ไม่ merge commit เกิดเพราะสองเส้นแยกกัน ส่วน conflict เกิดเมื่อแก้จุดเดียวกันไม่เหมือนกัน')
+scene('Merge commit รวมสองเส้นที่ M1', 'LAB 3 ขั้น 6–7', [
+    ('6ก', 'รวม check-data', data_panel(dict(m1, new=['M1']), 6, 0, 1, act=('main', -290, -122)),
+     files('M1', {'check_data.py': 'new'}) + out('lab3', 6, 0),
+     ('ได้โนด M1', 'M1 มี Parent สองตัว คือ 5 ของมิน และ D2 ของก้อง', 'Git รวมให้เองเพราะแก้คนละไฟล์ ใช้ `--no-edit` เพื่อรับข้อความ commit ที่ Git ตั้งให้')),
+    ('6ข', 'ดู Parent', data_panel(m1, 6, 1),
+     files('M1') + out('lab3', 6, 1, cut=5),
+     ('ตามเส้นจาก M1', 'จาก M1 ย้อนลงไป เส้นหนึ่งถึง 5 อีกเส้นถึง D2', 'เทียบรหัส `6d1d3f2` กับ `dae8c15` ในกราฟและผลของ `git log`')),
+    ('7ก', 'นับไฟล์', data_panel(m1, 7, 0, 1),
+     files('M1') + out('lab3', 7, 0),
+     ('ครบ 6 ไฟล์', '`main` ชี้ M1 แล้ว', 'มีทั้ง `check_data.py` ของก้อง และ `requirements.txt` ของมิน')),
+    ('7ข', 'รันสองโปรแกรม', data_panel(m1, 7, 1, 3),
+     files('M1', acc=True) + out('lab3', 7, [1, 2]),
+     ('ตรวจผลหลังรวม', 'การรันโปรแกรมไม่เพิ่ม commit', 'ไม่มีค่าว่าง จำนวนแถวตรงกับ D2 และคะแนนยังได้ 0.944 ที่ k=5')),
+    ('7ค', 'ลบ check-data', data_panel(dict(m1, gone=['check-data']), 7, 3),
+     files('M1') + out('lab3', 7, [3, 4]),
+     ('เหลือแค่ main', 'ลบชื่อ `check-data` แล้ว ยังย้อนจาก M1 ไปถึง D2 และ D1 ได้', 'จบ LAB 3 บน `main` มีครบ 6 ไฟล์ ได้ 0.944')),
+], q='ทำไมต้องรันทั้งสองโปรแกรมก่อนลบ branch',
+   a='Git รวมไฟล์ให้ ส่วนเราต้องตรวจว่าโปรแกรมยังทำงานและได้ผลเดิมทั้งสองฝั่ง')
+
+# The same fork is used for the prediction and for both attempts in LAB 4.
+k_xy = {'M1': (145, 240), 'K1': (415, 398), 'K2': (605, 398),
+        '6': (463, 240), 'M2': (794, 240)}
+
+
+def k_state(main, tip='K2', head='main', **options):
+    nodes = ['M1', 'K1'] + (['K2'] if tip == 'K2' else [])
+    if main in ('6', 'M2'):
+        nodes.append('6')
+    if main == 'M2':
+        nodes.append('M2')
+    return dict(n={n: k_xy[n] for n in nodes},
+                b={'main': (main, 'r' if main == '6' else 'u'), 'min-k15': (tip, 'd')}, head=head, gap=16, **options)
+
+
+k_start = k_state('M1')
+fork = k_state('6')
+m2 = k_state('M2')
+reverse = data_state('5', head='check-data')
+qa('ลองทายว่า merge แล้วจะเกิดอะไรขึ้น', 'LAB 3 ขั้น 7', [
+    ('โจทย์ 1', graph(k_start),
+     ['สมมติว่ามินทำ K1 และ K2 ต่อจาก M1 ส่วน `main` ยังอยู่ที่ M1',
+      'ถ้าสั่ง `git merge min-k15` จะมี commit ใหม่ไหม'], 'ลองไล่ Parent จาก K2 ย้อนกลับมา'),
+    ('เฉลย 1', panel(k_state('K2'), commands('lab4', 3, 0, 1), act=('main', -116, -134)),
+     ['**Fast-forward** จาก M1 ผ่าน K1 ไป K2', '`main` ไม่มีงานใหม่ จึงเลื่อนไปที่ K2 ได้เลย'],
+     'ตอนนี้ทั้งสองชื่อชี้ K2 จำนวน commit เท่าเดิม'),
+    ('โจทย์ 2', graph(fork),
+     ['ถ้าก่อนรวมงาน ก้องบันทึก k=75 ที่โนด 6 ส่วนมินใช้ k=15 ที่ K2',
+      'คำสั่งเดิมจะได้ fast-forward ไหม'], 'ทั้งคู่แก้บรรทัดเดียวกันใน params.json'),
+    ('เฉลย 2', graph(fork),
+     ['สองเส้นแยกกัน ต้องใช้ **merge commit**', 'Git เลือกค่า k ให้ไม่ได้ จึงหยุดรอให้คนแก้ **conflict**'],
+     '`main` ยังชี้ 6 จนกว่าจะแก้แล้ว commit ลองทำต่อใน LAB 4'),
+    ('โจทย์ 3', graph(reverse),
+     ['ย้อนกลับไปก่อนสร้าง M1 ถ้าอยู่ที่ `check-data` แล้วสั่ง `git merge main`',
+      'งานจะเข้า branch ไหน ถ้าอยากได้ M1 ต้องสั่งอย่างไร'], 'ดูว่า HEAD ชี้ชื่อไหนตอนสั่ง merge'),
+    ('เฉลย 3', graph(dict(m1, new=['M1'], act=(commands('lab3', 5, 0, 1) + commands('lab3', 6, 0, 1),
+                                             'main', -290, -160))),
+     ['คำสั่งในโจทย์จะรวมงานเข้า **check-data** ส่วน `main` ยังชี้ 5',
+      'ถ้าอยากได้ **M1 ตามภาพ** ให้สลับไป `main` ก่อน แล้วรวม `check-data` เข้ามา'],
+     'ก่อน merge ให้ดูว่า HEAD อยู่ที่ branch ปลายทางแล้วหรือยัง'),
+], q='ทุกครั้งที่ประวัติแยกเป็นสองเส้นจะเกิด conflict ไหม',
+   a='ดูที่ M1 ได้เลย มินกับก้องแก้คนละไฟล์ Git จึงรวมงานของ 5 และ D2 ได้เอง')
+
 # ==================== LAB 4 ====================
 theory.t_conflict()
 group('04 LAB 4 · แก้ conflict')
-opener('LAB 4: สองคนแก้บรรทัดเดียวกันเป็นคนละค่า','LAB 4','lab4-conflict','มินถือ k = 15 ก้องถือ k = 75 ทั้งคู่ชี้ที่ params.json',
- ['จุดแยกคือ M1 จาก LAB 3 ทั้งสองคนเริ่มที่ `k=5`','มินเปลี่ยนเป็น 15 ที่ K1 ก้องเปลี่ยนเป็น 75 ที่โนด 3 ทั้งคู่แก้บรรทัดเดียวกันใน `params.json` จึงเกิด conflict','รอบแรกลองถอยด้วย `--abort` รอบสองใช้คะแนนเลือกค่า แล้วรันตรวจอีกครั้งก่อน commit'],
- [('มิน k=15','0.981'),('ก้อง k=75','0.870'),('merge','CONFLICT'),('อ่านไฟล์','`&lt;&lt;&lt; === &gt;&gt;&gt;`'.replace('&lt;','<').replace('&gt;','>')),('ถอยกลับ','`--abort`'),('แก้แล้วรวม','`add` `commit`'),('ตรวจ ลบ','0.981')],
- 'conflict ไม่ใช่ความเสียหาย งานของทั้งสองคนยังอยู่ครบใน commit ของตัวเอง',
- q='ทำไม Git ไม่เลือกค่าที่ใหม่กว่าให้เลย',a='เวลาที่ commit ไม่ได้บอกว่าค่าไหนถูก ใน LAB นี้ก้อง commit ทีหลังแต่คะแนนแย่กว่า')
-f0={'n':{'M1':A},'b':{'main':('M1','d')},'head':'main'}; t1={'n':{'M1':A,'K1':K1},'b':{'main':('M1','d'),'min-k15':('K1','r')},'head':'min-k15'}
-two='<div class="v2">'+win('params.json','main','<mark>{"k": 75}</mark>')+win('params.json','min-k15','<mark>{"k": 15}</mark>')+'</div>'
-scene('ก่อนชน: สองฝั่งแก้ params.json บรรทัดเดียวกัน','LAB 4 ขั้น 1-2',[
- ('1','มินลอง k=15',graph({**t1,'new':['K1'],'act':(['git switch -c min-k15','echo \'{"k": 15}\' > params.json','git add params.json','git commit -m "Set k to 15"'],'K1',-190,-200)}),folder('K1',on('min-k15'),{'params.json':'mod'},acc=True)+out('lab4',1,[4,6]),('งานของมิน','ได้โนด K1 บน `min-k15` ส่วน `main` ยังอยู่ที่ M1','k=15 ได้ 0.981 ดีกว่าเดิมที่ได้ 0.944')),
- ('2','ก้องตั้ง k=75',graph({**f2,'new':['3'],'act':(['git switch main','echo \'{"k": 75}\' > params.json','git add params.json','git commit -m "Set k to 75"'],'3',90,150)}),folder('3',on('main'),{'params.json':'mod'},acc=True)+out('lab4',2,[2,4]),('งานของก้อง','ได้โนด 3 บน `main` กราฟแยกเป็นสองเส้นจาก M1','k=75 ได้ 0.870 คะแนนบน `main` ตกทันที เพราะแก้บน `main` ตรง ๆ')),
- ('2','เทียบสองฝั่ง',graph(f2),two+out('lab4',2,5,cut=4),('จุดที่จะชน','โนด 3 กับ K1 ต่างแก้จาก `{"k": 5}` ใน M1','บรรทัดเดียวกัน แต่คนละค่า Git จะเลือกให้ไม่ได้')),
-],q='ถ้าทั้งสองคนแก้เป็น k=15 เหมือนกัน จะ conflict ไหม',a='ไม่ เพราะผลลัพธ์ตรงกัน Git จึงรู้ว่าต้องใช้ค่าไหน')
-MK='<div class="mk"><div class="win"><h4>params.json<span>ระหว่าง merge ที่ค้างอยู่</span></h4><div class="ml h"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code><span>เริ่มฝั่งของเรา คือ branch ที่ HEAD อยู่ (main)</span></div><div class="ml a"><code>{"k": 75}</code><span>ค่าของก้องบน main</span></div><div class="ml h"><code>=======</code><span>เส้นแบ่งสองฝั่ง</span></div><div class="ml b"><code>{"k": 15}</code><span>ค่าของมิน จาก branch ที่กำลังรวมเข้ามา</span></div><div class="ml h"><code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; min-k15</code><span>จบฝั่ง min-k15</span></div></div><p class="cfn">'+rich('Git เขียนทั้งสองค่าลงในไฟล์จริง พร้อมเครื่องหมายคั่น หน้าที่ของเราคือ**ทำให้เหลือเนื้อหาที่ต้องการ และไม่เหลือเครื่องหมายเลย**')+'</p></div>'
-mark('conflict'); mark('abort')
-scene('รอบแรก: เจอ conflict อ่านให้เป็น แล้วถอยกลับ','LAB 4 ขั้น 3-5',[
- ('3','merge แล้วชน',graph({**f2,'act':(['git merge min-k15'],'main',-40,80),'notes':[(120,440,'ยังไม่มีโนดใหม่ merge ค้างอยู่','#d62828')]}),folder('3',on('main'),{'params.json':'conf'},raw={'params.json':'มีสองค่าปนกัน'})+out('lab4',3,0),('Git หยุดกลางทาง','กราฟไม่เปลี่ยน เพราะยังไม่ได้ commit','`CONFLICT` บอกชื่อไฟล์ที่ชน ไฟล์อื่นไม่มีปัญหา')),
- ('3','ดูสถานะ',graph({**f2,'notes':[(120,440,'ยังไม่มีโนดใหม่ merge ค้างอยู่','#d62828')]}),out('lab4',3,1),('อ่าน `git status`','merge ยังค้างอยู่','`both modified` คือไฟล์ที่ต้องแก้ และมีทางออกสองทาง: แก้แล้ว commit หรือ `--abort`')),
- ('4','อ่านเครื่องหมาย',MK,folder('3',on('main'),{'params.json':'conf'},raw={'params.json':'มีสองค่าปนกัน'})+out('lab4',4,1,keep=['json.decoder']),('อ่านไฟล์ที่ชน','merge ยังค้างอยู่','`train.py` รันไม่ได้ เพราะไฟล์มีเครื่องหมายปน ไม่ใช่ JSON แล้ว')),
- ('5','ถอยกลับ',graph({**f2,'act':(['git merge --abort'],'main',-40,80)}),folder('3',on('main'),{'params.json':'mod'})+out('lab4',5,[0,1,2]),('ยังไม่พร้อม ก็ถอยได้','กราฟเหมือนก่อนสั่ง merge','`params.json` กลับเป็น 75 และ working tree clean งานใน commit ไม่หาย')),
-],q='`git merge --abort` ใช้ได้ถึงเมื่อไร',a='ใช้ได้จนกว่าจะ commit merge นั้น สิ่งที่แก้ค้างไว้ระหว่างแก้ conflict จะหายไป')
-FX='<div class="cf two">'+win('params.json ก่อนแก้','มีเครื่องหมาย conflict','&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD\n{"k": 75}\n=======\n<mark>{"k": 15}</mark>\n&gt;&gt;&gt;&gt;&gt;&gt;&gt; min-k15')+win('params.json หลังแก้','เหลือค่าที่ทีมเลือก','<mark>{"k": 15}</mark>')+'<p class="cfn">'+rich('ทีมเลือก k=15 เพราะได้ 0.981 สูงกว่า 0.870 ใน LAB ใช้ `echo` เขียนทับได้เพราะมีบรรทัดเดียว ไฟล์ยาวให้เปิดใน VS Code แล้วลบเฉพาะส่วนที่ไม่ใช้')+'</p></div>'
-m2={'n':{'M1':A,'K1':K1,'3':K,'M2':(580,250)},'b':{'main':('M2','r'),'min-k15':('K1','r')},'head':'main'}
+opener('LAB 4 · สองคนแก้บรรทัดเดียวกันเป็นคนละค่า', 'LAB 4', 'lab4-conflict',
+       'มินถือ k = 15 ก้องถือ k = 75 ทั้งคู่ชี้ที่ params.json',
+       ['เริ่มจาก M1 ใน LAB 3 ทั้งคู่ใช้ `k=5` ได้ 0.944',
+        'มินลอง `k=11` ที่ K1 แล้วใช้ `k=15` ที่ K2 ส่วนก้องตั้ง `k=75` ที่โนด 6 ทั้งคู่แก้บรรทัดเดียวกันใน `params.json`',
+        'เมื่อเกิด **conflict** รอบแรกลองถอยด้วย `--abort` รอบสองใช้คะแนนตัดสินใจ แล้วรันตรวจก่อนบันทึก M2'],
+       [('มินลอง k=11 → 15', '0.963 → 0.981'), ('ก้องตั้ง k=75', '0.870'), ('รวมงาน', 'CONFLICT'),
+        ('อ่านไฟล์', '`<<< === >>>`'), ('ถอยกลับ', '`--abort`'), ('แก้แล้วรวม', '`add` แล้ว `commit`'),
+        ('ตรวจแล้วลบ branch', '0.981')],
+       'เมื่อ Git หยุดรอ งานของทั้งคู่ยังอยู่ครบใน commit ของตัวเอง',
+       q='ทำไมจึงเลือกค่า k จากเวลาที่ commit ไม่ได้',
+       a='ก้องบันทึกทีหลัง แต่ k=75 ได้ 0.870 ต่ำกว่า 0.981 ของมิน จึงต้องดูผลการทดลองด้วย')
+
+
+def k_panel(state, step, start=0, stop=None, **layout):
+    return panel(state, commands('lab4', step, start, stop), **layout)
+
+
+params = 'params.json'
+changed = {params: 'mod'}
+two = ('<div class="v2">' + win(params, 'main', '<mark>{"k": 75}</mark>')
+       + win(params, 'min-k15', '<mark>{"k": 15}</mark>') + '</div>')
+scene('จาก k=5 ที่ M1 มินกับก้องลองค่าไหนกันบ้าง', 'LAB 4 ขั้น 1–2', [
+    ('1ก–ข', 'มินลอง k=11', k_panel(k_state('M1', 'K1', 'min-k15', new=['K1']), 1, 0, 7, act=('K1', -45, -360)),
+     files('K1', changed, branch='min-k15', acc=True) + out('lab4', 1, [4, 6], cut=1),
+     ('มินเริ่มทดลอง', 'สร้าง `min-k15` จาก M1 แล้วบันทึก K1 ส่วน `main` ยังชี้ M1', 'k=11 ได้ 0.963 สูงกว่าเดิมที่ได้ 0.944')),
+    ('1ค', 'มินลอง k=15', k_panel(k_state('M1', head='min-k15', new=['K2']), 1, 7, act=('K2', -196, -254)),
+     files('K2', changed, branch='min-k15', acc=True) + out('lab4', 1, [8, 10], cut=1),
+     ('มินบันทึกอีกครั้ง', '`min-k15` เลื่อนจาก K1 ไปที่ K2', 'k=15 ได้ 0.981 สูงกว่า 0.963 ที่ K1 จดคะแนนนี้ไว้เทียบกับก้อง')),
+    ('2ก', 'กลับ main', k_panel(k_start, 2, 0, 2, prev=k_state('M1', head='min-k15'), chipat=(-378, -251)),
+     files('M1', changed) + out('lab4', 2, [0, 1]),
+     ('กลับไปดูค่าเดิม', 'HEAD กลับมาที่ `main` ซึ่งยังชี้ M1', '`params.json` ยังเป็น k=5 เพราะ K1 และ K2 อยู่บน `min-k15`')),
+    ('2ข–ค', 'ก้องตั้ง k=75', k_panel(dict(fork, new=['6']), 2, 2, 6, act=('6', -213, -224)),
+     files('6', changed, acc=True) + out('lab4', 2, [3, 5], cut=1),
+     ('ก้องแก้บน main', '`main` เลื่อนจาก M1 ไปที่ 6', 'k=75 ได้ 0.870 คะแนนบน `main` ลดลงจาก 0.944')),
+    ('2ง', 'เทียบสองฝั่ง', k_panel(fork, 2, 6),
+     two + out('lab4', 2, 6, cut=5),
+     ('เทียบกับจุดแยก', 'ทั้งสองฝั่งเริ่มจาก k=5 ที่ M1 แล้วแก้บรรทัดเดียวกันใน `params.json`',
+      'ก้องใช้ k=75 ได้ 0.870 ที่โนด 6 ส่วนมินใช้ k=15 ได้ 0.981 ที่ K2')),
+], q='ถ้าทั้งคู่แก้บรรทัดนี้เป็น k=15 เหมือนกัน จะเกิด conflict ไหม',
+   a='ถ้าข้อความที่แก้ตรงกันทั้งบรรทัด Git รวมให้ได้เลย')
+
+# Read the file from cat so the markers, order and values match the recording.
+markers = clean(rec('lab4')[4]['cmds'][0]['raw'])[1:-1]
+explanations = ['เริ่มส่วนของ HEAD ซึ่งอยู่บน main', 'ก้องตั้ง k=75 บน main', 'เส้นแบ่งสองฝั่ง',
+                'มินตั้ง k=15 บน min-k15', 'จบส่วนของ min-k15']
+rows = ''.join(f'<div class="ml {cls}"><code>{html.escape(line, quote=False)}</code><span>{desc}</span></div>'
+               for line, cls, desc in zip(markers, 'hahbh', explanations))
+read_file = ('<div class="mk"><div class="win"><h4>params.json<span>ระหว่าง merge</span></h4>'
+             + rows + '</div><p class="cfn">Git เขียนทั้งสองค่าและเครื่องหมายลงในไฟล์จริง '
+             'ก่อนรันโมเดลต้องลบเครื่องหมายและเก็บเฉพาะค่าที่ตกลงกัน</p></div>')
+
+
+def conflict_files():
+    return files('6', {params: 'conf'}, raw={params: 'มีทั้ง 75 และ 15'})
+
+
+pending = dict(fork, notes=[(60, 480, 'ยังไม่มี M2', '#d62828')])
+mark('conflict')
+mark('abort')
+scene('รอบแรก อ่าน conflict แล้วลองถอยกลับ', 'LAB 4 ขั้น 3–5', [
+    ('3ก', 'รวมแล้วชน', k_panel(pending, 3, 0, 1),
+     conflict_files() + out('lab4', 3, 0),
+     ('Git หยุดรอ', '`main` ยังชี้ 6 ส่วน `min-k15` ยังชี้ K2', 'บรรทัด `CONFLICT` บอกว่า Git รวม `params.json` เองไม่ได้')),
+    ('3ข', 'ดูสถานะ', k_panel(pending, 3, 1),
+     out('lab4', 3, 1),
+     ('หาไฟล์ที่ต้องแก้', 'การรวมงานยังค้างอยู่', 'ดูชื่อไฟล์หลัง `both modified` แล้วเลือกว่าจะแก้ให้จบหรือยกเลิกการรวม')),
+    ('4ก', 'อ่านเครื่องหมาย', read_file,
+     conflict_files() + out('lab4', 4, 0),
+     ('อ่านจากบนลงล่าง', 'HEAD อยู่ที่ `main` จึงเห็นค่าของก้องก่อน', 'เหนือ `=======` คือ k=75 ใต้เส้นคือ k=15 จาก `min-k15`')),
+    ('4ข', 'ลองรัน', k_panel(pending, 4, 1),
+     conflict_files() + out('lab4', 4, 1, keep=['json.decoder']),
+     ('อ่านบรรทัดสุดท้าย', 'ยังไม่มี commit ใหม่', '`JSONDecodeError` เกิดเพราะเครื่องหมาย conflict ทำให้ไฟล์ผิดรูปแบบ JSON')),
+    ('5ก', 'ยกเลิก', k_panel(fork, 5, 0, 2),
+     files('6', changed) + out('lab4', 5, [0, 1]),
+     ('ถอยกลับก่อน', 'ทั้งสอง branch อยู่ที่เดิม งานใน commit ยังอยู่ครบ', '`git merge --abort` ยกเลิกการรวมที่ค้างอยู่ สถานะกลับเป็น working tree clean')),
+    ('5ข', 'ตรวจไฟล์', k_panel(fork, 5, 2),
+     files('6') + out('lab4', 5, 2),
+     ('เช็กค่าบน main', 'HEAD อยู่ที่ `main` ซึ่งชี้ 6', '`params.json` กลับเป็น k=75 เหมือนก่อนรวม เครื่องหมายหายแล้ว')),
+], q='ใช้ `git merge --abort` ได้ถึงเมื่อไร',
+   a='ใช้ได้ระหว่างที่ merge ยังค้างอยู่ ก่อนบันทึก merge commit สิ่งที่แก้ระหว่างจัดการ conflict จะหายไป')
+
 mark('fix')
-scene('รอบสอง: merge ใหม่ แก้ไฟล์ รัน add แล้ว commit','LAB 4 ขั้น 6-7',[
- ('6','merge แล้วแก้',FX,folder('M2',on('main'),{'params.json':'edit'})+out('lab4',6,[0,1],cut=2),('สั่ง merge อีกครั้งก่อน','merge ค้างอยู่เหมือนรอบแรก ยังไม่มีโนดใหม่','ถ้าข้ามคำสั่ง merge แล้ว commit เลย จะไม่ได้รวมงานของ `min-k15`')),
- ('6','รันตรวจ',graph({**f2,'notes':[(120,440,'ยังไม่มีโนดใหม่ merge ค้างอยู่','#d62828')]}),folder('M2',on('main'),{'params.json':'edit'},acc=True)+out('lab4',6,2),('รันก่อนบอกว่าเสร็จ','ยังไม่มีโนดใหม่','ได้ 0.981 แปลว่าไฟล์ไม่เหลือเครื่องหมาย และคะแนนตรงกับที่ตกลง')),
- ('6','บอกว่าแก้แล้ว',graph({**f2,'notes':[(120,440,'แก้ครบแล้ว รอ commit','#b45309')]}),out('lab4',6,[3,4]),('บอกว่าแก้แล้ว','ยังไม่มีโนดใหม่ `git status` บอกว่า still merging','เหลืออีกขั้นเดียวคือ `git commit`')),
- ('6','commit',graph({**m2,'new':['M2'],'act':(['git commit -m "Merge min-k15, keep k=15"'],'M2',-330,140)}),folder('M2',on('main'),{'params.json':'mod'})+out('lab4',6,5),('ได้โนด M2','M2 มี Parent สองตัว คือ 3 ของก้อง และ K1 ของมิน','งานของทั้งสองคนยังอยู่ในประวัติครบ')),
- ('7','ตรวจแล้วลบ',graph({**m2,'gone':['min-k15'],'act':(['git branch -d min-k15'],'min-k15',-60,-115)}),folder('M2',on('main'),acc=True)+out('lab4',7,[1,3,4]),('ปิดงาน','เหลือ `main` อันเดียว ชี้ M2','จบ LAB 4: `main` ได้ 0.981 พร้อมส่งขึ้น GitHub ใน LAB 5')),
-],q='คำตอบของ conflict ต้องเลือกฝั่งใดฝั่งหนึ่งไหม',a='ไม่จำเป็น จะเก็บทั้งสองฝั่งหรือเขียนใหม่ก็ได้ ขอให้ไม่เหลือเครื่องหมายและรันผ่าน ส่วน `README.md` ยังเขียนผลรอบก่อน (0.944 ที่ k=5) งานจริงควรอัปเดตตาม')
-def pairw(n1,t1_,a,n2,t2_,b): return '<div class="cf two">'+win(n1,t1_,a)+win(n2,t2_,b)+'</div>'
-E1=html.escape
-qa('ลองทาย: แบบไหนชน แบบไหนไม่ชน','LAB 4 ขั้น 7',[
- ('โจทย์ 1',pairw('README.md','มินแก้บน main','<mark># Wine KNN: accuracy 0.944 (k=5)</mark>','check_data.py','ก้องแก้บน check-data','<mark>print("Rows:", len(X), " Features:", X.shape[1])</mark>'),['แก้**คนละไฟล์**','merge แล้วชนไหม'],'นึกถึง LAB 3'),
- ('เฉลย 1',pairw('README.md','มินแก้บน main','<mark># Wine KNN: accuracy 0.944 (k=5)</mark>','check_data.py','ก้องแก้บน check-data','<mark>print("Rows:", len(X), " Features:", X.shape[1])</mark>'),['**ไม่ชน** ได้ครบทั้งสองไฟล์','คือ M1 ใน LAB 3'],'แก้คนละไฟล์ Git รวมให้เอง'),
- ('โจทย์ 2',pairw('train.py บรรทัดแรก','แก้บน add-title','<mark># Wine KNN</mark>\nimport json\n…','train.py บรรทัดสุดท้าย','แก้บน main','…\nmodel.fit(X_train, y_train)\n<mark>print(f"k={k} Test accuracy: …")</mark>'),['แก้**ไฟล์เดียวกัน** แต่คนละส่วนที่อยู่ห่างกัน','merge แล้วชนไหม'],'Git เทียบทีละบรรทัด ไม่ได้เทียบทั้งไฟล์'),
- ('เฉลย 2','<div class="cf two">'+out('lab4q',1,[6,7])+win('train.py หลัง merge','ได้ครบทั้งสองส่วน','<mark># Wine KNN</mark>\nimport json\n…\n<mark>print(f"k={k} Test accuracy: …")</mark>')+'</div>',['**ไม่ชน** Git ขึ้น `Auto-merging train.py`','ได้การแก้ทั้งสองจุดในไฟล์เดียว'],'ไฟล์เดียวกันไม่ได้แปลว่าต้องชน แต่ยังต้องรันตรวจทุกครั้ง'),
- ('โจทย์ 3',pairw('params.json','ก้องแก้บน main','<mark>{"k": 75}</mark>','params.json','มินแก้บน min-k15','<mark>{"k": 15}</mark>'),['แก้**บรรทัดเดียวกัน** เป็นคนละค่า','merge แล้วชนไหม'],'เพิ่งเจอใน LAB นี้'),
- ('เฉลย 3','<div class="pane" style="border:0">'+img('lab4-fixed','มินกับก้องเห็นผล k = 15 ได้ 0.981 ตรงกัน')+'</div>',['**ชน** ทีมต้องตัดสินเอง','ลำดับคือ แก้ไฟล์ → รัน → `git add params.json` → `git commit`'],'ใช้ผลของโมเดลช่วยตัดสิน แทนการเดาว่าใครถูก'),
-],q='เลือก k จากคะแนนชุดทดสอบแบบนี้ใช้ในงานจริงได้ไหม',a='ใน LAB ใช้เทียบได้ แต่คะแนนมาจากชุดทดสอบ 54 แถวชุดเดียว งานจริงควรเลือก k ด้วยชุด validation หรือ cross-validation แล้วเก็บชุดทดสอบไว้วัดครั้งสุดท้าย')
+scene('รอบสอง เลือก k=15 แล้วแก้ conflict ให้จบ', 'LAB 4 ขั้น 6–7', [
+    ('6ก', 'รวมอีกครั้ง', k_panel(pending, 6, 0, 1),
+     conflict_files() + out('lab4', 6, 0),
+     ('เริ่มรวมอีกครั้ง', 'หลังถอยกลับ ต้องสั่ง merge ใหม่เพื่อรวม 6 กับ K2', 'เกิด conflict ที่ `params.json` เหมือนรอบแรก')),
+    ('6ข', 'แก้ไฟล์', k_panel(pending, 6, 1, 3),
+     files('6', {params: 'edit'}, raw={params: '{"k": 15}'}) + out('lab4', 6, [1, 2]),
+     ('เลือกจากคะแนน', 'แก้ไฟล์ในโฟลเดอร์แล้ว แต่ `main` ยังอยู่ที่ 6', 'เลือก k=15 เพราะได้ 0.981 สูงกว่า 0.870 ใช้ `echo` เขียนทับได้เพราะไฟล์นี้มีบรรทัดเดียว')),
+    ('6ค', 'รันตรวจ', k_panel(pending, 6, 3, 4),
+     files('6', {params: 'edit'}, raw={params: '{"k": 15}'}, acc='0.981') + out('lab4', 6, 3),
+     ('รันก่อนบันทึก', 'ยังไม่มี commit ใหม่', 'Python อ่านไฟล์ได้แล้ว k=15 ได้ 0.981 ตรงกับผลที่มินจดไว้')),
+    ('6ง', 'บอก Git', k_panel(dict(fork, notes=[(60, 480, 'รอ commit', '#b45309')]), 6, 4, 6),
+     out('lab4', 6, [4, 5]),
+     ('ยืนยันว่าแก้แล้ว', '`git add` บอก Git ว่าแก้ไฟล์แล้ว แต่ยังไม่มี M2', 'อ่าน `All conflicts fixed` ต่อให้จบ คำว่า `still merging` บอกว่ายังต้อง commit')),
+    ('6จ', 'commit', k_panel(dict(m2, new=['M2']), 6, 6, y=36,
+                           extra=story._dash('M650 79 Q650 148 752 204', labs9.CURB)),
+     files('M2', changed) + out('lab4', 6, 6),
+     ('ได้โนด M2', 'M2 มี Parent สองตัว คือ 6 ของก้อง และ K2 ของมิน', '`main` เลื่อนไป M2 ทั้งสองฝั่งยังอยู่ในประวัติครบ')),
+    ('7ก', 'ตรวจ main', k_panel(m2, 7, 0, 2),
+     files('M2', acc=True) + out('lab4', 7, [0, 1]),
+     ('ตรวจผลบน main', 'HEAD อยู่บน `main` ที่ M2', '`params.json` มีแค่ k=15 รันซ้ำได้ 0.981')),
+    ('7ข', 'ดูกราฟ', k_panel(m2, 7, 2, 3),
+     files('M2') + out('lab4', 7, 2, cut=5),
+     ('ตามเส้นจาก M2', 'ย้อนจาก M2 เส้นหนึ่งถึง 6 อีกเส้นถึง K2 แล้วต่อไป K1', 'ทั้งสองเส้นเริ่มที่ M1 และกลับมารวมที่ M2')),
+    ('7ค', 'ลบ branch', k_panel(dict(m2, gone=['min-k15']), 7, 3),
+     files('M2') + out('lab4', 7, [3, 4]),
+     ('พร้อมไป LAB 5', 'ลบชื่อ `min-k15` แล้ว ยังย้อนจาก M2 ไป K2 และ K1 ได้', 'เหลือ `main` ชื่อเดียว ใช้ k=15 ได้ 0.981')),
+], q='เวลาแก้ conflict ต้องเลือกคำตอบของฝั่งใดฝั่งหนึ่งเสมอไหม',
+   a='ทีมอาจตกลงเขียนใหม่ได้ ลบเครื่องหมายให้ครบแล้วรันตรวจ ในงานจริงอย่าลืมแก้ README ที่ยังบันทึก 0.944 ตอน k=5 ด้วย')
+
+
+def pair(first, second):
+    return '<div class="cf two">' + first + second + '</div>'
+
+
+different = pair(win('README.md', 'มินเพิ่มที่โนด 5', '# Wine KNN\nFeatures are scaled before KNN\n<mark>Accuracy 0.944 (k=5)</mark>'),
+                 win('check_data.py', 'ก้องเพิ่มที่ D2', '…\n<mark>print("Rows per class:", y.value_counts().sort_index().tolist())</mark>'))
+first_line = '<mark># Wine KNN</mark>\nimport json\n…'
+last_line = '<mark>print(f"k={k} Test accuracy: {model.score(X_test, y_test):.3f}")</mark>'
+qa('ลองทายว่าแก้แบบไหนแล้วจะชนกัน', 'LAB 4 ขั้น 7', [
+    ('โจทย์ 1', different, ['มินกับก้องแก้**คนละไฟล์**', 'รวมงานแล้วจะชนกันไหม'], 'นึกถึงโนด 5 และ D2 ใน LAB 3'),
+    ('เฉลย 1', different, ['**ไม่ชน** Git รวมให้เองที่ M1', 'ได้ทั้งผลใน README และโค้ดนับแถวของไวน์แต่ละชนิด'],
+     'แต่ละไฟล์เปลี่ยนแค่ฝั่งเดียวเมื่อเทียบกับจุดแยก S2'),
+    ('โจทย์ 2', pair(win('train.py บรรทัดแรก', 'เพิ่มบน add-title', first_line),
+                     win('train.py บรรทัดสุดท้าย', 'แก้บน main', '…\n' + last_line)),
+     ['แก้**ไฟล์เดียวกัน** แต่คนละส่วนที่อยู่ห่างกัน', 'รวมงานแล้วจะชนกันไหม'], 'ลองดูว่ามีบรรทัดไหนที่ทั้งสองฝั่งแก้พร้อมกัน'),
+    ('เฉลย 2', pair(out('lab4q', 1, [6, 7]), win('train.py หลังรวม', 'ได้ครบทั้งสองส่วน', first_line + '\n' + last_line)),
+     ['**ไม่ชน** Git ขึ้น `Auto-merging train.py`', 'มีทั้งชื่อที่เพิ่มด้านบนและข้อความใหม่ตอนพิมพ์คะแนน'],
+     'แม้ Git รวมให้เองได้ ก็ยังต้องรันตรวจ'),
+    ('โจทย์ 3', pair(win(params, 'ก้องแก้บน main ที่โนด 6', '<mark>{"k": 75}</mark>'),
+                     win(params, 'มินแก้บน min-k15 ที่ K2', '<mark>{"k": 15}</mark>')),
+     ['แก้**บรรทัดเดียวกัน** เป็นคนละค่า', 'รวมงานแล้วจะชนกันไหม'], 'ทั้งคู่แก้จาก k=5 ที่ M1'),
+    ('เฉลย 3', img('lab4-fixed', 'มินกับก้องเห็นผล k = 15 ได้ 0.981 ตรงกัน'),
+     ['**ชน** ทีมเลือก k=15 เพราะได้ 0.981 สูงกว่า 0.870',
+      'แก้ไฟล์ → รันตรวจ → `git add params.json` → `git commit`'], 'รวมงานสำเร็จที่ M2 ซึ่งมี Parent คือ 6 และ K2'),
+], q='เลือก k จากคะแนนชุดทดสอบแบบนี้ในงานจริงได้ไหม',
+   a='ใน LAB ใช้เทียบได้ แต่คะแนนมาจากชุดทดสอบ 54 แถวชุดเดียว งานจริงควรเลือก k ด้วยชุด validation หรือ cross-validation แล้วเก็บชุดทดสอบไว้วัดครั้งสุดท้าย')

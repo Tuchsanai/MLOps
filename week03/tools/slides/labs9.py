@@ -6,14 +6,26 @@ from story import FONT,node,edge,tag,arr,note,svg,LANE,RED,_dash,_ghost
 HERE=os.path.dirname(os.path.abspath(__file__))
 LANE.update({'idea':CPUR,'experiment':CBRN,'k101':CBRN,'k101-bad':CBRN,'k101-back':CBRN,'min-k15':CBLUE,'add-report':CBLUE,'origin/main':CTEAL,'origin/add-report':CBLUE,'feat':CBLUE,'try-k':CBRN,'fix-readme':CPUR,'min-k':CBLUE,'kong-k':CPUR,'try-a':CPUR,'try-c':CPUR,'try-b':CBRN})
 # every commit of the LABs: hash, message, branch colour, parents
-C={'1':('4d1ec7f','Add KNN baseline','main',[]),'S1':('58994a7','Scale features before KNN','add-scaling',['1']),'X1':('660928b','Try k=101','k101',['1']),
-   'D1':('39ecf67','Add data check','check-data',['S1']),'2':('4faba0c','Record result in README','main',['S1']),'M1':('64bef71',"Merge branch 'check-data'",'main',['2','D1']),
-   'K1':('c481b45','Set k to 15','min-k15',['M1']),'3':('8f9bae2','Set k to 75','main',['M1']),'M2':('4728099','Merge min-k15, keep k=15','main',['3','K1']),
+C={'1':('1c940b2','Load wine data','main',[]),'2':('dcda060','Add KNN baseline','main',['1']),'3':('c1a07d4','Add README','main',['2']),
+   'S1':('609d509','Scale features','add-scaling',['3']),'S2':('1e4d36b','Explain scaling','add-scaling',['S1']),
+   'X1':('2d2c4eb','Try k=31','k101',['3']),'X2':('68d0fdb','Try k=51','k101',['X1']),'X3':('fbb6884','Try k=101','k101',['X2']),
+   'D1':('eef02e3','Check missing values','check-data',['S2']),'D2':('dae8c15','Check class balance','check-data',['D1']),
+   '4':('9fcdcc9','Add requirements','main',['S2']),'5':('6d1d3f2','Record accuracy 0.944','main',['4']),'M1':('1c4f5b7',"Merge branch 'check-data'",'main',['5','D2']),
+   'K1':('5115ab0','Try k=11','min-k15',['M1']),'K2':('b4d2507','Set k to 15','min-k15',['K1']),'6':('f5fa487','Set k to 75','main',['M1']),'M2':('9f42869','Merge min-k15, keep k=15','main',['6','K2']),
    'R1':('c1cc55f','Add confusion matrix','add-report',['M2']),'M3':('6bc86d1','Merge pull request #1','main',['M2','R1'])}
 KNN,SC,CM='KNN','StandardScaler + KNN','StandardScaler + KNN + ตาราง'
-# files at every commit, checked against a real checkout (s14/replay.sh)
-F={'1':dict(k=5,t=KNN,acc='0.722'),'S1':dict(k=5,t=SC,acc='0.944'),'X1':dict(k=101,t=KNN,acc='0.667'),'D1':dict(k=5,t=SC,acc='0.944',c=1),'2':dict(k=5,t=SC,acc='0.944',r=1),
-   'M1':dict(k=5,t=SC,acc='0.944',c=1,r=1),'K1':dict(k=15,t=SC,acc='0.981',c=1,r=1),'3':dict(k=75,t=SC,acc='0.870',c=1,r=1),'M2':dict(k=15,t=SC,acc='0.981',c=1,r=1),'R1':dict(k=15,t=CM,acc='0.981',c=1,r=1),'M3':dict(k=15,t=CM,acc='0.981',c=1,r=1)}
+# files at every commit = tools/labs/backbone.py: {file: what it says}; 'acc' = score of python train.py
+def _f(base,acc=None,**k): d=dict(F.get(base,{})); d.update({n.replace('__','.'):v for n,v in k.items()}); d['acc']=acc or d.get('acc'); return d
+F={}
+F['1']=_f('',load_data__py='อ่านข้อมูล Wine')
+F['2']=_f('1','0.722',params__json='{"k": 5}',train__py=KNN); F['3']=_f('2',README__md='# Wine KNN')
+F['S1']=_f('3','0.944',train__py=SC); F['S2']=_f('S1',README__md='เพิ่มวิธีปรับสเกล')
+F['X1']=_f('3','0.685',params__json='{"k": 31}'); F['X2']=_f('X1','0.685',params__json='{"k": 51}'); F['X3']=_f('X2','0.667',params__json='{"k": 101}')
+F['D1']=_f('S2',check_data__py='ตรวจค่าว่าง'); F['D2']=_f('D1',check_data__py='ค่าว่าง + จำนวนแต่ละชนิด')
+F['4']=_f('S2',requirements__txt='scikit-learn'); F['5']=_f('4',README__md='เพิ่มผล 0.944 (k=5)')
+F['M1']=_f('5',check_data__py=F['D2']['check_data.py'])
+F['K1']=_f('M1','0.963',params__json='{"k": 11}'); F['K2']=_f('K1','0.981',params__json='{"k": 15}'); F['6']=_f('M1','0.870',params__json='{"k": 75}'); F['M2']=_f('6','0.981',params__json='{"k": 15}')
+F['R1']=_f('M2',train__py=CM); F['M3']=_f('R1')
 _R={}
 def rec(lab):
     if lab not in _R: _R[lab]={s['n']:s for s in json.load(open(os.path.join(HERE,'rec',lab+'.rec.json'),encoding='utf-8'))}
@@ -96,17 +108,18 @@ def share(items,k):
 ICON='<svg viewBox="0 0 26 22" width="26" height="22"><path d="M1 4q0-3 3-3h6l3 3h9q3 0 3 3v11q0 3-3 3H4q-3 0-3-3z" fill="#f0b429" stroke="#a86f00" stroke-width="1.6"/></svg>'
 def folder(at,where,chg={},acc=False,raw=None,note_=''):
     """the folder at commit `at`. chg={file:'new'|'mod'|'edit'|'gone'}; raw={file:text} overrides the line shown"""
-    f=F[at]; rows=[('params.json','{"k": %s}'%f['k']),('train.py',f['t'])]+([('README.md','บันทึกผล 0.944 (k=5)')] if f.get('r') or 'README.md' in chg else [])+([('check_data.py','ตรวจจำนวนแถว ค่าว่าง')] if f.get('c') or 'check_data.py' in chg else [])
+    f=F[at]; order=['load_data.py','params.json','train.py','README.md','check_data.py','requirements.txt']; rows=[(n,f.get(n,'')) for n in order if n in f or n in chg]
     lb={'new':'ไฟล์ใหม่','mod':'เปลี่ยน','edit':'แก้แล้ว ยังไม่ commit','gone':'ไม่มีใน branch นี้','conf':'ชนกัน'}; o=''
     for n,v in rows:
         k=chg.get(n,''); v=(raw or {}).get(n,v); o+=f'<div class="ff {k}"><b>{n}</b><span>{html.escape(v,quote=False) if k!="gone" else "—"}</span>'+(f'<i>{lb[k]}</i>' if k else '')+'</div>'
     a=f'<div class="fa"><code>python train.py</code><strong>{f["acc"] if acc is True else acc}</strong></div>' if acc else ''
-    return f'<div class="fold"><div class="fh">{ICON}<b>wine-lab</b><span>{where}</span></div>{o}{a}{note_}</div>'
+    return f'<div class="fold{" many" if len(rows)>4 else ""}"><div class="fh">{ICON}<b>wine-lab</b><span>{where}</span></div>{o}{a}{note_}</div>'
 def out(lab,n,idx,keep=None,cut=None):
     """real recorded output"""
     from deck import clean
     o=[]
-    for i in ([idx] if isinstance(idx,int) else idx):
+    for i in ([idx] if isinstance(idx,(int,str)) else idx):
+        if isinstance(i,str): i=[k for k,c in enumerate(rec(lab)[n]['cmds']) if c['cmd'].split('\n')[0]==i][0]
         c=rec(lab)[n]['cmds'][i]; ls=clean(c['raw']); k=len(c['cmd'].split('\n')); body=[l for l in ls[k:-1]]; o.append('<i>$</i> <em>'+html.escape(c['cmd'].split('\n')[0],quote=False)+'</em>'+(' …' if k>1 else ''))
         a_=z_=False
         if keep is not None:
@@ -175,10 +188,15 @@ def scene(title,lab,items,q='',a=''):
         o+=f'<div class="fr{" on" if k==0 else ""}"><div class="chips">{chips}</div><div class="lw"><div class="pane">{g}</div><div class="rc">{r}</div></div>{xp(n,*x)}</div>'
     return _add(title,lab,o,'',q,a)
 CSS='''
+.slide:not([data-group^="05 LAB 5"]) .fr:has(>.lw) .chip i{width:auto;min-width:26px;padding:0 7px;border-radius:99px;font-family:var(--f)}
+.split:has(.gx[data-wine]){grid-template-columns:906px 1fr}
+.split:has(.gx[data-wine]) .side code{white-space:nowrap}
+.gx[data-wine] text[paint-order]{font-size:18px}
 .lw{display:grid;grid-template-columns:minmax(0,1fr) 500px;gap:14px;flex:1;min-height:0}.lw .pane{flex:none;height:auto}.rc{display:flex;flex-direction:column;gap:11px;min-height:0;min-width:0}
 .fold{background:#fff;border:2px solid #e3c98a;border-radius:14px;padding:0 14px 10px;flex:none}.fh{display:flex;align-items:center;gap:10px;height:44px;border-bottom:2px solid #f0e2bd;margin-bottom:8px}.fh b{font:700 21px var(--m);color:#7a5200}.fh span{margin-left:auto;font-size:18px;font-weight:700;color:var(--muted)}.fh span code{font-size:17px}
 .ff{display:grid;grid-template-columns:156px 1fr auto;align-items:center;gap:8px;height:46px;border:1.5px solid #e6e9ee;border-radius:9px;padding:0 11px;margin-bottom:6px;background:#fbfcfd}.ff b{font:700 17px var(--m);color:var(--navy);white-space:nowrap}.ff span{font-size:17.5px;white-space:nowrap;color:var(--ink);overflow:hidden}.ff i{font-style:normal;font-size:14.5px;font-weight:700;border-radius:99px;padding:1px 9px;white-space:nowrap}
 .ff.edit{grid-template-columns:auto 1fr auto}.ff.edit i{font-size:16px}.ff.new{border-color:#2f9e63;background:#eefaf2}.ff.new i{background:#2f9e63;color:#fff}.ff.mod,.ff.edit{border-color:#e87f1c;background:#fff6ec}.ff.mod i{background:#e87f1c;color:#fff}.ff.edit i{background:#fff;color:#b45309;border:1.5px dashed #e87f1c}.ff.gone{border-style:dashed;background:none;opacity:.75}.ff.gone b{color:#9aa5b3;text-decoration:line-through}.ff.gone i{background:#eceff3;color:#5b6878}.ff.conf{border-color:#d62828;background:#fff0f0}.ff.conf i{background:#d62828;color:#fff}
+.fold.many .ff{height:36px;margin-bottom:4px}.fold.many .fh{height:38px;margin-bottom:6px}.fold.many .fa{height:36px}
 .fa{display:flex;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:9px;height:42px;padding:0 14px}.fa code{background:none;color:#7ee3dc;padding:0;font-size:17px}.fa strong{font:700 24px var(--m);color:#ffd866}
 .term.lo{font-size:16px;line-height:1.46;padding:11px 15px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;flex:0 1 auto;min-height:0;max-height:none}.lo b{color:#ffb35c}
 .cf.one{display:flex;align-items:center;justify-content:center}.big{font-size:32px;line-height:1.7;text-align:center;color:var(--navy)}.big small{display:block;font-size:22px;color:var(--muted);margin-top:14px}.cfn{font-size:21px;line-height:1.65;margin:16px 4px 0}.cf.two{display:flex;flex-direction:column;gap:14px}.cf.two .win{width:100%}.cf.two pre{font-size:17px}.split .cf{align-self:center;height:auto}.split .cf.two pre{font-size:18px}.split .cf .lo{font-size:15.5px}.cf.two .cfn{margin:0 4px}.pane.mini{flex:none;height:262px}.dd{display:grid;grid-template-columns:560px 1fr;gap:26px;flex:1;min-height:0}.dd table{margin:0}.dd td,.dd th{font-size:22px;padding:9px 16px}.res{margin-top:16px;background:#fff;border:2px dashed #9fb3c8;border-radius:12px;padding:12px 18px}.res>b{display:block;font-size:21px;color:var(--navy)}.res>span{font-size:20px;line-height:1.6;display:block;margin-bottom:8px}

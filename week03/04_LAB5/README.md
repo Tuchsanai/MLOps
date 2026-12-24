@@ -78,22 +78,46 @@ ssh -p 2222 root@localhost
 
 ## 2. เชื่อม origin แล้วส่ง main
 
+**ก. เข้าโฟลเดอร์ แล้วตรวจก่อนส่ง**
+
 ```bash
 cd /workspace/wine-lab
 git status
-git remote add origin https://github.com/OWNER/wine-lab.git
-git push -u origin main
 ```
 
-**ผลรันจริง**
-
-![LAB 5 ขั้นที่ 2 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-02.gif)
+![LAB 5 ขั้น 2ก เข้าโฟลเดอร์ แล้วตรวจก่อนส่ง](images/lab5-02a.gif)
 
 ```text
 $ git status
 On branch main
 nothing to commit, working tree clean
+```
+
+ต้องอยู่บน `main` และขึ้น `working tree clean` แปลว่าไม่มีงานค้างที่ยังไม่ได้ commit
+
+**ข. ผูก origin**
+
+บอก Git ว่า repository บน GitHub อยู่ที่ไหน โดยตั้งชื่อเรียกว่า `origin`
+
+<!-- skip -->
+```bash
+git remote add origin https://github.com/OWNER/wine-lab.git
+```
+
+```text
 $ git remote add origin https://github.com/OWNER/wine-lab.git
+```
+
+คำสั่งนี้สำเร็จแล้วไม่พิมพ์อะไร และยังไม่ได้ส่งข้อมูลขึ้นไป
+
+**ค. ส่ง main ขึ้น GitHub**
+
+<!-- skip -->
+```bash
+git push -u origin main
+```
+
+```text
 $ git push -u origin main
 Enumerating objects: 22, done.
 Counting objects: 100% (22/22), done.
@@ -107,6 +131,8 @@ To https://github.com/OWNER/wine-lab.git
 branch 'main' set up to track 'origin/main'.
 ```
 
+![LAB 5 ขั้นที่ 2 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-02.gif)
+
 เมื่อ Git ถาม Username ให้ใส่ชื่อบัญชี GitHub และวาง **PAT** ในช่อง Password (ไม่ขึ้นบนจอ) ในผลรันของคู่มือไม่มีสองบรรทัดนี้เพราะเครื่องที่บันทึกจำการล็อกอินไว้แล้ว
 
 `-u` จำคู่ของ `main` กับ `origin/main` ไว้ ครั้งต่อไปเมื่ออยู่บน `main` จึงพิมพ์แค่ `git push` หรือ `git pull` ได้ ส่วน branch ใหม่ต้องใส่ `-u` ตอน push ครั้งแรก
@@ -117,8 +143,24 @@ branch 'main' set up to track 'origin/main'.
 
 Accuracy บอกแค่สัดส่วนที่ทายถูก ไม่บอกว่าไวน์ชนิดไหนถูกทายผิดเป็นชนิดใด ก้องจึงเพิ่ม **confusion matrix** สองบรรทัดใน `train.py`
 
+**ก. สร้าง branch ใหม่แล้วสลับไป**
+
 ```bash
 git switch -c add-report
+```
+
+![LAB 5 ขั้น 3ก สร้าง branch ใหม่แล้วสลับไป](images/lab5-03a.gif)
+
+```text
+$ git switch -c add-report
+Switched to a new branch 'add-report'
+```
+
+`-c` คือสร้างแล้วสลับไปทันที ตอนนี้ HEAD อยู่ที่ `add-report`
+
+**ข. แก้ train.py แล้วดูว่าเปลี่ยนไปกี่บรรทัด**
+
+```bash
 cat > train.py <<'EOF'
 import json
 from sklearn.datasets import load_wine
@@ -139,42 +181,61 @@ print(f"k={k} Accuracy: {model.score(X_test, y_test):.3f}")
 print(confusion_matrix(y_test, model.predict(X_test)))
 EOF
 git diff --stat
-python train.py
-git add train.py
-git commit -m "Add confusion matrix"
 ```
 
-**ผลรันจริง**
-
-![LAB 5 ขั้นที่ 3 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-03.gif)
+![LAB 5 ขั้น 3ข แก้ train.py แล้วดูว่าเปลี่ยนไปกี่บรรทัด](images/lab5-03b.gif)
 
 ```text
-$ git switch -c add-report
-Switched to a new branch 'add-report'
 $ cat > train.py <<'EOF' ...
 $ git diff --stat
  train.py | 2 ++
  1 file changed, 2 insertions(+)
+```
+
+`2 ++` แปลว่าเพิ่ม 2 บรรทัด คือบรรทัด `import` และบรรทัดที่พิมพ์ตาราง
+
+**ค. รันแล้วอ่านตาราง**
+
+```bash
+python train.py
+```
+
+![LAB 5 ขั้น 3ค รันแล้วอ่านตาราง](images/lab5-03c.gif)
+
+```text
 $ python train.py
 k=15 Accuracy: 0.981
 [[18  0  0]
  [ 0 20  1]
  [ 0  0 15]]
-$ git add train.py
-$ git commit -m "Add confusion matrix"
-[add-report c1cc55f] Add confusion matrix
- 1 file changed, 2 insertions(+)
 ```
 
 แต่ละแถวคือชนิดจริง แต่ละคอลัมน์คือชนิดที่ทาย ตัวเลขในแนวทแยงคือทายถูก รวม 53 จาก 54 แถว มีไวน์ชนิดที่สองหนึ่งแถวถูกทายเป็นชนิดที่สาม
 
+**ง. บันทึกเป็น commit**
+
+```bash
+git add train.py
+git commit -m "Add confusion matrix"
+```
+
+![LAB 5 ขั้น 3ง บันทึกเป็น commit](images/lab5-03d.gif)
+
+```text
+$ git add train.py
+$ git commit -m "Add confusion matrix"
+[add-report 5244c52] Add confusion matrix
+ 1 file changed, 2 insertions(+)
+```
+
+ในวงเล็บขึ้นต้นด้วย `add-report` แปลว่า commit นี้เข้า branch ใหม่ `main` ยังอยู่ที่เดิม
+
 ## 4. ส่ง branch ขึ้น GitHub
 
+<!-- skip -->
 ```bash
 git push -u origin add-report
 ```
-
-**ผลรันจริง**
 
 ![LAB 5 ขั้นที่ 4 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-04.gif)
 
@@ -248,16 +309,13 @@ GitHub เห็นว่ามี branch ใหม่ จึงขึ้นแ�
 
 `main` บน GitHub เปลี่ยนแล้ว แต่ `main` และ `origin/main` ในเครื่องยังเป็นรุ่นเดิม `git pull` จะ fetch แล้ว merge ต่อให้
 
+**ก. กลับไป main แล้วรันรุ่นเดิม**
+
+<!-- skip -->
 ```bash
 git switch main
 python train.py
-git pull
-python train.py
 ```
-
-**ผลรันจริง**
-
-![LAB 5 ขั้นที่ 8 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-08.gif)
 
 ```text
 $ git switch main
@@ -265,6 +323,18 @@ Switched to branch 'main'
 Your branch is up to date with 'origin/main'.
 $ python train.py
 k=15 Accuracy: 0.981
+```
+
+ได้ `0.981` แต่ไม่มีตาราง เพราะงานของก้องยังไม่ถึง `main` ในเครื่อง คำว่า `up to date` เทียบกับ `origin/main` ที่เครื่องรู้ล่าสุดเท่านั้น
+
+**ข. รับงานจาก GitHub**
+
+<!-- skip -->
+```bash
+git pull
+```
+
+```text
 $ git pull
 remote: Enumerating objects: 1, done.
 remote: Counting objects: 100% (1/1), done.
@@ -275,6 +345,20 @@ Updating 4728099..6bc86d1
 Fast-forward
  train.py | 2 ++
  1 file changed, 2 insertions(+)
+```
+
+`Fast-forward` แปลว่า `main` ในเครื่องเลื่อนตาม `origin/main` ได้เลย โดยไม่ต้องสร้าง commit ใหม่
+
+![git pull เลื่อน main ในเครื่องไปที่ merge commit ของ PR](images/lab5-07-graph.png)
+
+**ค. รันอีกครั้ง**
+
+<!-- skip -->
+```bash
+python train.py
+```
+
+```text
 $ python train.py
 k=15 Accuracy: 0.981
 [[18  0  0]
@@ -282,26 +366,35 @@ k=15 Accuracy: 0.981
  [ 0  0 15]]
 ```
 
-![git pull เลื่อน main ในเครื่องไปที่ merge commit ของ PR](images/lab5-07-graph.png)
+![LAB 5 ขั้นที่ 8 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-08.gif)
 
 **ตรวจผล** ก่อน pull รันแล้วไม่มีตาราง หลัง pull มี confusion matrix ขึ้นมา
 
 ## 9. ลบ branch ที่จบงานแล้ว
 
+**ก. ลบ branch ในเครื่อง**
+
+<!-- skip -->
 ```bash
 git branch -d add-report
-git fetch --prune
-git branch -a
-git log --oneline --graph
 ```
-
-**ผลรันจริง**
-
-![LAB 5 ขั้นที่ 9 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-09.gif)
 
 ```text
 $ git branch -d add-report
 Deleted branch add-report (was c1cc55f).
+```
+
+`-d` ลบได้โดยไม่เตือนเพราะงานรวมเข้า `main` แล้ว
+
+**ข. ลบป้ายที่ค้าง แล้วดูรายชื่อ**
+
+<!-- skip -->
+```bash
+git fetch --prune
+git branch -a
+```
+
+```text
 $ git fetch --prune
 From https://github.com/OWNER/wine-lab
  - [deleted]         (none)     -> origin/add-report
@@ -309,6 +402,18 @@ $ git branch -a
 * main
   remotes/origin/HEAD -> origin/main
   remotes/origin/main
+```
+
+`git fetch --prune` ลบป้าย `origin/add-report` ที่ค้างในเครื่อง หลังจากเรากดลบ branch บน GitHub ในขั้นที่ 7 ส่วน `git branch -a` แสดงทั้ง branch ในเครื่องและชื่อ `remotes/origin/...` ต้องไม่มี `add-report` เหลือ (`origin/HEAD` บอกว่า branch หลักบน GitHub คือ `main`)
+
+**ค. ดูประวัติทั้งหมด**
+
+<!-- skip -->
+```bash
+git log --oneline --graph
+```
+
+```text
 $ git log --oneline --graph
 *   6bc86d1 (HEAD -> main, origin/main, origin/HEAD) Merge pull request #1 from OWNER/add-report
 |\
@@ -328,9 +433,9 @@ $ git log --oneline --graph
 * 4d1ec7f Add KNN baseline
 ```
 
-`-d` ลบได้โดยไม่เตือนเพราะงานรวมเข้า `main` แล้ว ส่วน `git fetch --prune` ลบป้าย `origin/add-report` ที่ค้างในเครื่อง หลังจากเรากดลบ branch บน GitHub ในขั้นที่ 7
+![LAB 5 ขั้นที่ 9 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-09.gif)
 
-**ตรวจผล** `git branch -a` แสดงทั้ง branch ในเครื่องและชื่อ `remotes/origin/...` ต้องไม่มี `add-report` เหลือ (`origin/HEAD` บอกว่า branch หลักบน GitHub คือ `main`) และใน `git log` คำว่า `HEAD -> main` กับ `origin/main` อยู่บรรทัดเดียวกัน แปลว่าสองฝั่งตรงกันแล้ว
+**ตรวจผล** คำว่า `HEAD -> main` กับ `origin/main` อยู่บรรทัดเดียวกัน แปลว่าสองฝั่งตรงกันแล้ว
 
 ## สรุป
 

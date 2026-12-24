@@ -13,26 +13,36 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WEEK = os.path.normpath(os.path.join(HERE, '..', '..'))
 DECK = os.path.join(WEEK, 'Week03_Git_Slides.html')
 
-# (picture in the guide, start of the slide title, frame (1 = first), CSS parts to keep)
-JOBS = [
-    ('00_LAB1/images/lab1-theory.png', 'HEAD คือตำแหน่งที่เราอยู่', 5, '.pane'),
-    ('01_LAB2/images/lab2-theory.png', 'ลบ branch คือลบชื่อ', 3, '.pane'),
-    ('02_LAB3/images/lab3-theory.png', 'git merge: อยู่ที่ปลายทาง', 5, '.pane'),
-    ('03_LAB4/images/lab4-theory.png', 'Git รวมไฟล์อย่างไร', 5, '.pane'),
-    ('04_LAB5/images/lab5-theory.png', 'โปรเจกต์เดียว อยู่สองที่', 4, '.pane'),
-    ('03_LAB4/images/lab4-02-graph.png', 'ก่อนชน', 2, '.lw'),
-    ('03_LAB4/images/lab4-06-graph.png', 'รอบสอง', 4, '.lw'),
+# theory pictures: (picture in the guide, start of the slide title, frame (1 = first))
+THEORY = [
+    ('00_LAB1/images/lab1-theory.png', 'HEAD คือตำแหน่งที่เราอยู่', 5),
+    ('01_LAB2/images/lab2-theory.png', 'ลบ branch คือลบชื่อ', 3),
+    ('02_LAB3/images/lab3-theory.png', 'git merge: อยู่ที่ปลายทาง', 5),
+    ('03_LAB4/images/lab4-theory.png', 'Git รวมไฟล์อย่างไร', 5),
+    ('04_LAB5/images/lab5-theory.png', 'โปรเจกต์เดียว อยู่สองที่', 4),
+]
+# graphs of the LAB steps: (picture in the guide, LAB, number written in the step chip of the slide)
+STEPS = [
+    ('00_LAB1/images/lab1-03-graph.png', 1, '3ง'), ('00_LAB1/images/lab1-05-graph-v2.png', 1, '5ก'), ('00_LAB1/images/lab1-06-graph-v2.png', 1, '6ก'),
+    ('00_LAB1/images/lab1-07-graph-v2.png', 1, '7ง'), ('00_LAB1/images/lab1-08-graph-v2.png', 1, '8ก'),
+    ('01_LAB2/images/lab2-02-graph-v2.png', 2, '2ข'), ('01_LAB2/images/lab2-04-graph-v2.png', 2, '4ค'), ('01_LAB2/images/lab2-05-graph-v2.png', 2, '5ก–ข'),
+    ('01_LAB2/images/lab2-07-graph-v2.png', 2, '7ข'), ('01_LAB2/images/lab2-09-graph-v2.png', 2, '9ก'),
+    ('02_LAB3/images/lab3-02-graph-v2.png', 3, '2ก'), ('02_LAB3/images/lab3-05-graph-v2.png', 3, '5ค'), ('02_LAB3/images/lab3-06-graph-v2.png', 3, '6ก'),
+    ('03_LAB4/images/lab4-02-graph-v2.png', 4, '2ข–ค'), ('03_LAB4/images/lab4-06-graph-v2.png', 4, '6จ'),
 ]
 
-BOX = """([title, frame, css]) => {
-  const all = [...document.querySelectorAll('.slide')], i = all.findIndex(s => s.dataset.title.startsWith(title));
-  if (i < 0 || !all[i].querySelector(css)) return null;
-  go(i, frame - 1);
+BOX = """([title, frame, lab, step]) => {
+  const all = [...document.querySelectorAll('.slide')], lw = !!step;
+  let i = -1, f = frame - 1;
+  if (lw) all.forEach((s, k) => { if (s.dataset.group.includes('LAB ' + lab + ' ')) s.querySelectorAll('.fr').forEach((x, n) => {
+    const c = x.querySelector('.chip.cur i'); if (x.querySelector('.lw') && c && c.textContent.replace('-', '–') === step) { i = k; f = n; } }); });
+  else i = all.findIndex(s => s.dataset.title.startsWith(title));
+  if (i < 0) return null;
+  go(i, f);
   const root = all[i].querySelector('.fr.on') || all[i];
-  if (css === '.lw') root.querySelectorAll('.term').forEach(e => e.style.display = 'none');
-  const r = [...root.querySelectorAll(css)].map(e => e.getBoundingClientRect()).filter(b => b.width);
-  const x = Math.min(...r.map(b => b.left)), y = Math.min(...r.map(b => b.top));
-  return {page: i + 1, x, y, width: Math.max(...r.map(b => b.right)) - x, height: Math.max(...r.map(b => b.bottom)) - y};
+  if (lw) root.querySelectorAll('.term').forEach(e => e.style.display = 'none');
+  const b = root.querySelector(lw ? '.lw' : '.pane').getBoundingClientRect();
+  return {page: i + 1, x: b.left, y: b.top, width: b.width, height: b.height};
 }"""
 
 
@@ -49,16 +59,17 @@ def main():
         page.goto('file:///' + DECK.replace('\\', '/'))
         page.add_style_tag(content='.nw{animation:none!important}#hud,#bar{display:none!important}')
         page.evaluate('document.fonts.ready')
-        for name, title, frame, css in JOBS:
-            box = page.evaluate(BOX, [title, frame, css])
+        jobs = [(n, [title, frame, 0, '']) for n, title, frame in THEORY] + [(n, ['', 0, lab, step]) for n, lab, step in STEPS]
+        for name, what in jobs:
+            box = page.evaluate(BOX, what)
             if not box:
-                raise SystemExit('slide not found: ' + title)
+                raise SystemExit(f'slide not found for {name}: {what}')
             number, m = box.pop('page'), 8
             clip = {'x': box['x'] - m, 'y': box['y'] - m, 'width': box['width'] + 2 * m, 'height': box['height'] + 2 * m}
             page.wait_for_timeout(150)
             im = Image.open(io.BytesIO(page.screenshot(clip=clip))).convert('RGB')
             im.save(os.path.join(WEEK, name), optimize=True)
-            print(f'{name}  <- slide {number} step {frame}  {im.size}')
+            print(f'{name}  <- slide {number}  {im.size}')
         browser.close()
 
 

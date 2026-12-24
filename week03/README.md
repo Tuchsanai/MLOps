@@ -46,7 +46,7 @@ ssh -p 2222 root@localhost
 
 commit แต่ละตัวจำ commit ก่อนหน้า (parent) ต่อกันเป็นประวัติ ลูกศรในกราฟของบทนี้เรียงตามเวลา จาก commit เก่าทางซ้ายไป commit ใหม่ทางขวา **branch** เป็นแค่ป้ายที่ชี้ไปยัง commit หนึ่งตัว การสร้าง branch จึงเร็วและไม่คัดลอกไฟล์ ส่วน **HEAD** บอกว่าเราอยู่ที่ branch ไหน
 
-![commit ใหม่เลื่อนเฉพาะ branch ที่ HEAD ชี้อยู่](00_LAB1/images/lab1-07-graph.png)
+![commit ใหม่เลื่อนเฉพาะ branch ที่ HEAD ชี้อยู่](00_LAB1/images/lab1-07-graph-v2.png)
 
 <a id="commands"></a>
 
