@@ -8,12 +8,12 @@ LANE.update({'idea':CPUR,'experiment':CBRN,'k101':CBRN,'k101-bad':CBRN,'k101-bac
 # every commit of the LABs: hash, message, branch colour, parents
 C={'1':('4d1ec7f','Add KNN baseline','main',[]),'S1':('58994a7','Scale features before KNN','add-scaling',['1']),'X1':('660928b','Try k=101','k101',['1']),
    'D1':('39ecf67','Add data check','check-data',['S1']),'2':('4faba0c','Record result in README','main',['S1']),'M1':('64bef71',"Merge branch 'check-data'",'main',['2','D1']),
-   'T1':('c481b45','Set k to 15','min-k15',['M1']),'3':('8f9bae2','Set k to 75','main',['M1']),'M2':('4728099','Merge min-k15, keep k=15','main',['3','T1']),
+   'K1':('c481b45','Set k to 15','min-k15',['M1']),'3':('8f9bae2','Set k to 75','main',['M1']),'M2':('4728099','Merge min-k15, keep k=15','main',['3','K1']),
    'R1':('c1cc55f','Add confusion matrix','add-report',['M2']),'M3':('6bc86d1','Merge pull request #1','main',['M2','R1'])}
 KNN,SC,CM='KNN','StandardScaler + KNN','StandardScaler + KNN + ตาราง'
 # files at every commit, checked against a real checkout (s14/replay.sh)
 F={'1':dict(k=5,t=KNN,acc='0.722'),'S1':dict(k=5,t=SC,acc='0.944'),'X1':dict(k=101,t=KNN,acc='0.667'),'D1':dict(k=5,t=SC,acc='0.944',c=1),'2':dict(k=5,t=SC,acc='0.944',r=1),
-   'M1':dict(k=5,t=SC,acc='0.944',c=1,r=1),'T1':dict(k=15,t=SC,acc='0.981',c=1,r=1),'3':dict(k=75,t=SC,acc='0.870',c=1,r=1),'M2':dict(k=15,t=SC,acc='0.981',c=1,r=1),'R1':dict(k=15,t=CM,acc='0.981',c=1,r=1),'M3':dict(k=15,t=CM,acc='0.981',c=1,r=1)}
+   'M1':dict(k=5,t=SC,acc='0.944',c=1,r=1),'K1':dict(k=15,t=SC,acc='0.981',c=1,r=1),'3':dict(k=75,t=SC,acc='0.870',c=1,r=1),'M2':dict(k=15,t=SC,acc='0.981',c=1,r=1),'R1':dict(k=15,t=CM,acc='0.981',c=1,r=1),'M3':dict(k=15,t=CM,acc='0.981',c=1,r=1)}
 _R={}
 def rec(lab):
     if lab not in _R: _R[lab]={s['n']:s for s in json.load(open(os.path.join(HERE,'rec',lab+'.rec.json'),encoding='utf-8'))}
@@ -121,7 +121,43 @@ def opener(title,lab,pic,alt,lines,steps,say,q='',a=''):
     """first page of a LAB: picture + what we start from + the steps of the LAB guide"""
     from deck import _add,rich,img
     li=''.join(f'<li>{rich(x)}</li>' for x in lines); st=''.join(f'<div><i>{i+1}</i><b>{rich(t)}</b><span>{rich(c)}</span></div>' for i,(t,c) in enumerate(steps))
-    return _add(title,lab,f'<div class="op"><div class="pane">{img(pic,alt)}</div><div class="opr"><ul>{li}</ul></div></div><div class="ops n{len(steps)}">{st}</div>',say,q,a)
+    cd='cd /workspace' if lab=='LAB 1' else 'cd /workspace/wine-lab'
+    assert ran(cd)
+    start=f'<div class="lab-start"><b>เริ่มแล็บ</b> ใน PowerShell <code>ssh -p 2222 root@localhost</code> → ใน devtools <code>{cd}</code></div>'
+    brief=f'<div class="op"><div class="pane">{img(pic,alt)}</div><div class="opr"><ul>{li}</ul></div></div>{start}<div class="ops n{len(steps)}">{st}</div><p class="say">{rich(say)}</p>'
+    location=f'`{cd}`'
+    if lab=='LAB 1':
+        location+=' แล้วตรวจว่ายังไม่มีโฟลเดอร์ `wine-lab`'
+    else:
+        location+=' แล้วตรวจด้วย `git status` และ `git branch` ต้องอยู่ที่ `main` และไม่มีงานค้าง'
+        location+=(' มี `add-scaling` ด้วย' if lab in ('LAB 2','LAB 3') else ' มีแค่ `main`')
+    points=[('ใน PowerShell','`ssh -p 2222 root@localhost` แล้วใส่รหัสผ่าน `passwd` ขณะพิมพ์จะไม่เห็นรหัสบนจอ'),
+            ('ตรวจว่าเข้าได้แล้ว','เมื่อเห็น `root@devtools` ให้พิมพ์คำสั่งต่อไปใน devtools'),
+            ('เข้าโฟลเดอร์ของแล็บ',location)]
+    guide=''.join(f'<div><b>{h}</b><span>{rich(t)}</span></div>' for h,t in points)
+    tip=rich('ถ้าขึ้น `Connection refused` ให้พิมพ์ `docker start devtools` ใน PowerShell ก่อน')
+    name='ssh-lab'+lab[-1]
+    if os.path.isfile(os.path.join(HERE,'img',name+'.png')):
+        screen='<div class="pane">'+img(name,'หน้าต่าง PowerShell เมื่อล็อกอินเข้า devtools ก่อนเริ่ม '+lab)+'</div>'
+    else:
+        # If the capture is unavailable, show only instructions and recorded devtools output.
+        from deck import clean,real
+        if lab=='LAB 1':
+            prompt=clean(rec('lab1')[2]['cmds'][0]['raw'])[-1]
+            evidence=f'<pre class="term"><em>{cd}</em>\n{html.escape(prompt)}</pre>'
+        else:
+            step,indices={'LAB 2':(1,[0,1,2]),'LAB 3':(1,[0,1,2]),'LAB 4':(1,[0,1]),'LAB 5':(2,[0])}[lab]
+            evidence=real('lab'+lab[-1],step,indices)
+        screen=('<div class="login-record"><h3>คำสั่งใน PowerShell</h3>'
+                '<pre class="term"><em>ssh -p 2222 root@localhost</em></pre>'
+                '<h3>ผลรันใน devtools หลังล็อกอิน</h3>'+evidence+'</div>')
+    login=f'<div class="login">{screen}<div class="login-guide"><div class="pts">{guide}</div><p class="say">{tip}</p></div></div>'
+    body=''
+    for k,frame in enumerate((brief,login)):
+        chips=''.join(f'<button class="chip{" cur" if i==k else (" done" if i<k else "")}" data-f="{i}"><i>{i+1}</i>{name}</button>'
+                      for i,name in enumerate(('โจทย์และขั้นตอน','ล็อกอินเข้า devtools')))
+        body+=f'<div class="fr{" on" if k==0 else ""}"><div class="chips">{chips}</div>{frame}</div>'
+    return _add(title,lab,body,'',q,a)
 def qa(title,lab,items,q='',a=''):
     """question, then answer on the next arrow press. items=[(chip,svg,[lines],bottom line)]"""
     from deck import _add,rich,_side
@@ -142,12 +178,15 @@ CSS='''
 .lw{display:grid;grid-template-columns:minmax(0,1fr) 500px;gap:14px;flex:1;min-height:0}.lw .pane{flex:none;height:auto}.rc{display:flex;flex-direction:column;gap:11px;min-height:0;min-width:0}
 .fold{background:#fff;border:2px solid #e3c98a;border-radius:14px;padding:0 14px 10px;flex:none}.fh{display:flex;align-items:center;gap:10px;height:44px;border-bottom:2px solid #f0e2bd;margin-bottom:8px}.fh b{font:700 21px var(--m);color:#7a5200}.fh span{margin-left:auto;font-size:18px;font-weight:700;color:var(--muted)}.fh span code{font-size:17px}
 .ff{display:grid;grid-template-columns:156px 1fr auto;align-items:center;gap:8px;height:46px;border:1.5px solid #e6e9ee;border-radius:9px;padding:0 11px;margin-bottom:6px;background:#fbfcfd}.ff b{font:700 17px var(--m);color:var(--navy);white-space:nowrap}.ff span{font-size:17.5px;white-space:nowrap;color:var(--ink);overflow:hidden}.ff i{font-style:normal;font-size:14.5px;font-weight:700;border-radius:99px;padding:1px 9px;white-space:nowrap}
-.ff.new{border-color:#2f9e63;background:#eefaf2}.ff.new i{background:#2f9e63;color:#fff}.ff.mod,.ff.edit{border-color:#e87f1c;background:#fff6ec}.ff.mod i{background:#e87f1c;color:#fff}.ff.edit i{background:#fff;color:#b45309;border:1.5px dashed #e87f1c}.ff.gone{border-style:dashed;background:none;opacity:.75}.ff.gone b{color:#9aa5b3;text-decoration:line-through}.ff.gone i{background:#eceff3;color:#5b6878}.ff.conf{border-color:#d62828;background:#fff0f0}.ff.conf i{background:#d62828;color:#fff}
+.ff.edit{grid-template-columns:auto 1fr auto}.ff.edit i{font-size:16px}.ff.new{border-color:#2f9e63;background:#eefaf2}.ff.new i{background:#2f9e63;color:#fff}.ff.mod,.ff.edit{border-color:#e87f1c;background:#fff6ec}.ff.mod i{background:#e87f1c;color:#fff}.ff.edit i{background:#fff;color:#b45309;border:1.5px dashed #e87f1c}.ff.gone{border-style:dashed;background:none;opacity:.75}.ff.gone b{color:#9aa5b3;text-decoration:line-through}.ff.gone i{background:#eceff3;color:#5b6878}.ff.conf{border-color:#d62828;background:#fff0f0}.ff.conf i{background:#d62828;color:#fff}
 .fa{display:flex;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:9px;height:42px;padding:0 14px}.fa code{background:none;color:#7ee3dc;padding:0;font-size:17px}.fa strong{font:700 24px var(--m);color:#ffd866}
 .term.lo{font-size:16px;line-height:1.46;padding:11px 15px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;flex:0 1 auto;min-height:0;max-height:none}.lo b{color:#ffb35c}
 .cf.one{display:flex;align-items:center;justify-content:center}.big{font-size:32px;line-height:1.7;text-align:center;color:var(--navy)}.big small{display:block;font-size:22px;color:var(--muted);margin-top:14px}.cfn{font-size:21px;line-height:1.65;margin:16px 4px 0}.cf.two{display:flex;flex-direction:column;gap:14px}.cf.two .win{width:100%}.cf.two pre{font-size:17px}.split .cf{align-self:center;height:auto}.split .cf.two pre{font-size:18px}.split .cf .lo{font-size:15.5px}.cf.two .cfn{margin:0 4px}.pane.mini{flex:none;height:262px}.dd{display:grid;grid-template-columns:560px 1fr;gap:26px;flex:1;min-height:0}.dd table{margin:0}.dd td,.dd th{font-size:22px;padding:9px 16px}.res{margin-top:16px;background:#fff;border:2px dashed #9fb3c8;border-radius:12px;padding:12px 18px}.res>b{display:block;font-size:21px;color:var(--navy)}.res>span{font-size:20px;line-height:1.6;display:block;margin-bottom:8px}
 .lcp,.ghp{position:relative;width:100%;height:100%;display:flex;flex-direction:column}.lcp h4,.ghp h4{margin:0;font-size:19px;line-height:1.7;padding:3px 16px;color:#fff;background:var(--navy);flex:none}.ghp{height:246px;flex:none;background:#fff;border:2px solid #b9a5dc;border-radius:14px;overflow:hidden}.ghp h4{background:#5b3f94}.lcp svg,.ghp svg{flex:1;min-height:0;width:100%}.ghp p{margin:auto;font-size:22px;color:var(--muted)}.pane.chk{padding:0 14px;cursor:default}.pane.chk table{margin:0}.pane.chk td,.pane.chk th{font-size:20px;padding:12px 12px}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1;min-height:0}.cmp>div{display:flex;flex-direction:column;gap:10px;min-height:0}.cmp h3{margin:0;font-size:27px;color:var(--navy);text-align:center}.cmp .pane{flex:1;min-height:0}.cmp p{margin:0;font-size:23px;line-height:1.6;text-align:center}.v2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.v2 .win pre{font-size:22px;text-align:center}.mk{width:100%;padding:18px 22px;align-self:center}.ml{display:grid;grid-template-columns:270px 1fr;align-items:center;padding:9px 20px;font-size:21px;border-top:1px solid #eef1f5}.ml code{background:none;padding:0;font:700 22px var(--m)}.ml.h code{color:#d62828}.ml.a{background:#e9f7f4}.ml.b{background:#e8f2f9}.mk .cfn{font-size:23px;margin:18px 4px 0}
-.op{display:grid;grid-template-columns:620px 1fr;gap:34px;flex:1;min-height:0}.opr{align-self:center;font-size:26px;line-height:1.6}.opr ul{margin:0;padding-left:28px}.opr li{margin:0 0 14px}.opr li::marker{color:var(--teal)}.ops{display:grid;gap:10px;flex:none}.n7{grid-template-columns:repeat(7,1fr)}.n8{grid-template-columns:repeat(8,1fr)}.n9{grid-template-columns:repeat(9,1fr)}.ops div{background:#fff;border:2px solid var(--line);border-top:6px solid var(--teal);border-radius:12px;padding:6px 6px 8px;text-align:center;min-width:0}.ops i{display:inline-block;font:700 19px/32px var(--m);width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff}.ops b{display:block;font-size:18.5px;line-height:1.45;color:var(--navy);margin-top:3px;white-space:nowrap}.ops span{display:block;font-size:15.5px;line-height:1.45;color:#0b6e6c;font-weight:700;white-space:nowrap}.ops code{background:none;padding:0;font-size:14px}
+.login-record{align-self:center}.login-record h3{font-size:26px;color:var(--navy);margin:18px 0 10px}.login-record .term{font-size:24px}
+.login{display:grid;grid-template-columns:912px 1fr;gap:26px;flex:1;min-height:0}.login-guide{display:flex;flex-direction:column;justify-content:space-between;gap:12px}.login-guide .pts{gap:20px;margin:auto 0}.login-guide code{white-space:nowrap}.login-guide .say{font-size:22px;padding:14px 18px}.login .pane img{display:block}
+.lab-start{display:flex;align-items:center;gap:22px;background:#102642;color:#fff;padding:10px 24px;border-radius:12px;font-size:21px;font-weight:700;flex:none}.lab-start b{color:#ffc58a;border-right:1px solid #8fa3bf;padding-right:24px}.lab-start code{font-size:21px;color:#7ee3dc;background:none;padding:0}
+.op{display:grid;grid-template-columns:620px 1fr;gap:34px;flex:1;min-height:0}.opr{align-self:center;font-size:26px;line-height:1.6}.opr ul{margin:0;padding-left:28px}.opr li{margin:0 0 14px}.opr li::marker{color:var(--teal)}.ops{display:grid;gap:10px;flex:none}.n7{grid-template-columns:repeat(7,1fr)}.n8{grid-template-columns:repeat(8,1fr)}.n9{grid-template-columns:repeat(9,1fr)}.ops div{background:#fff;border:2px solid var(--line);border-top:6px solid var(--teal);border-radius:12px;padding:6px 6px 8px;text-align:center;min-width:0}.ops i{display:inline-block;font:700 19px/32px var(--m);width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff}.ops b{display:block;font-size:18.5px;line-height:1.45;color:var(--navy);margin-top:3px;white-space:nowrap}.ops span{display:block;font-size:16px;line-height:1.45;color:#0b6e6c;font-weight:700;white-space:nowrap}.ops code{background:none;padding:0;font-size:16px}
 .cf{display:grid;grid-template-columns:262px 1fr;gap:18px;height:100%;padding:16px 18px;align-items:start;width:100%}.win{border:2px solid #cfd8e3;border-radius:12px;overflow:hidden;background:#fff}.win h4{margin:0;background:#eef2f7;padding:5px 16px;font:700 20px/1.6 var(--m);color:var(--navy);display:flex;justify-content:space-between;gap:12px}.win h4 span{font:700 16px/2 var(--f);color:var(--muted);white-space:nowrap}.win pre{margin:0;padding:12px 16px;font:14.6px/1.62 var(--m);color:#1b2636;white-space:pre}.win mark{background:#ffe9c9;border-radius:4px;padding:1px 3px}
 '''

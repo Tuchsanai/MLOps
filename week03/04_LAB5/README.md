@@ -15,16 +15,50 @@
 3. รวมงานด้วย **Create a merge commit** แล้วรับกลับลงเครื่องด้วย `git pull`
 4. ลบ branch ที่จบงานแล้วทั้งบน GitHub และในเครื่อง
 
+## ทฤษฎีที่ใช้ในแล็บนี้
+
+![หลัง git fetch ชื่อ origin/main ขยับ แต่ main ในเครื่องยังอยู่ที่เดิม](images/lab5-theory.png)
+
+โปรเจกต์อยู่สองที่ คือ**เครื่องเรา**กับ **GitHub** แต่ละที่มี `main` ของตัวเอง ส่วน `origin/main` ในเครื่องเราคือตำแหน่งของ `main` บน GitHub เท่าที่เครื่องเรารู้ล่าสุด
+
+| เรื่อง | หลักที่ต้องจำ | เจอในขั้น |
+|---|---|---|
+| `git push` | ส่ง commit ขึ้น GitHub และ `origin/...` ในเครื่องขยับตาม | 2, 4 |
+| Pull Request | ขอให้เพื่อนตรวจก่อน merge เขียนเป็น `base` (ปลายทาง) ← `compare` (branch ที่ส่ง) | 5–6 |
+| ปุ่ม Merge | มีสามแบบ กราฟที่ได้ไม่เหมือนกัน แล็บนี้ใช้ **Create a merge commit** | 7 |
+| `git pull` | ทำสองอย่างต่อกัน คือ `git fetch` (รับ commit ใหม่และขยับ `origin/...` ไฟล์ของเรายังไม่เปลี่ยน) แล้ว `git merge` เข้า branch ที่เราอยู่ | 8 |
+
+อ่านเพิ่มในสไลด์หน้า [35–37](../Week03_Git_Slides.html#35)
+
 ## ภาพรวมของแล็บ
 
-![ภาพรวม LAB 5 ทั้ง 9 ขั้น](images/lab5-00-overview.png)
+![ภาพรวม LAB 5 แบ่งเป็น 5 ส่วน: 1 เริ่มแล็บ · 2 ส่งงานขึ้น GitHub · 3 ให้เพื่อนตรวจ · 4 รับงานกลับ · 5 ตรวจว่าสองฝั่งตรงกัน](images/lab5-overview.png)
 
-| ฝั่ง | ขั้น |
-|---|---|
-| ในเบราว์เซอร์ | 1 สร้าง repo · 5 เปิด PR · 6 ตรวจ · 7 รวม |
-| ใน devtools | 2 push main · 3 เขียนงาน · 4 push branch · 8 pull · 9 ลบ branch |
+ภาพแบ่งงานเป็น 5 ส่วน ให้เดินตามถนนตามเลข 1–5 คู่มือนี้แบ่งงานในภาพเป็น 9 ขั้นให้ลงมือทำตาม ขั้น 1, 5, 6, 7 ทำในเบราว์เซอร์ ส่วนขั้น 2, 3, 4, 8, 9 พิมพ์ใน devtools เปิดหน้าต่าง SSH ค้างไว้ได้ตลอดแล็บ
+
+| ส่วนในภาพ | ทำอะไร | ทำในขั้น | สไลด์หน้า |
+| --- | --- | --- | --- |
+| 1 · เริ่มแล็บ | ล็อกอินผ่าน SSH แล้วสร้าง Private repository ว่างในเบราว์เซอร์ | เริ่มแล็บ, 1 | [38–39](../Week03_Git_Slides.html#38) |
+| 2 · ส่งงานขึ้น GitHub | ส่ง `main` แล้วเขียนรายงานและส่ง `add-report` | 2–4 | [40](../Week03_Git_Slides.html#40) |
+| 3 · ให้เพื่อนตรวจ | เปิด Pull Request ตรวจ แล้วรวมในเบราว์เซอร์ | 5–7 | [41–43](../Week03_Git_Slides.html#41) |
+| 4 · รับงานกลับ | `git pull` แล้วลบ branch ที่จบงานแล้ว | 8–9 | [44–45](../Week03_Git_Slides.html#44) |
+| 5 · ตรวจผล | `main` ในเครื่องกับบน GitHub อยู่ที่ commit เดียวกัน | 9 | [45](../Week03_Git_Slides.html#45) |
 
 > ⚠️ `OWNER` ในคำสั่งและภาพเป็นชื่อสมมติ ให้เปลี่ยนเป็นชื่อบัญชี GitHub ของคุณ
+
+## เริ่มแล็บ · ล็อกอินเข้า devtools
+
+เปิด **Windows PowerShell** แล้วพิมพ์คำสั่งนี้ (ถ้าหน้าต่าง SSH จาก LAB 4 ยังเปิดอยู่ ใช้ต่อได้เลย)
+
+```powershell
+ssh -p 2222 root@localhost
+```
+
+![หน้าต่าง PowerShell จริง พิมพ์ ssh -p 2222 root@localhost ใส่รหัสผ่าน แล้วตรวจโฟลเดอร์ wine-lab ก่อนเริ่ม LAB 5](images/lab5-ssh.gif)
+
+ใส่รหัสผ่าน `passwd` (พิมพ์แล้วไม่ขึ้นบนจอ) เมื่อเห็น `root@devtools` แปลว่าเข้ามาแล้ว ถ้าขึ้น `Connection refused` ให้พิมพ์ `docker start devtools` ใน PowerShell ก่อน เปิดหน้าต่างนี้ค้างไว้ ขั้นที่ 1 ทำในเบราว์เซอร์ก่อน แล้วกลับมาพิมพ์คำสั่งของขั้นที่ 2 ในหน้าต่างนี้
+
+ในภาพเข้าโฟลเดอร์ `wine-lab` แล้วตรวจต่อด้วย `git status` และ `git branch` เครื่องของคุณต้องอยู่บน `main` (ถ้าไม่ใช่ ให้พิมพ์ `git switch main`) ขึ้น `working tree clean` และมี branch `main` อันเดียว เหมือนกัน
 
 ## 1. สร้าง Private repository ว่างบน GitHub
 
@@ -162,7 +196,7 @@ branch 'add-report' set up to track 'origin/add-report'.
 
 ![origin/add-report ปรากฏบน GitHub ส่วน main ยังไม่เปลี่ยน](images/lab5-04-graph.png)
 
-`origin/main` และ `origin/add-report` คือป้ายที่จำว่า branch บน GitHub อยู่ที่ commit ไหน ตอนนี้ `main` ยังไม่มีงานของก้อง
+`origin/main` และ `origin/add-report` คือตำแหน่งของ branch บน GitHub เท่าที่เครื่องเรารู้ล่าสุด ตอนนี้ `main` ยังไม่มีงานของก้อง
 
 ## 5. เปิด Pull Request
 
@@ -212,7 +246,7 @@ GitHub เห็นว่ามี branch ใหม่ จึงขึ้นแ�
 
 ## 8. รับงานลงเครื่อง
 
-`main` บน GitHub เปลี่ยนแล้ว แต่ `main` ในเครื่องยังเป็นรุ่นเดิม
+`main` บน GitHub เปลี่ยนแล้ว แต่ `main` และ `origin/main` ในเครื่องยังเป็นรุ่นเดิม `git pull` จะ fetch แล้ว merge ต่อให้
 
 ```bash
 git switch main
@@ -295,6 +329,8 @@ $ git log --oneline --graph
 ```
 
 `-d` ลบได้โดยไม่เตือนเพราะงานรวมเข้า `main` แล้ว ส่วน `git fetch --prune` ลบป้าย `origin/add-report` ที่ค้างในเครื่อง หลังจากเรากดลบ branch บน GitHub ในขั้นที่ 7
+
+**ตรวจผล** `git branch -a` แสดงทั้ง branch ในเครื่องและชื่อ `remotes/origin/...` ต้องไม่มี `add-report` เหลือ (`origin/HEAD` บอกว่า branch หลักบน GitHub คือ `main`) และใน `git log` คำว่า `HEAD -> main` กับ `origin/main` อยู่บรรทัดเดียวกัน แปลว่าสองฝั่งตรงกันแล้ว
 
 ## สรุป
 

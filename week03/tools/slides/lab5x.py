@@ -1,13 +1,15 @@
 """LAB 5 pages (GitHub) and the closing page."""
 from deck import *
+import theory
 from deck import rich,_add
 from labs9 import graph,folder,out,scene,opener,qa,C,xp,share
 from lab12 import win
 import html,re,labs9
 on=lambda b:f'อยู่ที่ <code>{b}</code>'
+theory.t_remote()
 group('05 LAB 5 · Pull Request บน GitHub')
 opener('LAB 5: ให้เพื่อนตรวจก่อน แล้วค่อยรวมเข้า main','LAB 5','lab5','ก้องส่ง Pull Request ให้มินตรวจก่อนรวม',
- ['ใน LAB 4 ก้องแก้ `main` ตรง ๆ แล้วคะแนนตก ทีมจึงตกลงว่า**ทุกงานต้องมีคนตรวจก่อน**','**Pull Request (PR)** คือคำขอบน GitHub ว่า "ช่วยดู branch นี้ แล้วรวมเข้า `main` ให้หน่อย"','มีสองที่ที่ต้องดู: **เครื่องเรา** กับ **GitHub** แต่ละที่มี branch ของตัวเอง'],
+ ['ใน LAB 4 ก้องแก้ `main` ตรง ๆ แล้วคะแนนตก ทีมจึงตกลงว่า**ทุกงานต้องมีคนตรวจก่อน**','ก้องเพิ่มตาราง confusion matrix บน `add-report` แล้วเปิด PR เข้า `main` ให้มินตรวจว่าคะแนนยังได้ 0.981','เลือก **Create a merge commit** แล้วดูว่า `main` ในเครื่องตาม GitHub ทันตอนใด'],
  [('สร้าง repo','เบราว์เซอร์'),('ส่ง main','`git push`'),('ทำรายงาน','`add-report`'),('ส่ง branch','`git push`'),('เปิด PR','เบราว์เซอร์'),('ตรวจ','เบราว์เซอร์'),('รวม','เบราว์เซอร์'),('รับกลับ','`git pull`'),('เก็บกวาด','`--prune`')],
  'ขั้น 1, 5, 6, 7 ทำในเบราว์เซอร์ ส่วนขั้น 2, 3, 4, 8, 9 พิมพ์ใน devtools',
  q='`OWNER` ในคำสั่งและภาพคืออะไร',a='ชื่อสมมติ ให้เปลี่ยนเป็นชื่อบัญชี GitHub ของตัวเอง ถ้าพิมพ์ผิดแก้ด้วย `git remote set-url origin` ตามด้วยที่อยู่ใหม่')
@@ -54,16 +56,16 @@ shots('มินตรวจงานก่อนรวม','LAB 5 ขั้น 
  ('6','เช็ก 3 ข้อ',None,CK,['งาน ML ต้องตรวจทั้ง**โค้ด** **ข้อมูล** และ**คะแนน**','ครบสามข้อจึงรวม'],'ใน LAB เล่นสองบทด้วยบัญชีเดียว GitHub จึงไม่ให้กด Approve งานตัวเอง ทีมจริงเพื่อนเป็นคนกด'),
 ],q='ถ้าค่า k ใน `params.json` ถูกเปลี่ยนมาด้วยโดยไม่บอก ควรทำอย่างไร',a='ยังไม่รวม ให้เขียนถามใน PR ก่อน เพราะคะแนนที่เปลี่ยนอาจมาจาก k ไม่ใช่จากงานที่บอกไว้')
 shots('รวมบน GitHub แล้วลบ branch ทันที','LAB 5 ขั้น 7',[
- ('7','กดรวม','gh-7a-merge','ปุ่ม Merge pull request',['กลับไปแท็บ **Conversation** เห็น `No conflicts with base branch` แปลว่ารวมได้','ลูกศรข้างปุ่มต้องเป็นแบบ **Create a merge commit** (ค่าเริ่มต้น)','1) กด **Merge pull request**'],'ทำสิ่งเดียวกับ `git merge` แบบ merge commit ใน LAB 3 แต่ทำบน GitHub'),
+ ('7','กดรวม','gh-7a-merge','ปุ่ม Merge pull request',['กลับไปแท็บ **Conversation** เห็น `No conflicts with base branch` แปลว่ารวมได้','ลูกศรข้างปุ่มต้องเป็นแบบ **Create a merge commit**','1) กด **Merge pull request**'],'ทำสิ่งเดียวกับ `git merge` แบบ merge commit ใน LAB 3 แต่ทำบน GitHub'),
  ('7','ยืนยัน','gh-7b-confirm','ปุ่ม Confirm merge',['กด **Confirm merge**','`main` บน GitHub จะได้ merge commit ใหม่'],'เกิดขึ้นบน GitHub เท่านั้น เครื่องเรายังไม่รู้'),
  ('7','ลบ branch','gh-7c-merged','รวมสำเร็จและปุ่ม Delete branch',['ขึ้น **Pull request successfully merged and closed**','1) กด **Delete branch**'],'ลบเฉพาะชื่อ `add-report` บน GitHub ชื่อในเครื่องจะเก็บกวาดในขั้น 9'),
-],q='ถ้าเลือก Squash and merge จะต่างอย่างไร',a='GitHub จะสร้าง commit ใหม่ตัวเดียวแทน R1 ประวัติจะไม่ตรงกับในคู่มือ และ `git branch -d` ในขั้น 9 จะเตือน')
+],q='ถ้าเลือก Squash and merge จะต่างอย่างไร',a='GitHub จะสร้าง commit ใหม่ตัวเดียวแทน R1 ประวัติจะไม่ตรงกับในคู่มือ การลบด้วย `-d` อาจเตือนถ้า Git ตรวจเทียบกับ main เพราะย้อนจาก main ไปไม่ถึง R1')
 BP={**RO,'head':'main'}; G3={'n':{'M2':A,'R1':R,'M3':P},'b':{'main':('M3','r')}}
 AF={'n':{'M2':A,'R1':R,'M3':P},'b':{'main':('M3','r'),'origin/main':('M3','d'),'add-report':('R1','r'),'origin/add-report':('R1','u')},'head':'main'}
 mark('back')
 duo('git pull: รับงานที่รวมแล้วกลับลงเครื่อง','LAB 5 ขั้น 8',[
  ('8','ก่อน pull',{**BP,'prev':RO,'cmd':['git switch main']},G3,out('lab5',8,[0,1]),('GitHub นำหน้าไปแล้ว','GitHub มี M3 แล้ว แต่ `main` และ `origin/main` ในเครื่องยังอยู่ที่ M2','Git บอก up to date เพราะเทียบกับ `origin/main` ที่จำไว้ รันแล้วยังไม่มีตาราง')),
- ('8','pull',{**AF,'new':['M3'],'act':(['git pull'],'main',10,-130)},G3,out('lab5',8,2,keep=['->','Fast-forward','train.py']),('ดึงลงมาแล้วเลื่อน','ได้ M3 ลงมา แล้ว `main` กับ `origin/main` เลื่อนไปที่ M3','`git pull` คือ `git fetch` ต่อด้วย `git merge` ครั้งนี้เป็น Fast-forward')),
+ ('8','pull',{**AF,'new':['M3'],'act':(['git pull'],'main',10,-130)},G3,out('lab5',8,2,keep=['->','Fast-forward','train.py']),('ดึงลงมาแล้วเลื่อน','ได้ M3 ลงมา แล้ว `main` กับ `origin/main` เลื่อนไปที่ M3','ครั้งนี้ `git pull` ทำ `git fetch` แล้ว `git merge` แบบ Fast-forward')),
  ('8','รันตรวจ',AF,G3,out('lab5',8,3),('หลักฐานว่าได้งานใหม่','สองฝั่งตรงกันแล้ว','คะแนนเท่าเดิม 0.981 แต่มีตาราง confusion matrix เพิ่มมา')),
 ],q='ทำไม merge บน GitHub ได้โนดใหม่ แต่ pull ในเครื่องเป็น Fast-forward',a='บน GitHub เลือก Create a merge commit จึงสร้าง M3 ส่วนในเครื่อง `main` ไม่มีงานใหม่ จึงแค่เลื่อนมาที่ M3')
 E1={**AF,'gone':['add-report'],'act':(['git branch -d add-report'],'add-report',90,40)}

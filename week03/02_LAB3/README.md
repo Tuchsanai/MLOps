@@ -13,14 +13,46 @@
 3. อ่านกราฟจาก `git log --oneline --graph --all`
 4. รันโมเดลซ้ำหลัง merge ก่อนลบ branch
 
+## ทฤษฎีที่ใช้ในแล็บนี้
+
+![เทียบ fast-forward กับ merge commit จากรูปกราฟก่อนและหลัง merge](images/lab3-theory.png)
+
+`git merge` ให้ HEAD อยู่ที่ branch **ปลายทาง** แล้วดึงงานจากอีก branch เข้ามา ชื่อที่ขยับคือปลายทาง ผลมีสองแบบ ขึ้นกับว่าปลายทางมี commit ใหม่หลังจุดที่แยกกันหรือยัง
+
+| แบบ | เกิดเมื่อ | ผล | เจอในขั้น |
+|---|---|---|---|
+| Fast-forward | `main` ไม่มี commit ใหม่ตั้งแต่แยก branch | `main` เลื่อนไปข้างหน้า ไม่มี commit เพิ่ม | 2 |
+| Merge commit | ทั้งสอง branch มี commit ใหม่ของตัวเอง | Git สร้าง commit ใหม่ที่มี Parent สองตัว | 4–6 |
+
+อ่านเพิ่มในสไลด์หน้า [21](../Week03_Git_Slides.html#21)
+
 ## ภาพรวมของแล็บ
 
-![ภาพรวม LAB 3 ทั้ง 7 ขั้น](images/lab3-00-overview.png)
+![ภาพรวม LAB 3 แบ่งเป็น 5 ส่วน: 1 เริ่มแล็บ · 2 Fast-forward · 3 ทำงานพร้อมกัน · 4 Merge commit · 5 ตรวจว่า main ได้ 0.944 แล้วลบ branch](images/lab3-overview.png)
 
-| แบบ | เกิดเมื่อ | ผล |
-|---|---|---|
-| Fast-forward (ขั้น 2) | `main` ไม่มี commit ใหม่ตั้งแต่แยก branch | `main` เลื่อนไปข้างหน้า ไม่มี commit เพิ่ม |
-| Merge commit (ขั้น 4–6) | ทั้งสอง branch มี commit ใหม่ของตัวเอง | Git สร้าง commit ใหม่ที่เชื่อมสองเส้น |
+ภาพแบ่งงานเป็น 5 ส่วน ให้เดินตามถนนตามเลข 1–5 คู่มือนี้แบ่งงานในภาพเป็น 7 ขั้นให้ลงมือทำตาม ทำต่อในโฟลเดอร์ `/workspace/wine-lab` จาก LAB 2
+
+| ส่วนในภาพ | ทำอะไร | ทำในขั้น | สไลด์หน้า |
+| --- | --- | --- | --- |
+| 1 · เริ่มแล็บ | ล็อกอินผ่าน SSH แล้วดูกราฟก่อน merge | เริ่มแล็บ, 1 | [22–23](../Week03_Git_Slides.html#22) |
+| 2 · Fast-forward | รวม `add-scaling` เข้า `main` แล้วลบ branch | 2–3 | [23](../Week03_Git_Slides.html#23) |
+| 3 · ทำงานพร้อมกัน | ก้องเพิ่ม `check_data.py` ส่วนมินเพิ่ม `README.md` | 4–5 | [24](../Week03_Git_Slides.html#24) |
+| 4 · Merge commit | รวม `check-data` ได้ commit ที่มี Parent สองตัว | 6 | [25](../Week03_Git_Slides.html#25) |
+| 5 · ตรวจผล | รันซ้ำว่า `main` มีครบ 4 ไฟล์และได้ 0.944 แล้วจึงลบ branch | 7 | [25–26](../Week03_Git_Slides.html#25) |
+
+## เริ่มแล็บ · ล็อกอินเข้า devtools
+
+เปิด **Windows PowerShell** แล้วพิมพ์คำสั่งนี้ (ถ้าหน้าต่าง SSH จาก LAB 2 ยังเปิดอยู่ ใช้ต่อได้เลย)
+
+```powershell
+ssh -p 2222 root@localhost
+```
+
+![หน้าต่าง PowerShell จริง พิมพ์ ssh -p 2222 root@localhost ใส่รหัสผ่าน แล้วตรวจโฟลเดอร์ wine-lab ก่อนเริ่ม LAB 3](images/lab3-ssh.gif)
+
+ใส่รหัสผ่าน `passwd` (พิมพ์แล้วไม่ขึ้นบนจอ) เมื่อเห็น `root@devtools` แปลว่าเข้ามาแล้ว ถ้าขึ้น `Connection refused` ให้พิมพ์ `docker start devtools` ใน PowerShell ก่อน คำสั่งต่อจากนี้พิมพ์ใน devtools ทั้งหมด
+
+ในภาพเข้าโฟลเดอร์ `wine-lab` แล้วตรวจต่อด้วย `git status` และ `git branch` เครื่องของคุณต้องอยู่บน `main` (ถ้าไม่ใช่ ให้พิมพ์ `git switch main`) ขึ้น `working tree clean` และมี branch `main` กับ `add-scaling` เหมือนกัน
 
 ## 1. ตรวจจุดเริ่มต้น
 
@@ -52,7 +84,7 @@ k=5 Accuracy: 0.722
 
 ## 2. Merge แบบ fast-forward
 
-หลักจำง่าย ๆ คือ **ไปยืนที่ปลายทาง แล้วดึงงานเข้ามา** ปลายทางคือ `main` ซึ่งเราอยู่แล้ว
+ตามทฤษฎี ให้ HEAD **อยู่ที่ปลายทาง แล้วดึงงานเข้ามา** ปลายทางคือ `main` ซึ่งเราอยู่แล้ว
 
 ```bash
 git merge add-scaling
@@ -206,7 +238,7 @@ $ git log --oneline --graph --all
 
 ![merge commit M1 มี parent สองตัวคือ 2 และ D1](images/lab3-06-graph.png)
 
-เลื่อนป้ายอย่างเดียวไม่พอแล้ว Git จึงสร้าง **merge commit** ที่มี commit ก่อนหน้าสองตัว และตั้งชื่อให้ว่า `Merge branch 'check-data'` งานรวมได้เองเพราะสองคนแก้คนละไฟล์
+เลื่อนป้ายอย่างเดียวไม่พอแล้ว Git จึงสร้าง **merge commit** ที่มี Parent สองตัว และตั้งชื่อให้ว่า `Merge branch 'check-data'` งานรวมได้เองเพราะนับจากจุดแยก `Scale features before KNN` แต่ละไฟล์ถูกแก้แค่ฝั่งเดียว
 
 > ถ้าไม่ใส่ `--no-edit` Git จะเปิดโปรแกรมแก้ข้อความให้ตรวจชื่อ commit ก่อน ถ้าเผลอเข้าไปในหน้าจอ `vi` ให้กด `Esc` พิมพ์ `:wq` แล้วกด Enter
 

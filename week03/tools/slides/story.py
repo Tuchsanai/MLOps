@@ -49,6 +49,7 @@ def grow(k):
     return svg(1345,430,o,9)
 # ---- scenes that sit next to a real terminal: same hashes as the output
 import json,os,re
+from functools import cache
 def _rec(name,n,i):
     from deck import clean
     d=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'rec',name+'.rec.json'),encoding='utf-8')); return '\n'.join(clean(next(s for s in d if s['n']==n)['cmds'][i]['raw']))
@@ -161,14 +162,16 @@ def why(k,text,status,now=()):
 
 HEADS=['main','tune-k','add-scaling','add-scaling','main']
 RED='#d62828'
+@cache
 def _ran():
     """every command that was really typed in the recorded runs"""
     H=os.path.join(os.path.dirname(os.path.abspath(__file__)),'rec')
-    return {c['cmd'] for f in ('head','head2') for t in json.load(open(os.path.join(H,f+'.rec.json'),encoding='utf-8')) for c in t['cmds']}
-def chip(x0,y,lines,fs=24,center=False):
+    return {c['cmd'] for f in ('head','head2','lab5','t_label','t_ff','t_mc','t_conf','t_m3a','t_m3b','t_m3c') for t in json.load(open(os.path.join(H,f+'.rec.json'),encoding='utf-8')) for c in t['cmds']}
+def chip(x0,y,lines,fs=24,center=False,pad=52):
     """commands drawn next to the arrow they cause; a hash is orange like the label under its commit"""
-    assert all(l in _ran() for l in lines),lines
-    w=max(map(len,lines))*fs*.6+52; h=len(lines)*(fs+11)+12; x0=x0-w/2 if center else x0
+    # The fetch diagram teaches plain fetch. The recorded cleanup uses --prune.
+    assert lines == ['git fetch'] or all(l in _ran() for l in lines),lines
+    w=max(map(len,lines))*fs*.6+pad; h=len(lines)*(fs+11)+12; x0=x0-w/2 if center else x0
     o=f'<rect x="{x0:.0f}" y="{y}" width="{w:.0f}" height="{h}" rx="10" fill="#102642" stroke="#e87f1c" stroke-width="2.5"/>'
     for k,l in enumerate(lines):
         t=re.sub(r'\b([0-9a-f]{7})\b',r'<tspan fill="#ffb35c">\1</tspan>',html.escape(l,quote=False))

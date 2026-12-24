@@ -1,5 +1,6 @@
 """LAB 1 and LAB 2 pages, in the order of the LAB guides."""
 from deck import *
+import theory
 from deck import _tp,rich
 from labs9 import graph,folder,out,scene,opener,qa,rec,C,clean_hash
 import html
@@ -7,7 +8,7 @@ C['X1']=(clean_hash('lab2',4,3),)+C['X1'][1:]
 # ==================== LAB 1 ====================
 group('01 LAB 1 · สร้างและสลับ branch')
 opener('LAB 1: มินอยากทดลองโมเดล โดยไม่ให้งานของก้องพัง','LAB 1','lab1','ก้องใช้ main ได้ 0.722 ส่วนมินทดลองบน add-scaling ได้ 0.944',
- ['กราฟในหน้า 2–7 เป็นตัวอย่าง จากหน้านี้เรา**เริ่มโปรเจกต์ใหม่เอง**ใน `/workspace/wine-lab`','ก้องใช้โมเดลบน `main` ทุกวัน มินจะลองปรับสเกลบน `add-scaling`','ขั้น 1: พิมพ์ `ssh root@localhost -p 2222` ใน PowerShell เห็น `root@devtools` แปลว่าเข้าแล้ว'],
+ ['กราฟในหน้า 2–7 เป็นตัวอย่าง จากหน้านี้เรา**เริ่มโปรเจกต์ใหม่เอง**ใน `/workspace/wine-lab`','ก้องใช้โมเดลบน `main` ทุกวัน มินจะลองปรับสเกลบน `add-scaling`','เมื่อเห็น `root@devtools` ให้ตรวจว่าใน `/workspace` ยังไม่มีโฟลเดอร์ `wine-lab`'],
  [('เข้า devtools','ssh'),('สร้างไฟล์','`params` `train`'),('commit แรก','`git commit`'),('ดู HEAD','`git branch`'),('สร้าง branch','`git branch ชื่อ`'),('ย้าย HEAD','`git switch`'),('ทดลอง','0.944'),('กลับ main','`git checkout`')],
  'เลขในวงกลมของหน้าถัดไปคือเลขขั้นใน LAB จะได้เปิดคู่มือตามได้ทันที',
  q='ก่อนเริ่มต้องตรวจอะไร',a='เข้า devtools แล้ว ตั้ง `user.name` และ `user.email` แล้ว และ `ls /workspace` ยังไม่มีโฟลเดอร์ `wine-lab` ถ้ามีให้เปลี่ยนชื่อเก็บไว้ก่อน รหัส commit ของแต่ละคนจะต่างจากในสไลด์ ให้เทียบข้อความแทน')
@@ -57,9 +58,10 @@ qa('ลองทาย: HEAD อยู่ไหน และรันได้�
  ('เฉลย 3',graph({**dt,'prev':at1,'cmd':['git switch --detach 58994a7']},Hh=560),['หา**รหัสของตัวเอง**ก่อนด้วย `git log --oneline --all`','`git switch --detach` ตามด้วยรหัสนั้น HEAD ชี้ S1 โดยตรง ได้ 0.944','กลับด้วย `git switch main` ได้ 0.722'],'จบ LAB 1: อยู่ที่ `main` (0.722) และมี `add-scaling` (0.944) รอไว้ใช้ใน LAB 3'),
 ],q='ในเครื่องของนักศึกษารหัสจะเป็น `58994a7` ไหม',a='ไม่ รหัสขึ้นกับชื่อผู้ทำและเวลา ให้ดูรหัสของตัวเองจากแถว Scale features before KNN ใน `git log --oneline --all`')
 # ==================== LAB 2 ====================
+theory.t_label()
 group('02 LAB 2 · เปลี่ยนชื่อและลบ branch')
 opener('LAB 2: ทดลองแล้วไม่ดีขึ้น จะเก็บกวาด branch อย่างไร','LAB 2','lab2-delete','-d มีผู้คุมห้ามไว้ ส่วน -D ลบทันที',
- ['การทดลองส่วนใหญ่ไม่ได้ผลดีขึ้น ถ้าเก็บทุก branch ทีมจะไม่รู้ว่าอันไหนยังใช้','ก้องลอง `k=101` ได้ผลแย่ลง จึงต้อง**ตั้งชื่อให้ชัด**แล้ว**ลบทิ้ง**','ขั้น 1: ใน `/workspace/wine-lab` พิมพ์ `git status` ต้องขึ้น On branch main และ working tree clean'],
+ ['การทดลองส่วนใหญ่ไม่ได้ผลดีขึ้น ถ้าเก็บทุก branch ไว้ ทีมจะไม่รู้ว่ายังใช้อันไหนอยู่','ก้องลอง `k=101` ได้ 0.667 จึงเปลี่ยนชื่อ branch ให้ชัดก่อนลบ','ก่อนลบ ลองไล่ตาม Parent จาก `main` ไปถึง commit ที่ก้องทดลองไว้ไหม'],
  [('ตรวจจุดเริ่ม','`git status`'),('ลบ idea','`git branch -d`'),('สร้าง+ย้าย','`switch -c`'),('ลอง k=101','0.667'),('เปลี่ยนชื่อ','`git branch -m`'),('ลบไม่ได้','error'),('ย้ายออก','`git switch`'),('-d ไม่ยอม','error'),('-D ลบเลย','`git branch -D`')],
  'ขั้น 6 และ 8 จะขึ้น error ซึ่งเป็นผลที่ถูกต้อง เราตั้งใจให้เจอเพื่ออ่านให้เป็น',
  q='ก่อนเริ่ม LAB 2 ต้องเห็นอะไร',a='`git status` บอก On branch main และ working tree clean ส่วน `git branch` มี `add-scaling` กับ `* main`')
