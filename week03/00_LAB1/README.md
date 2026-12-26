@@ -299,20 +299,22 @@ $ git branch
 
 เครื่องหมาย `*` อยู่หน้า branch ที่กำลังใช้ ตอนนี้มี `main` อันเดียว
 
-**ข. ดูไฟล์ที่ Git ใช้จำ HEAD**
+**ข. ดูว่า HEAD ชี้ที่ไหน**
 
 ```bash
-cat .git/HEAD
+git log --oneline
 ```
 
-![LAB 1 ขั้น 4ข ดูไฟล์ที่ Git ใช้จำ HEAD](images/lab1-04b.gif)
+![LAB 1 ขั้น 4ข ดูว่า HEAD ชี้ที่ไหน](images/lab1-04b.gif)
 
 ```text
-$ cat .git/HEAD
-ref: refs/heads/main
+$ git log --oneline
+c1a07d4 (HEAD -> main) Add README
+dcda060 Add KNN baseline
+1c940b2 Load wine data
 ```
 
-อ่านว่า HEAD ชี้ที่ `main` และจากขั้นที่ 3 `main` ชี้ที่ commit ที่ 3 ตรงกับ `(HEAD -> main)` ใน `git log`
+ดูในวงเล็บของบรรทัดบนสุด `HEAD -> main` อ่านว่า HEAD ชี้ที่ `main` และวงเล็บอยู่ที่บรรทัด `Add README` แปลว่า `main` ชี้ที่ commit ที่ 3
 
 ## 5. สร้าง branch ใหม่ด้วย git branch
 
@@ -351,25 +353,34 @@ dcda060 Add KNN baseline
 1c940b2 Load wine data
 ```
 
-ทั้ง `main` และ `add-scaling` อยู่ที่ commit ที่ 3 เหมือนกัน
+บรรทัดบนสุดมีชื่อ `add-scaling` เพิ่มเข้ามาในวงเล็บ อ่านทีละส่วนได้แบบนี้
 
-**ค. ดูว่าข้างใน branch เก็บอะไร**
+| ส่วนของบรรทัดบนสุด | ความหมาย |
+|---|---|
+| `c1a07d4` | รหัสของ commit นี้ |
+| `HEAD -> main` | HEAD ชี้ `main` แปลว่าตอนนี้เราอยู่ที่ `main` |
+| `add-scaling` | อีก branch หนึ่งที่ชี้ commit เดียวกัน ไม่มี `HEAD ->` นำหน้า แปลว่าเราไม่ได้อยู่ที่นี่ |
+| `Add README` | ข้อความของ commit |
+
+ในวงเล็บคือ**ชื่อทั้งหมดที่ชี้มาที่ commit นี้** คั่นด้วยจุลภาค ส่วนสองบรรทัดล่างไม่มีวงเล็บ เพราะไม่มีชื่อไหนชี้ไปตรง ๆ ประวัติยังมี 3 บรรทัดเท่าเดิม การสร้าง branch จึงไม่ได้เพิ่ม commit
+
+**ค. เทียบว่าแต่ละ branch ชี้ commit ไหน**
+
+`-v` บอกให้ `git branch` แสดงรหัสและข้อความของ commit ที่แต่ละ branch ชี้อยู่ด้วย
 
 ```bash
-cat .git/refs/heads/main
-cat .git/refs/heads/add-scaling
+git branch -v
 ```
 
-![LAB 1 ขั้น 5ค ดูว่าข้างใน branch เก็บอะไร](images/lab1-05c.gif)
+![LAB 1 ขั้น 5ค เทียบว่าแต่ละ branch ชี้ commit ไหน](images/lab1-05c.gif)
 
 ```text
-$ cat .git/refs/heads/main
-c1a07d4c7a03c5caa0e8d31cb1bf4ceb086ba362
-$ cat .git/refs/heads/add-scaling
-c1a07d4c7a03c5caa0e8d31cb1bf4ceb086ba362
+$ git branch -v
+  add-scaling c1a07d4 Add README
+* main        c1a07d4 Add README
 ```
 
-สองไฟล์เก็บรหัส commit เดียวกัน branch จึงเป็นแค่**ป้ายที่ชี้ไปยัง commit** Git ไม่ได้คัดลอกไฟล์ให้อีกชุด
+สองบรรทัดมีรหัสเดียวกัน branch จึงเป็นแค่**ป้ายที่ชี้ไปยัง commit** Git ไม่ได้คัดลอกไฟล์ให้อีกชุด
 
 ![git branch add-scaling สร้าง branch ใหม่ที่ commit 3 HEAD ยังอยู่ที่ main](images/lab1-05-graph-v2.png)
 
@@ -392,7 +403,7 @@ Switched to branch 'add-scaling'
 
 ```bash
 git branch
-cat .git/HEAD
+git log --oneline
 ```
 
 ![LAB 1 ขั้น 6ข ตรวจว่าย้ายแล้วจริง](images/lab1-06b.gif)
@@ -401,13 +412,15 @@ cat .git/HEAD
 $ git branch
 * add-scaling
   main
-$ cat .git/HEAD
-ref: refs/heads/add-scaling
+$ git log --oneline
+c1a07d4 (HEAD -> add-scaling, main) Add README
+dcda060 Add KNN baseline
+1c940b2 Load wine data
 ```
 
 ![git switch add-scaling ย้าย HEAD จาก main ไป add-scaling](images/lab1-06-graph-v2.png)
 
-สิ่งที่ย้ายคือ **HEAD** เท่านั้น commit และไฟล์ยังเหมือนเดิม เพราะสอง branch ยังชี้ commit เดียวกัน
+เทียบกับขั้น 5ข ในวงเล็บเปลี่ยนจาก `HEAD -> main, add-scaling` เป็น `HEAD -> add-scaling, main` สิ่งที่ย้ายคือ **HEAD** เท่านั้น commit และไฟล์ยังเหมือนเดิม เพราะสอง branch ยังชี้ commit เดียวกัน
 
 ## 7. ทดลองบน add-scaling แล้วบันทึก 2 commit
 
@@ -624,20 +637,21 @@ dcda060 Add KNN baseline
 ```bash
 cd /workspace/wine-lab
 git checkout add-scaling
-cat .git/HEAD
+git branch
 python train.py
 ```
 
 ```text
 $ git checkout add-scaling
 Switched to branch 'add-scaling'
-$ cat .git/HEAD
-ref: refs/heads/add-scaling
+$ git branch
+* add-scaling
+  main
 $ python train.py
 k=5 Accuracy: 0.944
 ```
 
-HEAD ย้ายไป `add-scaling` ไฟล์จึงเป็นรุ่นที่ปรับสเกลแล้ว
+เครื่องหมาย `*` อยู่หน้า `add-scaling` แปลว่า HEAD ย้ายไปแล้ว ไฟล์จึงเป็นรุ่นที่ปรับสเกลแล้ว
 
 </details>
 
@@ -647,15 +661,16 @@ HEAD ย้ายไป `add-scaling` ไฟล์จึงเป็นรุ่
 
 ```bash
 git switch main
-cat .git/HEAD
+git branch
 python train.py
 ```
 
 ```text
 $ git switch main
 Switched to branch 'main'
-$ cat .git/HEAD
-ref: refs/heads/main
+$ git branch
+  add-scaling
+* main
 $ python train.py
 k=5 Accuracy: 0.722
 ```

@@ -1,9 +1,10 @@
 """Command blueprint: one source for the slides and the README."""
 H=['คำสั่ง','ทำอะไร','ตัวอย่างใน wine-lab','ฝึกใน']
 B=[
-('แผนที่คำสั่ง 1 · ดู สร้าง และสลับ branch','แปดคำสั่งนี้ใช้ทุกวัน จำแค่ว่าคำสั่งไหน**ย้าย HEAD**',[
+('แผนที่คำสั่ง 1 · ดู สร้าง และสลับ branch','เก้าคำสั่งนี้ใช้ทุกวัน จำแค่ว่าคำสั่งไหน**ย้าย HEAD**',[
  ['`git branch`','ดูรายชื่อ branch ในเครื่องทั้งหมด `*` คือ branch ที่เราอยู่ปัจจุบัน','`git branch`','LAB 1 ขั้น 4'],
  ['`git branch ชื่อ`','สร้าง branch ใหม่ โดยยังไม่ย้ายไป branch นั้น','`git branch add-scaling`','LAB 1 ขั้น 5'],
+ ['`git branch -v`','ดูว่าแต่ละ branch ชี้ commit ไหน','`git branch -v`','LAB 1 ขั้น 5'],
  ['`git switch ชื่อ`','ย้าย HEAD ไป branch นั้น','`git switch add-scaling`','LAB 1 ขั้น 6'],
  ['`git checkout ชื่อ`','คำสั่งแบบเก่า มีผลเหมือน `git switch ชื่อ`','`git checkout main`','LAB 1 ขั้น 8'],
  ['`git switch -c ชื่อ`','สร้าง branch ใหม่ตามชื่อที่ตั้ง แล้วย้ายไป branch นั้น','`git switch -c experiment`','LAB 2 ขั้น 3'],

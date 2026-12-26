@@ -152,23 +152,30 @@ create_scaling = graph(B(g2,new=['add-scaling'],act=(lab1(5,0,2),'add-scaling',1
 bx, by, bw = layout(g2)[0]['add-scaling']
 create_scaling = create_scaling.replace('</svg>', _dash(f'M{bx+122} {by} H{bx+bw/2+6}', '#d8741a') + '</svg>')
 main_files = folder('3',on('main'))
+# what every part of the first `git log --oneline` line says, in the colours of the graph
+read_line = '<div class="rd"><h4>อ่านบรรทัดบนสุดทีละส่วน</h4>' + ''.join(
+    f'<div><code style="--c:{c}">{html.escape(part)}</code><span>{rich(says)}</span></div>' for part, c, says in [
+        (clean_hash('lab1',3,9), '#006b61', 'รหัสของ commit (โนด 3)'),
+        ('HEAD -> main', '#c2410c', 'HEAD ชี้ `main` คือเราอยู่ที่นี่'),
+        ('add-scaling', '#1d5c86', 'อีก branch ที่ชี้โนด 3 ด้วย แต่เราไม่ได้อยู่'),
+        ('Add README', '#1b2636', 'ข้อความของ commit')]) + '</div>'
 scale_files = folder('3',on('add-scaling'))
-mark('list'); mark('new'); mark('switch')
+mark('list'); mark('new'); mark('switch'); mark('listv')
 scene('สร้าง add-scaling แล้วย้าย HEAD ไปหา','LAB 1 ขั้น 4–6',[
  ('4ก','ดู branch',graph(B(g1,act=(lab1(4,0,1),'main',-100,-140))),main_files+out('lab1',4,0),
   ('เราอยู่ที่ไหน','ตอนนี้มีแค่ `main` ชี้โนด 3','เครื่องหมาย `*` หน้า `main` บอกว่ากำลังใช้ branch นี้')),
  ('4ข','ดู HEAD',inspect_head(g1,lab1(4,1)),main_files+out('lab1',4,1),
-  ('อ่านไฟล์ HEAD','HEAD ชี้ชื่อ `main` แล้ว `main` ชี้โนด 3','ท้ายบรรทัดในไฟล์ `.git/HEAD` คือชื่อ branch ที่เราใช้อยู่')),
+  ('HEAD ชี้ที่ไหน','HEAD ชี้ชื่อ `main` แล้ว `main` ชี้โนด 3','`HEAD -> main` ในวงเล็บบอกว่า HEAD ชี้ `main` และอยู่ที่ commit `Add README`')),
  ('5ก','สร้างชื่อ',create_scaling,main_files+out('lab1',5,[0,1]),
   ('สร้าง add-scaling','ป้าย `add-scaling` ชี้โนด 3 เหมือน `main`','มีชื่อใหม่ แต่ `*` ยังอยู่หน้า `main` เพราะยังไม่ได้สลับ branch')),
- ('5ข','ดูประวัติ',graph(B(g2,act=(lab1(5,2,3),'3',-140,-140))),main_files+out('lab1',5,2),
-  ('สองชื่อที่โนด 3','ทั้งสองชื่ออยู่ที่ `Add README`','ประวัติยังมี 3 บรรทัด การสร้าง branch ไม่ได้เพิ่ม commit')),
- ('5ค','เทียบรหัส',graph(B(g2,act=(lab1(5,3),'3',-215,-166))),main_files+out('lab1',5,[3,4]),
-  ('ชื่อเก็บอะไรไว้','ทั้งสองไฟล์เก็บรหัสเดียวกัน จึงชี้โนดเดียวกัน','Git เก็บแค่รหัส commit ไว้ในแต่ละชื่อ ไม่ต้องคัดลอกไฟล์ทั้งโฟลเดอร์')),
+ ('5ข','ดูประวัติ',graph(B(g2,act=(lab1(5,2,3),'3',-140,-140))),out('lab1',5,2)+read_line,
+  ('สองชื่อที่โนด 3','`main` และ `add-scaling` ชี้โนด 3 เหมือนกัน','ในวงเล็บคือชื่อทั้งหมดที่ชี้ commit นี้ ประวัติยังมี 3 บรรทัด การสร้าง branch ไม่ได้เพิ่ม commit')),
+ ('5ค','เทียบรหัส',graph(B(g2,act=(lab1(5,3),'3',-140,-140))),main_files+out('lab1',5,3),
+  ('แต่ละชื่อชี้รหัสไหน','ทั้งสองชื่อมีรหัสเดียวกัน จึงชี้โนดเดียวกัน','`-v` แสดงรหัสที่แต่ละ branch ชี้อยู่ branch เป็นแค่ป้ายชี้ commit ไม่ได้คัดลอกไฟล์ทั้งโฟลเดอร์')),
  ('6ก','ย้าย HEAD',graph(B(g3,prev=g2,cmd=lab1(6,0,1),chipat=(-455,-192))),scale_files+out('lab1',6,0),
   ('สลับ branch','HEAD ย้ายจาก `main` ไปชี้ `add-scaling`','ไฟล์ยังเหมือนเดิม เพราะทั้งสองชื่อชี้โนด 3')),
  ('6ข','ตรวจอีกครั้ง',inspect_head(g3,lab1(6,1)),scale_files+out('lab1',6,[1,2]),
-  ('ตรวจว่าอยู่ถูกที่','HEAD ชี้ `add-scaling` ซึ่งยังชี้โนด 3','ทั้ง `*` และไฟล์ `.git/HEAD` บอกตรงกันว่าเราอยู่บน `add-scaling`')),
+  ('ตรวจว่าอยู่ถูกที่','HEAD ชี้ `add-scaling` ซึ่งยังชี้โนด 3','`*` และ `HEAD -> add-scaling` บอกตรงกันว่าเราย้ายมาแล้ว ส่วน `main` ยังชี้ commit เดิม')),
 ],q='ถ้าสร้าง branch แล้วลืมสลับไป งานที่ commit จะไปอยู่ที่ไหน',a='บน `main` เพราะ commit ใหม่เลื่อนเฉพาะ branch ที่ HEAD ชี้ ก่อนบันทึกให้ดู `*` ใน `git branch`')
 
 scaled = {'n':{'1':(85,366),'2':(245,366),'3':(405,366),'S1':(575,206),'S2':(739,206)},
