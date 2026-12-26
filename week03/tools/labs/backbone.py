@@ -48,7 +48,7 @@ LAB = {
     3: ['!git merge -q add-scaling && git branch -q -d add-scaling && git switch -q -c check-data',
         ('D1', 'Check missing values', [CHECK]), ('D2', 'Check class balance', [CLASSES]), '!git switch -q main',
         ('4', 'Add requirements', ["echo 'scikit-learn' > requirements.txt"]), ('5', 'Record accuracy 0.944', ["echo 'Accuracy 0.944 (k=5)' >> README.md"]),
-        ('M1', "Merge branch 'check-data'", 'git merge -q --no-edit check-data'), '!git branch -q -d check-data'],
+        ('M1', "Merge branch 'check-data'", 'git merge -q check-data'), '!git branch -q -d check-data'],
     4: ['!git switch -q -c min-k15', ('K1', 'Try k=11', [K(11)]), ('K2', 'Set k to 15', [K(15)]), '!git switch -q main',
         ('6', 'Set k to 75', [K(75)]), ('M2', 'Merge min-k15, keep k=15', f'git merge -q min-k15 >/dev/null || true; {K(15)}; git add params.json; git commit -q -m "Merge min-k15, keep k=15"'),
         '!git branch -q -d min-k15'],

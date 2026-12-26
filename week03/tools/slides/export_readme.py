@@ -16,8 +16,8 @@ DECK = os.path.join(WEEK, 'Week03_Git_Slides.html')
 # theory pictures: (picture in the guide, start of the slide title, frame (1 = first))
 THEORY = [
     ('00_LAB1/images/lab1-theory.png', 'HEAD คือตำแหน่งที่เราอยู่', 5),
-    ('01_LAB2/images/lab2-theory.png', 'ลบ branch คือลบชื่อ', 3),
-    ('02_LAB3/images/lab3-theory.png', 'git merge: อยู่ที่ปลายทาง', 5),
+    ('01_LAB2/images/lab2-theory.png', 'ลบ branch คือลบชื่อ', 4),
+    ('02_LAB3/images/lab3-theory.png', 'สรุป: Fast-forward', 1),
     ('03_LAB4/images/lab4-theory.png', 'Git รวมไฟล์อย่างไร', 5),
     ('04_LAB5/images/lab5-theory.png', 'โปรเจกต์เดียว อยู่สองที่', 4),
 ]
@@ -27,7 +27,7 @@ STEPS = [
     ('00_LAB1/images/lab1-07-graph-v2.png', 1, '7ง'), ('00_LAB1/images/lab1-08-graph-v2.png', 1, '8ก'),
     ('01_LAB2/images/lab2-02-graph-v2.png', 2, '2ข'), ('01_LAB2/images/lab2-04-graph-v2.png', 2, '4ค'), ('01_LAB2/images/lab2-05-graph-v2.png', 2, '5ก–ข'),
     ('01_LAB2/images/lab2-07-graph-v2.png', 2, '7ข'), ('01_LAB2/images/lab2-09-graph-v2.png', 2, '9ก'),
-    ('02_LAB3/images/lab3-02-graph-v2.png', 3, '2ก'), ('02_LAB3/images/lab3-05-graph-v2.png', 3, '5ค'), ('02_LAB3/images/lab3-06-graph-v2.png', 3, '6ก'),
+    ('02_LAB3/images/lab3-02-graph-v2.png', 3, '2ก'), ('02_LAB3/images/lab3-05-graph-v2.png', 3, '5ค'), ('02_LAB3/images/lab3-06-graph-v2.png', 3, '6ข'),
     ('03_LAB4/images/lab4-02-graph-v2.png', 4, '2ข–ค'), ('03_LAB4/images/lab4-06-graph-v2.png', 4, '6จ'),
 ]
 
@@ -41,7 +41,7 @@ BOX = """([title, frame, lab, step]) => {
   go(i, f);
   const root = all[i].querySelector('.fr.on') || all[i];
   if (lw) root.querySelectorAll('.term').forEach(e => e.style.display = 'none');
-  const b = root.querySelector(lw ? '.lw' : '.pane').getBoundingClientRect();
+  const b = (root.querySelector('.dcs') || root.querySelector(lw ? '.lw' : '.pane')).getBoundingClientRect();
   return {page: i + 1, x: b.left, y: b.top, width: b.width, height: b.height};
 }"""
 

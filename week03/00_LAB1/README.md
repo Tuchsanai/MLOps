@@ -36,11 +36,11 @@
 
 | ส่วนในภาพ | ทำอะไร | ทำในขั้น | สไลด์หน้า |
 | --- | --- | --- | --- |
-| 1 · เข้า devtools | ล็อกอินผ่าน SSH และตั้งชื่อผู้เขียนถ้ายังไม่เคยตั้ง | 1 | [9](../Week03_Git_Slides.html#9) |
-| 2 · 3 commit แรก | สร้าง `wine-lab` อ่านข้อมูล ทำโมเดลให้ได้ 0.722 และเขียน README บันทึกเรื่องละ commit | 2–3 | [10](../Week03_Git_Slides.html#10) |
-| 3 · รู้จัก HEAD | ดูว่าอยู่ที่ไหน สร้าง branch แล้วย้าย HEAD ไปหา | 4–6 | [11](../Week03_Git_Slides.html#11) |
-| 4 · ทดลองใน branch ใหม่ | ปรับสเกลได้ 0.944 แล้วบันทึก 2 commit | 7 | [12](../Week03_Git_Slides.html#12) |
-| 5 · ตรวจผล | กลับ `main` แล้วรันได้ 0.722 เท่าเดิม | 8 | [12–14](../Week03_Git_Slides.html#12) |
+| 1 · เข้า devtools | ล็อกอินผ่าน SSH และตั้งชื่อผู้เขียนถ้ายังไม่เคยตั้ง | 1 | [10](../Week03_Git_Slides.html#10) |
+| 2 · 3 commit แรก | สร้าง `wine-lab` อ่านข้อมูล ทำโมเดลให้ได้ 0.722 และเขียน README บันทึกเรื่องละ commit | 2–3 | [11](../Week03_Git_Slides.html#11) |
+| 3 · รู้จัก HEAD | ดูว่าอยู่ที่ไหน สร้าง branch แล้วย้าย HEAD ไปหา | 4–6 | [12](../Week03_Git_Slides.html#12) |
+| 4 · ทดลองใน branch ใหม่ | ปรับสเกลได้ 0.944 แล้วบันทึก 2 commit | 7 | [13](../Week03_Git_Slides.html#13) |
+| 5 · ตรวจผล | กลับ `main` แล้วรันได้ 0.722 เท่าเดิม | 8 | [13](../Week03_Git_Slides.html#13) |
 
 > รหัส commit ของคุณจะไม่ตรงกับคู่มือ ให้เทียบ**ข้อความ**และ**ลำดับ**แทน ในภาพกราฟเราตั้งชื่อโนดให้เรียกง่าย เช่น `1` `2` `3` คือ commit บน `main` และ `S1` `S2` คืองานปรับสเกลของมิน ชื่อเหล่านี้ตรงกับในสไลด์
 
@@ -612,113 +612,6 @@ dcda060 Add KNN baseline
 ![git checkout main ย้าย HEAD กลับมาที่ main ไฟล์กลับเป็นรุ่นที่ได้ 0.722](images/lab1-08-graph-v2.png)
 
 **ตรวจผล** งานของมินไม่ได้หาย `--all` แสดงครบ 5 commit
-
-<a id="compare"></a>
-
-### git branch, git switch, git checkout ต่างกันตรงไหน
-
-| อยากทำอะไร | แบบที่แนะนำ | แบบเก่าที่ให้ผลเหมือนกัน | HEAD ย้ายไหม |
-|---|---|---|---|
-| ดูรายชื่อ branch | `git branch` | – | ไม่ย้าย |
-| สร้างอย่างเดียว | `git branch ชื่อ` | – | ไม่ย้าย |
-| สลับไป branch ที่มีอยู่ | `git switch ชื่อ` | `git checkout ชื่อ` | ย้าย |
-| สร้างแล้วสลับทันที | `git switch -c ชื่อ` | `git checkout -b ชื่อ` | ย้าย |
-
-`git checkout` ทำได้หลายอย่าง รวมถึงคืนไฟล์เป็นรุ่นเก่า จึงสับสนง่าย Git เพิ่ม `git switch` มาเพื่อเรื่อง branch โดยเฉพาะ ในวิชานี้ใช้ `git switch` เป็นหลัก
-
-## ลองทายก่อนรัน
-
-ทายคำตอบก่อน แล้วพิมพ์คำสั่งเพื่อตรวจ
-
-**ข้อ 1** ตอนนี้อยู่บน `main` ถ้าพิมพ์ `git checkout add-scaling` แล้ว HEAD จะชี้ที่ไหน และ `train.py` จะได้กี่คะแนน
-
-<details><summary>ดูเฉลย</summary>
-
-```bash
-cd /workspace/wine-lab
-git checkout add-scaling
-git branch
-python train.py
-```
-
-```text
-$ git checkout add-scaling
-Switched to branch 'add-scaling'
-$ git branch
-* add-scaling
-  main
-$ python train.py
-k=5 Accuracy: 0.944
-```
-
-เครื่องหมาย `*` อยู่หน้า `add-scaling` แปลว่า HEAD ย้ายไปแล้ว ไฟล์จึงเป็นรุ่นที่ปรับสเกลแล้ว
-
-</details>
-
-**ข้อ 2** จะกลับไปใช้โมเดลของก้องที่ได้ 0.722 ต้องใช้คำสั่งอะไร
-
-<details><summary>ดูเฉลย</summary>
-
-```bash
-git switch main
-git branch
-python train.py
-```
-
-```text
-$ git switch main
-Switched to branch 'main'
-$ git branch
-  add-scaling
-* main
-$ python train.py
-k=5 Accuracy: 0.722
-```
-
-`git switch main` และ `git checkout main` ให้ผลเหมือนกัน
-
-</details>
-
-**ข้อ 3** ไปที่ commit `Scale features` (S1) ด้วย**รหัส** โดยไม่ใช้ชื่อ branch แล้วกลับมาที่ `main` ให้ดูรหัสของคุณเองจาก `git log --oneline --all` ก่อน
-
-<details><summary>ดูเฉลย</summary>
-
-> ⚠️ เปลี่ยน `609d509` เป็นรหัสของคุณ
-
-```bash
-git log --oneline --all
-git switch --detach 609d509
-git branch
-python train.py
-cat README.md
-git switch main
-```
-
-```text
-$ git log --oneline --all
-1e4d36b (add-scaling) Explain scaling
-609d509 Scale features
-c1a07d4 (HEAD -> main) Add README
-dcda060 Add KNN baseline
-1c940b2 Load wine data
-$ git switch --detach 609d509
-HEAD is now at 609d509 Scale features
-$ git branch
-* (HEAD detached at 609d509)
-  add-scaling
-  main
-$ python train.py
-k=5 Accuracy: 0.944
-$ cat README.md
-# Wine KNN
-$ git switch main
-Previous HEAD position was 609d509 Scale features
-Switched to branch 'main'
-```
-
-HEAD ชี้ commit โดยตรง เรียกว่า **detached HEAD** ใช้ดูและรันของเก่าได้ ไม่ใช่ error ถ้าอยาก commit ต่อจากจุดนั้นให้สร้าง branch ก่อนด้วย `git switch -c ชื่อใหม่` ทำข้อนี้ให้จบเพื่อกลับมาอยู่บน `main` ก่อนเริ่ม LAB 2
-
-</details>
 
 ## สรุป
 

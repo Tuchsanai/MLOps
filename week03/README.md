@@ -22,13 +22,13 @@
 
 | ทฤษฎี (สไลด์) | เดินตาม LAB (สไลด์) | คู่มือลงมือทำ | ขั้น | เรื่อง | Accuracy บน `main` เมื่อจบ |
 |---|---|---|---|---|---|
-| [2–7](Week03_Git_Slides.html#2) | [9–14](Week03_Git_Slides.html#9) | [LAB 1](00_LAB1/README.md) | 8 | สร้าง branch และดูว่า HEAD อยู่ที่ไหน | 0.722 |
-| [15](Week03_Git_Slides.html#15) | [16–20](Week03_Git_Slides.html#16) | [LAB 2](01_LAB2/README.md) | 9 | เปลี่ยนชื่อและลบ branch | 0.722 |
-| [21](Week03_Git_Slides.html#21) | [22–26](Week03_Git_Slides.html#22) | [LAB 3](02_LAB3/README.md) | 7 | รวมงานด้วย git merge สองแบบ | 0.944 |
-| [27–29](Week03_Git_Slides.html#27) | [30–34](Week03_Git_Slides.html#30) | [LAB 4](03_LAB4/README.md) | 7 | แก้ conflict | 0.981 |
-| [35–37](Week03_Git_Slides.html#35) | [38–45](Week03_Git_Slides.html#38) | [LAB 5](04_LAB5/README.md) | 9 | Pull Request บน GitHub | 0.981 พร้อม confusion matrix |
+| [2–7](Week03_Git_Slides.html#2) | [10–13](Week03_Git_Slides.html#10) | [LAB 1](00_LAB1/README.md) | 8 | สร้าง branch และดูว่า HEAD อยู่ที่ไหน | 0.722 |
+| [15–16](Week03_Git_Slides.html#15) | [17–21](Week03_Git_Slides.html#17) | [LAB 2](01_LAB2/README.md) | 9 | เปลี่ยนชื่อและลบ branch | 0.722 |
+| [23–25](Week03_Git_Slides.html#23) | [26–30](Week03_Git_Slides.html#26) | [LAB 3](02_LAB3/README.md) | 7 | รวมงานด้วย git merge สองแบบ | 0.944 |
+| [32–34](Week03_Git_Slides.html#32) | [35–39](Week03_Git_Slides.html#35) | [LAB 4](03_LAB4/README.md) | 7 | แก้ conflict | 0.981 |
+| [41–43](Week03_Git_Slides.html#41) | [44–51](Week03_Git_Slides.html#44) | [LAB 5](04_LAB5/README.md) | 9 | Pull Request บน GitHub | 0.981 พร้อม confusion matrix |
 
-ทุก LAB มีทฤษฎีนำก่อนเสมอ เริ่มจากสไลด์ [หน้า 1–8](Week03_Git_Slides.html#1) ซึ่งเล่าเรื่อง commit, branch, HEAD และรวมคำสั่งทั้งหมดไว้ที่หน้า 8 จากนั้นอ่านทฤษฎีของแต่ละ LAB แล้วจึงลงมือทำ ทำตามลำดับ LAB 1 → 5 เพราะแต่ละ LAB เริ่มจากผลของ LAB ก่อนหน้า ทฤษฎีใช้โปรเจกต์ตัวอย่างในสไลด์ ส่วนใน LAB คุณสร้าง `wine-lab` ของตัวเอง
+ทุก LAB มีทฤษฎีนำก่อนเสมอ และมีหน้ากั้นบอกว่าขึ้น LAB ใหม่ เริ่มจากสไลด์ [หน้า 1–8](Week03_Git_Slides.html#1) ซึ่งเล่าเรื่อง commit, branch, HEAD และรวมคำสั่งทั้งหมดไว้ที่หน้า 8 จากนั้นอ่านทฤษฎีของแต่ละ LAB แล้วจึงลงมือทำ ทำตามลำดับ LAB 1 → 5 เพราะแต่ละ LAB เริ่มจากผลของ LAB ก่อนหน้า ทฤษฎีใช้โปรเจกต์ตัวอย่างในสไลด์ ส่วนใน LAB คุณสร้าง `wine-lab` ของตัวเอง
 
 ทุก LAB เริ่มด้วยการล็อกอินเข้า `devtools` จาก Windows PowerShell
 
@@ -80,7 +80,7 @@ commit แต่ละตัวจำ commit ก่อนหน้า (parent) �
 | คำสั่ง | ทำอะไร | ตัวอย่างใน wine-lab | ฝึกใน |
 |---|---|---|---|
 | `git merge ชื่อ` | รวม branch นั้นเข้า branch ที่เราอยู่ปัจจุบัน | `git merge add-scaling` | LAB 3 ขั้น 2 |
-| `git merge --no-edit ชื่อ` | รวมโดยใช้ชื่อ commit ที่ Git ตั้งให้ | `git merge --no-edit check-data` | LAB 3 ขั้น 6 |
+| กด `Ctrl+X` | ออกจากหน้าจอ nano ที่ Git เปิดตอนสร้าง merge commit | หลังสั่ง `git merge check-data` | LAB 3 ขั้น 6 |
 | `git merge --abort` | ยกเลิก merge แล้วกลับไปสภาพก่อนสั่ง | `git merge --abort` | LAB 4 ขั้น 5 |
 | `git add` แล้ว `git commit` | บอก Git ว่าแก้ conflict เสร็จแล้ว | `git add params.json` | LAB 4 ขั้น 6 |
 

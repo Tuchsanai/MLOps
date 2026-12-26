@@ -24,7 +24,9 @@
 | Fast-forward | `main` ไม่มี commit ใหม่ตั้งแต่แยก branch | `main` เลื่อนไปข้างหน้า ไม่มี commit เพิ่ม | 2 |
 | Merge commit | ทั้งสอง branch มี commit ใหม่ของตัวเอง | Git สร้าง commit ใหม่ที่มี Parent สองตัว | 4–6 |
 
-อ่านเพิ่มในสไลด์หน้า [21](../Week03_Git_Slides.html#21)
+เราไม่ต้องเลือกเอง ใช้ `git merge` เหมือนกันทั้งสองแบบ Git ดูจากกราฟแล้วเลือกให้ และงานของทั้งสองฝั่งอยู่ครบทั้งคู่
+
+อ่านเพิ่มในสไลด์หน้า [23–25](../Week03_Git_Slides.html#23)
 
 ## ภาพรวมของแล็บ
 
@@ -34,11 +36,11 @@
 
 | ส่วนในภาพ | ทำอะไร | ทำในขั้น | สไลด์หน้า |
 | --- | --- | --- | --- |
-| 1 · เริ่มแล็บ | ล็อกอินผ่าน SSH แล้วดูกราฟก่อน merge | เริ่มแล็บ, 1 | [22–23](../Week03_Git_Slides.html#22) |
-| 2 · Fast-forward | รวม `add-scaling` เข้า `main` แล้วลบ branch | 2–3 | [23](../Week03_Git_Slides.html#23) |
-| 3 · ทำงานพร้อมกัน | ก้องทำไฟล์ตรวจข้อมูล 2 commit ส่วนมินทำงานต่อบน `main` 2 commit | 4–5 | [24](../Week03_Git_Slides.html#24) |
-| 4 · Merge commit | รวม `check-data` ได้ commit ที่มี Parent สองตัว | 6 | [25](../Week03_Git_Slides.html#25) |
-| 5 · ตรวจผล | รันซ้ำว่า `main` มีครบ 6 ไฟล์และได้ 0.944 แล้วจึงลบ branch | 7 | [25–26](../Week03_Git_Slides.html#25) |
+| 1 · เริ่มแล็บ | ล็อกอินผ่าน SSH แล้วดูกราฟก่อน merge | เริ่มแล็บ, 1 | [26–27](../Week03_Git_Slides.html#26) |
+| 2 · Fast-forward | รวม `add-scaling` เข้า `main` แล้วลบ branch | 2–3 | [27](../Week03_Git_Slides.html#27) |
+| 3 · ทำงานพร้อมกัน | ก้องทำไฟล์ตรวจข้อมูล 2 commit ส่วนมินทำงานต่อบน `main` 2 commit | 4–5 | [28](../Week03_Git_Slides.html#28) |
+| 4 · Merge commit | รวม `check-data` ได้ commit ที่มี Parent สองตัว | 6 | [29](../Week03_Git_Slides.html#29) |
+| 5 · ตรวจผล | รันซ้ำว่า `main` มีครบ 6 ไฟล์และได้ 0.944 แล้วจึงลบ branch | 7 | [29–30](../Week03_Git_Slides.html#29) |
 
 ## เริ่มแล็บ · ล็อกอินเข้า devtools
 
@@ -385,33 +387,42 @@ $ git log --oneline --graph --all
 
 **ก. รวม check-data เข้า main**
 
-ตอนนี้ HEAD อยู่บน `main` ซึ่งเป็นปลายทางแล้ว
+ตอนนี้ HEAD อยู่บน `main` ซึ่งเป็นปลายทางแล้ว ใช้คำสั่งเดียวกับขั้น 2
 
 ```bash
-git merge --no-edit check-data
+git merge check-data
 ```
 
 ![LAB 3 ขั้น 6ก รวม check-data เข้า main](images/lab3-06a.gif)
 
+คราวนี้มีหน้าจอ **nano** เปิดขึ้นมา เพราะ Git กำลังจะสร้าง commit ใหม่ และ commit ต้องมีข้อความ บรรทัดบนสุดคือข้อความที่ Git เขียนไว้ให้แล้ว `Merge branch 'check-data'` ไม่ต้องแก้อะไร
+
+**ข. กด Ctrl+X เพื่อออกจาก nano**
+
+กดปุ่ม **Ctrl** ค้างไว้แล้วกด **X** หน้าจอ nano จะปิด และ merge จะทำต่อจนจบ
+
+<!-- key Ctrl+X -->
+
+![LAB 3 ขั้น 6ข กด Ctrl+X เพื่อออกจาก nano](images/lab3-06b.gif)
+
 ```text
-$ git merge --no-edit check-data
 Merge made by the 'ort' strategy.
  check_data.py | 5 +++++
  1 file changed, 5 insertions(+)
  create mode 100644 check_data.py
 ```
 
-เลื่อนป้ายอย่างเดียวไม่พอแล้ว บรรทัด `Merge made by` บอกว่า Git สร้าง commit ใหม่ให้
+บรรทัด `Merge made by` บอกว่า Git สร้าง commit ใหม่ให้แล้ว ขั้น 2 ไม่มีหน้าจอนี้ เพราะ Fast-forward แค่เลื่อนป้าย ไม่ได้สร้าง commit
 
-> ถ้าไม่ใส่ `--no-edit` Git จะเปิดโปรแกรมแก้ข้อความให้ตรวจชื่อ commit ก่อน ถ้าเผลอเข้าไปในหน้าจอ `vi` ให้กด `Esc` พิมพ์ `:wq` แล้วกด Enter
+> ถ้าเผลอพิมพ์อะไรลงไปใน nano เมื่อกด `Ctrl+X` แล้วจะขึ้น `Save modified buffer?` ให้กด `N` เพื่อไม่เก็บสิ่งที่พิมพ์ แล้ว Git จะใช้ข้อความเดิม
 
-**ข. ดูกราฟหลัง merge**
+**ค. ดูกราฟหลัง merge**
 
 ```bash
 git log --oneline --graph --all
 ```
 
-![LAB 3 ขั้น 6ข ดูกราฟหลัง merge](images/lab3-06b.gif)
+![LAB 3 ขั้น 6ค ดูกราฟหลัง merge](images/lab3-06c.gif)
 
 ```text
 $ git log --oneline --graph --all

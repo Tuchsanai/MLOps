@@ -5,7 +5,7 @@ import json
 import re
 
 import story as s
-from deck import clean, frames, free, group, img, rich
+from deck import clean, frames, free, group, img, lab_page, rich
 from gd import NAVY, MUT, INK, MONO, CTEAL, CBLUE, CPUR, CBRN, CUR, CURB, PALE
 from labs9 import rec, clean_hash
 
@@ -108,7 +108,37 @@ def _deleted(at, name):
               f'stroke="{s.RED}" stroke-width="5" stroke-linecap="round"/>')
 
 
+def _after_delete():
+    """Real output after deleting check-data (left) next to the graph without that name (right)."""
+    names = _output('t_label',6,3)
+    log = _output('t_label',6,4)[:6]
+    art = _chip(0,-30,[_cmd('t_label',6,3)],20) + _result(0,22,names,20)
+    art += s.note(300,60,'ไม่มีชื่อ check-data แล้ว',s.RED,23)
+    top = 208
+    art += _chip(0,top-52,[_cmd('t_label',6,4)],20)
+    hashes = {s.story_hashes()[m]:n for m,n in (('Check class balance','D2'),('Check missing values','D1'))}
+    found = [next((n for h,n in hashes.items() if h in line),None) for line in log]
+    assert found.count('D1')==1 and found.count('D2')==1
+    art += _result(0,top,log+['⋮'],20,['#ffc58a' if n else '#e8edf4' for n in found]+['#8fa3bf'])
+    for i,n in enumerate(found):
+        if n:
+            art += s.G_(f'<circle cx="500" cy="{top+20+i*31}" r="14" fill="{CPUR}"/>'+_text(500,top+26+i*31,n,'#fff',15),False)
+            art += _text(526,top+27+i*31,'ยังอยู่',"#ffc58a",19,anchor='start')
+    right = _history('345abcdteM',trace=[('c','d'),('d','M')])
+    right += _text(s.x(2)-64,s.YL['main']+6,'⋯',CTEAL,34)
+    right += _right(_at('M'),'main',True)+_right(_at('e'),'add-scaling')+_right(_at('t'),'tune-k')
+    art += f'<g transform="translate(520 72) scale(.68)">{right}</g>'
+    art += s.note(745,20,'ป้ายหายไปแล้ว แต่ D1 และ D2 ยังอยู่',CPUR,27)
+    art += s.note(745,430,'main ชี้ M ไล่ย้อนได้ถึง D2 และ D1',CURB,25)
+    art += s.note(0,482,'check-data ในบรรทัดแรกคือข้อความของ merge commit ไม่ใช่ป้าย branch',MUT,20)
+    return s.svg(1580,570,_move(20,60,art))
+
+
 def _labels(k):
+    if k==3:
+        return _after_delete()
+    if k>3:
+        k -= 1        # drawings 3 and 4 below are steps 4 and 5 of the slide
     art = _history('12345abcdteM', fade='t' if k==4 else (),
                    trace=[('c','d'),('d','M')] if k==2 else ())
     art += _right(_at('M'),'main',True) + _right(_at('e'),'add-scaling')
@@ -116,15 +146,16 @@ def _labels(k):
         art += _right(_at('t'),'tune-k')
     if k==1:
         art += _right(_at('d'),'check-data')
-        art += s.note(45,48,'จาก HEAD ไล่ย้อนตาม Parent',NAVY,29)
-        art += s.note(45,94,'ไปถึง D2 หรือ K1 ได้บ้างไหม',CTEAL,26)
+        art += s.note(45,48,'สี่เหลี่ยม = ป้ายชื่อ branch',NAVY,28)
+        art += s.note(45,94,'วงกลม = commit งานที่บันทึกไว้',CTEAL,28)
+        art += s.note(1212,392,'ป้ายนี้ชี้ D2 อันเดียว',CPUR,24)
     elif k==2:
         art += _chip(40,339,[_cmd('t_label',1,0)])
         art += _deleted(_at('d'),'check-data')
         art += s._dash('M463 362 C680 362 640 482 845 482 H1050 Q1108 482 1108 418',CURB)
         art += _result(40,405,_output('t_label',1,0))
         art += s.note(1212,392,'D1 และ D2 ยังอยู่',CPUR,24)
-        art += s.note(45,66,'ไล่ย้อนจาก M ไป D2 แล้วถึง D1',CTEAL,28)
+        art += s.note(45,66,'ลบแค่ป้าย ไม่ได้ลบ commit',CTEAL,28)
     else:
         art += _chip(40,4,[_cmd('t_label',k-1,0)])
         art += s._dash('M402 29 C550 -37 1080 -59 1080 22',CURB)
@@ -141,58 +172,116 @@ def _labels(k):
 
 def t_label():
     group('02 ทฤษฎี · ชื่อ branch กับ commit')
+    lab_page(2)
     _slide('ลบ branch คือลบชื่อ: แล้ว commit ยังอยู่ไหม','LAB 2 ขั้น 2, 5, 8–9',_labels,[
-        ('ชื่อกับ commit','ชื่อชี้ commit','HEAD อยู่ที่ `main` ซึ่งชี้ M ก่อนลบด้วย `-d` ให้ดูว่าจาก M ไล่ตาม Parent ถึงปลาย branch นั้นไหม',
-         '`-m` เปลี่ยนแค่ชื่อ branch ตัว commit และรหัสยังเหมือนเดิม'),
-        ('ลบ check-data','ไล่ถึง D2','เส้นสีส้มเชื่อม M กับ D2 และ D1 ลองอ่านย้อนทางลูกศรจาก M',
-         'Git ลบชื่อ `check-data` ได้ เพราะจาก `main` ยังตามไปถึงงานทั้งสอง commit'),
+        ('ชื่อกับ commit','branch คือป้ายชื่อ','`check-data` เป็นป้ายที่ชี้ D2 ไม่ใช่กล่องที่เก็บ D1 กับ D2 ไว้ข้างใน',
+         '`-m` เปลี่ยนชื่อบนป้าย ส่วน `-d` ลบป้าย ทั้งสองคำสั่งไม่ได้แก้หรือลบ commit'),
+        ('ลบ check-data','หายแค่ป้าย','ป้าย `check-data` หายไป ส่วน D1 และ D2 ถูก merge เข้า `main` ที่ M แล้ว (เส้นสีส้ม)',
+         'Git ยอมให้ลบด้วย `-d` เพราะงานทั้งสอง commit อยู่ในประวัติของ `main` ครบแล้ว'),
+        ('ตรวจหลังลบ','D1 D2 ยังอยู่จริงไหม','`git log` เริ่มจาก `main` ที่ M แล้วไล่ย้อนตามเส้นสีส้มไปเจอ D2 และ D1',
+         '`git branch` ไม่มีชื่อ `check-data` แล้ว แต่ `git log` ยังเห็นงานทั้งสอง commit รหัสเดิม'),
         ('-d ไม่ลบ tune-k','ไล่ไม่ถึง K1','จาก M ย้อนถึง 3 ได้ แต่ไปต่อถึง K1 ไม่ได้ เพราะ K1 อยู่บนอีกเส้นหนึ่ง',
          'Git เตือนว่า `not fully merged` และเก็บชื่อ `tune-k` ไว้'),
         ('-D ลบทันที','ไม่มีชื่อพาไป K1','หลังบังคับลบ `tune-k` ไม่มี branch ไหนไล่ถึง K1 แม้ดูประวัติด้วย `git log --all` ก็ไม่เห็น',
-         'จดรหัสหลัง `was` ไว้ ถ้า commit ยังอยู่ ใช้รหัสนั้นสร้างชื่อกลับมาชี้ K1 ได้')],
-        q='เมื่อลบ check-data แล้ว ทำไมยังเห็น D2 แต่ลบ tune-k ด้วย -D แล้วหา K1 ไม่เจอ',
-        a='ลองชี้เส้นย้อนหลังจาก M ผ่าน Parent ตัวที่สองไป D2 แล้ว D1 ส่วน K1 แยกจาก S2 เมื่อไล่จาก S3 จะผ่าน S2 โดยไม่ผ่าน K1 ในตัวอย่างนี้ไม่มี upstream จึงตรวจเทียบกับ HEAD ถ้าตั้ง upstream ไว้ -d จะตรวจเทียบกับ upstream ของ branch นั้น ควรกู้ชื่อทันทีเพราะ Git อาจเก็บกวาด commit ที่ไม่มีชื่ออ้างถึงภายหลัง')
+         'K1 หายจากประวัติเพราะยังไม่เคย merge ต่างจาก D1 กับ D2 ที่ `main` ไล่ไปถึงได้')],
+        q='ลบ check-data แล้ว ทำไม D1 กับ D2 ไม่หายไปด้วย แต่ลบ tune-k ด้วย -D แล้วหา K1 ไม่เจอ',
+        a='branch เป็นแค่ป้ายชื่อ ลบป้ายแล้ว commit ยังอยู่ เราจะเห็น commit ก็ต่อเมื่อมีชื่อสักชื่อไล่ไปถึง ลองชี้เส้นย้อนหลังจาก M ผ่าน Parent ตัวที่สองไป D2 แล้ว D1 ส่วน K1 แยกจาก S2 เมื่อไล่จาก S3 จะผ่าน S2 โดยไม่ผ่าน K1 ในตัวอย่างนี้ไม่มี upstream จึงตรวจเทียบกับ HEAD ถ้าตั้ง upstream ไว้ -d จะตรวจเทียบกับ upstream ของ branch นั้น ควรกู้ชื่อทันทีเพราะ Git อาจเก็บกวาด commit ที่ไม่มีชื่ออ้างถึงภายหลัง')
+
+    _delete_summary()
 
 
-def _comparison():
-    art = ''
-    for i,(title,sub) in enumerate([('Fast-forward','main ยังชี้ 3 จึงเลื่อนไป S1 ได้'),
-                                    ('Merge commit','main มี 4 เพิ่ม จึงรวม 4 กับ S1 ที่ M')]):
-        side = _box(6,8,696,496) + _text(354,48,title,NAVY,29)
-        for j in (0,1):
-            p,a,b,m = (90,137),(248,54),(248,137),(369,137)
-            row = s.note(24,44,'หลัง' if j else 'ก่อน',MUT,21)
-            row += s.edge(p,a,c=CBLUE,corner=True)+s.node(*p,'3','main')+s.node(*a,'S1','add-scaling')
-            if i:
-                row += s.edge(p,b)+s.node(*b,'4','main')
-                if j:
-                    row += s.edge(a,m,True,corner=True,c=CBLUE)+s.edge(b,m,True)+s.node(*m,'M','main',True,merge=True)
-            row += _right(a,"add-scaling",fs=20,gap=125 if i and j else 75)
-            if i or not j:
-                row += _right((m if j else b) if i else p,'main',True,20,72)
-            else:
-                row += s.arr(248,122,248,96,CURB)+s.tag(248,146,"main",cur=True,fs=20)[0]+s.arr(350,146,310,146,s.RED)+s.tag(393,146,"HEAD",fs=20)[0]
-            side += _move(0,52+j*194,row)
-        side += '<path d="M24 240H684" stroke="#dedad0" stroke-width="2"/>'
-        side += _text(354,477,sub,CTEAL,23)
-        art += _move(10+714*i,0,side)
-    return s.svg(1440,518,art)
+def _delete_summary():
+    """-d and -D side by side, row by row, right after the examples check-data and tune-k."""
+    heads = ('งาน merge แล้ว','งานยังไม่ merge','ใช้เมื่อ')
+    cards = [('ok','-d','ตรวจก่อน แล้วค่อยลบ','del-safe','หุ่นยนต์ตรวจว่างานต่อเข้ากับ main แล้ว ก่อนให้ก้องลบป้าย branch',
+              ('ลบได้ commit ยังอยู่ใน `main`','**ไม่ลบ** ขึ้น `not fully merged`','ลบตามปกติ ใช้ตัวนี้ก่อนเสมอ')),
+             ('no','-D','ลบทันที ไม่ตรวจ','del-force','ก้องทิ้งป้าย branch ลงถังทันที งานที่ไม่ได้ต่อกับเส้นไหนจางหายไป',
+              ('ลบได้ commit ยังอยู่ใน `main`','**ลบทันที** แล้วหาใน `git log` ไม่เจอ','แน่ใจแล้วว่าจะทิ้งงานนั้น'))]
+    body = ''
+    for cls,flag,what,pic,alt,rows in cards:
+        lines = ''.join(f'<div{" class=key" if i==1 else ""}><b>{h}</b><span>{rich(v)}</span></div>' for i,(h,v) in enumerate(zip(heads,rows)))
+        body += (f'<div class="dc {cls}"><h3><code>git branch {flag}</code>{what}</h3>'
+                 f'<div class="pane">{img(pic,alt)}</div>{lines}</div>')
+    free('สรุป: git branch -d กับ -D ต่างกันอย่างไร','LAB 2 ขั้น 2, 8–9',f'<div class="dcs">{body}</div>',
+         'ทั้งสองแบบลบแค่ป้ายชื่อ และลบ branch ที่กำลังใช้อยู่ไม่ได้ · เริ่มจาก `-d` ถ้า Git เตือน ค่อยคิดว่าจะใช้ `-D`',
+         q='check-data กับ tune-k ในหน้าที่แล้ว ควรลบด้วยตัวไหน เพราะอะไร',
+         a='check-data ใช้ -d ได้เพราะ merge เข้า main ที่ M แล้ว ส่วน tune-k ยังไม่ merge ถ้าอยากเก็บงานให้ merge ก่อน ถ้าแน่ใจว่าจะทิ้งจึงใช้ -D ถ้าใช้ -D ผิด ให้สร้างชื่อกลับมาด้วยรหัสหลัง was ทันที ถ้ายังมี branch อื่นไล่ไปถึง commit นั้น จะยังเห็นใน git log --all')
+
+
+def _before_after(i):
+    """the graph before and after a merge: i=0 fast-forward, i=1 merge commit"""
+    side = ''
+    for j in (0,1):
+        p,a,b,m = (90,137),(248,54),(248,137),(369,137)
+        row = s.note(24,44,'หลัง' if j else 'ก่อน',MUT,21)
+        row += s.edge(p,a,c=CBLUE,corner=True)+s.node(*p,'3','main')+s.node(*a,'S1','add-scaling')
+        if i:
+            row += s.edge(p,b)+s.node(*b,'4','main')
+            if j:
+                row += s.edge(a,m,True,corner=True,c=CBLUE)+s.edge(b,m,True)+s.node(*m,'M','main',True,merge=True)
+        row += _right(a,"add-scaling",fs=20,gap=125 if i and j else 75)
+        if i or not j:
+            row += _right((m if j else b) if i else p,'main',True,20,72)
+        else:
+            row += s.arr(248,122,248,96,CURB)+s.tag(248,146,"main",cur=True,fs=20)[0]+s.arr(350,146,310,146,s.RED)+s.tag(393,146,"HEAD",fs=20)[0]
+        side += _move(0,j*190,row)
+    side += '<path d="M14 188H690" stroke="#dedad0" stroke-width="2"/>'
+    return s.svg(704,374,side)
+
+
+def _merge_summary():
+    """fast-forward and merge commit side by side, row by row"""
+    heads = ('เกิดเมื่อ','Git ทำอะไร','commit ใหม่','ตอนรัน')
+    ff = _output('t_ff',1,1,'Fast-forward')[0].strip(); made = _output('t_mc',1,2,'Merge made')[0].strip(); assert made.startswith('Merge made by')
+    cards = [('fw','Fast-forward','เลื่อนป้ายไปข้างหน้า',
+              ('`main` **ไม่มี** commit ใหม่ หลังแยก branch','เลื่อนป้าย `main` ไปที่ commit ล่าสุดของอีก branch','**ไม่มี** ประวัติเป็นเส้นเดียว',f'ขึ้น `{ff}` แล้วจบเลย')),
+             ('mg','Merge commit','สร้างจุดรวมสองเส้น',
+              ('**ทั้งสองฝั่ง** มี commit ใหม่ของตัวเอง','สร้าง commit M มารวมงานของทั้งสองเส้น','**มี 1 ตัว** คือ M ซึ่งมี Parent สองตัว','nano เปิด กด `Ctrl+X` แล้วขึ้น `Merge made by …`'))]
+    body = ''
+    for i,(cls,name,what,rows) in enumerate(cards):
+        lines = ''.join(f'<div{" class=key" if h=="commit ใหม่" else ""}><b>{h}</b><span>{rich(v)}</span></div>' for h,v in zip(heads,rows))
+        body += f'<div class="dc {cls}"><h3><code>{name}</code>{what}</h3><div class="pane">{_before_after(i)}</div>{lines}</div>'
+    free('สรุป: Fast-forward กับ Merge commit ต่างกันอย่างไร','LAB 3 ขั้น 2, 6',f'<div class="dcs four">{body}</div>',
+         'ใช้ `git merge` เหมือนกัน Git ดูจากกราฟแล้วเลือกแบบให้เอง · ทั้งสองแบบ งานของสองฝั่งอยู่ครบ',
+         q='ก่อนสั่ง git merge จะรู้ได้อย่างไรว่าจะได้แบบไหน',
+         a='ดูด้วย git log --oneline --graph --all ว่าหลังจุดที่แยกกัน main มี commit ใหม่หรือยัง ถ้ายังไม่มีจะได้ Fast-forward ถ้ามีแล้วและอีก branch ก็มี จะได้ merge commit นี่คือการตั้งค่าปกติของ Git')
+
+
+def _nano():
+    """the editor Git opens before it makes the merge commit; every line comes from the recorded screen"""
+    screen = rec('t_mc')[1]['cmds'][1]['screen']
+    title = ' '.join(screen[0].split()[:3])
+    message = next(l for l in screen if l.startswith('Merge branch'))
+    asks = next(l for l in screen if 'enter a commit message' in l)
+    assert title.startswith('GNU nano') and any('^X Exit' in l for l in screen)
+    art = _chip(20,0,[_cmd('t_mc',1,1)],21)
+    art += f'<g transform="translate(-8 92) scale(.62)">{_history("123a4")}{s.pointer(False,58,_at("a"),"add-scaling")[0]}{s.pointer(True,375,_at("4"),"main",below=True,head=True)[0]}</g>'
+    art += s.note(20,374,'ยังไม่มี M จนกว่าจะออกจาก nano',CTEAL,22)
+    art += _box(560,0,620,300,'#0b1220','#0b1220') + '<rect x="560" y="0" width="620" height="34" rx="12" fill="#dfe5ec"/>'
+    art += _text(870,24,title,NAVY,18,True) + _text(582,76,message,'#ffd866',21,True,'start')
+    art += s.note(930,76,'← ข้อความที่ Git เขียนให้','#ffc58a',18)
+    art += _text(582,112,asks[:44].rsplit(' ',1)[0]+' …','#8fa3bf',17,True,'start')
+    art += '<rect x="576" y="252" width="118" height="34" rx="8" fill="#e87f1c"/>' + _text(588,276,'^X Exit','#0b1220',19,True,'start')
+    art += s.note(710,276,'^X คือกด Ctrl ค้างไว้ แล้วกด X','#ffc58a',20)
+    art += s.note(560,346,'ไม่ต้องแก้อะไร กด Ctrl+X เพื่อออก',CBRN,25)
+    return s.svg(1200,400,_move(0,10,art))
 
 
 def _merge(k):
-    if k==5:
-        return _comparison()
+    """k=1,2 fast-forward before/after; k=3 both sides moved on; k=4 the editor; k=5 the merge commit"""
+    if k==4:
+        return _nano()
     art = _history('123a' if k<3 else '123a4',new='4' if k==3 else ())
     art += s.pointer(False,58,_at('a'),'add-scaling')[0]
     art += _text(454,142,s.story_hashes()['Scale features'],CBLUE,21,True)
     m=(s.x(4),s.YL['main'])
-    if k==4:
+    if k==5:
         art += s.edge(_at('4'),m,True)+s.edge(_at('a'),m,True,corner=True,c=CBLUE)
         art += s.node(*m,'M','main',True,merge=True) + _right(m,'main',True)
         art += _text(595,331,s.story_hashes()['Add requirements'],CTEAL,21,True)
-        art += _chip(718,44,[_cmd('t_mc',1,1)],21)
-        art += s._dash('M770 92 L770 211',CURB)
-        art += _result(680,358,_output('t_mc',1,3))
+        art += _chip(742,14,[_cmd('t_mc',1,2)],22) + _result(742,68,_output('t_mc',1,2,'Merge made'),18)
+        art += s._dash('M770 114 L770 211',CURB)
+        art += _result(680,358,_output('t_mc',1,4))
     elif k==2:
         art += _right(_at('a'),'main',True)
         art += s.G_(s.pointer(False,375,_at('3'),'main',below=True,head=True)[0],True,.25)
@@ -203,26 +292,31 @@ def _merge(k):
         key = '3' if k==1 else '4'
         art += s.pointer(k==3,375,_at(key),'main',below=True,head=True)[0]
         art += s.note(754,150,'มินปรับสเกลที่ S1',CBLUE,26)
-        art += s.note(754,276,'ปลายทางยังอยู่ที่ 3' if k==1 else 'เพิ่ม requirements.txt ที่ 4',CTEAL,25)
+        art += s.note(754,276,'main ยังอยู่ที่ 3' if k==1 else 'ก้องเพิ่ม requirements.txt ที่ 4',CTEAL,25)
     return s.svg(1200,430,art)
 
 
 def t_merge():
     group('03 ทฤษฎี · git merge')
-    parents = _output('t_mc',1,3)[0].split()
-    _slide('git merge: อยู่ที่ปลายทาง แล้วดึงงานเข้ามา','LAB 3 ขั้น 2, 5–6',_merge,[
-        ('อยู่ที่ปลายทาง','เริ่มที่ main','ย้อนกลับไปตอนที่ `main` ชี้ 3 มินมีงานใหม่ที่ S1 บน `add-scaling`',
-         'ต้องการรวมเข้า `main` ให้ HEAD อยู่ที่ `main` เพราะชื่อนี้จะขยับ'),
-        ('main ยังไม่ขยับ','Fast-forward','S1 ต่อจาก 3 โดยตรง หลังแยก branch ไม่มี commit ใหม่บน `main`',
-         'Git เลื่อน `main` จาก 3 ไป S1 ทั้งสองชื่อชี้ S1 ไม่มี commit ใหม่'),
-        ('main ขยับแล้ว','ลองอีกกรณี','ย้อนมาที่ 3 อีกครั้ง คราวนี้ก้องเพิ่ม 4 บน `main` ขณะที่มินเพิ่ม S1 บน `add-scaling`',
-         'ถ้าเลื่อน `main` ไป S1 จะย้อนกลับไปหา 4 ไม่ได้ Git จึงต้องรวมสองเส้น'),
-        ('Merge commit','รวมสองเส้น','Git สร้าง M แล้วเลื่อน `main` มาชี้ M ส่วน `add-scaling` ยังชี้ S1',
-         f'M รหัส `{parents[0]}` มี Parent สองตัว คือ 4 (`{parents[2]}`) และ S1 (`{parents[3]}`)'),
-        ('เทียบสองแบบ','ดูก่อน merge','ดูกราฟก่อน merge ก็รู้ว่าจะได้แบบไหน หลังแยกจาก 3 แล้ว `main` มี commit ใหม่หรือยัง',
-         'ถ้ายังไม่มี Git จะเลื่อนชื่อแบบ **Fast-forward** ถ้าทั้งสองฝั่งมีงานใหม่ Git จะสร้าง **merge commit**')],
-        q='อะไรทำให้ครั้งที่สองเกิด M ถ้าไม่ใส่ --no-edit จะยังได้ M ไหม',
-        a='ให้ไล่จาก S1 ตาม Parent กลับไป จะเจอ 3 แต่ไม่เจอ 4 เมื่อทั้งสองเส้นมีงานใหม่ Git จึงสร้าง merge commit ตัวเลือก --no-edit แค่ยอมรับข้อความ commit ที่ Git เตรียมไว้ ทั้งสองกรณีนี้ใช้การตั้งค่าปกติและมีงานใหม่ให้รวม')
+    lab_page(3)
+    _slide('git merge แบบที่ 1 · Fast-forward: แค่เลื่อนป้าย main','LAB 3 ขั้น 2',_merge,[
+        ('อยู่ที่ปลายทาง','เริ่มที่ main','`main` ชี้ 3 ส่วนมินมีงานใหม่ที่ S1 บน `add-scaling`',
+         'จะรวมงานเข้า `main` ต้องให้ HEAD อยู่ที่ `main` ก่อน เพราะชื่อที่ HEAD ชี้คือชื่อที่จะขยับ'),
+        ('สั่ง git merge','เลื่อนป้าย main','S1 ต่อจาก 3 โดยตรง Git จึงเลื่อน `main` จาก 3 ไป S1',
+         'ผลรันขึ้น `Fast-forward` ไม่มี commit ใหม่ ประวัติยังเป็นเส้นเดียว')],
+        q='ถ้า HEAD อยู่ที่ add-scaling แล้วสั่ง git merge main จะเกิดอะไร',
+        a='ชื่อที่ขยับคือชื่อที่ HEAD ชี้ คือ add-scaling แต่ main ไม่มีอะไรใหม่ให้รวม Git จะตอบว่า Already up to date ส่วน main ยังไม่ได้งานของมิน')
+    parents = _output('t_mc',1,4)[0].split()
+    _slide('git merge แบบที่ 2 · Merge commit: สร้างจุดรวมสองเส้น','LAB 3 ขั้น 5–6',lambda k:_merge(k+2),[
+        ('สองฝั่งมีงานใหม่','main ขยับแล้ว','หลังแยกจาก 3 ก้องเพิ่ม 4 บน `main` ส่วนมินเพิ่ม S1 บน `add-scaling`',
+         'เลื่อนป้ายอย่างเดียวไม่พอ ถ้าเลื่อน `main` ไป S1 จะย้อนกลับไปหา 4 ไม่ได้'),
+        ('สั่ง git merge','หน้าจอ nano เปิดขึ้น','Git กำลังจะสร้าง commit ใหม่ จึงเปิด nano ให้ดูข้อความของ commit นั้น',
+         'ข้อความ `Merge branch \'add-scaling\'` Git เขียนไว้ให้แล้ว ไม่ต้องแก้อะไร'),
+        ('กด Ctrl+X','ได้ M รวมสองเส้น','Git สร้าง M แล้วเลื่อน `main` มาชี้ M ส่วน `add-scaling` ยังชี้ S1',
+         f'M รหัส `{parents[0]}` มี Parent สองตัว คือ 4 (`{parents[2]}`) และ S1 (`{parents[3]}`)')],
+        q='ทำไมแบบที่ 1 ไม่มีหน้าจอ nano แต่แบบที่ 2 มี',
+        a='แบบที่ 1 แค่เลื่อนป้าย ไม่ได้สร้าง commit จึงไม่ต้องมีข้อความ แบบที่ 2 สร้าง commit ใหม่ Git จึงเปิดโปรแกรมแก้ข้อความให้ตรวจก่อน ถ้าเผลอพิมพ์อะไรลงไป ให้กด Ctrl+X แล้วกด N เพื่อไม่เก็บ เครื่องอื่นอาจเปิดโปรแกรมอื่นแทน nano')
+    _merge_summary()
 
 
 def _conflict_graph(k):
@@ -327,6 +421,7 @@ def _pause(k):
 
 def t_conflict():
     group('04 ทฤษฎี · conflict')
+    lab_page(4)
     auto = _output('t_conf',4,0,'Auto-merging train.py')[0]
     same = json.loads(_output('t_same',1,3)[0])['k']
     merged = clean_hash('t_conf',6,7)
@@ -457,6 +552,7 @@ def _methods(k):
 
 def t_remote():
     group('05 ทฤษฎี · GitHub และ Pull Request')
+    lab_page(5)
     _slide('โปรเจกต์เดียว อยู่สองที่: เครื่องเรากับ GitHub','LAB 5 ขั้น 2, 4, 8',_remote,[
         ('ก่อน push','เริ่มที่เครื่องเรา','ย้อนมาที่ commit 5 ในเครื่อง ส่วนที่เก็บโปรเจกต์บน GitHub ยังว่าง',
          'เราเรียกที่เก็บบน GitHub ว่า `origin` ต่อไปลองดูว่าชื่อไหนจะขยับ'),

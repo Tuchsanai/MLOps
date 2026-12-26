@@ -175,7 +175,7 @@ def chip(x0,y,lines,fs=24,center=False,pad=52):
     o=f'<rect x="{x0:.0f}" y="{y}" width="{w:.0f}" height="{h}" rx="10" fill="#102642" stroke="#e87f1c" stroke-width="2.5"/>'
     for k,l in enumerate(lines):
         t=re.sub(r'\b([0-9a-f]{7})\b',r'<tspan fill="#ffb35c">\1</tspan>',html.escape(l,quote=False))
-        o+=f'<text x="{x0+14:.0f}" y="{y+fs+7+k*(fs+11)}" font-family="{MONO}" font-size="{fs}" font-weight="700" fill="#7ee3dc" xml:space="preserve"><tspan fill="#8fa3bf">$ </tspan>{t}</text>'
+        o+=f'<text x="{x0+14:.0f}" y="{y+fs+7+k*(fs+11)}" font-family="{MONO}" font-size="{fs}" font-weight="700" fill="#7ee3dc" xml:space="preserve"><tspan fill="#8fa3bf">{"กด" if l=="Ctrl+X" else "$"} </tspan>{t}</text>'
     return f'<g class="nw">{o}</g>'
 def _dash(d,c=RED): return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="4" stroke-dasharray="9 8" marker-end="url(#s{c[1:]})" class="nw"/>'
 def _ghost(X,Y): return f'<g opacity=".28">{tag(X,Y,"HEAD")[0]}</g>'

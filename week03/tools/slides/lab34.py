@@ -6,8 +6,8 @@ import labs9
 import story
 import theory
 from deck import clean, group, img, mark
-from lab12 import win
-from labs9 import folder, opener, out, qa, rec
+from lab12 import act as small_graph, story_acts, win
+from labs9 import folder, nano, opener, out, qa, rec, route
 
 
 def files(at, changes=None, *, branch='main', **options):
@@ -76,6 +76,22 @@ def scene(title, lab, items, **notes):
 # ==================== LAB 3 ====================
 theory.t_merge()
 group('03 LAB 3 · รวมงานด้วย git merge')
+line = {'3': (70, 300), 'S1': (230, 300), 'S2': (390, 300)}
+one = dict(n=line, b={'main': ('3', 'u'), 'add-scaling': ('S2', 'd')}, head='main')
+two = dict(n=line, b={'main': ('S2', 'u'), 'add-scaling': ('S2', 'd')}, head='main')
+three = dict(n={'S2': (60, 250), '4': (185, 250), '5': (310, 250), 'M1': (445, 250), 'D1': (185, 400), 'D2': (310, 400)},
+             b={'main': ('M1', 'u'), 'check-data': ('D2', 'd')}, head='main')
+tale = story_acts('มินทดลองได้ผลดี จะรวมเข้า main อย่างไร และถ้ามินกับก้องทำงานพร้อมกัน จะรวมกันได้ไหม', [
+    ('', 'ก่อนเริ่ม', small_graph(one), '`main` 0.722 · `add-scaling` **0.944**'),
+    ('good', 'รวมครั้งแรก: Fast-forward', small_graph(two), 'เลื่อนป้าย `main` ไป S2 ได้ **0.944**'),
+    ('good', 'รวมครั้งที่สอง: Merge commit', small_graph(three), 'งานของมินและก้องรวมกันที่ **M1**')])
+plan = route([
+    ('เริ่มแล็บ', '#1f6fb5', 'ดูกราฟและคะแนนก่อนรวม', [(1, '`git log --oneline --graph --all`', '`add-scaling` นำหน้า `main` 2 commit', ''), (1, '`python train.py`', 'ได้ 0.722', '')]),
+    ('Fast-forward', '#16794a', '`main` ยังไม่มีงานใหม่', [(2, '`git merge add-scaling`', 'แค่เลื่อนป้าย ได้ 0.944', 'ok'), (3, '`git branch -d add-scaling`', 'รวมแล้วจึงลบได้', '')]),
+    ('ทำงานพร้อมกัน', '#713f97', 'คนละ branch คนละไฟล์', [(4, 'ก้องเพิ่ม check_data.py', 'D1 และ D2 บน `check-data`', ''), (5, 'มินเพิ่ม requirements.txt และผลใน README', '4 และ 5 บน `main`', '')]),
+    ('Merge commit', '#946200', 'ทั้งสองฝั่งมีงานใหม่', [(6, '`git merge check-data`', 'หน้าจอ nano เปิดขึ้น', ''), (6, 'กด Ctrl+X', 'ออกจาก nano', ''), (6, 'ได้ M1', 'มี Parent สองตัว', 'ok')]),
+    ('ตรวจผล', '#16794a', 'รันให้ผ่านก่อนลบ branch', [(7, '`python check_data.py`', 'ไม่มีค่าว่าง', ''), (7, '`python train.py`', 'ยังได้ 0.944', 'ok'), (7, '`git branch -d check-data`', 'ลบได้', '')]),
+], 'ใช้ `git merge` คำสั่งเดียวกันทั้งสองครั้ง ลองสังเกตว่ากราฟก่อนรวมต่างกันอย่างไร')
 opener('LAB 3 · รวมงานเข้า main ด้วย git merge', 'LAB 3', 'lab3',
        'มินส่ง README.md ก้องส่ง check_data.py รวมลงโฟลเดอร์ main',
        ['มินปรับสเกลบน `add-scaling` ได้ 0.944 ส่วน `main` ยังได้ 0.722',
@@ -86,7 +102,8 @@ opener('LAB 3 · รวมงานเข้า main ด้วย git merge', 'L
         ('ตรวจแล้วลบ branch', '6 ไฟล์ · 0.944')],
        'ก่อนรวมงาน ตรวจด้วย `git status` ว่าอยู่บน `main` และขึ้น working tree clean',
        q='ถ้าจะรวมงานของมินเข้า `main` ต้องอยู่ที่ branch ไหน',
-       a='อยู่ที่ `main` แล้วสั่ง `git merge add-scaling` เพราะ Git นำงานเข้าที่ branch ที่ HEAD ชี้อยู่')
+       a='อยู่ที่ `main` แล้วสั่ง `git merge add-scaling` เพราะ Git นำงานเข้าที่ branch ที่ HEAD ชี้อยู่',
+       views=[('เรื่องของ LAB นี้', tale), ('ทำอะไรบ้าง 7 ขั้น', plan)])
 
 history = {n: (80 + 180*i, 295) for i, n in enumerate(('1', '2', '3', 'S1', 'S2'))}
 before = dict(n=history, b={'main': ('3', 'u'), 'add-scaling': ('S2', 'd')}, head='main')
@@ -182,11 +199,13 @@ scene('แยกจาก S2 แล้วทำงานคนละสอง co
 m1 = data_state('M1')
 mark('mc')
 scene('Merge commit รวมสองเส้นที่ M1', 'LAB 3 ขั้น 6–7', [
-    ('6ก', 'รวม check-data', data_panel(dict(m1, new=['M1']), 6, 0, 1, act=('main', -290, -122)),
-     files('M1', {'check_data.py': 'new'}) + out('lab3', 6, 0),
-     ('ได้โนด M1', 'M1 มี Parent สองตัว คือ 5 ของมิน และ D2 ของก้อง', 'Git รวมให้เองเพราะแก้คนละไฟล์ ใช้ `--no-edit` เพื่อรับข้อความ commit ที่ Git ตั้งให้')),
-    ('6ข', 'ดู Parent', data_panel(m1, 6, 1),
-     files('M1') + out('lab3', 6, 1, cut=5),
+    ('6ก', 'รวม check-data', data_panel(split, 6, 0, 1), nano('lab3', 6, 0),
+     ('nano เปิดขึ้นมา', 'ยังไม่มี M1 เพราะ Git รอให้ดูข้อความของ commit ก่อน', 'ข้อความ `Merge branch \'check-data\'` Git เขียนไว้ให้แล้ว ไม่ต้องแก้อะไร')),
+    ('6ข', 'กด Ctrl+X', data_panel(dict(m1, new=['M1']), 6, 1, 2, act=('main', -290, -122)),
+     files('M1', {'check_data.py': 'new'}) + out('lab3', 6, 1),
+     ('ได้โนด M1', 'M1 มี Parent สองตัว คือ 5 ของมิน และ D2 ของก้อง', 'Git รวมให้เองเพราะแก้คนละไฟล์ ได้ `check_data.py` ของก้องมาอยู่บน `main`')),
+    ('6ค', 'ดู Parent', data_panel(m1, 6, 2),
+     files('M1') + out('lab3', 6, 2, cut=5),
      ('ตามเส้นจาก M1', 'จาก M1 ย้อนลงไป เส้นหนึ่งถึง 5 อีกเส้นถึง D2', 'เทียบรหัส `6d1d3f2` กับ `dae8c15` ในกราฟและผลของ `git log`')),
     ('7ก', 'นับไฟล์', data_panel(m1, 7, 0, 1),
      files('M1') + out('lab3', 7, 0),
@@ -373,7 +392,7 @@ qa('ลองทายว่าแก้แบบไหนแล้วจะช�
     ('โจทย์ 2', pair(win('train.py บรรทัดแรก', 'เพิ่มบน add-title', first_line),
                      win('train.py บรรทัดสุดท้าย', 'แก้บน main', '…\n' + last_line)),
      ['แก้**ไฟล์เดียวกัน** แต่คนละส่วนที่อยู่ห่างกัน', 'รวมงานแล้วจะชนกันไหม'], 'ลองดูว่ามีบรรทัดไหนที่ทั้งสองฝั่งแก้พร้อมกัน'),
-    ('เฉลย 2', pair(out('lab4q', 1, [6, 7]), win('train.py หลังรวม', 'ได้ครบทั้งสองส่วน', first_line + '\n' + last_line)),
+    ('เฉลย 2', pair(out('lab4q', 1, [6, 7, 8]), win('train.py หลังรวม', 'ได้ครบทั้งสองส่วน', first_line + '\n' + last_line)),
      ['**ไม่ชน** Git ขึ้น `Auto-merging train.py`', 'มีทั้งชื่อที่เพิ่มด้านบนและข้อความใหม่ตอนพิมพ์คะแนน'],
      'แม้ Git รวมให้เองได้ ก็ยังต้องรันตรวจ'),
     ('โจทย์ 3', pair(win(params, 'ก้องแก้บน main ที่โนด 6', '<mark>{"k": 75}</mark>'),

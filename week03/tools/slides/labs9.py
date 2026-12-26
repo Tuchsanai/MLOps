@@ -43,9 +43,9 @@ def ran(l):
     return l in RUN
 def chip(x,y,lines,fs=21,ex=False):
     if not ex: assert all(ran(l) for l in lines),[l for l in lines if not ran(l)]
-    w=max(map(len,lines))*fs*.6+48; h=len(lines)*(fs+10)+12; o=f'<rect x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h}" rx="10" fill="#102642" stroke="#e87f1c" stroke-width="2.5"/>'
+    w=max(map(len,lines))*fs*.6+48+(24 if 'Ctrl+X' in lines else 0); h=len(lines)*(fs+10)+12; o=f'<rect x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h}" rx="10" fill="#102642" stroke="#e87f1c" stroke-width="2.5"/>'
     for i,l in enumerate(lines):
-        t=re.sub(r'\b([0-9a-f]{7})\b',r'<tspan fill="#ffb35c">\1</tspan>',html.escape(l,quote=False)); o+=f'<text x="{x+13:.0f}" y="{y+fs+6+i*(fs+10):.0f}" font-family="{MONO}" font-size="{fs}" font-weight="700" fill="#7ee3dc" xml:space="preserve"><tspan fill="#8fa3bf">$ </tspan>{t}</text>'
+        t=re.sub(r'\b([0-9a-f]{7})\b',r'<tspan fill="#ffb35c">\1</tspan>',html.escape(l,quote=False)); o+=f'<text x="{x+13:.0f}" y="{y+fs+6+i*(fs+10):.0f}" font-family="{MONO}" font-size="{fs}" font-weight="700" fill="#7ee3dc" xml:space="preserve"><tspan fill="#8fa3bf">{"กด" if l=="Ctrl+X" else "$"} </tspan>{t}</text>'
     return f'<g class="nw">{o}</g>',w,h
 def layout(st):
     """positions of tags and HEAD. st: n={node:(x,y)}, b={branch:(node,'r'|'u'|'d'|'dd')}, head=branch or '@node'"""
@@ -120,7 +120,7 @@ def out(lab,n,idx,keep=None,cut=None):
     o=[]
     for i in ([idx] if isinstance(idx,(int,str)) else idx):
         if isinstance(i,str): i=[k for k,c in enumerate(rec(lab)[n]['cmds']) if c['cmd'].split('\n')[0]==i][0]
-        c=rec(lab)[n]['cmds'][i]; ls=clean(c['raw']); k=len(c['cmd'].split('\n')); body=[l for l in ls[k:-1]]; o.append('<i>$</i> <em>'+html.escape(c['cmd'].split('\n')[0],quote=False)+'</em>'+(' …' if k>1 else ''))
+        c=rec(lab)[n]['cmds'][i]; ls=clean(c['raw']); k=len(c['cmd'].split('\n')); body=[l for l in ls[k:-1]]; o.append(('<i>กด</i> <em>' if c.get('key') else '<i>$</i> <em>')+html.escape(c['cmd'].split('\n')[0],quote=False)+'</em>'+(' …' if k>1 else ''))
         a_=z_=False
         if keep is not None:
             K=[i for i,l in enumerate(body) if any(q in l for q in keep)]; a_,z_=K[0]>0,K[-1]<len(body)-1; body=[body[i] for i in K]
@@ -129,15 +129,32 @@ def out(lab,n,idx,keep=None,cut=None):
             t=html.escape(l,quote=False); t=re.sub(r'^((?:error|CONFLICT|json\.decoder).*)$',r'<s>\1</s>',t); t=re.sub(r'(Accuracy: )([\d.]+)',r'\1<u>\2</u>',t); t=re.sub(r'(HEAD -&gt; )([\w-]+)',r'<b>\1\2</b>',t); t=re.sub(r'^(\* [\w-]+)$',r'<b>\1</b>',t); o.append(t)
         if (cut and len(body)>cut) or z_: o.append('<i>⋮</i>')
     return '<pre class="term lo">'+'\n'.join(o)+'</pre>'
+def nano(lab,n,i):
+    """the recorded editor screen: title, the message Git wrote, and the key that leaves it"""
+    c=rec(lab)[n]['cmds'][i]; L=c['screen']; msg=next(l for l in L if l.startswith('Merge branch')); assert any('^X Exit' in l for l in L)
+    ask=next(l for l in L if 'enter a commit message' in l)
+    return (f'<pre class="term lo"><i>$</i> <em>{html.escape(c["cmd"],quote=False)}</em></pre><div class="nano"><h4>{" ".join(L[0].split()[:3])}</h4>'
+            f'<p><b>{html.escape(msg,quote=False)}</b></p><p>{html.escape(ask[:42].rsplit(" ",1)[0])} …</p><footer><kbd>^X Exit</kbd>กด Ctrl ค้างไว้ แล้วกด X</footer></div>')
 def xp(n,head,what,res): return story.xp(n,head,what,res).replace('ขั้นที่ ','ทำใน LAB ขั้น ')
-def opener(title,lab,pic,alt,lines,steps,say,q='',a=''):
+def route(rows,say):
+    """the whole LAB on one page: one row per part of the guide, with its steps. rows=[(part,colour,why,[(step,command or text,result,'ok'|'no'|'')])]"""
+    from deck import rich
+    o=''
+    for i,(name,col,why,steps) in enumerate(rows,1):
+        for _,c,_,_ in steps:
+            if c[0]=='`': assert ran(c.strip('`')),c
+        st='<u>→</u>'.join(f'<div class="rs {k}"><i>{n}</i><b>{rich(c)}</b><span>{rich(r)}</span></div>' for n,c,r,k in steps)
+        o+=f'<div class="rr" style="--c:{col}"><div class="rn"><i>{i}</i><b>{rich(name)}</b><span>{rich(why)}</span></div><div class="rt">{st}</div></div>'
+    return f'<div class="route">{o}</div><p class="say">{rich(say)}</p>'
+def opener(title,lab,pic,alt,lines,steps,say,q='',a='',views=None):
     """first page of a LAB: picture + what we start from + the steps of the LAB guide"""
     from deck import _add,rich,img
     li=''.join(f'<li>{rich(x)}</li>' for x in lines); st=''.join(f'<div><i>{i+1}</i><b>{rich(t)}</b><span>{rich(c)}</span></div>' for i,(t,c) in enumerate(steps))
     cd='cd /workspace' if lab=='LAB 1' else 'cd /workspace/wine-lab'
     assert ran(cd)
     start=f'<div class="lab-start"><b>เริ่มแล็บ</b> ใน PowerShell <code>ssh -p 2222 root@localhost</code> → ใน devtools <code>{cd}</code></div>'
-    brief=f'<div class="op"><div class="pane">{img(pic,alt)}</div><div class="opr"><ul>{li}</ul></div></div>{start}<div class="ops n{len(steps)}">{st}</div><p class="say">{rich(say)}</p>'
+    # views=[(chip,html)] replaces the picture-and-bullets page
+    brief='' if views else f'<div class="op"><div class="pane">{img(pic,alt)}</div><div class="opr"><ul>{li}</ul></div></div>{start}<div class="ops n{len(steps)}">{st}</div><p class="say">{rich(say)}</p>'
     location=f'`{cd}`'
     if lab=='LAB 1':
         location+=' แล้วตรวจว่ายังไม่มีโฟลเดอร์ `wine-lab`'
@@ -166,9 +183,10 @@ def opener(title,lab,pic,alt,lines,steps,say,q='',a=''):
                 '<h3>ผลรันใน devtools หลังล็อกอิน</h3>'+evidence+'</div>')
     login=f'<div class="login">{screen}<div class="login-guide"><div class="pts">{guide}</div><p class="say">{tip}</p></div></div>'
     body=''
-    for k,frame in enumerate((brief,login)):
+    views=(views or [('โจทย์และขั้นตอน',brief)])+[('ล็อกอินเข้า devtools',login)]
+    for k,(_,frame) in enumerate(views):
         chips=''.join(f'<button class="chip{" cur" if i==k else (" done" if i<k else "")}" data-f="{i}"><i>{i+1}</i>{name}</button>'
-                      for i,name in enumerate(('โจทย์และขั้นตอน','ล็อกอินเข้า devtools')))
+                      for i,(name,_) in enumerate(views))
         body+=f'<div class="fr{" on" if k==0 else ""}"><div class="chips">{chips}</div>{frame}</div>'
     return _add(title,lab,body,'',q,a)
 def qa(title,lab,items,q='',a=''):
@@ -206,6 +224,10 @@ CSS='''
 .login-record{align-self:center}.login-record h3{font-size:26px;color:var(--navy);margin:18px 0 10px}.login-record .term{font-size:24px}
 .login{display:grid;grid-template-columns:912px 1fr;gap:26px;flex:1;min-height:0}.login-guide{display:flex;flex-direction:column;justify-content:space-between;gap:12px}.login-guide .pts{gap:20px;margin:auto 0}.login-guide code{white-space:nowrap}.login-guide .say{font-size:22px;padding:14px 18px}.login .pane img{display:block}
 .lab-start{display:flex;align-items:center;gap:22px;background:#102642;color:#fff;padding:10px 24px;border-radius:12px;font-size:21px;font-weight:700;flex:none}.lab-start b{color:#ffc58a;border-right:1px solid #8fa3bf;padding-right:24px}.lab-start code{font-size:21px;color:#7ee3dc;background:none;padding:0}
+.route{display:flex;flex-direction:column;gap:9px;flex:1;min-height:0}.rr{flex:1;display:grid;grid-template-columns:318px 1fr;background:#fff;border:2px solid var(--c);border-radius:14px;overflow:hidden}.rn{background:var(--c);color:#fff;display:grid;grid-template-columns:42px 1fr;column-gap:14px;align-content:center;padding:0 16px}.rn i{grid-row:span 2;align-self:center;font:700 23px/42px var(--m);width:42px;height:42px;text-align:center;border-radius:50%;background:#fff;color:var(--c)}.rn b{font-size:24px;line-height:1.45}.rn span{font-size:18px;line-height:1.45;white-space:nowrap}
+.rt{display:flex;align-items:center;gap:4px;padding:0 10px;min-width:0}.rt u{text-decoration:none;color:#8a97a8;font-size:18px;font-weight:700}.rs{display:grid;grid-template-columns:28px auto;column-gap:7px;align-items:center;border:1.5px solid #dbe2ea;border-radius:10px;padding:6px 9px;background:#fbfcfd}.rs i{grid-row:span 2;font:700 17px/28px var(--m);width:28px;height:28px;text-align:center;border-radius:50%;background:var(--navy);color:#fff}.rs b{font-size:18px;line-height:1.5;white-space:nowrap}.rs b code{font-size:16.3px;background:none;padding:0;color:#0b5e5c}.rs span{font-size:16.5px;line-height:1.5;color:var(--muted);white-space:nowrap}.rs.no{border-color:#e08a8a;background:#fdf0f0}.rs.no i{background:#c92a2a}.rs.no span{color:#b42323;font-weight:700}.rs.ok{border-color:#7cc4a6;background:#eefaf4}.rs.ok i{background:#0f8f6c}.rs.ok span{color:#0a6b50;font-weight:700}
+.tale{margin:0;text-align:center;font-size:27px;line-height:1.6;color:var(--navy);font-weight:700;flex:none}.acts{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;flex:1;min-height:0;align-items:stretch}.acts>u{align-self:center;text-align:center;text-decoration:none;font-size:36px;font-weight:700;color:#e87f1c}.act{display:flex;flex-direction:column;background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden}.act h3{margin:0;padding:6px 18px;background:#e9eff7;color:var(--navy);font-size:24px;line-height:1.6}.act .pane{border:0;border-radius:0;flex:1}.act p{margin:0;padding:9px 18px;border-top:2px solid #eef1f5;font-size:22px;line-height:1.55;text-align:center}.act.bad p{background:#fdf0f0}.act.good p{background:#eefaf4}
+.nano{background:#0b1220;border-radius:12px;overflow:hidden;flex:none;color:#8fa3bf;font:16px/1.6 var(--m)}.nano h4{margin:0;background:#dfe5ec;color:var(--navy);text-align:center;font:700 16px/30px var(--m)}.nano p{margin:0;padding:8px 16px 0}.nano p b{color:#ffd866;font-size:18px}.nano footer{padding:34px 16px 14px;color:#ffc58a;font:700 18px/1.5 var(--f);display:flex;align-items:center;gap:14px}.nano kbd{background:#e87f1c;color:#0b1220;font:700 17px/1.7 var(--m);padding:1px 10px;border-radius:7px}
 .op{display:grid;grid-template-columns:620px 1fr;gap:34px;flex:1;min-height:0}.opr{align-self:center;font-size:26px;line-height:1.6}.opr ul{margin:0;padding-left:28px}.opr li{margin:0 0 14px}.opr li::marker{color:var(--teal)}.ops{display:grid;gap:10px;flex:none}.n7{grid-template-columns:repeat(7,1fr)}.n8{grid-template-columns:repeat(8,1fr)}.n9{grid-template-columns:repeat(9,1fr)}.ops div{background:#fff;border:2px solid var(--line);border-top:6px solid var(--teal);border-radius:12px;padding:6px 6px 8px;text-align:center;min-width:0}.ops i{display:inline-block;font:700 19px/32px var(--m);width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff}.ops b{display:block;font-size:18.5px;line-height:1.45;color:var(--navy);margin-top:3px;white-space:nowrap}.ops span{display:block;font-size:16px;line-height:1.45;color:#0b6e6c;font-weight:700;white-space:nowrap}.ops code{background:none;padding:0;font-size:16px}
 .cf{display:grid;grid-template-columns:262px 1fr;gap:18px;height:100%;padding:16px 18px;align-items:start;width:100%}.win{border:2px solid #cfd8e3;border-radius:12px;overflow:hidden;background:#fff}.win h4{margin:0;background:#eef2f7;padding:5px 16px;font:700 20px/1.6 var(--m);color:var(--navy);display:flex;justify-content:space-between;gap:12px}.win h4 span{font:700 16px/2 var(--f);color:var(--muted);white-space:nowrap}.win pre{margin:0;padding:12px 16px;font:14.6px/1.62 var(--m);color:#1b2636;white-space:pre}.win mark{background:#ffe9c9;border-radius:4px;padding:1px 3px}
 '''

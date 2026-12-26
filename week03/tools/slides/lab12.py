@@ -2,8 +2,8 @@
 import html
 import re
 import theory
-from deck import free, group, img, mark, rich, table
-from labs9 import F, chip, clean_hash, folder, graph, layout, opener, out, qa, rec, scene
+from deck import free, group, img, lab_page, mark, rich, table
+from labs9 import F, chip, clean_hash, folder, graph, layout, opener, out, qa, rec, route, scene
 from story import FONT, MONO, LANE, _dash, _ghost, arr, edge, node, note, svg, tag
 
 
@@ -85,6 +85,7 @@ def panel(state, lines=(), *, pos=(24, 30), size=21, bounds=(990, 530), previous
 
 # ==================== LAB 1 ====================
 group('01 LAB 1 · สร้างและสลับ branch')
+lab_page(1)
 opener('LAB 1: มินอยากทดลองโมเดล โดยไม่ให้งานของก้องพัง','LAB 1','lab1','ก้องใช้ main ได้ 0.722 ส่วนมินทดลองบน add-scaling ได้ 0.944',
  ['**3 commit แรก** คือโนด 1–3 ที่เพิ่งเรียนในหน้า 2–3 คราวนี้เราสร้างเอง รหัสจึงต่างจากตัวอย่าง',
   'ก้องใช้ `main` ได้ 0.722 มินจะลองปรับสเกลบน `add-scaling`',
@@ -183,7 +184,6 @@ scaled = {'n':{'1':(85,366),'2':(245,366),'3':(405,366),'S1':(575,206),'S2':(739
 before = B(scaled,n={k:v for k,v in scaled['n'].items() if k in base},b={'add-scaling':('3','d')})
 first = B(scaled,n={k:v for k,v in scaled['n'].items() if k!='S2'},b={'add-scaling':('S1','u')},new=['S1'])
 back = B(scaled,head='main')
-detached = B(scaled,head='@S1')
 mark('checkout')
 scene('ทดลองบน add-scaling แล้วกลับ main มาดูว่าอะไรเปลี่ยน','LAB 1 ขั้น 7–8',[
  ('7ก–ข','ปรับสเกล',panel(before,lab1(7,0,3)),folder('S1',on('add-scaling'),{'train.py':'edit'},acc=True)+out('lab1',7,[1,2]),
@@ -204,31 +204,9 @@ scene('ทดลองบน add-scaling แล้วกลับ main มาด
   ('งานมินยังอยู่','`add-scaling` ชี้ S2 ซึ่งมี S1 เป็น Parent','เติม `--all` เพื่อดูทุก branch จึงเห็นครบ 5 commit')),
 ],q='ทำไมกลับ main แล้วคะแนนและ README เปลี่ยนพร้อมกัน',a='Git เปลี่ยนไฟล์ทั้งโฟลเดอร์ให้ตรงกับโนด 3 ส่วนโมเดลที่ได้ 0.944 อยู่ที่ S1 และมินเพิ่มคำอธิบายลง README ที่ S2')
 
-table('เลือกคำสั่งไหน: git branch, git switch หรือ git checkout','LAB 1 ขั้น 8',['อยากทำอะไร','คำสั่งที่แนะนำ','แบบเก่าที่ให้ผลเหมือนกัน','HEAD ย้ายไหม'],[
- ['ดูรายชื่อ branch','`git branch`','-','ไม่ย้าย'],['สร้างอย่างเดียว','`git branch ชื่อ`','-','ไม่ย้าย'],['ย้ายไป branch ที่มีอยู่','`git switch ชื่อ`','`git checkout ชื่อ`','**ย้าย**'],['สร้างแล้วย้ายทันที','`git switch -c ชื่อ`','`git checkout -b ชื่อ`','**ย้าย**']],
- 'วิชานี้ใช้ `git switch` เป็นหลัก และจะใช้ `git switch -c` ใน LAB 2 ส่วน `git checkout` ต้องอ่านออกเพราะเอกสารเก่าใช้บ่อย',
- q='ทำไม Git ต้องเพิ่ม `git switch` ในเมื่อมี `git checkout` แล้ว',a='`git checkout` ทำได้หลายอย่าง ทั้งย้าย branch และคืนไฟล์เป็นรุ่นเก่า จึงสับสนง่าย `git switch` ทำเรื่อง branch อย่างเดียว')
-
-qa('ลองทาย: HEAD อยู่ไหน และรันได้เท่าไร','LAB 1 ขั้น 8',[
- ('โจทย์ 1',panel(back),['ตอนนี้อยู่ที่ `main`','ถ้าพิมพ์ `git checkout add-scaling` แล้วรัน `python train.py`','HEAD จะชี้ที่ไหน และได้กี่คะแนน'],'คิดก่อน แล้วกดลูกศรขวาเพื่อดูเฉลย'),
- ('เฉลย 1',panel(scaled,commands('p1',1),previous=back),['HEAD ชี้ `add-scaling` ที่โนด S2','S2 ใช้โมเดลที่ปรับสเกลตั้งแต่ S1 จึงได้ **0.944**'],'เริ่มจาก HEAD แล้วดูว่าชื่อ branch ชี้ commit ไหน'),
- ('โจทย์ 2',panel(scaled),['ตอนนี้อยู่ที่ `add-scaling`','อยากกลับไปใช้โมเดลของก้องที่ได้ 0.722 ต้องพิมพ์อะไร'],'โมเดลของก้องอยู่ที่ branch ไหน'),
- ('เฉลย 2',panel(back,commands('p1',2),previous=scaled),['`git switch main` หรือ `git checkout main` ก็ได้','HEAD ชี้ `main` ที่โนด 3 รันแล้วได้ **0.722**'],'ไฟล์เปลี่ยนตาม commit ที่ branch นั้นชี้'),
- ('โจทย์ 3',panel(back),['อยู่ที่ `main` อยากดู S1 ด้วย**รหัส** โดยไม่ใช้ชื่อ branch','ต้องพิมพ์อะไร แล้ว HEAD จะชี้อะไร'],'S1 คือ Scale features ส่วนปลายของ add-scaling ตอนนี้คือ S2'),
- ('เฉลย 3',panel(detached,commands('p1',3,0,5),previous=back),['ดูรหัสของ `Scale features` ในเครื่องตัวเอง แล้วใช้แทน `609d509`','HEAD ชี้ S1 โดยตรง ได้ **0.944** และ README มีบรรทัดเดียว','`add-scaling` ยังชี้ S2'],'ตรวจเสร็จแล้วพิมพ์ `git switch main` เพื่อกลับไปที่โนด 3 ก่อนเริ่ม LAB 2'),
-],q='ทำไมไม่ใช้ `git switch add-scaling` เพื่อดู S1',a='ชื่อ branch ชี้ S2 แล้ว ถ้าจะดู S1 ให้หารหัสของ Scale features ด้วย `git log --oneline --all` แล้วใช้ `git switch --detach` ตามด้วยรหัสนั้น เรียกว่า detached HEAD')
 # ==================== LAB 2 ====================
 theory.t_label()
 group('02 LAB 2 · เปลี่ยนชื่อและลบ branch')
-
-opener('LAB 2: ทดลองแล้วไม่ดีขึ้น จะลบ branch อย่างไร','LAB 2','lab2-delete','Git เตือนเมื่อใช้ -d ส่วน -D ยืนยันลบ',
- ['เริ่มที่ `main` ของก้อง ค่าตั้งต้น k=5 ได้ **0.722**',
-  'ก้องลอง k=31, 51 และ 101 บน `experiment` เก็บครั้งละ commit ได้ X1, X2 และ X3',
-  'ทั้งสามครั้งได้คะแนนต่ำกว่าเดิม ก่อนลบลองดูว่าจาก `main` ย้อนตาม Parent ไปถึง X3 ไหม'],
- [('ตรวจจุดเริ่ม','`git status`'),('ลบ idea','`git branch -d`'),('สร้างแล้วย้าย','`switch -c`'),('ลอง k 3 ค่า','31 · 51 · 101'),('เปลี่ยนชื่อ','`git branch -m`'),('ลบไม่ได้','ยังใช้อยู่'),('ย้ายออก','`git switch`'),('-d เตือน','ยังไม่รวมงาน'),('ยืนยันลบ','`git branch -D`')],
- 'ขั้น 6 และ 8 จะขึ้น error ลองอ่านดูว่า Git ห้ามลบด้วยเหตุผลเดียวกันไหม',
- q='ก่อนเริ่ม LAB 2 ต้องเห็นอะไร',a='`git status` บอก On branch main และ working tree clean ส่วน `git branch` แสดง `add-scaling` กับ `* main`')
-
 
 def lab2(step, start=0, stop=None):
     return commands('lab2', step, start, stop)
@@ -252,6 +230,46 @@ def lab2_graph(state, lines, **opts):
 def trial_state(n, name='experiment'):
     subset = dict(list(experiments.items())[:n])
     return B(initial,n={**initial['n'],**subset},b={name:(f'X{n}','d')},head=name)
+
+
+# ---- opening page of LAB 2: the story in three pictures, then the nine steps grouped like the guide
+def act(state, notes=(), view='4 36 636 560'):
+    """small graph with large names; only the end of the history that matters here"""
+    drawing = graph(state, txt=False)
+    extra = ''.join(note(x, y, words, colour, 23) for x, y, words, colour in notes)
+    return re.sub(r'viewBox="[^"]+"', f'viewBox="{view}"', drawing).replace('</svg>', extra + '</svg>')
+
+
+small = {'n':{'3':(58,250),'S1':(178,100),'S2':(302,100)},'b':{'main':('3','r'),'add-scaling':('S2','r')},'head':'main','gap':14}
+tries = {'X1':(176,410),'X2':(290,410),'X3':(404,410)}
+trying = B(small,n={**small['n'],**tries},b={'experiment':('X3','d')},head='experiment')
+gone = B(small,n={**small['n'],**tries},fade=['X1','X2','X3'])
+ks = [(x-(24 if k<100 else 31),y-52,f'k={k}',LANE['experiment']) for (x,y),k in zip(tries.values(),(31,51,101))]
+def story_acts(question, acts):
+    """one question and three pictures: before, during, after. acts=[(class, heading, graph, caption)]"""
+    return (f'<p class="tale">{question}</p><div class="acts">'
+            + '<u>→</u>'.join(f'<div class="act {cls}"><h3>{head}</h3><div class="pane">{g}</div><p>{rich(cap)}</p></div>' for cls,head,g,cap in acts) + '</div>')
+
+
+acts = [('','ก่อนเริ่ม',act(small),'`main` ของก้อง k=5 ได้ **0.722**'),
+        ('bad','ลองค่า k บน branch ใหม่',act(trying,ks),'ได้ 0.685, 0.685 และ 0.667 **แย่ลงทุกค่า**'),
+        ('good','จบ LAB: ลบ branch ทดลอง',act(gone),'`main` ยังได้ **0.722** เท่าเดิม')]
+tale = story_acts('ก้องลองค่า k ใหม่ 3 ค่าแล้วแย่ลง จะทิ้งงานทดลองนี้อย่างไร โดยที่ main ไม่เสีย', acts)
+plan = route([
+ ('เริ่มแล็บ','#1f6fb5','อยู่ที่ `main` และไม่มีงานค้าง',[(1,'`git status`','ต้องขึ้น working tree clean','')]),
+ ('ลบแบบง่าย','#16794a','`idea` ไม่มีงานใหม่ ลบได้เลย',[(2,'`git branch -d idea`','ลบได้','ok')]),
+ ('ทดลองค่า k','#713f97','ลองแล้วแย่ลง จึงตั้งชื่อให้ชัด',[(3,'`git switch -c experiment`','สร้างแล้วย้ายไป',''),(4,'ลอง k = 31, 51, 101','ค่าละ 1 commit',''),(5,'`git branch -m k101`','เปลี่ยนชื่อ','')]),
+ ('ลบให้ถูกวิธี','#c92a2a','Git ห้ามสองครั้ง คนละสาเหตุ',[(6,'`git branch -d k101`','ห้าม: ยังใช้อยู่','no'),(7,'`git switch main`','ย้ายออก ตั้งชื่อ k101-bad',''),(8,'`git branch -d k101-bad`','ห้าม: ยังไม่ merge','no'),(9,'`git branch -D k101-bad`','ยืนยันลบ','ok')]),
+ ('ตรวจผล','#16794a','งานจริงต้องไม่เปลี่ยน',[(9,'`python train.py`','`main` ยังได้ 0.722','ok')]),
+],'กล่องแดงคือ error ที่ตั้งใจให้เจอ อ่านข้อความแล้วจะรู้ว่าต้องทำอะไรต่อ')
+opener('LAB 2: ทดลองแล้วไม่ดีขึ้น จะลบ branch อย่างไร','LAB 2','lab2-delete','Git เตือนเมื่อใช้ -d ส่วน -D ยืนยันลบ',
+ ['เริ่มที่ `main` ของก้อง ค่าตั้งต้น k=5 ได้ **0.722**',
+  'ก้องลอง k=31, 51 และ 101 บน `experiment` เก็บครั้งละ commit ได้ X1, X2 และ X3',
+  'ทั้งสามครั้งได้คะแนนต่ำกว่าเดิม ก่อนลบลองดูว่าจาก `main` ย้อนตาม Parent ไปถึง X3 ไหม'],
+ [('ตรวจจุดเริ่ม','`git status`'),('ลบ idea','`git branch -d`'),('สร้างแล้วย้าย','`switch -c`'),('ลอง k 3 ค่า','31 · 51 · 101'),('เปลี่ยนชื่อ','`git branch -m`'),('ลบไม่ได้','ยังใช้อยู่'),('ย้ายออก','`git switch`'),('-d เตือน','ยังไม่รวมงาน'),('ยืนยันลบ','`git branch -D`')],
+ 'ขั้น 6 และ 8 จะขึ้น error ลองอ่านดูว่า Git ห้ามลบด้วยเหตุผลเดียวกันไหม',
+ q='ก่อนเริ่ม LAB 2 ต้องเห็นอะไร',a='`git status` บอก On branch main และ working tree clean ส่วน `git branch` แสดง `add-scaling` กับ `* main`',
+ views=[('เรื่องของ LAB นี้',tale),('ทำอะไรบ้าง 9 ขั้น',plan)])
 
 
 def trial(n, letter, k):

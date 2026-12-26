@@ -18,7 +18,7 @@ B=[
  ['`git branch -D ชื่อ`','ลบ branch นั้นทันที แม้ยังไม่ได้ merge','`git branch -D k101-bad`','LAB 2 ขั้น 9']]),
 ('แผนที่คำสั่ง 3 · รวมงานและแก้ conflict','ยืนที่ branch ปลายทางก่อนเสมอ แล้วค่อยสั่ง `git merge`',[
  ['`git merge ชื่อ`','รวม branch นั้นเข้า branch ที่เราอยู่ปัจจุบัน','`git merge add-scaling`','LAB 3 ขั้น 2'],
- ['`git merge --no-edit ชื่อ`','รวมโดยใช้ชื่อ commit ที่ Git ตั้งให้','`git merge --no-edit check-data`','LAB 3 ขั้น 6'],
+ ['กด `Ctrl+X`','ออกจากหน้าจอ nano ที่ Git เปิดตอนสร้าง merge commit','หลังสั่ง `git merge check-data`','LAB 3 ขั้น 6'],
  ['`git merge --abort`','ยกเลิก merge แล้วกลับไปสภาพก่อนสั่ง','`git merge --abort`','LAB 4 ขั้น 5'],
  ['`git add` แล้ว `git commit`','บอก Git ว่าแก้ conflict เสร็จแล้ว','`git add params.json`','LAB 4 ขั้น 6']]),
 ('แผนที่คำสั่ง 4 · ทำงานกับเพื่อนผ่าน GitHub','push ส่งขึ้น · pull รับลง · ระหว่างนั้นคือ Pull Request',[
