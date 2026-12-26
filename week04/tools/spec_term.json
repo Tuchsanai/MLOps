@@ -462,7 +462,7 @@
      ],
      "dpr": 1.0,
      "boxes": [],
-     "src": "lab3-a-revert-1a.png",
+     "src": "lab3-a-revert-1.png",
      "caption": "พิมพ์ <code>git log --oneline -3</code>",
      "sec": 1.2
     },
@@ -475,7 +475,7 @@
      ],
      "dpr": 1.0,
      "boxes": [],
-     "src": "lab3-a-revert-1b.png",
+     "src": "lab3-a-revert-2.png",
      "caption": "commit ที่ผิดอยู่บนสุด และ push ไปแล้ว",
      "sec": 2.8
     },
@@ -488,8 +488,8 @@
      ],
      "dpr": 1.0,
      "boxes": [],
-     "src": "lab3-a-revert-2a.png",
-     "caption": "พิมพ์ <code>git revert --no-edit HEAD</code>",
+     "src": "lab3-a-revert-3.png",
+     "caption": "พิมพ์ <code>git revert HEAD</code>",
      "sec": 1.2
     },
     {
@@ -501,8 +501,21 @@
      ],
      "dpr": 1.0,
      "boxes": [],
-     "src": "lab3-a-revert-2b.png",
-     "caption": "สร้าง commit ใหม่ที่ย้อนการเปลี่ยนแปลงนั้น",
+     "src": "lab3-a-revert-4.png",
+     "caption": "nano เปิดขึ้น ข้อความ Git เขียนไว้ให้แล้ว",
+     "sec": 3.2
+    },
+    {
+     "crop": [
+      0,
+      0,
+      1180,
+      680
+     ],
+     "dpr": 1.0,
+     "boxes": [],
+     "src": "lab3-a-revert-5.png",
+     "caption": "กด <code>Ctrl+X</code> แล้วได้ commit ที่ย้อนการเปลี่ยนแปลง",
      "sec": 2.8
     },
     {
@@ -514,7 +527,7 @@
      ],
      "dpr": 1.0,
      "boxes": [],
-     "src": "lab3-a-revert-3a.png",
+     "src": "lab3-a-revert-6.png",
      "caption": "พิมพ์ <code>cat result.txt</code>",
      "sec": 1.2
     },
@@ -527,7 +540,7 @@
      ],
      "dpr": 1.0,
      "boxes": [],
-     "src": "lab3-a-revert-3b.png",
+     "src": "lab3-a-revert-7.png",
      "caption": "ผลกลับเป็นรุ่นที่เชื่อได้",
      "sec": 2.8
     },
@@ -540,7 +553,7 @@
      ],
      "dpr": 1.0,
      "boxes": [],
-     "src": "lab3-a-revert-4a.png",
+     "src": "lab3-a-revert-8.png",
      "caption": "พิมพ์ <code>git log --oneline -4</code>",
      "sec": 1.2
     },
@@ -553,7 +566,7 @@
      ],
      "dpr": 1.0,
      "boxes": [],
-     "src": "lab3-a-revert-4b.png",
+     "src": "lab3-a-revert-9.png",
      "caption": "ประวัติยังอยู่ครบ ทั้ง commit ที่ผิดและ commit ที่ย้อน",
      "sec": 2.8
     }

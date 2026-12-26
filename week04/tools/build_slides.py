@@ -675,10 +675,10 @@ def build():
     k3(2)
     add(lab("สองวันต่อมา: commit ที่ผิดอยู่บนสุด และป้าย origin/main อยู่ที่ commit นี้", [
         p(pp(L[2], 0)), cmd(cb(L[2], "bash")), out(cb(L[2], "text"), hl=["origin/main"], cls="sm"), p(pp(L[2], 1))],
-        gif(A + "lab3-a-revert.gif", GIFCAP % "2 ถึง 4"), lf=1.25, rf=1))
+        gif(A + "lab3-a-revert.gif", GIFCAP % "2 ถึง 4" + " · รหัส commit ในภาพต่างจากในข้อความ เพราะบันทึกคนละรอบ"), lf=1.25, rf=1))
     k3(3)
-    add(lab("git revert --no-edit HEAD สร้าง commit ใหม่ที่ทำตรงข้ามกับ commit ล่าสุด", [
-        p(pp(L[3], 0)), cmd(cb(L[3], "bash")), out(cb(L[3], "text")), p(pp(L[3], 1))],
+    add(lab("git revert HEAD สร้าง commit ใหม่ที่ทำตรงข้ามกับ commit ล่าสุด", [
+        p(pp(L[3], 0)), cmd(cb(L[3], "bash")), p(pp(L[3], 1)), out(cb(L[3], "text")), p(pp(L[3], 2))],
         svgbox(D.mini([(MG, ""), (BAD, "bad"), (REV, "fix")], {1: [OM], 2: [M, HD]}, subs={1: [("commit ที่ผิด", D.RED)], 2: [("commit ที่ย้อน", D.GREEN)]}))
         + cap("commit ที่ผิดยังอยู่ในประวัติ และ GitHub ยังไม่มี commit ที่ย้อน จนกว่าจะ `git push`"), lf=1.15, rf=1))
     k3(4)

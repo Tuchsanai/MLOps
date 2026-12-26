@@ -578,9 +578,9 @@ recall = 0.951
 
 พี่เลี้ยงตรวจที่มาของคอลัมน์แล้วพบว่า `refund_approved` ถูกกรอกหลังจากคำร้องถูกจัดว่าเร่งด่วน (หัวข้อ 2.3) ต้องเอารุ่นนี้ออกจาก `main`
 
-![ภาพเคลื่อนไหว git log เห็น commit ที่ผิดอยู่บนสุด แล้ว git revert --no-edit HEAD จากนั้น cat result.txt และ git log](assets/lab3-a-revert.gif)
+![ภาพเคลื่อนไหว git log เห็น commit ที่ผิดอยู่บนสุด แล้ว git revert HEAD กด Ctrl+X ออกจาก nano จากนั้น cat result.txt และ git log](assets/lab3-a-revert.gif)
 
-*ภาพเคลื่อนไหวประกอบจากภาพหน้าจอจริงของ Terminal ใน JupyterLab ครอบคลุมขั้นที่ 2 ถึง 4 (16 วินาที วนซ้ำ)*
+*ภาพเคลื่อนไหวประกอบจากภาพหน้าจอจริงของ Terminal ใน JupyterLab ครอบคลุมขั้นที่ 2 ถึง 4 (19 วินาที วนซ้ำ) รหัส commit ในภาพต่างจากในข้อความ เพราะบันทึกคนละรอบ ให้เทียบข้อความของ commit แทน*
 
 ```bash
 git log --oneline -3
@@ -599,16 +599,17 @@ c64a626 (HEAD -> main, origin/main, origin/HEAD) Add refund_approved as a featur
 ปิดแท็บ `train.py` ก่อน แล้วสั่ง
 
 ```bash
-git revert --no-edit HEAD
+git revert HEAD
 ```
+
+หน้าจอ `nano` เปิดขึ้นมา พร้อมข้อความของ commit ที่ Git เขียนไว้ให้แล้ว ไม่ต้องแก้อะไร กด **Ctrl+X** เพื่อออก แล้วจะได้ผลนี้
 
 ```text
 [main ee9586f] Revert "Add refund_approved as a feature"
- Date: Wed Dec 9 08:38:12 2026 +0700
  2 files changed, 3 insertions(+), 3 deletions(-)
 ```
 
-Git สร้าง commit ใหม่ที่ทำตรงข้ามกับ commit ล่าสุด `--no-edit` ให้ใช้ข้อความที่ Git ตั้งให้
+Git สร้าง commit ใหม่ที่ทำตรงข้ามกับ commit ล่าสุด หน้าจอ `nano` เปิดเพราะ commit ใหม่ต้องมีข้อความ เหมือนตอนสร้าง merge commit ใน Week 03 LAB 3
 
 ### ขั้นที่ 4 ตรวจไฟล์และประวัติ
 
@@ -678,7 +679,7 @@ git push origin v1.0
 
 | อาการ | สาเหตุและวิธีแก้ |
 |---|---|
-| `git revert` เปิดโปรแกรมแก้ข้อความ (`nano`) | ลืมใส่ `--no-edit` ให้กด `Ctrl+X` เพื่อยอมรับข้อความเดิม |
+| เผลอพิมพ์อะไรลงไปใน `nano` | กด `Ctrl+X` แล้วกด `N` เพื่อไม่เก็บสิ่งที่พิมพ์ Git จะใช้ข้อความเดิม |
 | `error: Your local changes … would be overwritten by merge` หรือ `… by revert` | มีไฟล์ที่แก้ค้างอยู่ ให้สั่ง `git restore --staged .` ตามด้วย `git restore .` แล้ว revert ใหม่ |
 | `git push` ถาม `Username` แล้วขึ้น `Authentication failed` | วาง token ผิดหรือ token หมดอายุ ดู Week 02 LAB 1 |
 | `fatal: tag 'v1.0' already exists` | เคยสร้างแล้ว ตรวจด้วย `git tag` |

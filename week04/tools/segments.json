@@ -148,9 +148,15 @@
     true
    ],
    [
-    "git revert --no-edit HEAD",
+    "git revert HEAD",
+    1800,
+    "nano เปิดขึ้น ข้อความ Git เขียนไว้ให้แล้ว",
+    true
+   ],
+   [
+    "<Ctrl+X>",
     1500,
-    "สร้าง commit ใหม่ที่ย้อนการเปลี่ยนแปลงนั้น",
+    "กด <code>Ctrl+X</code> แล้วได้ commit ที่ย้อนการเปลี่ยนแปลง",
     true
    ],
    [

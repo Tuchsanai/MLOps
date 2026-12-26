@@ -816,7 +816,7 @@ def w_reset():
 
 
 def w_team():
-    return ('<div class="wg" id="w-team"><div class="wl"><div class="wbar"><button class="wbtn" data-a="revert">git revert --no-edit HEAD</button>'
+    return ('<div class="wg" id="w-team"><div class="wl"><div class="wbar"><button class="wbtn" data-a="revert">git revert HEAD</button>'
             '<button class="wbtn bad" data-a="hard">git reset --hard HEAD~1</button><button class="wbtn" data-a="push">git push</button>'
             '<button class="wbtn th" data-a="pull">เพื่อนสั่ง <span>git pull</span></button><button class="wbtn alt" data-a="reset">เริ่มใหม่</button></div>%s</div>'
             '<div class="wr"><div class="lbl2">Terminal ของเรา</div><pre class="term"></pre><div class="verdict"></div><div class="wmsg"></div></div></div>') % _areas(
@@ -897,7 +897,7 @@ WJS = r"""
       {t:[Y('git reset --hard HEAD~1'),'HEAD is now at 2a40b16 Merge pull request #1 from student/exp/oversample'],
        what:'<code>git reset HEAD~1</code> ย้ายป้ายของ branch ถอยไป 1 commit ใช้ <code>--soft</code> เมื่อต้องการเก็บงานไว้ และใช้ <code>--hard</code> เมื่อต้องการทิ้งการทดลองทั้งหมด',
        hist:'commit ถูกถอดออกจากประวัติ',lab:'LAB 2: commit ของ DecisionTree ที่ยังไม่ได้ push'},
-      {t:[Y('git revert --no-edit HEAD'),'[main ee9586f] Revert "Add refund_approved as a feature"'],
+      {t:[Y('git revert HEAD'),'(nano เปิด กด Ctrl+X)','[main ee9586f] Revert "Add refund_approved as a feature"'],
        what:'<code>git revert &lt;commit&gt;</code> สร้าง commit ใหม่ที่เปลี่ยนไฟล์กลับในทางตรงข้ามกับ commit ที่ระบุ commit ที่ผิดยังอยู่ในประวัติ',
        hist:'ประวัติเดิมอยู่ครบ และมี commit ใหม่เพิ่ม',lab:'LAB 3: รุ่นที่ใช้ refund_approved ถูก push ขึ้น main ไปแล้ว'}];
     function draw(){
@@ -985,7 +985,7 @@ WJS = r"""
     }
     bind(w,a=>{
       if(a==='reset') s=init();
-      else if(a==='revert'){ s.did='revert'; s.me.push('ee9586f'); s.out=[Y('git revert --no-edit HEAD'),'[main ee9586f] Revert "Add refund_approved as a feature"',Y('git status'),"Your branch is ahead of 'origin/main' by 1 commit."];
+      else if(a==='revert'){ s.did='revert'; s.me.push('ee9586f'); s.out=[Y('git revert HEAD'),'(nano เปิด กด Ctrl+X)','[main ee9586f] Revert "Add refund_approved as a feature"',Y('git status'),"Your branch is ahead of 'origin/main' by 1 commit."];
         s.msg='<code>git revert</code> สร้าง commit ใหม่ <b>ee9586f</b> ที่ทำตรงข้ามกับ c64a626 ประวัติเดิมอยู่ครบ ขั้นต่อไปคือ <code>git push</code>'; }
       else if(a==='hard'){ s.did='hard'; s.me=['2a40b16']; s.out=[Y('git reset --hard HEAD~1'),'HEAD is now at 2a40b16 Merge pull request #1 from student/exp/oversample',Y('git status'),"Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded."];
         s.msg='<code>git reset</code> ถอด c64a626 ออกจากเครื่องเราเท่านั้น commit นี้ยังอยู่บน GitHub และในเครื่องเพื่อน จึงห้ามใช้ <code>reset</code> กับ commit ที่ push ไปแล้ว (กลับมาได้ด้วย <code>git pull</code>)'; }
