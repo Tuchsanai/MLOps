@@ -12,7 +12,7 @@ C={'1':('1c940b2','Load wine data','main',[]),'2':('dcda060','Add KNN baseline',
    'D1':('eef02e3','Check missing values','check-data',['S2']),'D2':('dae8c15','Check class balance','check-data',['D1']),
    '4':('9fcdcc9','Add requirements','main',['S2']),'5':('6d1d3f2','Record accuracy 0.944','main',['4']),'M1':('1c4f5b7',"Merge branch 'check-data'",'main',['5','D2']),
    'K1':('5115ab0','Try k=11','min-k15',['M1']),'K2':('b4d2507','Set k to 15','min-k15',['K1']),'6':('f5fa487','Set k to 75','main',['M1']),'M2':('9f42869','Merge min-k15, keep k=15','main',['6','K2']),
-   'R1':('c1cc55f','Add confusion matrix','add-report',['M2']),'M3':('6bc86d1','Merge pull request #1','main',['M2','R1'])}
+   'R1':('5244c52','Add confusion matrix','add-report',['M2']),'M3':('c8d931c','Merge pull request #1','main',['M2','R1'])}
 KNN,SC,CM='KNN','StandardScaler + KNN','StandardScaler + KNN + ตาราง'
 # files at every commit = tools/labs/backbone.py: {file: what it says}; 'acc' = score of python train.py
 def _f(base,acc=None,**k): d=dict(F.get(base,{})); d.update({n.replace('__','.'):v for n,v in k.items()}); d['acc']=acc or d.get('acc'); return d

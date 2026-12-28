@@ -112,7 +112,7 @@ commit แต่ละตัวจำ commit ก่อนหน้า (parent) �
 1. สร้าง branch `test-k` แล้วสลับไปในคำสั่งเดียว จากนั้นเปลี่ยนชื่อเป็น `k9`
 2. ตั้ง `k` เป็น 9 รัน แล้ว commit ด้วยข้อความ `Try k=9`
 3. กลับไป `main` เทียบคะแนน แล้วตัดสินใจว่าจะ merge หรือลบ `k9`
-4. `README.md` ยังเขียนคะแนนเก่า ให้แก้บรรทัดแรกบน branch `fix-readme` เป็น `# Wine KNN: accuracy 0.981 (k=15)` และแก้บรรทัดเดียวกันบน `main` เป็น `# Wine KNN: best k is 15` แล้ว merge ให้เกิด conflict
+4. `README.md` ยังเขียนคะแนนเก่า ให้เขียนทับทั้งไฟล์ด้วย `>` ให้เหลือบรรทัดเดียว บน branch `fix-readme` เป็น `# Wine KNN: accuracy 0.981 (k=15)` และบน `main` เป็น `# Wine KNN: best k is 15` แล้ว merge ให้เกิด conflict
 5. แก้ conflict ให้เหลือบรรทัดเดียวที่มีข้อมูลของ**ทั้งสองฝั่ง** commit แล้วลบ branch
 
 <details><summary>เฉลยข้อ 1–2</summary>
@@ -149,7 +149,7 @@ k=9 Accuracy: 0.963
  [ 0  0 15]]
 $ git add params.json
 $ git commit -m "Try k=9"
-[k9 e37bcda] Try k=9
+[k9 b741bfd] Try k=9
  1 file changed, 1 insertion(+), 1 deletion(-)
 ```
 
@@ -173,7 +173,7 @@ k=15 Accuracy: 0.981
  [ 0 20  1]
  [ 0  0 15]]
 $ git branch -D k9
-Deleted branch k9 (was e37bcda).
+Deleted branch k9 (was b741bfd).
 ```
 
 `k=9` ได้ 0.963 ต่ำกว่า `main` ที่ได้ 0.981 จึงไม่ merge และต้องใช้ `-D` เพราะ commit `Try k=9` ยังไม่ได้รวม
@@ -201,16 +201,16 @@ Switched to a new branch 'fix-readme'
 $ echo '# Wine KNN: accuracy 0.981 (k=15)' > README.md
 $ git add README.md
 $ git commit -m "Update accuracy in README"
-[fix-readme 195b10c] Update accuracy in README
- 1 file changed, 1 insertion(+), 1 deletion(-)
+[fix-readme 6f0f2f5] Update accuracy in README
+ 1 file changed, 1 insertion(+), 3 deletions(-)
 $ git switch main
 Switched to branch 'main'
 Your branch is up to date with 'origin/main'.
 $ echo '# Wine KNN: best k is 15' > README.md
 $ git add README.md
 $ git commit -m "Note best k in README"
-[main d6cdaf8] Note best k in README
- 1 file changed, 1 insertion(+), 1 deletion(-)
+[main f35577d] Note best k in README
+ 1 file changed, 1 insertion(+), 3 deletions(-)
 $ git merge fix-readme
 Auto-merging README.md
 CONFLICT (content): Merge conflict in README.md
@@ -236,31 +236,37 @@ git branch
 $ echo '# Wine KNN: best k is 15, accuracy 0.981' > README.md
 $ git add README.md
 $ git commit -m "Merge fix-readme"
-[main d5ddb76] Merge fix-readme
+[main 664c743] Merge fix-readme
 $ git branch -d fix-readme
-Deleted branch fix-readme (was 195b10c).
+Deleted branch fix-readme (was 6f0f2f5).
 $ git log --oneline --graph
-*   d5ddb76 (HEAD -> main) Merge fix-readme
+*   664c743 (HEAD -> main) Merge fix-readme
 |\
-| * 195b10c Update accuracy in README
-* | d6cdaf8 Note best k in README
+| * 6f0f2f5 Update accuracy in README
+* | f35577d Note best k in README
 |/
-*   6bc86d1 (origin/main, origin/HEAD) Merge pull request #1 from OWNER/add-report
+*   c8d931c (origin/main, origin/HEAD) Merge pull request #1 from OWNER/add-report
 |\
-| * c1cc55f Add confusion matrix
+| * 5244c52 Add confusion matrix
 |/
-*   4728099 Merge min-k15, keep k=15
+*   9f42869 Merge min-k15, keep k=15
 |\
-| * c481b45 Set k to 15
-* | 8f9bae2 Set k to 75
+| * b4d2507 Set k to 15
+| * 5115ab0 Try k=11
+* | f5fa487 Set k to 75
 |/
-*   64bef71 Merge branch 'check-data'
+*   1c4f5b7 Merge branch 'check-data'
 |\
-| * 39ecf67 Add data check
-* | 4faba0c Record result in README
+| * dae8c15 Check class balance
+| * eef02e3 Check missing values
+* | 6d1d3f2 Record accuracy 0.944
+* | 9fcdcc9 Add requirements
 |/
-* 58994a7 Scale features before KNN
-* 4d1ec7f Add KNN baseline
+* 1e4d36b Explain scaling
+* 609d509 Scale features
+* c1a07d4 Add README
+* dcda060 Add KNN baseline
+* 1c940b2 Load wine data
 $ git branch
 * main
 ```

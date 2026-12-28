@@ -30,6 +30,11 @@ STEPS = [
     ('02_LAB3/images/lab3-02-graph-v2.png', 3, '2ก'), ('02_LAB3/images/lab3-05-graph-v2.png', 3, '5ค'), ('02_LAB3/images/lab3-06-graph-v2.png', 3, '6ข'),
     ('03_LAB4/images/lab4-02-graph-v2.png', 4, '2ข–ค'), ('03_LAB4/images/lab4-06-graph-v2.png', 4, '6จ'),
 ]
+# LAB 5 draws two places (our machine | GitHub): (picture in the guide, start of the slide title, frame)
+PAIRS = [
+    ('04_LAB5/images/lab5-04-graph.png', 'ส่ง main แล้วส่ง add-report', 5),
+    ('04_LAB5/images/lab5-07-graph.png', 'git pull: รับงานที่รวมแล้ว', 2),
+]
 
 BOX = """([title, frame, lab, step]) => {
   const all = [...document.querySelectorAll('.slide')], lw = !!step;
@@ -40,8 +45,9 @@ BOX = """([title, frame, lab, step]) => {
   if (i < 0) return null;
   go(i, f);
   const root = all[i].querySelector('.fr.on') || all[i];
-  if (lw) root.querySelectorAll('.term').forEach(e => e.style.display = 'none');
-  const b = (root.querySelector('.dcs') || root.querySelector(lw ? '.lw' : '.pane')).getBoundingClientRect();
+  const pair = root.querySelector('.lcp');
+  if (lw || pair) root.querySelectorAll('.term').forEach(e => e.style.display = 'none');
+  const b = (root.querySelector('.dcs') || root.querySelector(lw || pair ? '.lw' : '.pane')).getBoundingClientRect();
   return {page: i + 1, x: b.left, y: b.top, width: b.width, height: b.height};
 }"""
 
@@ -59,7 +65,7 @@ def main():
         page.goto('file:///' + DECK.replace('\\', '/'))
         page.add_style_tag(content='.nw{animation:none!important}#hud,#bar{display:none!important}')
         page.evaluate('document.fonts.ready')
-        jobs = [(n, [title, frame, 0, '']) for n, title, frame in THEORY] + [(n, ['', 0, lab, step]) for n, lab, step in STEPS]
+        jobs = [(n, [title, frame, 0, '']) for n, title, frame in THEORY + PAIRS] + [(n, ['', 0, lab, step]) for n, lab, step in STEPS]
         for name, what in jobs:
             box = page.evaluate(BOX, what)
             if not box:

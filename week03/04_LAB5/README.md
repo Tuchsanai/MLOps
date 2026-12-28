@@ -104,6 +104,8 @@ nothing to commit, working tree clean
 git remote add origin https://github.com/OWNER/wine-lab.git
 ```
 
+![LAB 5 ขั้น 2ข ผูก origin](images/lab5-02b.gif)
+
 ```text
 $ git remote add origin https://github.com/OWNER/wine-lab.git
 ```
@@ -117,21 +119,21 @@ $ git remote add origin https://github.com/OWNER/wine-lab.git
 git push -u origin main
 ```
 
+![LAB 5 ขั้น 2ค ส่ง main ขึ้น GitHub](images/lab5-02c.gif)
+
 ```text
 $ git push -u origin main
-Enumerating objects: 22, done.
-Counting objects: 100% (22/22), done.
+Enumerating objects: 40, done.
+Counting objects: 100% (40/40), done.
 Delta compression using up to 32 threads
-Compressing objects: 100% (18/18), done.
-Writing objects: 100% (22/22), 2.21 KiB | 2.21 MiB/s, done.
-Total 22 (delta 7), reused 0 (delta 0), pack-reused 0 (from 0)
-remote: Resolving deltas: 100% (7/7), done.
+Compressing objects: 100% (32/32), done.
+Writing objects: 100% (40/40), 3.73 KiB | 1.87 MiB/s, done.
+Total 40 (delta 15), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (15/15), done.
 To https://github.com/OWNER/wine-lab.git
  * [new branch]      main -> main
 branch 'main' set up to track 'origin/main'.
 ```
-
-![LAB 5 ขั้นที่ 2 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-02.gif)
 
 เมื่อ Git ถาม Username ให้ใส่ชื่อบัญชี GitHub และวาง **PAT** ในช่อง Password (ไม่ขึ้นบนจอ) ในผลรันของคู่มือไม่มีสองบรรทัดนี้เพราะเครื่องที่บันทึกจำการล็อกอินไว้แล้ว
 
@@ -237,7 +239,7 @@ $ git commit -m "Add confusion matrix"
 git push -u origin add-report
 ```
 
-![LAB 5 ขั้นที่ 4 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-04.gif)
+![LAB 5 ขั้น 4 ส่ง branch ขึ้น GitHub](images/lab5-04a.gif)
 
 ```text
 $ git push -u origin add-report
@@ -245,7 +247,7 @@ Enumerating objects: 5, done.
 Counting objects: 100% (5/5), done.
 Delta compression using up to 32 threads
 Compressing objects: 100% (3/3), done.
-Writing objects: 100% (3/3), 361 bytes | 361.00 KiB/s, done.
+Writing objects: 100% (3/3), 362 bytes | 362.00 KiB/s, done.
 Total 3 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)
 remote: Resolving deltas: 100% (2/2), completed with 2 local objects.
 remote: Create a pull request for 'add-report' on GitHub by visiting:
@@ -317,6 +319,8 @@ git switch main
 python train.py
 ```
 
+![LAB 5 ขั้น 8ก กลับไป main แล้วรันรุ่นเดิม](images/lab5-08a.gif)
+
 ```text
 $ git switch main
 Switched to branch 'main'
@@ -334,14 +338,17 @@ k=15 Accuracy: 0.981
 git pull
 ```
 
+![LAB 5 ขั้น 8ข รับงานจาก GitHub](images/lab5-08b.gif)
+
 ```text
 $ git pull
 remote: Enumerating objects: 1, done.
 remote: Counting objects: 100% (1/1), done.
 remote: Total 1 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+Unpacking objects: 100% (1/1), 900 bytes | 900.00 KiB/s, done.
 From https://github.com/OWNER/wine-lab
-   4728099..6bc86d1  main       -> origin/main
-Updating 4728099..6bc86d1
+   9f42869..c8d931c  main       -> origin/main
+Updating 9f42869..c8d931c
 Fast-forward
  train.py | 2 ++
  1 file changed, 2 insertions(+)
@@ -358,6 +365,8 @@ Fast-forward
 python train.py
 ```
 
+![LAB 5 ขั้น 8ค รันอีกครั้ง](images/lab5-08c.gif)
+
 ```text
 $ python train.py
 k=15 Accuracy: 0.981
@@ -365,8 +374,6 @@ k=15 Accuracy: 0.981
  [ 0 20  1]
  [ 0  0 15]]
 ```
-
-![LAB 5 ขั้นที่ 8 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-08.gif)
 
 **ตรวจผล** ก่อน pull รันแล้วไม่มีตาราง หลัง pull มี confusion matrix ขึ้นมา
 
@@ -379,9 +386,11 @@ k=15 Accuracy: 0.981
 git branch -d add-report
 ```
 
+![LAB 5 ขั้น 9ก ลบ branch ในเครื่อง](images/lab5-09a.gif)
+
 ```text
 $ git branch -d add-report
-Deleted branch add-report (was c1cc55f).
+Deleted branch add-report (was 5244c52).
 ```
 
 `-d` ลบได้โดยไม่เตือนเพราะงานรวมเข้า `main` แล้ว
@@ -393,6 +402,8 @@ Deleted branch add-report (was c1cc55f).
 git fetch --prune
 git branch -a
 ```
+
+![LAB 5 ขั้น 9ข ลบป้ายที่ค้าง แล้วดูรายชื่อ](images/lab5-09b.gif)
 
 ```text
 $ git fetch --prune
@@ -413,27 +424,33 @@ $ git branch -a
 git log --oneline --graph
 ```
 
+![LAB 5 ขั้น 9ค ดูประวัติทั้งหมด](images/lab5-09c.gif)
+
 ```text
 $ git log --oneline --graph
-*   6bc86d1 (HEAD -> main, origin/main, origin/HEAD) Merge pull request #1 from OWNER/add-report
+*   c8d931c (HEAD -> main, origin/main, origin/HEAD) Merge pull request #1 from OWNER/add-report
 |\
-| * c1cc55f Add confusion matrix
+| * 5244c52 Add confusion matrix
 |/
-*   4728099 Merge min-k15, keep k=15
+*   9f42869 Merge min-k15, keep k=15
 |\
-| * c481b45 Set k to 15
-* | 8f9bae2 Set k to 75
+| * b4d2507 Set k to 15
+| * 5115ab0 Try k=11
+* | f5fa487 Set k to 75
 |/
-*   64bef71 Merge branch 'check-data'
+*   1c4f5b7 Merge branch 'check-data'
 |\
-| * 39ecf67 Add data check
-* | 4faba0c Record result in README
+| * dae8c15 Check class balance
+| * eef02e3 Check missing values
+* | 6d1d3f2 Record accuracy 0.944
+* | 9fcdcc9 Add requirements
 |/
-* 58994a7 Scale features before KNN
-* 4d1ec7f Add KNN baseline
+* 1e4d36b Explain scaling
+* 609d509 Scale features
+* c1a07d4 Add README
+* dcda060 Add KNN baseline
+* 1c940b2 Load wine data
 ```
-
-![LAB 5 ขั้นที่ 9 พิมพ์ทีละคำสั่งพร้อมผลลัพธ์](images/lab5-09.gif)
 
 **ตรวจผล** คำว่า `HEAD -> main` กับ `origin/main` อยู่บรรทัดเดียวกัน แปลว่าสองฝั่งตรงกันแล้ว
 
