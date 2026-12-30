@@ -238,3 +238,43 @@ pyrightconfig.json
 # End of https://www.toptal.com/developers/gitignore/api/jupyternotebooks,python,macos
 # Playwright MCP output (screenshots, snapshots)
 .playwright-mcp/
+
+### This repository ###
+# Copies made in File Explorer, e.g. "week03 - Copy"
+* - Copy
+* - Copy.*
+* - Copy (*)*
+
+# Secrets: never push real keys, tokens or passwords (example files are fine)
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials.json
+client_secret*.json
+service-account*.json
+kubeconfig
+*.kubeconfig
+
+# Windows
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Lock files of open Office documents
+~$*
+
+# Temporary and editor files
+*.tmp
+*.bak
+*.swp
+.idea/
+.claude/settings.local.json
+
+# Local MLflow database
+mlflow.db
