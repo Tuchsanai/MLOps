@@ -166,7 +166,7 @@ RED='#d62828'
 def _ran():
     """every command that was really typed in the recorded runs"""
     H=os.path.join(os.path.dirname(os.path.abspath(__file__)),'rec')
-    return {c['cmd'] for f in ('head','head2','lab5','t_label','t_ff','t_mc','t_conf','t_m3a','t_m3b','t_m3c') for t in json.load(open(os.path.join(H,f+'.rec.json'),encoding='utf-8')) for c in t['cmds']}
+    return {c['cmd'] for f in ('head','head2','t_label','t_ff','t_mc','t_conf') for t in json.load(open(os.path.join(H,f+'.rec.json'),encoding='utf-8')) for c in t['cmds']}
 def chip(x0,y,lines,fs=24,center=False,pad=52):
     """commands drawn next to the arrow they cause; a hash is orange like the label under its commit"""
     # The fetch diagram teaches plain fetch. The recorded cleanup uses --prune.

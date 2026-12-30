@@ -87,7 +87,7 @@ def panel(state, lines=(), *, pos=(24, 30), size=21, bounds=(990, 530), previous
 group('01 LAB 1 · สร้างและสลับ branch')
 lab_page(1)
 opener('LAB 1: มินอยากทดลองโมเดล โดยไม่ให้งานของก้องพัง','LAB 1','lab1','ก้องใช้ main ได้ 0.722 ส่วนมินทดลองบน add-scaling ได้ 0.944',
- ['**3 commit แรก** คือโนด 1–3 ที่เพิ่งเรียนในหน้า 2–3 คราวนี้เราสร้างเอง รหัสจึงต่างจากตัวอย่าง',
+ ['**3 commit แรก** คือโนด 1–3 ในหน้า 2–3 คราวนี้เราสร้างเอง รหัสจึงต่างจากตัวอย่าง',
   'ก้องใช้ `main` ได้ 0.722 มินจะลองปรับสเกลบน `add-scaling`',
   'เข้า devtools แล้วพิมพ์ `ls /workspace` ถ้ามี `wine-lab` ให้เปลี่ยนชื่อเก็บไว้ก่อน'],
  [('เข้า devtools','ssh'),('สร้าง + commit 1','`load_data.py`'),('ครบ 3 commit','โมเดล + README'),('ดู HEAD','`git branch`'),('สร้าง branch','`git branch ชื่อ`'),('ย้าย HEAD','`git switch`'),('ทดลอง','S1 และ S2'),('กลับ main','`git checkout`')],
@@ -233,42 +233,55 @@ def trial_state(n, name='experiment'):
 
 
 # ---- opening page of LAB 2: the story in three pictures, then the nine steps grouped like the guide
-def act(state, notes=(), view='4 36 636 560'):
+def act(state, notes=(), view='4 36 636 560', centred=False):
     """small graph with large names; only the end of the history that matters here"""
     drawing = graph(state, txt=False)
     extra = ''.join(note(x, y, words, colour, 23) for x, y, words, colour in notes)
+    if centred:
+        extra = extra.replace('<text ', '<text text-anchor="middle" ')
     return re.sub(r'viewBox="[^"]+"', f'viewBox="{view}"', drawing).replace('</svg>', extra + '</svg>')
 
 
-small = {'n':{'3':(58,250),'S1':(178,100),'S2':(302,100)},'b':{'main':('3','r'),'add-scaling':('S2','r')},'head':'main','gap':14}
-tries = {'X1':(176,410),'X2':(290,410),'X3':(404,410)}
+# Only the trial is drawn: LAB 2 never touches add-scaling, so it would be one more thing to explain.
+small = {'n':{'3':(46,170)},'b':{'main':('3','r')},'head':'main','gap':14}
+tries = {'X1':(172,390),'X2':(268,390),'X3':(364,390)}
 trying = B(small,n={**small['n'],**tries},b={'experiment':('X3','d')},head='experiment')
 gone = B(small,n={**small['n'],**tries},fade=['X1','X2','X3'])
-ks = [(x-(24 if k<100 else 31),y-52,f'k={k}',LANE['experiment']) for (x,y),k in zip(tries.values(),(31,51,101))]
+
+
+def score(node, k, accuracy, colour):
+    """the value of k and what it scored, written above its commit"""
+    x, y = {**small['n'],**tries}[node]
+    return [(x,y-dy,t,colour) for t,dy in ((f'k={k}',80),(accuracy,52))]
+
+
+main_score = score('3',5,'0.722',LANE['main'])
+ks = [line for node,k,acc in (('X1',31,'0.685'),('X2',51,'0.685'),('X3',101,'0.667')) for line in score(node,k,acc,'#c92a2a')]
+story_view = dict(view='0 60 602 500',centred=True)
 def story_acts(question, acts):
     """one question and three pictures: before, during, after. acts=[(class, heading, graph, caption)]"""
     return (f'<p class="tale">{question}</p><div class="acts">'
             + '<u>→</u>'.join(f'<div class="act {cls}"><h3>{head}</h3><div class="pane">{g}</div><p>{rich(cap)}</p></div>' for cls,head,g,cap in acts) + '</div>')
 
 
-acts = [('','ก่อนเริ่ม',act(small),'`main` ของก้อง k=5 ได้ **0.722**'),
-        ('bad','ลองค่า k บน branch ใหม่',act(trying,ks),'ได้ 0.685, 0.685 และ 0.667 **แย่ลงทุกค่า**'),
-        ('good','จบ LAB: ลบ branch ทดลอง',act(gone),'`main` ยังได้ **0.722** เท่าเดิม')]
-tale = story_acts('ก้องลองค่า k ใหม่ 3 ค่าแล้วแย่ลง จะทิ้งงานทดลองนี้อย่างไร โดยที่ main ไม่เสีย', acts)
+acts = [('','1. ก่อนเริ่ม',act(small,main_score,**story_view),'`main` ได้ **0.722**'),
+        ('bad','2. ลอง 3 ค่าบน branch ใหม่',act(trying,main_score+ks,**story_view),'คะแนน**แย่ลงทุกค่า**'),
+        ('good','3. ลบ branch ทดลอง',act(gone,main_score+[(268,480,'ลบ branch นี้แล้ว','#c92a2a')],**story_view),'`main` ยังได้ **0.722** เท่าเดิม')]
+tale = story_acts('ก้องลองเปลี่ยนค่า k แล้วคะแนนแย่ลง จะลบงานทดลองนี้อย่างไร', acts)
 plan = route([
- ('เริ่มแล็บ','#1f6fb5','อยู่ที่ `main` และไม่มีงานค้าง',[(1,'`git status`','ต้องขึ้น working tree clean','')]),
- ('ลบแบบง่าย','#16794a','`idea` ไม่มีงานใหม่ ลบได้เลย',[(2,'`git branch -d idea`','ลบได้','ok')]),
- ('ทดลองค่า k','#713f97','ลองแล้วแย่ลง จึงตั้งชื่อให้ชัด',[(3,'`git switch -c experiment`','สร้างแล้วย้ายไป',''),(4,'ลอง k = 31, 51, 101','ค่าละ 1 commit',''),(5,'`git branch -m k101`','เปลี่ยนชื่อ','')]),
- ('ลบให้ถูกวิธี','#c92a2a','Git ห้ามสองครั้ง คนละสาเหตุ',[(6,'`git branch -d k101`','ห้าม: ยังใช้อยู่','no'),(7,'`git switch main`','ย้ายออก ตั้งชื่อ k101-bad',''),(8,'`git branch -d k101-bad`','ห้าม: ยังไม่ merge','no'),(9,'`git branch -D k101-bad`','ยืนยันลบ','ok')]),
- ('ตรวจผล','#16794a','งานจริงต้องไม่เปลี่ยน',[(9,'`python train.py`','`main` ยังได้ 0.722','ok')]),
-],'กล่องแดงคือ error ที่ตั้งใจให้เจอ อ่านข้อความแล้วจะรู้ว่าต้องทำอะไรต่อ')
+ ('เริ่มแล็บ','#1f6fb5','ดูว่าพร้อมเริ่มไหม',[(1,'อยู่ที่ main ไม่มีงานค้าง','`git status`','')]),
+ ('ลบแบบง่าย','#16794a','branch ที่ยังไม่มีงานใหม่',[(2,'ลบ idea ได้เลย','`git branch -d idea`','ok')]),
+ ('ทดลองค่า k','#713f97','ลองบน branch ใหม่',[(3,'สร้าง branch แล้วย้ายไป','`git switch -c experiment`',''),(4,'ลอง 3 ค่า แย่ลงทุกค่า','k = 31, 51, 101',''),(5,'เปลี่ยนชื่อเป็น k101','`git branch -m k101`','')]),
+ ('ลบให้ถูกวิธี','#c92a2a','เจอ error 2 แบบก่อนลบได้',[(6,'ลบไม่ได้ ยังใช้อยู่','`git branch -d k101`','no'),(7,'กลับ main ตั้งชื่อ k101-bad','`git switch main` · `git branch -m …`',''),(8,'ลบไม่ได้ ยังไม่ merge','`git branch -d k101-bad`','no'),(9,'ยืนยันลบด้วย -D','`git branch -D k101-bad`','ok')]),
+ ('ตรวจผล','#16794a','งานจริงต้องไม่เปลี่ยน',[(9,'main ยังได้ 0.722','`python train.py`','ok')]),
+],'กล่องแดงคือ error ที่ตั้งใจให้เจอ ไม่ได้แปลว่าคุณทำผิด',plain=True)
 opener('LAB 2: ทดลองแล้วไม่ดีขึ้น จะลบ branch อย่างไร','LAB 2','lab2-delete','Git เตือนเมื่อใช้ -d ส่วน -D ยืนยันลบ',
  ['เริ่มที่ `main` ของก้อง ค่าตั้งต้น k=5 ได้ **0.722**',
   'ก้องลอง k=31, 51 และ 101 บน `experiment` เก็บครั้งละ commit ได้ X1, X2 และ X3',
   'ทั้งสามครั้งได้คะแนนต่ำกว่าเดิม ก่อนลบลองดูว่าจาก `main` ย้อนตาม Parent ไปถึง X3 ไหม'],
  [('ตรวจจุดเริ่ม','`git status`'),('ลบ idea','`git branch -d`'),('สร้างแล้วย้าย','`switch -c`'),('ลอง k 3 ค่า','31 · 51 · 101'),('เปลี่ยนชื่อ','`git branch -m`'),('ลบไม่ได้','ยังใช้อยู่'),('ย้ายออก','`git switch`'),('-d เตือน','ยังไม่รวมงาน'),('ยืนยันลบ','`git branch -D`')],
  'ขั้น 6 และ 8 จะขึ้น error ลองอ่านดูว่า Git ห้ามลบด้วยเหตุผลเดียวกันไหม',
- q='ก่อนเริ่ม LAB 2 ต้องเห็นอะไร',a='`git status` บอก On branch main และ working tree clean ส่วน `git branch` แสดง `add-scaling` กับ `* main`',
+ q='ก่อนเริ่ม LAB 2 ต้องเห็นอะไร',a='`git status` บอก On branch main และ working tree clean ส่วน `git branch` แสดง `add-scaling` กับ `* main` ภาพในขั้นแรกไม่ได้วาด `add-scaling` เพราะ LAB นี้ไม่ได้แก้ branch นั้น',
  views=[('เรื่องของ LAB นี้',tale),('ทำอะไรบ้าง 9 ขั้น',plan)])
 
 

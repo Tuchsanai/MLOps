@@ -8,7 +8,7 @@ For every ```bash block of the numbered steps, in order:
   3. put the real output in the ```text block under the picture (no output -> no block)
 Blocks inside <details> (exercises) are run too, without a picture.
 A line  <!-- key Ctrl+X -->  presses that key in the editor the command before it has opened (git merge opens nano).
-A block is skipped when the line above it is  <!-- skip -->  (setup the reader does once, or steps on GitHub).
+A block is skipped when the line above it is  <!-- skip -->  (setup the reader does once).
 At the end the commits must be the ones listed in backbone.py, otherwise nothing is written.
 """
 import argparse, copy, json, os, re, subprocess, sys
@@ -20,7 +20,7 @@ import backbone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEEK = os.path.normpath(os.path.join(HERE, '..', '..'))
-FOLDER = {1: '00_LAB1', 2: '01_LAB2', 3: '02_LAB3', 4: '03_LAB4', 5: '04_LAB5'}
+FOLDER = {1: '00_LAB1', 2: '01_LAB2', 3: '02_LAB3', 4: '03_LAB4'}
 THAI = 'กขคงจฉชซ'
 IMAGE = 'tuchsanai/devtools:2569_2'
 ANSI = re.compile(r'\x1b\[[0-9;?]*[a-zA-Z]|\x1b\][^\x07]*\x07|\x1b[=>]')

@@ -25,8 +25,6 @@ print(f"k={k} Accuracy: {model.score(X_test, y_test):.3f}")
 EOF'''
 SCALED = TRAIN.replace('import KNeighborsClassifier\n', 'import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n').replace(
     'model = KNeighborsClassifier(n_neighbors=k)', 'model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))')
-REPORT = SCALED.replace('from sklearn.model_selection', 'from sklearn.metrics import confusion_matrix\nfrom sklearn.model_selection').replace(
-    ':.3f}")\nEOF', ':.3f}")\nprint(confusion_matrix(y_test, model.predict(X_test)))\nEOF')
 CHECK = '''cat > check_data.py <<'EOF'
 from sklearn.datasets import load_wine
 
@@ -52,7 +50,6 @@ LAB = {
     4: ['!git switch -q -c min-k15', ('K1', 'Try k=11', [K(11)]), ('K2', 'Set k to 15', [K(15)]), '!git switch -q main',
         ('6', 'Set k to 75', [K(75)]), ('M2', 'Merge min-k15, keep k=15', f'git merge -q min-k15 >/dev/null || true; {K(15)}; git add params.json; git commit -q -m "Merge min-k15, keep k=15"'),
         '!git branch -q -d min-k15'],
-    5: ['!git switch -q -c add-report', ('R1', 'Add confusion matrix', [REPORT])],
 }
 BASE = 1798163400                      # 2026-12-24 10:30 +07:00
 ORDER = [m for n in LAB for c in LAB[n] if isinstance(c, tuple) for m in [c[1]]]

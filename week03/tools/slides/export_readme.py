@@ -19,7 +19,6 @@ THEORY = [
     ('01_LAB2/images/lab2-theory.png', 'ลบ branch คือลบชื่อ', 4),
     ('02_LAB3/images/lab3-theory.png', 'สรุป: Fast-forward', 1),
     ('03_LAB4/images/lab4-theory.png', 'Git รวมไฟล์อย่างไร', 5),
-    ('04_LAB5/images/lab5-theory.png', 'โปรเจกต์เดียว อยู่สองที่', 4),
 ]
 # graphs of the LAB steps: (picture in the guide, LAB, number written in the step chip of the slide)
 STEPS = [
@@ -29,11 +28,6 @@ STEPS = [
     ('01_LAB2/images/lab2-07-graph-v2.png', 2, '7ข'), ('01_LAB2/images/lab2-09-graph-v2.png', 2, '9ก'),
     ('02_LAB3/images/lab3-02-graph-v2.png', 3, '2ก'), ('02_LAB3/images/lab3-05-graph-v2.png', 3, '5ค'), ('02_LAB3/images/lab3-06-graph-v2.png', 3, '6ข'),
     ('03_LAB4/images/lab4-02-graph-v2.png', 4, '2ข–ค'), ('03_LAB4/images/lab4-06-graph-v2.png', 4, '6จ'),
-]
-# LAB 5 draws two places (our machine | GitHub): (picture in the guide, start of the slide title, frame)
-PAIRS = [
-    ('04_LAB5/images/lab5-04-graph.png', 'ส่ง main แล้วส่ง add-report', 5),
-    ('04_LAB5/images/lab5-07-graph.png', 'git pull: รับงานที่รวมแล้ว', 2),
 ]
 
 BOX = """([title, frame, lab, step]) => {
@@ -65,7 +59,7 @@ def main():
         page.goto('file:///' + DECK.replace('\\', '/'))
         page.add_style_tag(content='.nw{animation:none!important}#hud,#bar{display:none!important}')
         page.evaluate('document.fonts.ready')
-        jobs = [(n, [title, frame, 0, '']) for n, title, frame in THEORY + PAIRS] + [(n, ['', 0, lab, step]) for n, lab, step in STEPS]
+        jobs = [(n, [title, frame, 0, '']) for n, title, frame in THEORY] + [(n, ['', 0, lab, step]) for n, lab, step in STEPS]
         for name, what in jobs:
             box = page.evaluate(BOX, what)
             if not box:

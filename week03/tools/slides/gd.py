@@ -115,10 +115,6 @@ D['lab3-06']=('git merge check-data',S([A0,B0,C,R],{'main':('D',up),'check-data'
 P=('M',0,0,'main จาก LAB 3','0.944',[]);E=('E',1,1,'Set k to 15','0.981',['M']);F=('F',1,0,'Set k to 75','0.870',['M']);G=('G',2,0,'Merge','0.981',['F','E'])
 D['lab4-02']=('git commit -m "Set k to 75"',S([P,E],{'main':('M',up),'min-k15':('E',dn)},'main',dx=230),S([P,E,F],{'main':('F',up),'min-k15':('E',dn)},'main',new=['F','main'],dx=230),'สอง branch แก้บรรทัดเดียวกันใน params.json')
 D['lab4-06']=('git commit -m "Merge min-k15, keep k=15"',S([P,E,F],{'main':('F',up),'min-k15':('E',dn)},'main',dx=230),S([P,E,F,G],{'main':('G',up),'min-k15':('E',dn)},'main',new=['G','main'],dx=230),'แก้ conflict เสร็จ · main ได้ 0.981')
-G0=('G',0,0,'main จาก LAB 4','0.981',[]);H=('H',1,0,'confusion matrix','',['G']);P2=('P',2,0,'Merge PR #1','',['G','H'])
-H1=('H',1,1,'confusion matrix','',['G']);P3=('P',2,0,'Merge pull request','',['G','H'])
-D['lab5-04']=('git push -u origin add-report',S([G0,H1],{'main':('G',up),'origin/main':('G',up),'add-report':('H',dn)},'add-report',oy=200,dx=250,x0=200),S([G0,H1],{'main':('G',up),'origin/main':('G',up),'add-report':('H',dn),'origin/add-report':('H',dn)},'add-report',new=['origin/add-report'],oy=200,dx=250,x0=200),'GitHub มี branch add-report แล้ว · main ยังไม่เปลี่ยน')
-D['lab5-07']=('git pull',S([G0,H1],{'main':('G',up),'origin/main':('G',up),'add-report':('H',dn),'origin/add-report':('H',dn)},'main',oy=200,dx=220,x0=130),S([G0,H1,P3],{'main':('P',up),'origin/main':('P',up),'add-report':('H',dn),'origin/add-report':('H',dn)},'main',new=['P','main','origin/main'],oy=200,dx=220,x0=130),'main ในเครื่องได้ merge commit ที่กดรวมไว้บน GitHub')
 def render_pngs():
     import os,subprocess,sys
     os.makedirs('dia',exist_ok=True)

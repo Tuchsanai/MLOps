@@ -1,4 +1,4 @@
-# Week 03 · Branch, Merge และ Pull Request ในงาน ML
+# Week 03 · Branch, Merge และ Conflict ในงาน ML
 
 มินอยากลองปรับโมเดลให้ดีขึ้น แต่ก้องต้องใช้โมเดลตัวเดิมทำงานทุกวัน จะทดลองอย่างไรไม่ให้งานของก้องพัง และเมื่อสองคนแก้ไฟล์เดียวกันจะรวมงานกันอย่างไร
 
@@ -12,7 +12,6 @@
 2. เปลี่ยนชื่อและลบ branch โดยเลือก `-d` หรือ `-D` ได้ถูกต้อง (LAB 2)
 3. รวมงานด้วย `git merge` และแยกได้ว่าเป็น fast-forward หรือ merge commit (LAB 3)
 4. แก้ conflict โดยใช้ผลของโมเดลช่วยตัดสิน (LAB 4)
-5. ส่งงานให้เพื่อนตรวจด้วย Pull Request บน GitHub (LAB 5)
 
 เปิดสไลด์ทฤษฎี [Week03_Git_Slides.html](Week03_Git_Slides.html) ในเบราว์เซอร์ ใช้ลูกศรซ้ายขวาเปลี่ยนหน้า (หน้าที่มีแถบ “ขั้น” จะเพิ่มภาพทีละขั้นก่อนไปหน้าถัดไป) กด `O` ดูสารบัญ กด `N` ดูคำอธิบายผู้สอน และคลิกภาพเพื่อขยาย
 
@@ -22,13 +21,12 @@
 
 | ทฤษฎี (สไลด์) | เดินตาม LAB (สไลด์) | คู่มือลงมือทำ | ขั้น | เรื่อง | Accuracy บน `main` เมื่อจบ |
 |---|---|---|---|---|---|
-| [2–7](Week03_Git_Slides.html#2) | [10–13](Week03_Git_Slides.html#10) | [LAB 1](00_LAB1/README.md) | 8 | สร้าง branch และดูว่า HEAD อยู่ที่ไหน | 0.722 |
-| [15–16](Week03_Git_Slides.html#15) | [17–21](Week03_Git_Slides.html#17) | [LAB 2](01_LAB2/README.md) | 9 | เปลี่ยนชื่อและลบ branch | 0.722 |
-| [23–25](Week03_Git_Slides.html#23) | [26–30](Week03_Git_Slides.html#26) | [LAB 3](02_LAB3/README.md) | 7 | รวมงานด้วย git merge สองแบบ | 0.944 |
-| [32–34](Week03_Git_Slides.html#32) | [35–39](Week03_Git_Slides.html#35) | [LAB 4](03_LAB4/README.md) | 7 | แก้ conflict | 0.981 |
-| [41–43](Week03_Git_Slides.html#41) | [44–51](Week03_Git_Slides.html#44) | [LAB 5](04_LAB5/README.md) | 9 | Pull Request บน GitHub | 0.981 พร้อม confusion matrix |
+| [2–7](Week03_Git_Slides.html#2) | [18–21](Week03_Git_Slides.html#18) | [LAB 1](00_LAB1/README.md) | 8 | สร้าง branch และดูว่า HEAD อยู่ที่ไหน | 0.722 |
+| [23–24](Week03_Git_Slides.html#23) | [25–29](Week03_Git_Slides.html#25) | [LAB 2](01_LAB2/README.md) | 9 | เปลี่ยนชื่อและลบ branch | 0.722 |
+| [8–10](Week03_Git_Slides.html#8) | [31–35](Week03_Git_Slides.html#31) | [LAB 3](02_LAB3/README.md) | 7 | รวมงานด้วย git merge สองแบบ | 0.944 |
+| [11–15](Week03_Git_Slides.html#11) | [37–41](Week03_Git_Slides.html#37) | [LAB 4](03_LAB4/README.md) | 7 | แก้ conflict | 0.981 |
 
-ทุก LAB มีทฤษฎีนำก่อนเสมอ และมีหน้ากั้นบอกว่าขึ้น LAB ใหม่ เริ่มจากสไลด์ [หน้า 1–8](Week03_Git_Slides.html#1) ซึ่งเล่าเรื่อง commit, branch, HEAD และรวมคำสั่งทั้งหมดไว้ที่หน้า 8 จากนั้นอ่านทฤษฎีของแต่ละ LAB แล้วจึงลงมือทำ ทำตามลำดับ LAB 1 → 5 เพราะแต่ละ LAB เริ่มจากผลของ LAB ก่อนหน้า ทฤษฎีใช้โปรเจกต์ตัวอย่างในสไลด์ ส่วนใน LAB คุณสร้าง `wine-lab` ของตัวเอง
+เริ่มจากสไลด์ [หน้า 1–16](Week03_Git_Slides.html#1) ซึ่งเล่าทฤษฎีเรื่อง commit, branch, HEAD, merge และ conflict แล้วรวมคำสั่งทั้งหมดไว้ที่หน้า 16 จากนั้นจึงลงมือทำ LAB ทุก LAB มีหน้ากั้นบอกว่าขึ้น LAB ใหม่ ส่วน LAB 2 มีทฤษฎีสั้น ๆ เรื่องการลบ branch เพิ่มต่อจากหน้ากั้น ทำตามลำดับ LAB 1 → 4 เพราะแต่ละ LAB เริ่มจากผลของ LAB ก่อนหน้า ทฤษฎีใช้โปรเจกต์ตัวอย่างในสไลด์ ส่วนใน LAB คุณสร้าง `wine-lab` ของตัวเอง
 
 ทุก LAB เริ่มด้วยการล็อกอินเข้า `devtools` จาก Windows PowerShell
 
@@ -84,15 +82,6 @@ commit แต่ละตัวจำ commit ก่อนหน้า (parent) �
 | `git merge --abort` | ยกเลิก merge แล้วกลับไปสภาพก่อนสั่ง | `git merge --abort` | LAB 4 ขั้น 5 |
 | `git add` แล้ว `git commit` | บอก Git ว่าแก้ conflict เสร็จแล้ว | `git add params.json` | LAB 4 ขั้น 6 |
 
-**ทำงานกับเพื่อนผ่าน GitHub** · push ส่งขึ้น · pull รับลง · ระหว่างนั้นคือ Pull Request
-
-| คำสั่ง | ทำอะไร | ตัวอย่างใน wine-lab | ฝึกใน |
-|---|---|---|---|
-| `git remote add origin URL` | ผูกโฟลเดอร์กับ repo บน GitHub | ใช้ URL ของ `wine-lab` | LAB 5 ขั้น 2 |
-| `git push -u origin ชื่อ` | ส่ง branch ขึ้น GitHub | `git push -u origin add-report` | LAB 5 ขั้น 4 |
-| `git pull` | รับงานใหม่แล้วรวมเข้าเครื่องเรา | `git pull` | LAB 5 ขั้น 8 |
-| `git fetch --prune` | ล้างชื่อ `origin/...` ของ branch ที่ถูกลบบน GitHub แล้ว | `git fetch --prune` | LAB 5 ขั้น 9 |
-
 ### Git ช่วยงาน ML ตรงไหน
 
 | เรื่องในงาน ML | ทำด้วย Git |
@@ -101,13 +90,12 @@ commit แต่ละตัวจำ commit ก่อนหน้า (parent) �
 | ผลแย่กว่าเดิม | ไม่ merge แล้วลบ branch |
 | ผลดีกว่าเดิม | merge เข้า `main` แล้วรันซ้ำ |
 | สองคนตั้ง hyperparameter ไม่ตรงกัน | แก้ conflict โดยดูคะแนน |
-| ให้เพื่อนตรวจก่อนใช้จริง | Pull Request |
 
 <a id="exercise"></a>
 
 ## แบบฝึกหัดท้ายบท
 
-ทำต่อใน `/workspace/wine-lab` หลังจบ LAB 5 โดยเริ่มจาก `main` ลองทำเองก่อนเปิดเฉลย
+ทำต่อใน `/workspace/wine-lab` หลังจบ LAB 4 โดยเริ่มจาก `main` ลองทำเองก่อนเปิดเฉลย
 
 1. สร้าง branch `test-k` แล้วสลับไปในคำสั่งเดียว จากนั้นเปลี่ยนชื่อเป็น `k9`
 2. ตั้ง `k` เป็น 9 รัน แล้ว commit ด้วยข้อความ `Try k=9`
@@ -144,12 +132,9 @@ git commit -m "Try k=9"
 $ echo '{"k": 9}' > params.json
 $ python train.py
 k=9 Accuracy: 0.963
-[[18  0  0]
- [ 0 19  2]
- [ 0  0 15]]
 $ git add params.json
 $ git commit -m "Try k=9"
-[k9 b741bfd] Try k=9
+[k9 1061ef1] Try k=9
  1 file changed, 1 insertion(+), 1 deletion(-)
 ```
 
@@ -166,14 +151,10 @@ git branch -D k9
 ```text
 $ git switch main
 Switched to branch 'main'
-Your branch is up to date with 'origin/main'.
 $ python train.py
 k=15 Accuracy: 0.981
-[[18  0  0]
- [ 0 20  1]
- [ 0  0 15]]
 $ git branch -D k9
-Deleted branch k9 (was b741bfd).
+Deleted branch k9 (was 1061ef1).
 ```
 
 `k=9` ได้ 0.963 ต่ำกว่า `main` ที่ได้ 0.981 จึงไม่ merge และต้องใช้ `-D` เพราะ commit `Try k=9` ยังไม่ได้รวม
@@ -201,15 +182,14 @@ Switched to a new branch 'fix-readme'
 $ echo '# Wine KNN: accuracy 0.981 (k=15)' > README.md
 $ git add README.md
 $ git commit -m "Update accuracy in README"
-[fix-readme 6f0f2f5] Update accuracy in README
+[fix-readme ead38b4] Update accuracy in README
  1 file changed, 1 insertion(+), 3 deletions(-)
 $ git switch main
 Switched to branch 'main'
-Your branch is up to date with 'origin/main'.
 $ echo '# Wine KNN: best k is 15' > README.md
 $ git add README.md
 $ git commit -m "Note best k in README"
-[main f35577d] Note best k in README
+[main 8d1cc22] Note best k in README
  1 file changed, 1 insertion(+), 3 deletions(-)
 $ git merge fix-readme
 Auto-merging README.md
@@ -236,18 +216,14 @@ git branch
 $ echo '# Wine KNN: best k is 15, accuracy 0.981' > README.md
 $ git add README.md
 $ git commit -m "Merge fix-readme"
-[main 664c743] Merge fix-readme
+[main 4c6a37b] Merge fix-readme
 $ git branch -d fix-readme
-Deleted branch fix-readme (was 6f0f2f5).
+Deleted branch fix-readme (was ead38b4).
 $ git log --oneline --graph
-*   664c743 (HEAD -> main) Merge fix-readme
+*   4c6a37b (HEAD -> main) Merge fix-readme
 |\
-| * 6f0f2f5 Update accuracy in README
-* | f35577d Note best k in README
-|/
-*   c8d931c (origin/main, origin/HEAD) Merge pull request #1 from OWNER/add-report
-|\
-| * 5244c52 Add confusion matrix
+| * ead38b4 Update accuracy in README
+* | 8d1cc22 Note best k in README
 |/
 *   9f42869 Merge min-k15, keep k=15
 |\
@@ -279,4 +255,3 @@ conflict ไม่จำเป็นต้องเลือกฝั่งเ�
 
 - [Pro Git · Git Branching](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell)
 - [git switch](https://git-scm.com/docs/git-switch) · [git branch](https://git-scm.com/docs/git-branch) · [git merge](https://git-scm.com/docs/git-merge)
-- [GitHub · About pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests)

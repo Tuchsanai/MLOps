@@ -21,11 +21,6 @@ B=[
  ['กด `Ctrl+X`','ออกจากหน้าจอ nano ที่ Git เปิดตอนสร้าง merge commit','หลังสั่ง `git merge check-data`','LAB 3 ขั้น 6'],
  ['`git merge --abort`','ยกเลิก merge แล้วกลับไปสภาพก่อนสั่ง','`git merge --abort`','LAB 4 ขั้น 5'],
  ['`git add` แล้ว `git commit`','บอก Git ว่าแก้ conflict เสร็จแล้ว','`git add params.json`','LAB 4 ขั้น 6']]),
-('แผนที่คำสั่ง 4 · ทำงานกับเพื่อนผ่าน GitHub','push ส่งขึ้น · pull รับลง · ระหว่างนั้นคือ Pull Request',[
- ['`git remote add origin URL`','ผูกโฟลเดอร์กับ repo บน GitHub','ใช้ URL ของ `wine-lab`','LAB 5 ขั้น 2'],
- ['`git push -u origin ชื่อ`','ส่ง branch ขึ้น GitHub','`git push -u origin add-report`','LAB 5 ขั้น 4'],
- ['`git pull`','รับงานใหม่แล้วรวมเข้าเครื่องเรา','`git pull`','LAB 5 ขั้น 8'],
- ['`git fetch --prune`','ล้างชื่อ `origin/...` ของ branch ที่ถูกลบบน GitHub แล้ว','`git fetch --prune`','LAB 5 ขั้น 9']]),
 ]
 def md():
     o=[]

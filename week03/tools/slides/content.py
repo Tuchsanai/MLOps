@@ -42,9 +42,11 @@ sp=story.panel
 G0=gd.D
 # ==================== 00 เปิดเรื่อง ====================
 group('00 เปิดเรื่อง')
-cover('06048208 MLOps · Week 03 (Git สัปดาห์ที่ 2 จาก 3)','Branch, Merge\nและ Pull Request','แยกทดลองโมเดลอย่างปลอดภัย\nแล้วรวมงานกับทีมบน GitHub','cover3d','ผศ. ดร.ทัศนัย พลอยสุวรรณ','คณะเทคโนโลยีสารสนเทศ\nสถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง (KMITL)',
+cover('06048208 MLOps · Week 03 (Git สัปดาห์ที่ 2 จาก 3)','Branch, Merge\nและ Conflict','แยกทดลองโมเดลอย่างปลอดภัย\nแล้วรวมงานของทีมเข้าด้วยกัน','cover3d','ผศ. ดร.ทัศนัย พลอยสุวรรณ','คณะเทคโนโลยีสารสนเทศ\nสถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง (KMITL)',
     q='ถ้ามินกับก้องแก้ไฟล์โมเดลเดียวกันพร้อมกันบน `main` จะเกิดอะไร',
     a='งานทดลองที่ยังไม่นิ่งจะปนกับโค้ดที่ใช้งานอยู่จริง สัปดาห์นี้จึงเรียนวิธีแยก branch แล้วรวมกลับอย่างเป็นระบบ')
+# the theory is five numbered topics; the label at the top left tells which one
+group('ทฤษฎี 1 · commit และ branch')
 free('ทบทวน git commit: สร้างจุด checkpoint ให้โปรเจกต์','LAB 1 ขั้น 3','<div class="pane" style="flex:none;height:232px">'+story.chain_scene()+'</div><div class="rv"><div class="pane">'+img('checkpoint','มินยืนข้างธง checkpoint หมายเลข 3 มีลูกศรประย้อนกลับไปธงหมายเลข 2')+'</div><div class="pts">'+''.join(f'<div><b>{rich(h)}</b><span>{rich(t)}</span></div>' for h,t in (
     ('commit คือ checkpoint ที่เราสั่งบันทึกเอง','เลือกไฟล์ด้วย `git add` แล้วสั่ง `git commit` เพื่อเก็บสถานะของทั้งโปรเจกต์'),
     ('ทุก checkpoint มีรหัสและข้อความ','เช่น จุดที่ 3 คือ `1a50d20` Add README ใช้รหัสนี้กลับไปดูงานรุ่นนั้นได้'),
@@ -68,8 +70,9 @@ free('ทำไมต้องแยก branch: ต่างคนต่าง�
     ('`main` ใช้งานได้ตลอด','งานที่ยังไม่เสร็จอยู่นอก `main` คนอื่นจึงรันโค้ดรุ่นเดิมได้ทุกเวลา'),
     ('เลือกรวมทีละงานได้','งานที่เสร็จและตรวจแล้ว merge ก่อน งานที่ไม่ได้ผลก็ลบ branch นั้นทิ้ง')))+'</div></div>',
     'หลักที่ใช้ทั้งบท: หนึ่งงานต่อหนึ่ง branch เสร็จและตรวจแล้วจึง merge กลับเข้า `main`',
-    q='ถ้ามินกับก้องแก้งานของตัวเองบน `main` เส้นเดียว จะเจอปัญหาอะไร',a='งานที่ยังไม่เสร็จของคนหนึ่งจะไปอยู่ในโค้ดของอีกคนทันที ถ้ามี bug ทุกคนรันไม่ได้ และจะเลือกเอาเฉพาะงานที่เสร็จก็ทำได้ยาก ทั้งบทใช้โปรเจกต์ `wine-lab` ต่อเนื่องตั้งแต่ LAB 1 ถึง LAB 5')
+    q='ถ้ามินกับก้องแก้งานของตัวเองบน `main` เส้นเดียว จะเจอปัญหาอะไร',a='งานที่ยังไม่เสร็จของคนหนึ่งจะไปอยู่ในโค้ดของอีกคนทันที ถ้ามี bug ทุกคนรันไม่ได้ และจะเลือกเอาเฉพาะงานที่เสร็จก็ทำได้ยาก ทั้งบทใช้โปรเจกต์ `wine-lab` ต่อเนื่องตั้งแต่ LAB 1 ถึง LAB 4')
 _hs,_hi=story.head_scene,story.hinfo
+group('ทฤษฎี 2 · HEAD')
 frames('HEAD คือตำแหน่งที่เราอยู่ ส่วน git switch คือคำสั่งย้าย HEAD','LAB 1 ขั้น 4, 6–8',[
     ('HEAD ชี้ที่ไหน',None,_hs(1)+'<div class="hpic">'+img('head-crop','ลูกศรแดง HEAD ชี้ที่ป้าย main ซึ่งผูกอยู่กับ commit')+'</div>',_hi(1,[('ชี้ `main`',None),('`main` ชี้ commit M',None),('รุ่น M · Accuracy 0.722',None)],
         ('HEAD ชี้ `main`', 'HEAD ชี้ `main` และ `main` ชี้ commit M แปลว่าตอนนี้เราทำงานอยู่ที่ `main`', 'HEAD ชี้ชื่อ branch และชื่อ branch ชี้ commit ล่าสุดของเส้นนั้น เราอยู่ได้ครั้งละหนึ่ง branch'))),
@@ -97,7 +100,7 @@ frames('HEAD ไปที่ไหนได้บ้าง: branch อื่น 
         ('commit เก่า เช่น S1','`git switch --detach c712843`','commit นั้นโดยตรง','สร้าง branch ก่อน แล้วค่อย commit'),
         ('กลับจาก commit เก่า','`git switch add-scaling`','ชื่อ branch เหมือนเดิม','ได้ตามปกติ')))+'</table></div>'),
 ],q='ถ้า commit ตอนเป็น detached HEAD จะเกิดอะไร และเอกสารเก่าใช้คำสั่งไหน',a='commit เกิดขึ้นได้ แต่ไม่มีชื่อ branch ไหนชี้ถึง พอย้าย HEAD ไปที่อื่นจะหา commit นั้นยาก จึงควรสร้าง branch ด้วย `git switch -c ชื่อใหม่` ก่อน เอกสารเก่าใช้ `git checkout รหัส` ซึ่งได้ผลเหมือน `git switch --detach รหัส` และจะขึ้นข้อความ You are in detached HEAD state เพื่อเตือน')
-mark('log'); _lt,_lg=story.log_term,story.log_graph
+group('ทฤษฎี 3 · git log'); mark('log'); _lt,_lg=story.log_term,story.log_graph
 demo('git log ดูประวัติของกราฟเดิม: 4 แบบ เห็นต่างกันอย่างไร','LAB 1 ขั้น 3, 8',[
   ('git log','git log','ดูครบทุกรายละเอียดของแต่ละ commit',_lt('l1',[0],19),_lg('main',False,msg='แสดงเฉพาะ commit ที่ main ไล่ย้อนไปถึง'),'กลับมาที่ `main` แล้วพิมพ์ `git log` ได้รหัสเต็ม ผู้ทำ เวลา และข้อความ วงกลมท้ายบรรทัดบอกว่าคือโนดไหน · กด `q` เพื่อออก'),
   ('--oneline','git log --oneline','ย่อเหลือ commit ละหนึ่งบรรทัด',_lt('l2',[0]),_lg('main',False,msg='8 บรรทัด = 8 โนดที่เป็นสี'),'อ่านเร็วขึ้น เห็นรหัสย่อกับข้อความ D1 และ D2 อยู่ในรายการด้วย เพราะ merge เข้า `main` แล้ว แต่ยังไม่เห็นว่าเส้นแยกกันตรงไหน'),
@@ -105,17 +108,21 @@ demo('git log ดูประวัติของกราฟเดิม: 4 �
   ('--graph --all','git log --oneline --graph --all','เห็นทุก branch ในภาพเดียว',_lt('l4',[0]),_lg('all',True,msg='ครบทั้ง 12 commit และทุก branch'),'`--all` เพิ่ม `add-scaling` และ `tune-k` ที่ยังไม่ได้ merge เข้ามา ใช้แบบนี้เมื่ออยากเห็นภาพรวมทั้งโปรเจกต์'),
   ('ย้าย HEAD แล้วดู','git switch → git log','git log เริ่มไล่จากจุดที่ HEAD อยู่',_lt('l5',[0,1]),_lg('add-scaling',False,'add-scaling',msg='เหลือ 6 commit ที่ S3 ไล่ย้อนไปถึง'),'คำสั่งเดิมแต่ HEAD อยู่ที่ `add-scaling` จึงได้คนละรายการ 4, 5, D1, D2 และ M ไม่แสดง แต่ไม่ได้หายไป ใส่ `--all` ก็เห็นครบ'),
 ],q='ถ้า commit ที่เพิ่งทำไม่ขึ้นใน `git log` ควรตรวจอะไรก่อน',a='ตรวจว่า HEAD อยู่ branch ไหนด้วย `git branch` เพราะ `git log` ไล่ย้อนตาม Parent จาก HEAD แล้วลอง `git log --oneline --graph --all` ถ้าอยากดูแค่ไม่กี่ตัวล่าสุดใช้ `git log --oneline -3` ส่วน `git log --oneline --all` จะเห็นครบทุก branch แต่ไม่มีเส้น')
-cmdmap('คำสั่งทั้งหมดของบทนี้: คลิกเพื่อไปหน้าที่สอน',[[
-  ('Branch และ HEAD','LAB 1','#006b61',[('list','git branch','ดูว่ามี branch อะไร และเราอยู่ที่ไหน'),('listv','git branch -v','ดูว่าแต่ละ branch ชี้ commit ไหน'),('new','git branch ชื่อ','สร้าง branch ใหม่ HEAD ยังอยู่ที่เดิม'),('switch','git switch ชื่อ','ย้าย HEAD ไป branch ที่มีอยู่แล้ว'),('checkout','git checkout ชื่อ','แบบเก่าของ `git switch ชื่อ`'),('switchc','git switch -c ชื่อ','สร้าง branch ใหม่ แล้วย้ายไปทันที'),('detach','git switch --detach รหัส','พา HEAD ไปดู commit เก่า'),('log','git log','ดูประวัติ เติม `--graph --all` ให้เห็นทุกเส้น')]),
-  ('เปลี่ยนชื่อและลบ branch','LAB 2','#b04f0d',[('rename','git branch -m ชื่อใหม่','เปลี่ยนชื่อ branch ที่เราอยู่'),('delete','git branch -d ชื่อ','ลบ branch ที่ merge แล้ว'),('delete','git branch -D ชื่อ','ลบทันที แม้งานยังไม่ได้ merge')])],[
+# all theory the reader needs for LAB 1, 3 and 4 comes before the first LAB
+import theory
+theory.t_merge()
+theory.t_conflict()
+group('ก่อนเริ่ม LAB')
+cmdmap('คำสั่งทั้งหมดของบทนี้: คลิกเพื่อไปหน้าที่ใช้',[[
+  ('Branch และ HEAD','LAB 1','#006b61',[('list','git branch','ดูว่ามี branch อะไร และเราอยู่ที่ไหน'),('listv','git branch -v','ดูว่าแต่ละ branch ชี้ commit ไหน'),('new','git branch ชื่อ','สร้าง branch ใหม่ HEAD ยังอยู่ที่เดิม'),('switch','git switch ชื่อ','ย้าย HEAD ไป branch ที่มีอยู่แล้ว'),('checkout','git checkout ชื่อ','แบบเก่าของ `git switch ชื่อ`'),('switchc','git switch -c ชื่อ','สร้าง branch ใหม่ แล้วย้ายไปทันที'),('detach','git switch --detach รหัส','พา HEAD ไปดู commit เก่า'),('log','git log','ดูประวัติ เติม `--graph --all` ให้เห็นทุกเส้น')])],[
+  ('เปลี่ยนชื่อและลบ branch','LAB 2','#b04f0d',[('rename','git branch -m ชื่อใหม่','เปลี่ยนชื่อ branch ที่เราอยู่'),('delete','git branch -d ชื่อ','ลบ branch ที่ merge แล้ว'),('delete','git branch -D ชื่อ','ลบทันที แม้งานยังไม่ได้ merge')]),
   ('Merge','LAB 3','#1d5c86',[('ff','git merge ชื่อ','รวมงานของ branch นั้นเข้า branch ที่เราอยู่'),('mc','กด Ctrl+X','ออกจาก nano ตอนสร้าง merge commit')]),
-  ('Conflict','LAB 4','#c92a2a',[('conflict','git status','ดูว่าไฟล์ไหนชนกัน และต้องทำอะไรต่อ'),('abort','git merge --abort','ยกเลิก merge กลับไปก่อนเริ่มรวม'),('fix','git add → git commit','บอกว่าแก้ไฟล์แล้ว และปิดการ merge')]),
-  ('GitHub และ Pull Request','LAB 5','#713f97',[('send','git remote add origin URL','ผูก repo ในเครื่องกับ repo บน GitHub'),('send','git push -u origin ชื่อ','ส่ง branch ขึ้น GitHub'),('back','git pull','รับ commit ใหม่จาก GitHub ลงเครื่อง'),('prune','git fetch --prune','ล้างชื่อ branch ที่ถูกลบบน GitHub แล้ว')])]],
-  'ยังไม่ต้องจำ ใช้หน้านี้เป็นที่กลับมาค้นคำสั่ง แต่ละหัวข้อจะสอนทีละคำสั่งพร้อมผลรันจริง',q='มีคำสั่งไหนที่เคยใช้แล้วใน Week 02 บ้าง',a='`git branch`, `git log`, `git status`, `git add`, `git commit`, `git remote add`, `git push` และ `git pull` บทนี้ใช้ต่อกับหลาย branch')
+  ('Conflict','LAB 4','#c92a2a',[('conflict','git status','ดูว่าไฟล์ไหนชนกัน และต้องทำอะไรต่อ'),('abort','git merge --abort','ยกเลิก merge กลับไปก่อนเริ่มรวม'),('fix','git add → git commit','บอกว่าแก้ไฟล์แล้ว และปิดการ merge')])]],
+  'พร้อมลงมือทำแล้ว เริ่มที่ LAB 1 · ไม่ต้องจำคำสั่ง ใช้หน้านี้เป็นที่กลับมาค้นได้ตลอด',q='มีคำสั่งไหนที่เคยใช้แล้วใน Week 02 บ้าง',a='`git branch`, `git log`, `git status`, `git add` และ `git commit` บทนี้ใช้ต่อกับหลาย branch')
 
 _tp[0]=None
 import lab12
 import lab34
-import lab5x
-for k in ('ff','mc','conflict','abort','fix','send','back','prune'): TOPIC.setdefault(k,len(SL))
-build('Week03_Git_Slides.html','Week 03 · Branch, Merge และ Pull Request ในงาน ML')
+import closing
+for k in ('ff','mc','conflict','abort','fix'): TOPIC.setdefault(k,len(SL))
+build('Week03_Git_Slides.html','Week 03 · Branch, Merge และ Conflict ในงาน ML')
