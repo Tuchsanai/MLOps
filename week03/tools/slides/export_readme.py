@@ -18,7 +18,6 @@ THEORY = [
     ('00_LAB1/images/lab1-theory.png', 'HEAD คือตำแหน่งที่เราอยู่', 5),
     ('01_LAB2/images/lab2-theory.png', 'ลบ branch คือลบชื่อ', 4),
     ('02_LAB3/images/lab3-theory.png', 'สรุป: Fast-forward', 1),
-    ('03_LAB4/images/lab4-theory.png', 'Git รวมไฟล์อย่างไร', 5),
 ]
 # graphs of the LAB steps: (picture in the guide, LAB, number written in the step chip of the slide)
 STEPS = [

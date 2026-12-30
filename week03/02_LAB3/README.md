@@ -36,11 +36,11 @@
 
 | ส่วนในภาพ | ทำอะไร | ทำในขั้น | สไลด์หน้า |
 | --- | --- | --- | --- |
-| 1 · เริ่มแล็บ | ล็อกอินผ่าน SSH แล้วดูกราฟก่อน merge | เริ่มแล็บ, 1 | [31–32](../Week03_Git_Slides.html#31) |
-| 2 · Fast-forward | รวม `add-scaling` เข้า `main` แล้วลบ branch | 2–3 | [32](../Week03_Git_Slides.html#32) |
-| 3 · ทำงานพร้อมกัน | ก้องทำไฟล์ตรวจข้อมูล 2 commit ส่วนมินทำงานต่อบน `main` 2 commit | 4–5 | [33](../Week03_Git_Slides.html#33) |
-| 4 · Merge commit | รวม `check-data` ได้ commit ที่มี Parent สองตัว | 6 | [34](../Week03_Git_Slides.html#34) |
-| 5 · ตรวจผล | รันซ้ำว่า `main` มีครบ 6 ไฟล์และได้ 0.944 แล้วจึงลบ branch | 7 | [34–35](../Week03_Git_Slides.html#34) |
+| 1 · เริ่มแล็บ | ล็อกอินผ่าน SSH แล้วดูกราฟก่อน merge | เริ่มแล็บ, 1 | [27–28](../Week03_Git_Slides.html#27) |
+| 2 · Fast-forward | รวม `add-scaling` เข้า `main` แล้วลบ branch | 2–3 | [28](../Week03_Git_Slides.html#28) |
+| 3 · ทำงานพร้อมกัน | ก้องทำไฟล์ตรวจข้อมูล 2 commit ส่วนมินทำงานต่อบน `main` 2 commit | 4–5 | [29](../Week03_Git_Slides.html#29) |
+| 4 · Merge commit | รวม `check-data` ได้ commit ที่มี Parent สองตัว | 6 | [30](../Week03_Git_Slides.html#30) |
+| 5 · ตรวจผล | รันซ้ำว่า `main` มีครบ 6 ไฟล์และได้ 0.944 แล้วจึงลบ branch | 7 | [30–31](../Week03_Git_Slides.html#30) |
 
 ## เริ่มแล็บ · ล็อกอินเข้า devtools
 

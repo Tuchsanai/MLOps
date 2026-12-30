@@ -1,13 +1,11 @@
 """The opening repository again: merge and conflict (called from content.py, before any LAB) and the LAB 2 theory."""
 from functools import partial
 import html
-import json
-import re
 
 import story as s
 from deck import clean, frames, free, group, img, lab_page, rich
-from gd import NAVY, MUT, INK, MONO, CTEAL, CBLUE, CPUR, CBRN, CUR, CURB, PALE
-from labs9 import rec, clean_hash
+from gd import NAVY, MUT, MONO, CTEAL, CBLUE, CPUR, CBRN, CUR, CURB
+from labs9 import rec
 
 # Leave room for the prompt and the widest embedded monospace glyphs.
 _chip = partial(s.chip, pad=68)
@@ -29,12 +27,6 @@ def _slide(title, lab, draw, steps, q, a, seen='ในกราฟ'):
     items = [(label, None, draw(k), s.xp(k, head, graph, result).replace('ในกราฟ', seen, 1))
              for k, (label, head, graph, result) in enumerate(steps, 1)]
     frames(title, lab, items, q=q, a=a)
-
-
-def _picture(title, lab, name, alt, points, say, q, a):
-    body = '<div class="by"><div class="pane">' + img(name, alt) + '</div><div class="pts">'
-    body += ''.join(f'<div><b>{rich(h)}</b><span>{rich(t)}</span></div>' for h,t in points)
-    free(title, lab, body + '</div></div>', say, q=q, a=a)
 
 
 def _move(x, y, art):
@@ -231,12 +223,11 @@ def _before_after(i):
 
 def _merge_summary():
     """fast-forward and merge commit side by side, row by row"""
-    heads = ('เกิดเมื่อ','Git ทำอะไร','commit ใหม่','ตอนรัน')
-    ff = _output('t_ff',1,1,'Fast-forward')[0].strip(); made = _output('t_mc',1,2,'Merge made')[0].strip(); assert made.startswith('Merge made by')
+    heads = ('เกิดเมื่อ','Git ทำอะไร','commit ใหม่','หลังรวม')
     cards = [('fw','Fast-forward','เลื่อนป้ายไปข้างหน้า',
-              ('`main` **ไม่มี** commit ใหม่ หลังแยก branch','เลื่อนป้าย `main` ไปที่ commit ล่าสุดของอีก branch','**ไม่มี** ประวัติเป็นเส้นเดียว',f'ขึ้น `{ff}` แล้วจบเลย')),
+              ('`main` **ไม่มี** commit ใหม่ หลังแยก branch','เลื่อนป้าย `main` ไปที่ commit ล่าสุดของอีก branch','**ไม่มี** ประวัติเป็นเส้นเดียว','`main` อยู่ที่ S1 ที่เดียวกับ `add-scaling`')),
              ('mg','Merge commit','สร้างจุดรวมสองเส้น',
-              ('**ทั้งสองฝั่ง** มี commit ใหม่ของตัวเอง','สร้าง commit M มารวมงานของทั้งสองเส้น','**มี 1 ตัว** คือ M ซึ่งมี Parent สองตัว','nano เปิด กด `Ctrl+X` แล้วขึ้น `Merge made by …`'))]
+              ('**ทั้งสองฝั่ง** มี commit ใหม่ของตัวเอง','สร้าง commit M มารวมงานของทั้งสองเส้น','**มี 1 ตัว** คือ M ซึ่งมี Parent สองตัว','`main` อยู่ที่ M ส่วน `add-scaling` ยังอยู่ที่ S1'))]
     body = ''
     for i,(cls,name,what,rows) in enumerate(cards):
         lines = ''.join(f'<div{" class=key" if h=="commit ใหม่" else ""}><b>{h}</b><span>{rich(v)}</span></div>' for h,v in zip(heads,rows))
@@ -251,15 +242,19 @@ def _merge(k):
     """k=1,2 fast-forward before/after; k=3,4 merge commit before/after"""
     art = _history('123a' if k<3 else '123a4',new='4' if k==3 else ())
     art += s.pointer(False,58,_at('a'),'add-scaling')[0]
-    art += _text(454,142,s.story_hashes()['Scale features'],CBLUE,21,True)
+    if k<3:
+        art += _text(454,142,s.story_hashes()['Scale features'],CBLUE,21,True)
     m=(s.x(4),s.YL['main'])
     if k==4:
         art += s.edge(_at('4'),m,True)+s.edge(_at('a'),m,True,corner=True,c=CBLUE)
         art += s.node(*m,'M','main',True,merge=True) + _right(m,'main',True)
-        art += _text(595,331,s.story_hashes()['Add requirements'],CTEAL,21,True)
-        art += _chip(742,2,[_cmd('t_mc',1,1),_cmd('t_mc',1,2)],22) + _result(742,90,_output('t_mc',1,2,'Merge made'),18)
-        art += s._dash('M770 137 L770 213',CURB)
-        art += _result(680,358,_output('t_mc',1,4))
+        art += s.G_(s.pointer(False,375,_at('4'),'main',below=True,head=True)[0],True,.25)
+        art += s.note(28,48,'สองเส้นมารวมกันที่ M',NAVY,27) + s.note(28,88,'M คือ commit ใหม่ที่ Git สร้างให้','#946200',23)
+        art += _chip(742,66,[_cmd('t_mc',1,1)],22) + s._dash('M770 114 L770 213',CURB)
+        # what M holds, in the colours of the two lines it joins
+        art += _box(836,312,350,112,'#fffaf0','#c98a00') + s.note(856,341,'ใน M มีงานครบทั้งสองฝั่ง','#946200',22)
+        for y,n,text,c in ((368,'S1','ปรับสเกล ของมิน',CBLUE),(402,'4','requirements.txt ของก้อง',CTEAL)):
+            art += f'<circle cx="872" cy="{y}" r="15" fill="{c}"/>'+_text(872,y+6,n,'#fff',16)+s.note(898,y+8,text,c,21)
     elif k==2:
         art += _right(_at('a'),'main',True)
         art += s.G_(s.pointer(False,375,_at('3'),'main',below=True,head=True)[0],True,.25)
@@ -286,13 +281,14 @@ def t_merge():
         q='ถ้า HEAD อยู่ที่ add-scaling แล้วสั่ง git merge main จะเกิดอะไร',
         a='ชื่อที่ขยับคือชื่อที่ HEAD ชี้ คือ add-scaling แต่ main ไม่มีอะไรใหม่ให้รวม Git จะตอบว่า Already up to date ส่วน main ยังไม่ได้งานของมิน')
     parents = _output('t_mc',1,4)[0].split()
+    assert parents[2:]==[s.story_hashes()[m] for m in ('Add requirements','Scale features')]      # M really has 4 and S1 as parents
     _slide('git merge แบบที่ 2 · Merge commit: สร้างจุดรวมสองเส้น','LAB 3 ขั้น 5–6',lambda k:_merge(k+2),[
         ('สองฝั่งมีงานใหม่','main ขยับแล้ว','หลังแยกจาก 3 ก้องเพิ่ม 4 บน `main` ส่วนมินเพิ่ม S1 บน `add-scaling`',
          'เลื่อนป้ายอย่างเดียวไม่พอ ถ้าเลื่อน `main` ไป S1 จะย้อนกลับไปหา 4 ไม่ได้'),
-        ('สั่ง git merge','ได้ M รวมสองเส้น','Git เปิดหน้าจอ nano ไม่ต้องแก้อะไร กด `Ctrl+X` แล้ว Git สร้าง M และเลื่อน `main` มาชี้ M',
-         f'M รหัส `{parents[0]}` มี Parent สองตัว คือ 4 (`{parents[2]}`) และ S1 (`{parents[3]}`)')],
-        q='ทำไมแบบที่ 1 ไม่มีหน้าจอ nano แต่แบบที่ 2 มี',
-        a='แบบที่ 1 แค่เลื่อนป้าย ไม่ได้สร้าง commit จึงไม่ต้องมีข้อความ แบบที่ 2 สร้าง commit ใหม่ Git จึงเปิดโปรแกรมแก้ข้อความให้ตรวจก่อน ถ้าเผลอพิมพ์อะไรลงไป ให้กด Ctrl+X แล้วกด N เพื่อไม่เก็บ เครื่องอื่นอาจเปิดโปรแกรมอื่นแทน nano')
+        ('สั่ง git merge','รวมกันที่ M','S1 กับ 4 อยู่คนละเส้น Git จึงสร้าง commit ใหม่ชื่อ M มาต่อจากทั้งสองตัว แล้วเลื่อน `main` ไปที่ M',
+         '`main` มีงานของทั้งสองคนครบ และ M มี Parent สองตัว คือ 4 กับ S1')],
+        q='พิมพ์จริงใน LAB 3 จะเห็นอะไรเพิ่มจากภาพนี้',
+        a='Git เปิดหน้าจอ nano ให้ดูข้อความของ commit M ก่อน เพราะ commit ทุกตัวต้องมีข้อความ ไม่ต้องแก้อะไร กด Ctrl+X เพื่อปิด แบบที่ 1 ไม่มีหน้าจอนี้เพราะไม่ได้สร้าง commit จากนั้นจะขึ้น Merge made by the ort strategy ซึ่ง ort เป็นแค่ชื่อวิธีรวมไฟล์ของ Git ไม่ต้องจำ')
     _merge_summary()
 
 
@@ -329,186 +325,14 @@ def _what(k):
     return s.svg(1440,500,_move(4,10,art))
 
 
-def _pair_result(i):
-    """i=0 two different files join; i=1 the same line in the same file does not"""
-    names = ('README.md','requirements.txt') if i==0 else ('params.json','params.json')
-    theirs,ours = ('คำอธิบาย','scikit-learn') if i==0 else (_output('t_conf',3,n)[0] for n in (2,1))
-    art = ''
-    for y,who,name,value,color in ((8,'มิน',names[0],theirs,CBRN),(162,'ก้อง',names[1],ours,CTEAL)):
-        art += _text(20,y+70,who,color,24,anchor='start') + _file(84,y,name,value,color,226,112,25 if i==0 else 28,mono=value!='คำอธิบาย')
-        art += _flow(316,y+56,446,134 if y<100 else 150,color)
-    good = CTEAL if i==0 else s.RED
-    art += _box(454,72,236,140,PALE[CTEAL] if i==0 else '#fff0f0',good)
-    if i==0:
-        art += _text(572,120,'ได้ครบทั้งคู่',good,25) + _text(572,155,names[0],INK,18,True) + _text(572,184,names[1],INK,18,True)
-    else:
-        art += _text(572,133,'9 หรือ 15 ?',good,30) + _text(572,176,'รอเราเลือก',good,24)
-    return s.svg(704,290,art)
-
-
-def _conflict_summary():
-    """what Git joins by itself and what it leaves to us, row by row like the other two summaries"""
-    heads = ('เกิดเมื่อ','Git ทำอะไร','เราทำอะไร','ตอนรัน')
-    made = _output('t_mc',1,2,'Merge made')[0].strip(); assert made.startswith('Merge made by')
-    stop = _output('t_conf',4,0,'CONFLICT')[0]; assert stop.startswith('CONFLICT')
-    cards = [('ok','รวมได้เอง','แก้คนละส่วน',
-              ('สองฝั่งแก้คนละไฟล์ หรือคนละส่วนของไฟล์','รวมงานของทั้งสองฝั่ง แล้วสร้าง merge commit','รันตรวจว่าโค้ดที่รวมแล้วยังใช้ได้','ขึ้น `Merge made by …`')),
-             ('no','conflict','แก้บรรทัดเดียวกัน',
-              ('สองฝั่งแก้บรรทัดเดียวกันหรือติดกัน ไม่เหมือนกัน','**หยุดรอ** ยังไม่สร้าง merge commit','แก้ไฟล์ → รันตรวจ → `git add` → `git commit`','ขึ้น `CONFLICT` พร้อมชื่อไฟล์'))]
-    body = ''
-    for i,(cls,name,what,rows) in enumerate(cards):
-        lines = ''.join(f'<div{" class=key" if h=="เราทำอะไร" else ""}><b>{h}</b><span>{rich(v)}</span></div>' for h,v in zip(heads,rows))
-        body += f'<div class="dc {cls}"><h3><code>{name}</code>{what}</h3><div class="pane">{_pair_result(i)}</div>{lines}</div>'
-    free('สรุป: แบบไหน Git รวมให้เอง แบบไหนเป็น conflict','LAB 3 ขั้น 6, LAB 4 ขั้น 3–6',f'<div class="dcs four">{body}</div>',
-         'ยังไม่พร้อมแก้ ให้ถอยกลับก่อนด้วย `git merge --abort` แล้วค่อย merge ใหม่',
-         q='มินแก้ README.md ส่วนก้องแก้ params.json แล้ว merge จะเกิด conflict ไหม',
-         a='ไม่เกิด เพราะแก้คนละไฟล์ Git รวมให้เอง แต่ยังต้องรันตรวจ เพราะ Git ดูแค่ข้อความในไฟล์ ไม่ได้ดูว่าโค้ดทำงานถูกไหม ส่วนกรณีที่สองฝั่งแก้บรรทัดเดียวกันเป็นค่าเดียวกัน Git ก็รวมให้เองเช่นกัน')
-
-
-def _conflict_graph(k):
-    if k>=3:
-        return _files(k)
-    art = _history('12345abcdteM6',new='6' if k==1 else '3')
-    art += _right(_at('6'),'main',True,22) + _right(_at('t'),'tune-k')
-    art += _right(_at('e'),'add-scaling') + _right(_at('d'),'check-data')
-    art += _text(1295,337,clean_hash('t_conf',1,2),CTEAL,23,True)
-    art += _text(1295,382,_output('t_conf',1,2)[0].split('] ')[1],CTEAL,23,True)
-    art += _text(1340,67,'มินตั้ง k = 15',CBRN,26) + _text(1340,200,'ก้องตั้ง k = 9',CTEAL,26)
-    if k==1:
-        art += s.note(45,51,'กลับมาที่กราฟหน้า 7',NAVY,30)
-        art += s.note(45,101,'ก้องเพิ่ม 6 ต่อจาก M',CTEAL,26)
-    else:
-        base = _output('t_conf',2,0)[0][:7]
-        art += _chip(91,391,[_cmd('t_conf',2,0)],23)
-        art += s._dash('M420 386 L420 321',CURB)
-        art += _text(253,363,'merge base · '+base,CURB,24)
-    svg = s.svg(1650,576,_move(10,58,art))
-    if k==2:
-        svg += '<div style="position:absolute;left:16px;top:-10px;width:380px;height:253px;line-height:0">' + img(
-            'th_base','จาก k=5 ที่จุดแยก ก้องเปลี่ยนเป็น 9 ส่วนมินเปลี่ยนเป็น 15')+'</div>'
-    return svg
-
-
-def _files(k):
-    # Zoom in on the history between the merge base and both tips. Keep the table and graph fixed as rows appear.
-    points = {'3':(80,136),'a':(252,48),'b':(424,48),'t':(596,48),
-              '4':(252,136),'5':(424,136),'c':(424,222),'d':(596,222),'M':(768,136),'6':(940,136)}
-    art = ''
-    for key,p in points.items():
-        lane,_,parents = _N[key]
-        for parent in parents:
-            if parent in points:
-                art += s.edge(points[parent],p,corner=True,c=s.LANE[_N[parent][0] if key=='M' else lane],r=29)
-        art += s.node(*p,_NAMES.get(key,key),lane,key=='3',r=29,merge=key=='M')
-    art += _right(points['t'],'tune-k')+_right(points['6'],'main',True)
-    art += _text(80,68,'จุดแยก',CURB,21)
-    art += _text(1112,57,'เทียบกับจุดแยกเดียวกันที่ 3',MUT,21)
-    vals = [json.loads(_output('t_conf',3,i)[0])['k'] for i in range(3)]
-    rows = [('ไฟล์','จุดแยก 3','main 6','tune-k K1','Git ทำอะไร'),
-            ('requirements.txt','ไม่มีไฟล์','เพิ่ม scikit-learn','ไม่มีไฟล์','ใช้ไฟล์จาก main'),
-            ('README.md','ชื่อโปรเจกต์','เหมือนจุดแยก','เพิ่มคำอธิบายการปรับสเกล','ใช้รุ่นของ tune-k'),
-            ('train.py','KNN','เพิ่ม confusion matrix','เพิ่ม StandardScaler','รวมทั้งสองส่วน'),
-            ('params.json',*(f'k = {v}' for v in vals),'CONFLICT · รอเราเลือก')]
-    columns = (20,300,492,790,1115,1420)
-    for i,row in enumerate(rows[:k]):
-        y = 268+i*48
-        fill = NAVY if i==0 else ('#fff0f0' if i==4 else PALE[CTEAL] if i==k-1 else '#fff')
-        art += f'<rect x="20" y="{y}" width="1400" height="48" fill="{fill}" stroke="#dedad0"/>'
-        for j,t in enumerate(row):
-            c = '#fff' if not i else (INK,NAVY,CTEAL,CBRN,s.RED if i==4 else CTEAL)[j]
-            art += _text(columns[j]+16,y+32,t,c,21 if i else 23,bool(i and j==0),'start')
-    return s.svg(1440,518,art)
-
-
-def _pause(k):
-    # The fork never moves. Only the active path and its evidence change.
-    art = _box(20,57,235,110,PALE[CTEAL],CTEAL)
-    art += _text(138,102,'ก่อน merge',CTEAL,25)+_text(138,142,'main ชี้ 6 · k = 9',INK,21)
-    art += s.arr(255,112,555,112,CTEAL)+_chip(285,52,[_cmd('t_conf',4,0)],20)
-    art += _box(562,57,285,110,'#fff0f0',s.RED)
-    art += _text(705,102,'หยุดรอ',s.RED,26)+_text(705,142,_output('t_conf',4,2,'UU')[0],INK,21,True)
-    for i,(title,color,y) in enumerate([('ถอยกลับ · main ยังชี้ 6',CBRN,60),('แก้ให้จบ · ได้ merge commit',CTEAL,164)]):
-        branch = s._dash(f'M847 112 H900 Q940 112 940 {y} H1015',color)
-        branch += _box(1024,y-38,392,76,PALE[color],color)+_text(1220,y+9,title,color,23)
-        art += s.G_(branch,k!=3+i,.7 if k<3 else .4)
-    art += '<path d="M20 225H1416" stroke="#dedad0" stroke-width="2"/>'
-    if k in (1,2):
-        i=2 if k==1 else 3
-        lines = _output('t_conf',4,i)
-        art += _chip(95,339,[_cmd('t_conf',4,i)],23)
-        art += s.arr(380,362,467,362,CTEAL)
-        colors = ['#7ee3cf','#ff8b82','#7ee3cf'] if k==1 else ['#7ee3cf']*2+['#ffd866']+['#ffb98a']*2
-        y = 362-(len(lines)*38+15)/2
-        art += _result(480,y,lines,27,colors)
-        explanations = (['รวมคำอธิบายแล้ว','ยังต้องเลือกค่า k','รวมโค้ดแล้ว'] if k==1 else
-                        ['เริ่มฝั่งเรา · main','ก้องตั้งไว้ 9','เส้นแบ่งสองฝั่ง','มินตั้งไว้ 15','จบฝั่งที่ดึงเข้ามา · tune-k'])
-        for j,desc in enumerate(explanations):
-            color = [CTEAL,s.RED,CTEAL][j] if k==1 else [CTEAL,CTEAL,MUT,CBRN,CBRN][j]
-            art += s.note(815,y+34+j*38,desc,color,23)
-    elif k==3:
-        assert not clean(rec('t_conf')[5]['cmds'][0]['raw'])[1:-1]        # --abort prints nothing
-        art += _chip(65,245,[_cmd('t_conf',5,0)]) + s.note(404,278,'ไม่พิมพ์อะไร แปลว่ายกเลิกสำเร็จ',CBRN,23)
-        art += _chip(65,330,[_cmd('t_conf',5,1)]) + s.arr(290,354,521,354,CTEAL) + _result(540,312,_output('t_conf',5,1),23)
-        art += _chip(65,428,[_cmd('t_conf',5,2)]) + s.arr(362,452,521,452,CTEAL) + _result(540,427,_output('t_conf',5,2),23)
-        art += s.note(746,461,'ค่าเดิมของก้องบน main',CTEAL,23)
-    else:
-        art += s.note(42,269,'สั่ง merge ใหม่ แล้วเลือกค่าจากคะแนน (วิธีเลือกอยู่หน้าถัดไป)',NAVY,23)
-        art += _chip(42,288,[_cmd('t_conf',6,i) for i in (0,3,4,5,7)],21)
-        art += s.arr(636,362,727,362,CTEAL)
-        p,a,m=(800,418),(800,292),(1010,418)
-        art += s.edge(p,m,True)+s.edge(a,m,True,c=CBRN,corner=True)
-        art += s.node(*a,'K1','tune-k')+s.node(*p,'6','main')+s.node(*m,'M2','main',True,merge=True)
-        art += _right(m,'main',True)+_text(1010,497,clean_hash('t_conf',6,7),CTEAL,21,True)
-        art += _text(1110,300,'Parent สองตัว คือ 6 กับ K1',NAVY,23)
-    return s.svg(1440,518,art)
-
-
 def t_conflict():
     group('ทฤษฎี 5 · conflict')
-    auto = _output('t_conf',4,0,'Auto-merging train.py')[0]
-    same = json.loads(_output('t_same',1,3)[0])['k']
-    merged = clean_hash('t_conf',6,7)
     _slide('conflict คืออะไร: สองคนแก้บรรทัดเดียวกันเป็นคนละค่า','LAB 4 ขั้น 1–3',_what,[
         ('เริ่มจากไฟล์เดียวกัน','ทั้งคู่มี k = 5','ก่อนแยก branch ไฟล์ `params.json` มีบรรทัดเดียว คือ k = 5',
          'ตอน merge หน้า 9 สองคนแก้คนละไฟล์ Git จึงรวมให้เอง คราวนี้ทั้งคู่จะแก้**ไฟล์เดียวกัน**'),
         ('ต่างคนต่างแก้','คนละค่า','มินแก้เป็น 15 บน `tune-k` ส่วนก้องแก้เป็น 9 บน `main`',
          'ทั้งคู่แก้**บรรทัดเดียวกัน** ตอนนี้ยังไม่ชน เพราะอยู่คนละ branch'),
         ('สั่ง git merge','Git หยุดรอ','ก้องอยู่ที่ `main` แล้วดึง `tune-k` เข้ามา ไฟล์เก็บได้ค่าเดียว แต่มีสองค่าให้เลือก',
-         'Git ไม่รู้ว่าใครถูก จึงขึ้น `CONFLICT` แล้วรอให้เราเลือก แบบนี้เรียกว่า **conflict**')],
+         'Git ไม่รู้ว่าใครถูก จึงขึ้น `CONFLICT` แล้วรอให้เราเลือก แบบนี้เรียกว่า **conflict** วิธีแก้จะลงมือทำใน LAB 4')],
         q='เกิด conflict แล้วงานของใครหายไหม',
         a='ไม่หาย งานของมินยังอยู่ใน commit บน tune-k งานของก้องยังอยู่ใน commit บน main Git แค่ยังไม่สร้าง merge commit จนกว่าเราจะเลือก',seen='ในภาพ')
-    _slide('Git รวมไฟล์อย่างไร: เทียบสามรุ่น','LAB 3 ขั้น 6, LAB 4 ขั้น 3',_conflict_graph,[
-        ('สองฝั่ง','ก้องกับมิน','เรื่องเดียวกับหน้าที่แล้วบนกราฟเต็ม ก้องตั้ง k เป็น 9 ที่ 6 บน `main` ส่วนมินตั้งเป็น 15 ที่ K1 บน `tune-k`',
-         'ก้องอยู่ที่ `main` และจะดึงงานจาก `tune-k` เข้ามา Git จะรู้ได้อย่างไรว่าใครแก้ส่วนไหน'),
-        ('หาจุดแยก','หา merge base','จาก 6 และ K1 ไล่ย้อนตาม Parent จุดร่วมล่าสุดคือ 3 เรียกว่า **merge base**',
-         'Git เทียบไฟล์สามรุ่น คือจุดแยก (3) ฝั่งเรา (6) และฝั่งที่ดึงเข้ามา (K1)'),
-        ('แก้ฝั่งเดียว','ดูทีละไฟล์','เทียบกับ 3 แล้ว มีแค่ก้องที่เพิ่ม `requirements.txt` และมีแค่มินที่แก้ `README.md`',
-         'แต่ละไฟล์เปลี่ยนเพียงฝั่งเดียว Git จึงใช้รุ่นจากฝั่งที่แก้'),
-        ('แก้คนละส่วน','รวมได้ทั้งคู่','ก้องเพิ่มตาราง confusion matrix มินเพิ่ม StandardScaler ทั้งคู่แก้ `train.py` คนละส่วน',
-         f'Git แสดง `{auto}` และรวมให้ทั้งสองส่วน แต่ถ้าแก้**บรรทัดติดกัน**ไม่เหมือนกัน จะเกิด conflict'),
-        ('บรรทัดเดียวกัน คนละค่า','ใครเลือกค่า k','จาก k=5 ใน `params.json` ก้องเปลี่ยนเป็น 9 มินเปลี่ยนเป็น 15 ที่บรรทัดเดียวกัน',
-         'เกิด **conflict** Git หยุดรอให้เราเลือกค่าเอง งานส่วนอื่นที่รวมได้ยังอยู่ครบ')],
-        q='ถ้าทั้งสองคนแก้บรรทัดเดียวกันจาก 5 เป็น 15 เหมือนกัน จะเกิด conflict ไหม',
-        a=f'ทดลองให้ทั้งสองฝั่งตั้ง k={same} เหมือนกันแล้ว Git รวมได้และไฟล์เหลือค่า {same} แค่ค่าเดียว ย้ำว่า Git เทียบการเปลี่ยนแปลงกับจุดแยก ตารางเลือกเฉพาะสี่ไฟล์ ส่วน check_data.py เพิ่มบน main ฝั่งเดียวเช่นกัน')
-    _slide('เมื่อ Git หยุดรอ เลือกได้สองทาง: ถอยกลับ หรือแก้ให้จบ','LAB 4 ขั้น 3–6',_pause,[
-        ('หยุดตรงไหน','ยังไม่มีโนดใหม่','`main` ยังชี้ 6 ในผลสถานะ M คือไฟล์ที่รวมและเตรียมไว้แล้ว ส่วน UU คือไฟล์ที่ยังชนกัน',
-         'README.md กับ train.py รวมแล้ว เหลือ `params.json` ที่ต้องตัดสินใจ'),
-        ('อ่านเครื่องหมาย','เปิด params.json','เหนือเส้นแบ่งเป็นค่าของ HEAD ที่ `main` ใต้เส้นเป็นค่าจาก `tune-k`',
-         'ไฟล์มีเครื่องหมายแทรกอยู่ จึงยังอ่านเป็น JSON ไม่ได้'),
-        ('ทางถอย','ยกเลิก merge','`main` ยังชี้ 6 ไม่มีโนดใหม่',
-         'k กลับเป็น 9 เหมือนก่อนสั่ง merge งานของมินยังอยู่ที่ K1'),
-        ('ทางแก้','สร้าง merge commit','หลังเริ่ม merge อีกครั้ง ให้แก้ไฟล์ รันตรวจ แล้วใช้ `git add` บอกว่าแก้แล้ว',
-         f'เมื่อ `git commit` จะได้ merge commit M2 รหัส `{merged}` ที่มี Parent คือ 6 กับ K1')],
-        q='หลัง git add แล้ว main ขยับหรือยัง ถ้าเพิ่งถอยกลับต้องทำอะไรก่อนแก้',
-        a='ยังไม่ขยับ git add แค่เตรียมไฟล์ที่แก้แล้ว ต้อง commit ให้จบ ถ้าเพิ่งยกเลิก ให้สั่ง git merge tune-k ใหม่ก่อน มิฉะนั้นจะได้ commit ธรรมดาที่มี Parent ตัวเดียว คำสั่ง echo ในตัวอย่างใช้ได้เพราะไฟล์นี้มีบรรทัดเดียว')
-    scores = [re.search(r'Accuracy: ([0-9.]+)',_output('t_conf',6,i)[0])[1] for i in (2,4)]
-    error = _output('t_sem',3,3,'KeyError:')[0]
-    _picture('ตัดสิน conflict ด้วยผลรัน ไม่ใช่เดาว่าใครถูก','LAB 4 ขั้น 6–7','th_score',
-        'ผลทดสอบบนโค้ดที่รวมแล้ว เมื่อเปลี่ยนเฉพาะค่า k',[
-        ('รันทั้งสองค่าบนโค้ดที่รวมแล้ว',f'k=9 ได้ {scores[0]} ส่วน k=15 ได้ {scores[1]} เปลี่ยนแค่ k จึงเทียบคะแนนกันได้ ทีมเลือก 15'),
-        ('merge ผ่าน ไม่ได้แปลว่าโค้ดถูก',f'ฝั่งหนึ่งเปลี่ยนชื่อ key `k` อีกฝั่งเพิ่มไฟล์ที่ยังอ่าน `k` แม้รวมได้ พอรันกลับพบ `{error}`'),
-        ('ทำให้ชนน้อยลง','แยกงานเล็ก ๆ ใช้ branch อายุสั้น และตกลงกันก่อนแก้ไฟล์เดียวกัน')],
-        'รันตรวจทุกครั้งหลัง merge ทั้งโค้ดเดิมและไฟล์ที่เพิ่งเพิ่ม แม้ Git จะรวมให้ได้ทุกไฟล์',
-        q='ทำไมไม่เอาคะแนน k=9 ที่ก้องวัดก่อน merge มาเทียบกับคะแนนของมินเลย',
-        a='ก่อนรวม โค้ดก้องยังไม่ปรับสเกล ส่วนโค้ดมินปรับแล้ว จึงต้องทดสอบใหม่บนโค้ดชุดเดียวกัน อีกการทดลองเปลี่ยน k เป็น n_neighbors แล้ว train.py ยังรันผ่าน แต่ show_k.py อ่านชื่อเดิมจึงพัง')
-    _conflict_summary()

@@ -100,13 +100,13 @@ LABS=[
  (1,'สร้างและสลับ branch','#006b61','จะทดลองโมเดลใหม่อย่างไร โดยไม่ให้งานของก้องพัง','ใช้ทฤษฎีจากหน้า 2–7 แล้วลงมือทำ 8 ขั้น','head',('ก่อนเริ่ม LAB 1 ต้องรู้อะไรมาก่อน','commit คือ checkpoint, branch คือชื่อที่ชี้ commit และ HEAD บอกว่าเราอยู่ที่ไหน จากหน้า 2–7')),
  (2,'เปลี่ยนชื่อและลบ branch','#b04f0d','ทดลองแล้วไม่ดีขึ้น จะลบ branch อย่างไรให้ปลอดภัย','ทฤษฎีก่อน แล้วลงมือทำ 9 ขั้น','sitting',('จบ LAB 1 แล้วเรามีอะไรอยู่','อยู่ที่ `main` ได้ 0.722 และมี `add-scaling` ที่ได้ 0.944 รอไว้รวมใน LAB 3')),
  (3,'รวมงานด้วย git merge','#1d5c86','การทดลองได้ผลดี จะรวมเข้า main อย่างไร','ใช้ทฤษฎีจากหน้า 8–10 แล้วลงมือทำ 7 ขั้น','mergecommit',('จบ LAB 2 แล้วเหลือ branch อะไร','เหลือ `main` กับ `add-scaling` ส่วนงานที่ลองค่า k แล้วแย่ลงถูกลบไปแล้ว')),
- (4,'แก้ conflict','#c92a2a','สองคนแก้บรรทัดเดียวกันเป็นคนละค่า จะใช้ค่าไหน','ใช้ทฤษฎีจากหน้า 11–15 แล้วลงมือทำ 7 ขั้น','lab4-conflict',('จบ LAB 3 แล้ว `main` ได้เท่าไร','ได้ 0.944 ที่ k=5 มีครบ 6 ไฟล์ และเหลือ branch เดียว')),
+ (4,'แก้ conflict','#c92a2a','สองคนแก้บรรทัดเดียวกันเป็นคนละค่า จะใช้ค่าไหน','ใช้ทฤษฎีจากหน้า 11 แล้วลงมือทำ 7 ขั้น','lab4-conflict',('จบ LAB 3 แล้ว `main` ได้เท่าไร','ได้ 0.944 ที่ k=5 มีครบ 6 ไฟล์ และเหลือ branch เดียว')),
 ]
 def lab_page(n):
     """divider: which LAB starts here, and where it is among the four LABs (click a stop to jump)"""
     mark(f'L{n}'); _,name,col,ask,todo,pic_,(q,a)=LABS[n-1]
     way=''.join(f'<button data-go="L{k}" class="{"cur" if k==n else "past" if k<n else ""}"><i>{"✓" if k<n else k}</i><span>{rich(nm)}</span></button>' for k,nm,*_ in LABS)
-    back=re.sub(r'หน้า (\d+)–(\d+)',r'<button class="bk" data-go="\1">หน้า \1–\2</button>',rich(todo))      # click to look at the theory again
+    back=re.sub(r'หน้า (\d+)(–\d+)?',r'<button class="bk" data-go="\1">\g<0></button>',rich(todo))      # click to look at the theory again
     return _add(f'เริ่ม LAB {n} · {name}','',f'<div class="lbk"><div class="lbt"><strong>LAB {n}</strong><h1>{rich(name)}</h1><p>{rich(ask)}</p><em>{back}</em></div><div class="lbp">{img(pic_,name)}</div></div><div class="way">{way}</div>','',q,a,f'dark lb{n}',True)
 def cover(kicker,title,sub,name,who,where,q='',a=''):
     """full-bleed cover in the Week 02 layout"""

@@ -21,12 +21,12 @@
 
 | ทฤษฎี (สไลด์) | เดินตาม LAB (สไลด์) | คู่มือลงมือทำ | ขั้น | เรื่อง | Accuracy บน `main` เมื่อจบ |
 |---|---|---|---|---|---|
-| [2–7](Week03_Git_Slides.html#2) | [18–21](Week03_Git_Slides.html#18) | [LAB 1](00_LAB1/README.md) | 8 | สร้าง branch และดูว่า HEAD อยู่ที่ไหน | 0.722 |
-| [23–24](Week03_Git_Slides.html#23) | [25–29](Week03_Git_Slides.html#25) | [LAB 2](01_LAB2/README.md) | 9 | เปลี่ยนชื่อและลบ branch | 0.722 |
-| [8–10](Week03_Git_Slides.html#8) | [31–35](Week03_Git_Slides.html#31) | [LAB 3](02_LAB3/README.md) | 7 | รวมงานด้วย git merge สองแบบ | 0.944 |
-| [11–15](Week03_Git_Slides.html#11) | [37–41](Week03_Git_Slides.html#37) | [LAB 4](03_LAB4/README.md) | 7 | แก้ conflict | 0.981 |
+| [2–7](Week03_Git_Slides.html#2) | [14–17](Week03_Git_Slides.html#14) | [LAB 1](00_LAB1/README.md) | 8 | สร้าง branch และดูว่า HEAD อยู่ที่ไหน | 0.722 |
+| [19–20](Week03_Git_Slides.html#19) | [21–25](Week03_Git_Slides.html#21) | [LAB 2](01_LAB2/README.md) | 9 | เปลี่ยนชื่อและลบ branch | 0.722 |
+| [8–10](Week03_Git_Slides.html#8) | [27–31](Week03_Git_Slides.html#27) | [LAB 3](02_LAB3/README.md) | 7 | รวมงานด้วย git merge สองแบบ | 0.944 |
+| [11](Week03_Git_Slides.html#11) | [33–37](Week03_Git_Slides.html#33) | [LAB 4](03_LAB4/README.md) | 7 | แก้ conflict | 0.981 |
 
-เริ่มจากสไลด์ [หน้า 1–16](Week03_Git_Slides.html#1) ซึ่งเล่าทฤษฎีเรื่อง commit, branch, HEAD, merge และ conflict แล้วรวมคำสั่งทั้งหมดไว้ที่หน้า 16 จากนั้นจึงลงมือทำ LAB ทุก LAB มีหน้ากั้นบอกว่าขึ้น LAB ใหม่ ส่วน LAB 2 มีทฤษฎีสั้น ๆ เรื่องการลบ branch เพิ่มต่อจากหน้ากั้น ทำตามลำดับ LAB 1 → 4 เพราะแต่ละ LAB เริ่มจากผลของ LAB ก่อนหน้า ทฤษฎีใช้โปรเจกต์ตัวอย่างในสไลด์ ส่วนใน LAB คุณสร้าง `wine-lab` ของตัวเอง
+เริ่มจากสไลด์ [หน้า 1–12](Week03_Git_Slides.html#1) ซึ่งเล่าทฤษฎีเรื่อง commit, branch, HEAD, merge และ conflict แล้วรวมคำสั่งทั้งหมดไว้ที่หน้า 12 จากนั้นจึงลงมือทำ LAB ทุก LAB มีหน้ากั้นบอกว่าขึ้น LAB ใหม่ ส่วน LAB 2 มีทฤษฎีสั้น ๆ เรื่องการลบ branch เพิ่มต่อจากหน้ากั้น ทำตามลำดับ LAB 1 → 4 เพราะแต่ละ LAB เริ่มจากผลของ LAB ก่อนหน้า ทฤษฎีใช้โปรเจกต์ตัวอย่างในสไลด์ ส่วนใน LAB คุณสร้าง `wine-lab` ของตัวเอง
 
 ทุก LAB เริ่มด้วยการล็อกอินเข้า `devtools` จาก Windows PowerShell
 
