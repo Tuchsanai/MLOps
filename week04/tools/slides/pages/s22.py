@@ -1,87 +1,86 @@
 from art import *
-from graph import Branch, Commit, Head, graph
-from release import label, tag
+from graph import Branch, Commit, Head, graph, line
 from sources import output
 
-TITLE = 'จะแก้ไขข้อผิดพลาดใน version ที่ส่งมอบแล้วได้อย่างไร?'
-QUESTION = 'หากไม่ merge กลับเข้า main จะเกิดผลอย่างไร'
-ANSWER = 'main ยังมีข้อผิดพลาดเดิม และจะปรากฏอีกครั้งใน version ถัดไป'
+TITLE = 'เมื่อ git revert เกิด conflict ควรดำเนินการอย่างไร?'
+QUESTION = 'หากยังไม่พร้อมแก้ไข ควรใช้คำสั่งใด'
+ANSWER = 'git revert --abort เพื่อกลับสู่สถานะก่อนใช้ git revert ส่วน conflict ของ git merge ใน Week 03 จบด้วย git commit'
 STEPS = 3
-CAPTIONS = ['ควรเริ่มแก้ไขจาก commit 6 หรือ commit 7',
-            'เริ่มจาก v1.0 เพื่อไม่ให้รวมงานใน commit 7 ที่ยังไม่ได้ส่งมอบ',
-            'merge กลับเข้า main เพื่อให้ version ถัดไปได้รับการแก้ไขด้วย']
-OLD, NEW = output('hotfix', 'git tag')
-BAD = output('hotfix', 'cat README.md')[0]
-GOOD = output('hotfix', 'cat README.md', 2)[0]
+CAPTIONS = ['เหตุใด Git จึงยกเลิก commit 5 โดยอัตโนมัติไม่ได้',
+            'บรรทัดที่ต้องลบอยู่ติดกับบรรทัดที่เพิ่มภายหลัง ผู้ใช้จึงต้องเลือกเอง',
+            'แก้ไฟล์ แล้วใช้ git add และ git revert --continue เพื่อสิ้นสุด conflict']
+REVERT = 'git revert 5687d52'
+READ = 'cat postcodes.txt'
+BEFORE = output('restore index', READ, 2)
+MARKED = output('conflict', READ)
+FIXED = output('conflict', READ, 2)
 
 
-def telephone():
-    # Receiver and coiled lead on the cat's right ear.
-    a = path('M-3 89c0 9 -22 15 -12 27s29 10 21 22s-27 5 -24 24s-6 42 -25 47',
-             stroke=ink, w=9)
-    a += path('M-10 -90C53 -90 55 101 -12 96L-16 55Q1 54 0 0Q-1 -47 -14 -47Z',
-              TEAL, ink, 6)
-    for y in (-69, 73):
-        a += rect(-31, y-28, 36, 56, '#82edd0', ink, 6, 11)
-    return group(a, 611, 352, 1, -8) + use('paw', 621, 349, .8, 66)
-
-
-def report(step):
-    outline = 'M66 175H693L677 464H50Z'
-    a = rect(39, 168, 670, 324, 'url(#white)', extra='opacity=".74"')
-    a += rayburst(535, 333, 194, 218, 18, base, seed=13)
-    a += cat(524, 324, .89, -5, ['worry','look','wink'][step-1], key='maintainer')
-    a += telephone()
-    a += path('M79 218H440V472H79Z', base, ink, 5)
-    a += label(OLD, 173, 226, w=154, h=62, fs=34)
-    a += code(347, 254, 'README.md', 29)
-    a += path('M99 277H418', stroke=ink, w=3)
-    a += rect(93, 301, 331, 53, light) + rect(93, 369, 331, 53, '#c8f5df')
-    a += path('M107 319l17 17M124 319l-17 17', stroke=HEAD, w=5)
-    a += path('M105 395l8 9l16 -18', stroke=MAIN, w=5)
-    a += code(139, 337, BAD, 26, anchor='start')
-    a += code(139, 405, GOOD, 26, anchor='start')
-    a += use('paw', 454, 430, .72, -20)
-    return boxdraw(outline, a, 'report', hot)
-
-
-def commands(step):
-    frame = 'M49 489H676L664 697H37Z'
-    if step == 1:
-        return cover_panel(frame, 356, 594, .66)
-    if step == 2:
-        a = code(68, 531, 'git switch -c fix-v1.0 v1.0', 30, base, anchor='start')
-        a += code(68, 579, 'git commit -m "Fix README title"', 30, base, anchor='start', width=566)
-        # Keep the two lines selectable as a single command.
-        a += (f'<text x="68" y="627" font-family="SpaceMono" font-weight="600" font-size="30" '
-              f'fill="#ffda83">git tag -a {escape(NEW)}<tspan x="104" y="669"> -m "Fix README title"</tspan></text>')
+def history(step):
+    frame = 'M66 175H794L767 696H39Z'
+    a = rect(35, 163, 770, 222, ink)
+    if step < 3:
+        error = output('conflict', REVERT)[1]
+        # Split the error only at the space following its diagnostic prefix.
+        split = error.index(': ') + 1
+        prefix, message = error[:split], error[split+1:]
+        terminal = band(99, 198, 456, 61, REVERT, 36, base, ink)
+        terminal += code(102, 309, prefix, 32, '#ffda83', anchor='start')
+        terminal += code(102, 353, message, 31, base, anchor='start')
     else:
-        a = code(68, 574.5, 'git switch main', 35, base, anchor='start')
-        a += code(68, 633.5, 'git merge fix-v1.0', 35, '#ffda83', anchor='start')
-    return boxdraw(frame, part('commands', a), 'hotfix-console', ink)
+        terminal = band(99, 207, 533, 66, 'git add postcodes.txt', 35, base, ink)
+        terminal += band(99, 296, 533, 66, 'git revert --continue', 35, '#97f6d2', ink)
+    a += part('terminal', terminal)
+    a += path('M38 571L221 702H32ZM601 385H801V444Z', 'url(#aqua)', extra='opacity=".2"')
+    commits = line([144, 323, 502], 576, 39, first=5, fs=24)
+    if step == 3:
+        commits.append(Commit('R@7', 681, 576, 39, 24, True))
+    tip = commits[-1]
+    a += graph('resolve', commits, [Branch('main', tip.name, tip.x, 458, 142, 56, 31)],
+               Head('main', 204, 458, 158, 65, 38))
+    return boxdraw(frame, a, 'resolve-box', WHITE)
 
 
-def branches(step):
-    frame = 'M718 175H1555L1529 697H690Z'
-    a = path('M1144 161H1584V263ZM679 572L927 707H676Z', 'url(#aqua)', extra='opacity=".23"')
-    stable = Commit('6', 946, 359, 40, 24)
-    commits = [stable, Commit('7', 1195, 359, 40, 24)]
-    merged = step == 3
-    branches = [Branch('main', 'M' if merged else '7', 1421 if merged else 1195, 243, 148, 56, 32)]
-    if step >= 2:
-        fix = Commit('F', 1195, 568, 40, 24)
-        commits.append(fix)
-        branches.append(Branch('fix-v1.0', 'F', 988, 568, 199, 56, 29))
-    if merged:
-        commits.append(Commit('M', 1421, 359, 40, 24, True))
-    head = Head('fix-v1.0', 794, 568, 130, 56, 34) if step == 2 else Head('main', 811, 243, 130, 56, 34)
-    a += graph('hotfix', commits, branches, head)
-    a += tag('stable', OLD, stable, 802, 385, w=154, h=72, fs=34)
-    if step >= 2:
-        a += tag('patch', NEW, fix, 1394, 597, w=205, h=82, fs=34)
-    return boxdraw(frame, a, 'hotfix-graph', WHITE)
+def file_row(row, index):
+    # The two edits keep their identities when conflict markers shift them down.
+    y = 415 + 39*index
+    marked = row in (MARKED[2], MARKED[5], MARKED[6])
+    origin = {BEFORE[2]: '5', BEFORE[3]: '7'}.get(row)
+    a = ''
+    if origin:
+        tint = light if origin == '5' else '#c4f4e1'
+        a += path(slant(866, -29, 482, 37, 9), tint)
+        a += circle(1304, -11, 17, MAIN) + code(1304, -4, origin, 22, WHITE)
+    a += code(880, 0, row, 26 if marked else 29, HEAD if marked else ink, anchor='start')
+    key = 'marker-'+str(index) if marked else 'place-'+row.split()[0]
+    return part(key, group(a, 0, y, extra=f'data-x="0" data-y="{y}"'), 50, 'move')
+
+
+def document(step):
+    frame = 'M824 175H1558L1531 696H797Z'
+    a = rect(797, 161, 772, 208, 'url(#white)', extra='opacity=".68"')
+    a += rayburst(1359, 291, 223, 143, 18, base, seed=18)
+    a += cat(1361, 273, .76, 6, ['shock', 'inspect', 'relief'][step-1], key='editor')
+    a += rect(790, 346, 800, 365, base, ink, 5)
+    a += use('paw', 1271, 346, .69, -15)
+    if step == 2:
+        a += use('lens', 1361, 273, .76, 6)
+    else:
+        a += use('paw', 1447, 346, .7, 16)
+    if step == 1:
+        a += part('alarm', exclaim(1228, 237, .53, -17))
+    elif step == 3:
+        a += part('cleared', sparkle(1227, 251, 25, hot, 9) + sparkle(1240, 212, 16, base))
+    title = band(852, 228, 355, 72, READ if step == 2 else 'postcodes.txt', 30 if step == 2 else 35)
+    a += part('read', title)
+    rows = (BEFORE, MARKED, FIXED)[step-1]
+    for i, row in enumerate(rows):
+        a += file_row(row, i)
+    if step == 1:
+        a += cover_panel(slant(862, 572, 624, 95), 1174, 620, .3)
+    return boxdraw(frame, a, 'postcode-conflict', light)
 
 
 def render(step):
-    o = header(TITLE, 22, 1223, 50, f'{step}/{STEPS}', width=1147)
-    return o + report(step) + commands(step) + branches(step) + takeaway(CAPTIONS[step-1], 1330, 35, .25, step == 1, 245)
+    o = header(TITLE, int(__name__[-2:]), 1223, 52, f'{step}/{STEPS}', width=1145)
+    return o + history(step) + document(step) + takeaway(CAPTIONS[step-1], 1380, 34, .82, step == 1, 245)

@@ -1,3 +1,8 @@
+=== 1ก
+$ cd /workspace
+$ curl -sL https://github.com/Tuchsanai/MLOps/raw/main/week04/starter/digit-lab.tar.gz | tar xz
+$ ls
+digit-lab
 === 1ข
 $ cd digit-lab
 $ ls

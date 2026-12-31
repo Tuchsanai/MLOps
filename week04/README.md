@@ -27,14 +27,14 @@
 
 เปิดสไลด์ [Week04_Git_Slides.html](Week04_Git_Slides.html) ในเบราว์เซอร์ ใช้ลูกศรซ้ายขวาเปลี่ยนขั้นและเปลี่ยนหน้า กด `O` ดูสารบัญ และกด `N` ดูคำถามกับแนวตอบ หลายหน้าปิดคำตอบไว้ก่อน ให้ลองทายแล้วค่อยกดต่อ
 
-เริ่มจากทฤษฎี [หน้า 1–23](Week04_Git_Slides.html#1) แล้วจึงทำ LAB ทุก LAB ทำต่อกันในโฟลเดอร์ `/workspace/digit-lab` ของ `devtools` ให้ทำตามลำดับ 1 → 4
+เริ่มจาก[ภาพรวมของโครงการ 9 commit](Week04_Git_Slides.html#2) และทฤษฎี [หน้า 1–26](Week04_Git_Slides.html#1) แล้วจึงทำ LAB ทุก LAB ทำต่อกันในโฟลเดอร์ `/workspace/digit-lab` ของ `devtools` ให้ทำตามลำดับ 1 → 4
 
 | ทฤษฎี (สไลด์) | เดินตาม LAB (สไลด์) | คู่มือ | ขั้น | เรื่อง | จดหมายถูกอ่านเป็น | อ่านผิดจาก 540 ตัว |
 |---|---|---|---|---|---|---|
-| [11–13](Week04_Git_Slides.html#11) | [24–27](Week04_Git_Slides.html#24) | [LAB 1](00_LAB1/README.md) | 6 | กู้ไฟล์ที่พังด้วย `git restore` | 10520 ลาดกระบัง | 6 |
-| [14–16](Week04_Git_Slides.html#14) | [28–32](Week04_Git_Slides.html#28) | [LAB 2](01_LAB2/README.md) | 5 | จัด commit ก่อนส่งด้วย `git reset` | 10520 ลาดกระบัง | 6 |
-| [17–19](Week04_Git_Slides.html#17) | [33–38](Week04_Git_Slides.html#33) | [LAB 3](02_LAB3/README.md) | 8 | ย้อนงานที่ส่งแล้วด้วย `git revert` | 10530 หนองจอก → 10520 ลาดกระบัง | 56 → 5 |
-| [20–22](Week04_Git_Slides.html#20) | [39–42](Week04_Git_Slides.html#39) | [LAB 4](03_LAB4/README.md) | 7 | ตั้งชื่อรุ่นด้วย `git tag` แล้วแก้บั๊กในรุ่นเก่า | 10520 ลาดกระบัง | 5 |
+| [14–16](Week04_Git_Slides.html#14) | [27–30](Week04_Git_Slides.html#27) | [LAB 1](00_LAB1/README.md) | 6 | กู้ไฟล์ที่พังด้วย `git restore` | 10520 ลาดกระบัง | 6 |
+| [17–19](Week04_Git_Slides.html#17) | [31–35](Week04_Git_Slides.html#31) | [LAB 2](01_LAB2/README.md) | 5 | จัด commit ก่อนส่งด้วย `git reset` | 10520 ลาดกระบัง | 6 |
+| [20–22](Week04_Git_Slides.html#20) | [36–41](Week04_Git_Slides.html#36) | [LAB 3](02_LAB3/README.md) | 8 | ย้อนงานที่ส่งแล้วด้วย `git revert` | 10530 หนองจอก → 10520 ลาดกระบัง | 56 → 5 |
+| [23–25](Week04_Git_Slides.html#23) | [42–45](Week04_Git_Slides.html#42) | [LAB 4](03_LAB4/README.md) | 7 | ตั้งชื่อรุ่นด้วย `git tag` แล้วแก้บั๊กในรุ่นเก่า | 10520 ลาดกระบัง | 5 |
 
 ทุก LAB เริ่มด้วยการล็อกอินเข้า `devtools` จาก Windows PowerShell
 
@@ -50,7 +50,7 @@ ssh -p 2222 root@localhost
 
 ## แบบฝึกหัดท้ายบท
 
-แต่ละข้อไม่บอกคำสั่ง (มีในสไลด์[หน้า 43](Week04_Git_Slides.html#43) ด้วย) ให้ถามก่อนว่า **งานที่พลาดไปถึงไหนแล้ว** แล้วเลือกเอง
+แต่ละข้อไม่บอกคำสั่ง (มีในสไลด์[หน้า 46](Week04_Git_Slides.html#46) ด้วย) ให้ถามก่อนว่า **งานที่พลาดไปถึงไหนแล้ว** แล้วเลือกเอง
 
 1. แก้ `reader.py` ไปหลายบรรทัดแล้วรันไม่ได้ ยังไม่ได้ `add` อยากเริ่มใหม่จากของเดิม
 2. สั่ง `git add .` แล้วเห็น `password.txt` อยู่ใต้ `Changes to be committed`

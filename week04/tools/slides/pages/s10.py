@@ -1,63 +1,71 @@
+from math import atan2, degrees
 from art import *
-from graph import Commit, Branch, Head, graph
+from graph import Head, graph
+from pages.s08 import MAIN_LINE, AREA_LINE, BRANCHES, ON_MAIN
+from panels import file_frame, graph_frame
+from sources import output
 
-TITLE = 'สรุป: การเลือกคำสั่งย้าย HEAD'
-QUESTION = 'หากมีการแก้ไขค้างอยู่ก่อนใช้คำสั่งเหล่านี้ ควรดำเนินการอย่างไร'
-ANSWER = 'commit หรือใช้ git stash ก่อน'
-STEPS = 1
-ROWS = [
-    ('ตรวจสอบ version เดิม','git switch --detach fb272e4','commit โดยตรง'),
-    ('พัฒนาต่อจาก version เดิม','git switch -c open-days','branch ใหม่'),
-    ('กลับสู่งานปัจจุบัน','git switch main','main')
-]
-
-
-def vignette(i):
-    if i==0:
-        b=rect(-270,205,537,264,'url(#white)')
-        b+=cat(-20,353,.88,5,'check')+sparkle(-176,312,31,hot)+sparkle(160,299,23,base,7)
-        b+=use('paw',-130,415,.82,-17)
-    elif i==1:
-        b=speed(-32,408,175,460,56,width=1.45)
-        b+=cat(-48,354,.85,-5,'teach')
-        b+=path('M92 460L125 255',stroke=ink,w=11)+path('M92 460L125 255',stroke=base,w=3)
-        b+=path('M125 254L224 315L110 347Z',hot,ink,5)
-        b+=use('paw',97,403,.91,-58)+use('paw',-152,420,.84,12)
-        b+=sparkle(-193,299,24,base)
-    else:
-        b=rect(-270,210,543,239,'url(#dot)',extra='opacity=".3"')
-        b+=rayburst(26,380,246,186,17,base,seed=21)
-        b+=cat(48,349,.87,5,'wink')
-        # A return arrow next to the cat
-        b+=path('M-201 294L-135 243V273Q-80 276 -84 334Q-101 303 -135 313V345Z',base,ink,6)
-        b+=use('paw',-72,418,.86,-15)+use('paw',151,418,.83,12)
-        b+=sparkle(193,302,25,hot)
-    return b
+TITLE = 'HEAD ชี้ไปยัง commit โดยตรงได้หรือไม่?'
+QUESTION = 'ขณะ HEAD ชี้ A2 คำสั่ง git log --oneline จะแสดง commit 5 และ 6 หรือไม่'
+ANSWER = 'ไม่แสดง เพราะเริ่มไล่ history จาก A2 ผ่าน A1 ไปยัง commit 4'
+STEPS = 5
+CAPTIONS = ['HEAD~2 หมายถึง commit ใด',
+            'สถานะนี้เรียกว่า detached HEAD และไม่ใช่ข้อผิดพลาด',
+            'HEAD ชี้ไปยัง commit ใน branch อื่นได้เช่นกัน',
+            'ไฟล์เปลี่ยนตาม commit ที่ HEAD ชี้ ส่วน branch pointer คงเดิม',
+            'ตรวจสอบ version เดิมแล้ว กลับด้วย git switch main']
+COMMANDS = ['git switch --detach HEAD~2', 'git switch --detach HEAD~2',
+            'git switch --detach add-area~2', 'git switch --detach add-area~1',
+            'git switch main']
+FILES = [output('switch','cat postcodes.txt'), output('detach','cat postcodes.txt'),
+         *[output('detach other branch','cat postcodes.txt',i) for i in (1,2,3)]]
 
 
-def panel(i):
-    purpose,command,_=ROWS[i]
-    bg='M-229 224H254L229 700H-254Z'
-    a=vignette(i)
-    a+=rect(-266,436,532,276,WHITE)
-    a+=rect(-266,433,532,72,NAVY)
-    a+=code(0,480,command,30 if i==0 else 32,base,width=440 if i==0 else 0,maxw=452)
-    target='6' if i==2 else '4'
-    commits=[Commit(target,160,588,34,22)]
-    if i==0:
-        branches=[]
-        head=Head(target,-117,588,136,57,33)
-    else:
-        branch='main' if i==2 else 'open-days'
-        branches=[Branch(branch,target,9,588,176 if i==1 else 136,48,24 if i==1 else 27)]
-        head=Head(branch,-166,588,114,51,29)
-    a+=graph('choice-'+str(i),commits,branches,head)
-    return txt(3,198,purpose,34,1,maxw=482)+boxdraw(bg,a,'summary-'+str(i),[light,light,hot][i])
+def count_back(lane,steps):
+    result=''
+    for i in range(1,steps+1):
+        start,end=lane[-i],lane[-i-1]
+        # Stay inside the fork as the last hop reaches the upper right rim of 4.
+        fork=end.name=='4'
+        angle=radians(23 if fork else 46)
+        x=end.x+end.r*cos(angle)
+        y=end.y-end.r*sin(angle)
+        cx=(end.x+start.x)/2+(16 if fork else 0)
+        cy=end.y-66
+        # Trim the curve behind the arrowhead and point along its final tangent.
+        r=start.r*cos(radians(45))
+        control_y=2*cy-end.y+26
+        direction=atan2(y-control_y,x-cx)
+        arc=path(f'M{start.x-r} {start.y-r} Q{cx} {control_y} {x-12*cos(direction)} {y-12*sin(direction)}',stroke=NAVY,w=4)
+        arc+=group(path('M0 0L-16 -8L-12 0L-16 8Z',NAVY),x,y,1,degrees(direction))
+        arc+=circle(cx,cy,24,'#fff2cf',NAVY,3)+code(cx,cy+9,'~'+str(i),25,NAVY)
+        result+=part('back-'+str(i),arc,(i-1)*145)
+    return result
 
 
 def render(step):
-    o=header(TITLE,10,980,61)+footer()
-    for i,x in enumerate([286,800,1314]):
-        o+=group(panel(i),x)
-        o+=speech(x-203+(1-i)*25,753,406,'HEAD ชี้ไปยัง\n'+ROWS[i][2],32,.63,key='outcome-'+str(i))
-    return o
+    o=header(TITLE,int(__name__[-2:]),1195,61,f'{step}/{STEPS}')
+    command=COMMANDS[step-1]
+    if step<5:
+        prefix,revision=command.rsplit(' ',1)
+        a=path(slant(86,243,426,130),ink)
+        a+=code(301,292,prefix,32,base)
+        a+=part('command',code(296,349,revision,43,'#ffda83'))
+    else:
+        a=part('command',band(86,267,426,82,command,38))
+    a=group(a,extra=f'aria-label="{command}"')
+    head=ON_MAIN
+    origins=[]
+    if step==2:
+        head=Head('4',MAIN_LINE[3].x,419,124,54,33,delay=275)
+    elif step in (3,4):
+        visited=AREA_LINE[:step-2]
+        target=visited[-1]
+        head=Head(target.name,target.x,243,124,54,33,delay=275 if step==3 else 135)
+        origins=[n.name for n in visited]
+    a+=graph('detach',MAIN_LINE+AREA_LINE,BRANCHES,head)
+    if step in (2,3,4):
+        a+=count_back(MAIN_LINE if step==2 else AREA_LINE,1 if step==4 else 2)
+    b=file_frame(FILES[step-1],['look','idea','look','idea','relief'][step-1],
+                 'Working Directory',True,origins=origins)
+    return o+graph_frame(a)+b+takeaway(CAPTIONS[step-1],1390,34,.82,step==1)

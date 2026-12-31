@@ -72,7 +72,13 @@ curl -sL https://github.com/Tuchsanai/MLOps/raw/main/week04/starter/digit-lab.ta
 ls
 ```
 
-> ⏳ ภาพและผลรันของช่วงนี้จะเพิ่มหลังรันกับ GitHub จริง
+![LAB 1 ขั้น 1ก ดาวน์โหลดโปรเจกต์](images/lab1-01a.gif)
+
+```text
+$ curl -sL https://github.com/Tuchsanai/MLOps/raw/main/week04/starter/digit-lab.tar.gz | tar xz
+$ ls
+digit-lab
+```
 
 > ⚠️ ถ้ามีโฟลเดอร์ `digit-lab` อยู่แล้ว ให้เปลี่ยนชื่อเก็บไว้ก่อนด้วย `mv digit-lab digit-lab-old`
 

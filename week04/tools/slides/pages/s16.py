@@ -1,81 +1,67 @@
 from art import *
+from areas import WORK, copy_arrow, legend, paper, symbol
 from graph import Branch, Head, graph, line
 from sources import output
 
-TITLE = 'commit ที่ไม่อยู่ใน history แล้วกู้คืนได้หรือไม่?'
-QUESTION = 'git reflog ช่วยกู้คืนการแก้ไขที่ยังไม่ได้ commit ได้หรือไม่'
-ANSWER = 'ไม่ได้ เพราะบันทึกเฉพาะ commit ที่ HEAD เคยชี้ และข้อมูลนี้อยู่ในเครื่องเท่านั้น ไม่ถูกส่งไปยัง GitHub'
-STEPS = 3
+TITLE = 'หากต้องการเพียงไฟล์เดียวจาก commit เดิม ควรใช้คำสั่งใด?'
+QUESTION = 'คำสั่งนี้ต่างจาก git switch --detach HEAD~2 อย่างไร'
+ANSWER = '--detach ย้าย HEAD และเปลี่ยนไฟล์ทั้งโครงการ ส่วน --source เปลี่ยนเฉพาะไฟล์ที่ระบุ'
+STEPS = 2
 CAPTIONS = [
-    'จะทราบรหัสของ commit 6 ได้จากที่ใด',
-    'git reflog บันทึกตำแหน่งที่ HEAD เคยชี้',
-    'ย้าย main กลับไปยังรหัสเดิม commit 6 จึงกลับสู่ history',
+    'HEAD, postcodes.txt และ README.md สิ่งใดจะเปลี่ยน',
+    'เปลี่ยนเฉพาะไฟล์ที่ระบุ ส่วน HEAD และ history คงเดิม',
 ]
-REFLOG = output('reflog', 'git reflog -2')
-SHA = REFLOG[1].split()[0]
 
 
-def terminal(step):
-    frame = 'M720 171H1557L1528 700H691Z'
-    a = band(757, 189, 435, 55, 'git log --oneline', 33, base, ink)
-    rows = output('reflog', 'git log --oneline', 2 if step == 3 else 1)
-    # Anchor the log at its last line, so the restored entry can appear above it.
-    for i, row in enumerate(reversed(rows)):
-        fg = '#ffda83' if row.startswith(SHA) else base
-        a += part('log-'+row[:7], code(763, 455-i*34, row, 28, fg, anchor='start'), 170)
+def files(step):
+    frame = 'M70 172H713L685 700H42Z'
+    a = rect(32, 160, 703, 547, 'url(#white)')
+    a += symbol(WORK, 177, 222, .72)+legend(WORK, 427, 236, 37)
+    a += paper(114, 273, 506, 201, 32)+paper(114, 497, 506, 170, 32)
+    for y, name in [(273, 'postcodes.txt'), (497, 'README.md')]:
+        a += code(367, y+42, name, 31, NAVY)
+        a += path(f'M141 {y+56}H592', stroke=ink, w=3)
+    # Read both versions from the same exercise. The common lines never move.
+    places = output('restore source', 'cat postcodes.txt', 2 if step == 1 else 1)
+    if step == 2:
+        a += part('restored', path('M140 342L590 338L583 419L135 423Z', light), 145)
+    for i, row in enumerate(places):
+        a += part('postcode-'+str(i), code(163, 368+39*i, row, 31, anchor='start'))
+    for i, row in enumerate(output('restore source', 'cat README.md')):
+        a += code(163, 594+41*i, row, 31, anchor='start')
+    return boxdraw(frame, a, 'directory', light)
+
+
+def source(step):
+    frame = 'M743 172H1555L1527 700H715Z'
+    a = rect(725, 166, 852, 84, NAVY)
+    a += code(1145, 223, 'git restore --source=HEAD~2 postcodes.txt', 30, base)
+    a += path('M702 256H943L719 365Z', 'url(#aqua)', extra='opacity=".21"')
+    commits = line([873, 1150, 1427], 413, 38, first=4, fs=25)
+    if step == 2:
+        mark = rayburst(873, 413, 73, 65, 13, hilite, var=.07, inner=.7)
+        mark += band(791, 289, 164, 53, 'HEAD~2', 31, hot, ink, outline=4)
+        a += part('source', mark)
+    a += graph('source', commits, [Branch('main', '6', 1427, 311, 147, 52, 31)],
+               Head('main', 1150, 311, 143, 58))
+    # The cat looks up from under the timeline and points out the chosen commit.
+    d = 'M704 528L1546 507V712H696Z'
+    burst = rayburst(1194, 679, 451, 226, 16, base, seed=91)+speed(1194, 676, 225, 640, 53)
+    a += path(d, hot)+clip('rays', d, burst)+path('M704 528L1546 507', stroke=ink, w=5)
+    a += cat(1206, 632, .76, 4, 'inspect' if step == 1 else 'idea', key='reader')
     if step == 1:
-        a += cover_panel('M673 480H1562V712H673Z', 1123, 589, .7)
+        a += part('unknown', group(txt(0, 40, '?', 123, 1, NAVY, stroke=base, sw=10), 946, 616, 1, -13))
     else:
-        a += path('M680 480H1550', stroke=hot, w=5)
-        entry = band(753, 499, 344, 53, 'git reflog -2', 32, base, ink)
-        entry += code(765, 596, REFLOG[0], 27, base, anchor='start')
-        a += part('reflog', entry)
-    return boxdraw(frame, a, 'log', ink)
-
-
-def search(step):
-    a = rect(27, 161, 684, 105, 'url(#aqua)', extra='opacity=".23"')
-    cmd = 'git reset --hard '+(SHA if step == 3 else 'HEAD~1')
-    a += part('reset', band(95, 195, 554, 68, cmd, 33))
-    recovered = step == 3
-    nodes = line([142, 351, 560][:3 if recovered else 2], 424, 37, first=4, fs=23)
-    main = Branch('main', '6', 560, 323) if recovered else Branch('main', '5', 351, 323)
-    head = Head('main', 351 if recovered else 142, 323, 136, 58, 33)
-    if recovered:
-        a += part('found', rayburst(560, 424, 71, 57, 14, hilite, var=.07, inner=.71))
-    else:
-        gap = circle(560, 424, 37, WHITE, MAIN, 4, 'stroke-dasharray="8 8"')
-        a += group(gap+code(560, 436, '6', 35, MAIN), extra='opacity=".53"')
-    a += graph('recover', nodes, [main], head)
-    d = 'M26 517L685 509V713H18Z'
-    a += path(d, light)+path(d, 'url(#white)')+path('M26 517L685 509', stroke=ink, w=5)
-    a += cat(387, 632, .73, -6, ['curious', 'teach', 'wink'][step-1], key='detective')
-    a += use('paw', 282, 696, .72, 14)
-    if step == 1:
-        a += use('lens', 387, 632, .73, -6)
-        a += exclaim(576, 606, .64, 12, hot)
-    else:
-        a += sparkle(212, 588, 29, hot, -6)+sparkle(181, 627, 15, base, 6)
-    return boxdraw('M69 171H688L659 700H40Z', a, 'search', WHITE)
-
-
-def magnifier():
-    # Extend the lens across the gutter, leaving the rest of the line readable.
-    a = path('M494 687L750 650', stroke=ink, w=28)
-    a += path('M494 687L750 650', stroke=hot, w=15)
-    a += use('paw', 540, 676, .81, 13)
-    for rx, ry, fill, edge, w in [(84, 46, hot, ink, 6), (73, 36, '#ffda83', ink, 4)]:
-        a += f'<ellipse cx="818" cy="650" rx="{rx}" ry="{ry}" fill="{fill}" stroke="{edge}" stroke-width="{w}"/>'
-    # Keep the full transcript line selectable, including the enlarged hash.
-    a += (f'<text y="660" font-family="SpaceMono" font-weight="600" font-size="27" fill="{base}">'
-          f'<tspan x="818" text-anchor="middle" font-size="30" fill="{ink}">{escape(SHA)}</tspan>'
-          f'<tspan x="903">{escape(REFLOG[1][len(SHA):])}</tspan></text>')
-    return part('magnify', a, 115)
+        rod = path('M1095 711L873 510', stroke=ink, w=14)
+        rod += path('M1095 711L873 510', stroke=base, w=5)+circle(873, 510, 12, '#ffda83', ink, 5)
+        a += part('pointer', rod+sparkle(1389, 584, 28, hot, 7))
+    a += use('paw', 1073, 686, .84, -12)
+    return boxdraw(frame, a, 'history', WHITE)
 
 
 def render(step):
-    o = header(TITLE, 16, 1229, 51, f'{step}/{STEPS}', width=1162)
-    o += search(step)+terminal(step)
-    if step >= 2:
-        o += magnifier()
-    return o+takeaway(CAPTIONS[step-1], 1320, 36, .78, step == 1)
+    o = header(TITLE, int(__name__[-2:]), 1220, 48, f'{step}/{STEPS}', width=1159)
+    o += files(step)+source(step)
+    if step == 2:
+        o += part('copy', copy_arrow(831, 622, 413), 95)
+    return o+takeaway(CAPTIONS[step-1], 1300, 37, .82, step == 1)

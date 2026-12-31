@@ -1,95 +1,81 @@
 from art import *
-from graph import Branch, Commit, Head, graph, line
-from people import person
+from areas import AREAS, legend, paper, symbol
+from graph import Branch, Commit, connect, node, tag
 from sources import output
 
-TITLE = 'เหตุใด commit ที่ push แล้วจึงไม่ควรใช้ git reset?'
-QUESTION = 'หากบังคับด้วย git push --force จะเกิดผลอย่างไร'
-ANSWER = ('commit 5 และ 6 จะหายจาก main ใน GitHub และ history ของก้องจะไม่ตรงกับทีม '
-          'หาก reset ไปแล้ว ให้กลับมาตรงกับ GitHub ด้วย git reset --hard origin/main')
-STEPS = 3
-CAPTIONS = ['หากมินใช้ git reset แล้ว git push จะสำเร็จหรือไม่',
-            'GitHub ปฏิเสธ เพราะ history ของมินขาด commit 5 และ 6',
-            'git revert เพิ่ม commit ต่อจากเดิม จึง push และ pull ได้ตามปกติ']
+TITLE = 'git reset ทั้งสามรูปแบบต่างกันอย่างไร?'
+QUESTION = 'หากต้องการรวมหลาย commit ล่าสุดเป็น commit เดียว ควรใช้รูปแบบใด'
+ANSWER = '--soft เพราะการเปลี่ยนแปลงทั้งหมดยังอยู่ใน Staging Area'
+STEPS = 4
+CAPTIONS = [
+    'เมื่อ main ย้ายไปยัง commit 5 บรรทัดนี้จะคงอยู่ในส่วนใด',
+    '--soft คงการเปลี่ยนแปลงไว้ใน Staging Area จึง commit ใหม่ได้ทันที',
+    'เมื่อไม่ระบุตัวเลือก การเปลี่ยนแปลงคงอยู่เฉพาะใน Working Directory',
+    '--hard นำการเปลี่ยนแปลงออกจากทั้ง Staging Area และ Working Directory',
+]
+COMMANDS = ['git reset --soft HEAD~1', 'git reset HEAD~1', 'git reset --hard HEAD~1']
+RUN = output('reset --soft', 'cat README.md')[1]
 
 
-def portrait(repo, step):
-    a = rect(-263, 158, 526, 131, hot if repo == 'origin' else light)
-    a += rect(-263, 158, 526, 131, 'url(#white)', extra='opacity=".68"')
-    if repo == 'origin':
-        a += rayburst(-72, 243, 160, 123, 15, base, seed=7)
-        a += cat(-70, 231, .55, -5, ['focus','shock','wink'][step-1], key='host')
-        a += txt(80, 243, 'GitHub', 39, 1, stroke=base, sw=9)
-        if step == 2:
-            a += part('denied', exclaim(-152, 213, .46, -14, base))
-        if step == 3:
-            a += part('accepted', sparkle(-149, 210, 27, '#ffda73', 6))
+def example(step):
+    frame = 'M64 151H549L533 355H48Z'
+    a = rect(36, 139, 520, 241, 'url(#white)')
+    a += cat(144, 205, .325, -5, ['curious', 'teach', 'focus', 'shock'][step-1], key='author')
+    a += paper(214, 166, 298, 102, 25)
+    a += code(361, 209, 'README.md', 31, NAVY)
+    a += use('paw', 205, 210, .5, -42)
+    a += rect(40, 281, 510, 80, NAVY)
+    a += path('M86 239L519 234L513 291L80 296Z', base, ink, 4)
+    a += path('M95 247L509 242L504 283L90 288Z', hilite)
+    a += path('M103 268h20m-10 -10v20', stroke=ink, w=5)
+    a += code(137, 275, RUN, 28, anchor='start')
+    a += txt(295, 338, 'ก่อนใช้คำสั่ง', 33, 1, base)
+    a += use('paw', 105, 302, .47, 9)
+    return boxdraw(frame, a, 'readme', light, shadow=6, w=5)
+
+
+def marker(x, y, present):
+    if present:
+        mark = circle(0, 0, 33, MAIN, ink, 4)
+        mark += path('M-16 0L-4 13L18 -13', stroke=WHITE, w=8)
     else:
-        is_min = repo == 'min'
-        pose = ['neutral', 'shock' if is_min else 'curious', 'smile'][step-1]
-        a += person(repo, pose, -106 if is_min else -23, 225, .68, 5 if is_min else -4, key=repo+'-face')
-        a += use('laptop', -31 if is_min else -96, 309, .48, -3)
-        a += txt(39 if is_min else 126, 247, 'มิน' if is_min else 'ก้อง', 45, 1, stroke=base, sw=9)
-        if pose == 'curious':
-            question = txt(0, 19, '?', 58, 1, hot, stroke=ink, sw=5)
-            a += part('puzzled', group(question, 58, 205, 1, 13), effect='pop')
-        if pose == 'smile':
-            a += part(repo+'-success', sparkle(-190 if is_min else 55, 210, 23, '#ffda73', 8))
-    a += rect(-266, 286, 532, 250, WHITE)
-    a += path('M-260 286H260', stroke=ink, w=5)
-    if repo == 'origin':
-        a += use('paw', -132, 284, .54, -18) + use('paw', -7, 284, .55, 13)
+        mark = circle(0, 0, 33, hot, ink, 4)
+        mark += path('M-12 -12L12 12M-12 12L12 -12', stroke=ink, w=7)
+    return group(mark, x, y)
+
+
+def state(row):
+    # In this comparison the branch is always current. Show only its target.
+    target = '5' if row else '6'
+    commit = Commit(target, 783, 36, 26, 20)
+    main = Branch('main', target, 656, 36, 118, 45, 26)
+    halo, body = node(commit)
+    a = halo+connect(main, commit, EDGE, active=True)+tag(main, True)+body
+    a += path('M942 11L936 94M1228 11L1222 94', stroke=ink, w=3)
+    a += marker(878, 52, row == 0)
+    a += marker(1082, 52, row <= 1)
+    a += marker(1382, 52, row <= 2)
     return a
 
 
-def repository(repo, step):
-    frame = 'M-224 165H249L227 515H-246Z'
-    a = portrait(repo, step)
-    behind = step == 2 and repo == 'min'
-    commits = line([-152] if behind else [-152, -47, 58], 429, 29, first=4, fs=20)
-    if step == 3:
-        commits.append(Commit('R', 163, 429, 29, 20, True))
-    tip = commits[-1]
-    branch = Branch('main', tip.name, tip.x, 343, 116, 45, 26)
-    head = None if repo == 'origin' else Head('main', 43 if behind else -134, 343, 119, 51, 31)
-    a += graph(repo, commits, [branch], head)
-    if behind:
-        # Empty positions on Min's row line up with the missing commits on GitHub.
-        for x in (-47, 58):
-            a += part('missing'+str(x), circle(x, 429, 28, '#fff5f6', HEAD, 3, 'stroke-dasharray="5 7"')
-                      + path(f'M{x-10} 419l20 20m-20 0l20 -20', stroke=HEAD, w=5))
-    return boxdraw(frame, a, repo+'-panel', WHITE)
-
-
-def console(step):
-    frame = 'M53 544H1543L1533 699H43Z'
-    if step == 1:
-        return cover_panel(frame, 794, 622, .47)
-    # Restore Min's local branch before creating R. Kong pulls only after the push.
-    cmd = 'git reset --hard HEAD~2' if step == 2 else 'git reset --hard origin/main'
-    a = part('reset', band(80, 558, 556, 56, cmd, 30, base, ink))
-    a += chevron(657, 586)
-    if step == 3:
-        a += part('inverse', band(714, 558, 383, 56, 'git revert 5687d52', 31, base, ink)
-                  + chevron(1111, 586))
+def comparison(row, revealed):
+    frame = 'M63 0H1554L1540 104H49Z'
+    command = path('M27 -5H564L550 110H27Z', NAVY)
+    command += code(304, 64, COMMANDS[row-1], 32, base)
+    if revealed:
+        a = part('mode-'+str(row), state(row), effect='reveal')
     else:
-        a += path('M715 586H1138L1115 565M1138 586L1115 607', stroke=hot, w=6)
-    a += band(1167, 558, 218, 56, 'git push', 33, base, ink)
-    result = output('pushed', 'git push', step-1)[1]
-    a += part('response', code(788, 669, result, 33, '#ffda83' if step == 2 else '#97f6d2'), 145)
-    return boxdraw(frame, a, 'console', ink)
+        a = cover_panel('M532 -6H1578V110H532Z', 1057, 52, .33)
+    return boxdraw(frame, a+command, 'comparison'+str(row), WHITE, shadow=6, w=5)
 
 
 def render(step):
-    o = header(TITLE, 18, 1222, 52, f'{step}/{STEPS}', width=1146)
-    for x, repo in zip([284, 794, 1304], ['min', 'origin', 'kong']):
-        o += group(repository(repo, step), x)
-    if step == 2:
-        denied = circle(536, 226, 36, HEAD, ink, 5) + path('M522 212l28 28m0 -28l-28 28', stroke=base, w=9)
-        o += part('stop', denied, 145, 'pop')
-    elif step == 3:
-        for x, action in [(517, 'git push'), (1063, 'git pull')]:
-            transfer = path('M-94 -28H55V-45L103 0L55 45V28H-94Z', '#b4f6dc', ink, 5)
-            transfer += code(-12, 10, action, 30)
-            o += part(action.split()[1], group(transfer, x, 224), 100 if action == 'git push' else 285, 'pop')
-    return o + console(step) + takeaway(CAPTIONS[step-1], 1350, 35, .79, step == 1, 315)
+    o = header(TITLE, int(__name__[-2:]), 1180, 60, f'{step}/{STEPS}')
+    o += example(step)
+    for area, center, scale in zip(AREAS, [757, 1082, 1386], [.42, .40, .54]):
+        o += symbol(area, center, 169, scale)+legend(area, center, 232, 29)
+    start = 'M582 0H1554L1540 104H568Z'
+    o += group(boxdraw(start, state(0), 'before', WHITE, shadow=6, w=5), 0, 251)
+    for row in (1, 2, 3):
+        o += group(comparison(row, step > row), 0, 251+row*117)
+    return o+takeaway(CAPTIONS[step-1], 1388, 34, .84, step == 1)

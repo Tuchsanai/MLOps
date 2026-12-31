@@ -1,97 +1,90 @@
 from art import *
-from areas import paper
 from graph import Branch, Commit, Head, graph
-from lab import OK, WARN, Terminal, check, cross, lab_header, panel
-from lab4 import CORRECTED, DETACH, GREP, MISSPELT, PENDING, STABLE, STASH
-from release import GOLD, tag
+from lab import OK, Terminal, lab_header, panel
+from lab3 import BAD_ID, READER, REVERT_ID, editor_result, fault, handwriting, postcode
 from sources import output
 
-TITLE = 'การย้ายไปยัง version ที่ส่งมอบแล้วขณะมีงานค้าง'
-QUESTION = 'หาก commit การแก้ไขที่ตำแหน่งนี้ทันทีจะเกิดผลอย่างไร'
-ANSWER = 'commit ใหม่จะไม่มี branch อ้างอิง จึงต้องสร้าง branch ก่อน'
-GUIDE = ['4ก–4ข', '4ค', '5ก']
+TITLE = 'การนำการเปลี่ยนแปลงที่ยกเลิกแล้วกลับมาใช้'
+QUESTION = 'เหตุใดจึงไม่ใช้ git reset เพื่อลบ commit 14 และ 17 ออก'
+ANSWER = 'ทั้งสอง commit ถูก push แล้ว และ history แสดงเหตุผลของการเปลี่ยนแปลงแต่ละครั้ง'
+GUIDE = ['8ก', '8ข', '8ค–8จ']
 STEPS = len(GUIDE)
-CAPTIONS = ['ควรดำเนินการอย่างไรกับงานที่ยังไม่ได้ commit',
-            'git stash พักงานไว้ Working Directory จึงไม่มีการแก้ไขค้าง',
-            'HEAD ชี้ v1.0 โดยตรง และพบชื่อพื้นที่ที่สะกดผิด']
+CAPTIONS = ['การใช้ git revert กับ commit ที่เป็น Revert ให้ผลอย่างไร',
+            'การเปลี่ยนแปลงของ commit 14 กลับมาในรูปของ commit ใหม่',
+            'ทดสอบก่อน commit จำนวนที่อ่านผิดลดจาก 6 เหลือ 5']
+POSITIONS = (197, 355, 513, 671, 866, 1116, 1383)
+ORIGINAL = output('lab3 4จ', 'git show '+BAD_ID)[-2]
+REVISED = output('lab3 8ค', "cat > clean.py <<'EOF'")[1]
+
+
+def change(n):
+    # The two opposite patches use the same + and - strips as page 17.
+    x = POSITIONS[n-14]
+    condition = (REVISED if n == 20 else ORIGINAL).split('(')[1].split(')')[0]
+    fg, bg = (HEAD, light) if n == 17 else (MAIN, '#c5f5de')
+    outline = 'M-105 -25H-20L0 -32L16 -25H113L104 25H-114Z'
+    a = group(path(outline, ink), 3, 3) + path(outline, bg, ink, 4)
+    if n == 20:
+        a += code(0, 10, condition, 30)
+    else:
+        a += circle(-76, 0, 18, fg)
+        symbol = 'M-86 0h20' + ('M-76 -10v20' if n != 17 else '')
+        a += path(symbol, stroke=WHITE, w=4.5)
+        a += code(22, 10, condition, 29)
+    return part('patch-'+str(n), group(a, x, 407), 170, 'pop')
+
+
+def history(step):
+    commits = [Commit(f'{n}@lab', x, 300, 33, 22)
+               for n, x in enumerate(POSITIONS[:4+step], 14)]
+    tip = commits[-1]
+    a = path('M42 173H502L60 239ZM1200 448L1568 368V448Z',
+             'url(#aqua)', extra='opacity=".2"')
+    a += fault(commits[0])
+    a += graph('reapply', commits, [Branch('main', tip.name, tip.x, 219, 135, 47, 28)],
+               Head('main', 630, 219, 130, 53, 32))
+    a += change(14) + change(17)
+    if step == 1:
+        a += cover_panel(slant(1007, 250, 218, 178, 11), 1116, 339, .59)
+    else:
+        a += change(19)
+    if step == 3:
+        a += change(20)
+    return panel(41, 1558, a, 'patches', WHITE, bottom=447, skew=15)
 
 
 def console(step):
-    t = Terminal(4, 91, 874, 36, 29)
-    if step == 1:
-        a = t.run(237, '4ข', DETACH, (0,), columns=48, size=28, colors=(WARN,), gap=53, leading=41)
-        error = output('lab4 4ข', DETACH)
-        a += part('file', code(133, 372, error[1], 28, base, anchor='start', extra='style="tab-size:3"'))
-        a += part('abort', code(133, 413, error[-1], 28, WARN, anchor='start'))
-    elif step == 2:
-        a = t.run(237, '4ค', 'git stash')
-        a += t.run(319, '4ค', 'git stash list', (0,), gap=75, colors=(OK,))
+    t = Terminal(3, 92, 922, 34, 29)
+    if step < 3:
+        a = t.run(556, '8ก', 'git revert '+REVERT_ID, mark=REVERT_ID)
+        if step == 1:
+            goal = path(slant(108, 585, 772, 71, 13), base)
+            goal += txt(494, 633, 'ต้องการปรับแนวคิดของ commit 14 ให้เหมาะสม', 34)
+            a += part('goal', goal)
+        else:
+            a += editor_result('reapply', '8ข', 134, 637, 32)
     else:
-        a = t.run(237, '5ก', DETACH)
-        a += t.run(319, '5ก', GREP, (0,), gap=75, colors=(WARN,), size=34)
-    return rect(30, 155, 989, 291, ink) + a
+        a = t.run(506, '8ค', READER, (0, 1), colors=(OK, OK), fs=32, size=28, gap=34, leading=34)
+        a += t.run(612, '8ง', 'git add clean.py', fs=32)
+        a += t.run(648, '8ง', 'git commit -m "Drop only very light ink"', fs=32)
+        a += t.run(684, '8จ', 'git push', fs=32)
+    return panel(41, 1062, a, 'reapply-shell', top=470, bottom=705, skew=12)
 
 
-def history(detached):
-    old = Commit('20@lab', 425, 595, 40, 25)
-    tip = Commit('21@lab', 777, 595, 40, 25)
-    a = path('M37 446H335L44 526ZM837 696L998 609V701Z', 'url(#aqua)', extra='opacity=".22"')
-    a += graph('checkout', [old, tip], [Branch('main', tip.name, tip.x, 501, 162, 56, 32)],
-               Head(old.name if detached else 'main', old.x, 501, 165, 66, 39))
-    a += tag('stable', STABLE, old, 210, 603, w=217, h=87, fs=47)
-    return a
-
-
-def work_sheet(stored):
-    # The line slips behind the drawer lip along with the file.
-    sheet = paper(-211, 0, 422, 198, 33, stroke=5)
-    sheet += code(0, 52, 'postcodes.txt', 33)
-    sheet += path('M-185 68H185', stroke=ink, w=3)
-    sheet += path(slant(-199, 80, 398, 54, 8), hilite)
-    sheet += path('M-184 108h16M-176 100v16', stroke=ink, w=5)
-    sheet += code(18, 117, PENDING, 26)
-    y = 504 if stored else 395
-    sheet += use('paw', -148, 0, .83, -16) + use('paw', 139, 0, .83, 13)
-    return part('uncommitted', group(sheet, 1279, y, extra=f'data-x="1279" data-y="{y}"'), 30, 'move')
-
-
-def spelling():
-    a = paper(1068, 395, 422, 206, 33, stroke=5)
-    a += code(1279, 446, 'postcodes.txt', 29)
-    a += use('paw', 1131, 395, .83, -16) + use('paw', 1374, 397, .72, -22)
-    for i, row in enumerate((MISSPELT, CORRECTED)):
-        y = 482 + 52*i
-        a += path(slant(1089, y-29, 379, 44, 7), light if not i else '#c4f4e1')
-        a += (cross, check)[i](1122, y-8, 16)
-        a += code(1163, y+2, row, 29, anchor='start')
-    return part('spelling', a, 170)
-
-
-def drawer(step):
-    a = rayburst(1290, 353, 350, 267, 21, base, seed=61, inner=.72)
-    a += speed(1291, 348, 183, 531, 52)
-    a += cat(1289, 320, .80, 4, ['worry', 'wink', 'inspect'][step-1], key='keeper')
-    a += path('M1048 570L1106 507H1458L1505 570Z', '#a5cee0', ink, 6)
-    if step == 1:
-        a += exclaim(1445, 265, .65, 14, hot)
-    elif step == 2:
-        a += sparkle(1442, 241, 35, GOLD, 7) + sparkle(1468, 286, 17, base)
-        a += path('M1468 370v78m-16 -16l16 16l16 -16M1094 370v78m-16 -16l16 16l16 -16', stroke=ink, w=7)
-        a += path('M1228 427Q1153 422 1131 501M1340 431Q1396 424 1418 501', stroke=ink, w=47)
+def result(step):
+    a = rayburst(1320, 606, 292, 170, 16, base, seed=15)
+    a += speed(1320, 606, 155, 419, 35)
+    a += cat(1420, 602, .76, 4, ('inspect', 'worry', 'wink')[step-1], key='test')
     if step == 3:
-        a += spelling()
-    else:
-        a += work_sheet(step == 2)
-    a += path('M1048 570H1223L1237 586H1317L1331 570H1505V711H1048Z', hot, ink, 6)
-    if step == 1:
-        a += cover_panel(slant(1125, 600, 303, 77, 9), 1277, 638, .27)
-    else:
-        label = rect(1125, 601, 303, 75, base, ink, 5, 7) + code(1277, 652, STASH, 38)
-        a += part('stored', label, 235)
-    return panel(997, 1558, a, 'drawer', hot)
+        a += sparkle(1317, 519, 17, hot, -7)
+    a += rect(1113, 488, 186, 223, base, ink, 5, 5)
+    a += part('address', postcode(1206, 540, (None, '4ง', '8ค')[step-1], 45))
+    a += part('sample', handwriting(1206, 619, (0, 14, 2)[step-1], 15))
+    a += use('paw', 1301, 651, .71, 36)
+    return panel(1077, 1545, a, 'test-card', hot, top=470, bottom=705, skew=12)
 
 
 def render(step):
-    o = lab_header(TITLE, 41, 4, GUIDE, step, 40)
-    o += panel(41, 997, console(step) + history(step == 3), 'checkout', WHITE)
-    return o + drawer(step) + takeaway(CAPTIONS[step-1], 1350, 36, .81, step == 1, 255)
+    o = lab_header(TITLE, int(__name__[-2:]), 3, GUIDE, step, 44)
+    return o + history(step) + console(step) + result(step) + takeaway(
+        CAPTIONS[step-1], 1360, 36, .87, step == 1, 225)

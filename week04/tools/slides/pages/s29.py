@@ -1,92 +1,58 @@
 from art import *
-from graph import Branch, Commit, Head, graph
-from lab import OK, WARN, Terminal, check, lab_header, panel, sheet
-from sources import output
+from graph import Commit, graph
+from lab import OK, WARN, Terminal, lab_header, panel, sheet
 
-TITLE = 'การแก้ไขและรวม commit ด้วย --soft'
-QUESTION = 'รหัส commit หลังแก้ไขเหมือนเดิมหรือไม่'
-ANSWER = 'ไม่เหมือน Git สร้าง commit ใหม่แทนรายการเดิม'
-GUIDE = ['1ข', '1ค–1ง', '2ก', '2ข–2ค']
+TITLE = 'การนำไฟล์ออกจาก Staging Area'
+QUESTION = 'ตรวจสอบก่อน commit ได้อย่างไรว่ามีไฟล์ใดบ้าง'
+ANSWER = 'ใช้ git status แล้วดูรายการใต้ Changes to be committed'
+GUIDE = ['4ก', '4ข', '4ค']
 STEPS = len(GUIDE)
-CAPTIONS = ['จะเพิ่มไฟล์ที่ขาดใน commit นี้ได้อย่างไร',
-            'ถอย commit เพิ่มไฟล์ที่ขาด แล้ว commit ใหม่',
-            'จะรวมทั้งสาม commit เป็น commit เดียวได้อย่างไร',
-            'การเปลี่ยนแปลงของทั้งสาม commit รวมอยู่ใน commit เดียว']
-COMMIT = 'git commit -m "Add postcode check"'
+CAPTIONS = ['จะ commit เฉพาะ README.md ได้อย่างไร',
+            'memo.txt ออกจาก Staging Area แต่ไฟล์ยังอยู่',
+            'commit นี้มีเฉพาะ README.md ตามที่ต้องการ']
 
 
 def console(step):
-    t = Terminal(2, 98, 746, 34, 30)
+    t = Terminal(1, 94, 741)
+    if step < 3:
+        cmd = 'git add .' if step == 1 else 'git restore --staged memo.txt'
+        a = t.run(267, GUIDE[step-1], cmd, mark='--staged' if step == 2 else None)
+        rows = (1, 3, 4) if step == 1 else (1, 3, 5, 7)
+        a += t.run(372, GUIDE[step-1], 'git status', rows, leading=61, gap=62,
+                   colors=(base, OK, OK if step == 1 else base, WARN))
+    else:
+        a = t.run(350, '4ค', 'git commit -m "Explain postcodes file"', (0, 1),
+                  colors=(OK, base), fs=30, size=29, gap=87, leading=61)
+    return panel(41, 863, a, 'stage-shell')
+
+
+def desk(step):
+    a = rect(850, 155, 734, 380, light)
+    a += rect(850, 155, 734, 380, 'url(#white)')
+    a += rayburst(1373, 371, 216, 205, 15, base, seed=19)
+    a += cat(1383, 357, 1.02, 5, ['worry', 'look', 'wink'][step-1], key='sort')
+    a += rect(834, 515, 750, 197, WHITE, ink, 5)
+    a += txt(1197, 664, 'Working Directory', 32, 1)
+    if step < 3:
+        a += path('M916 431L953 254H1216L1263 431Z', NAVY, ink, 6)
+        a += path('M914 426H1013L1034 443H1146L1164 426H1263V514H914Z', hot, ink, 6)
+        a += txt(1088, 491, 'Staging Area', 34, 1)
+    else:
+        mount = rect(917, 232, 344, 282, base, ink, 6)
+        mount += rect(933, 247, 312, 110, light, ink, 4)
+        mount += path('M952 419H1224', stroke=MAIN, w=5)
+        mount += graph('saved', [Commit('8@lab', 1088, 419, 39, 24)], [])
+        a += part('commit-photo', mount)
+        a += sparkle(1206, 222, 26, hot)
+    a += sheet(1088, 302, 'README.md', key='readme')
     if step == 1:
-        a = t.run(260, '1ข', 'git add README.md')
-        a += t.run(373, '1ข', COMMIT, (0, 1), fs=32, gap=54)
-        a += t.run(552, '1ข', 'git status', (1, 3), colors=(base, WARN), gap=52, leading=48)
-    elif step == 2:
-        a = t.run(231, '1ค', 'git reset --soft HEAD~1', mark='--soft')
-        a += t.run(302, '1ง', 'git add check.py')
-        a += t.run(373, '1ง', COMMIT, (0, 1, 2), fs=32, colors=(base, OK, OK), gap=54)
-    elif step == 3:
-        a = t.run(302, '2ก', 'git log --oneline -4', range(4), gap=94,
-                  leading=60, size=33, colors=(WARN, WARN, WARN, base))
-    else:
-        a = t.run(302, '2ข', 'git reset --soft HEAD~3', mark='HEAD~3')
-        a += t.run(437, '2ค', 'git commit -m "Add three more areas"', (0, 1),
-                   fs=31, colors=(base, OK), gap=71, leading=54)
-    return panel(41, 885, a, 'soft-shell')
-
-
-def snapshot(step):
-    a = rect(868, 156, 728, 578, light)
-    a += rect(868, 156, 728, 578, 'url(#white)')
-    a += rayburst(1380, 355, 266, 234, 15, base, seed=26)
-    a += cat(1384, 322, .86, 5, 'worry' if step == 1 else 'wink', key='amend')
-    a += rect(941, 405, 544, 262, base, ink, 6)
-    a += rect(961, 428, 504, 138, light, ink, 4)
-    a += sheet(1092, 498, 'README.md', 232, 30)
-    if step == 1:
-        a += cover_panel(slant(1219, 453, 229, 88), 1334, 497, .34)
-        a += exclaim(1220, 246, .56, 11, base)
-    else:
-        a += part('success', check(1087, 308, 56))
-    a += sheet(1087 if step == 1 else 1334, 309 if step == 1 else 498, 'check.py',
-               227, 30, '#ffe3a2', -8 if step == 1 else 0, 'missing')
-    a += use('paw', 1259, 404, .96, -14) + use('paw', 1428, 402, .94, 8)
-    section = '1ข' if step == 1 else '1ง'
-    sha = output('lab2 ' + section, COMMIT)[0].split(']')[0].split()[-1]
-    a += part('commit-id', code(1056, 631, sha, 33, MAIN), 130)
-    a += path('M1160 619H1420', stroke=MAIN, w=5)
-    a += circle(1290, 619, 18, MAIN, ink, 4) + circle(1290, 619, 12, 'none', base, 2)
-    return a
-
-
-def squash(step):
-    a = rect(866, 155, 730, 201, light) + rect(866, 155, 730, 201, 'url(#white)')
-    a += cat(1391, 286, .67, 7, 'curious' if step == 3 else 'idea', key='combine')
-    a += rect(866, 354, 724, 355, WHITE, ink, 5)
-    a += use('paw', 1311, 354, .76, -14) + use('paw', 1473, 354, .76, 12)
-    a += path('M900 357H1180L891 432Z', 'url(#aqua)', extra='opacity=".25"')
-    nodes = [Commit('10@lab', 971, 544, 37, 22)]
-    if step == 3:
-        a += cover_panel(slant(970, 207, 257, 121), 1099, 267, .46)
-        for i, x in enumerate([1127, 1283, 1439], 1):
-            nodes.append(Commit(f'W{i}', x, 544, 37, 22))
-            a += code(x, 657, ['wip', 'wip 2', 'wip 3'][i-1], 29)
-    else:
-        # One bundle replaces three work-in-progress snapshots.
-        stack = ''
-        for i in range(3):
-            stack += rect(-96+i*9, -41-i*7, 174, 92, base, ink, 4.5)
-        stack += check(9, -9, 31)
-        a += part('combined', group(stack, 1099, 272, 1, -6))
-        nodes.append(Commit('11@lab', 1439, 544, 37, 22))
-        a += code(1500, 657, 'Add three more areas', 27, anchor='end')
-    a += graph('soft', nodes, [Branch('main', nodes[-1].name, 1439, 441, 133, 54, 29)],
-               Head('main', 1131, 441))
-    return a
+        a += cover_panel(slant(1066, 535, 262, 86), 1197, 578, .31)
+    a += sheet(1088 if step == 1 else 1197, 387 if step == 1 else 578,
+               'memo.txt', color='#ffe3a2', key='memo')
+    a += use('paw', 1280, 464, .95, -29) + use('paw', 1468, 510, .94, 11)
+    return panel(864, 1558, a, 'stage-desk', WHITE)
 
 
 def render(step):
-    o = lab_header(TITLE, 29, 2, GUIDE, step, 50)
-    image = snapshot(step) if step <= 2 else squash(step)
-    return o + console(step) + panel(886, 1558, image, 'soft', WHITE) + takeaway(
-        CAPTIONS[step-1], 1350, 36, .83, step in (1, 3))
+    o = lab_header(TITLE, int(__name__[-2:]), 1, GUIDE, step, 56)
+    return o + console(step) + desk(step) + takeaway(CAPTIONS[step-1], 1290, 38, .81, step == 1)

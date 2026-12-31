@@ -1,30 +1,45 @@
 from art import *
-from graph import Branch, Head, line, graph
+from sources import DIGITS
+from story import flow, mark, pixels, postmaster, reading, revision, test_scene, timeline, zoom
 
-TITLE = 'HEAD ชี้ไปยังสิ่งใด?'
-QUESTION = 'เมื่อสร้าง commit ใหม่ สิ่งใดเลื่อนตำแหน่ง'
-ANSWER = 'branch pointer เลื่อนไปยัง commit ใหม่ ส่วน HEAD ยังชี้ branch เดิม'
-STEPS = 2
-CAPTIONS = ['HEAD ชี้ไปยัง commit หรือ branch',
-            'โดยปกติ HEAD ชี้ไปยัง branch และ branch ชี้ไปยัง commit ล่าสุด']
+TITLE = 'commit ใดทำให้ผลการอ่านเปลี่ยนไป?'
+QUESTION = 'เหตุใด commit 9 จึงอ่านผิดด้วย ทั้งที่เพิ่มเพียงพื้นที่ Phaya Thai'
+ANSWER = ('commit 9 พัฒนาต่อจาก commit 8 จึงมี code ที่ผิดพลาดรวมอยู่ด้วย '
+          'ส่วนการถอยไปยัง commit เดิมใช้การย้าย HEAD ซึ่งอธิบายในหัวข้อ HEAD')
+CAPTIONS = [
+    'commit 9 อ่านผิด แต่ commit ใดเป็นสาเหตุ',
+    'ถอยไปรัน code ของ commit 8 ผลยังผิด',
+    'ถอยไปรัน code ของ commit 7 ผลถูกต้อง',
+    'commit 7 ถูกแต่ commit 8 ผิด แสดงว่า commit 8 เป็นสาเหตุ',
+]
+STEPS = len(CAPTIONS)
+
+
+def explanation():
+    # Compare the fourth handwritten digit with what remains after clean.py.
+    original = DIGITS[3]
+    predicted = reading(8).split()[1][3]
+    a = postmaster('inspect') + zoom(8, 430)
+    a += rect(466, 430, 384, 51, hot, ink, 5, 8)
+    a += code(658, 466, revision(8)[2], 30)
+    for x, threshold in ((215, 1), (658, 14)):
+        a += rect(x-71, 496, 142, 142, WHITE, ink, 5, 8)
+        a += pixels(original, x-64, 503, 16, threshold)
+    a += txt(215, 680, f'ลายมือเลข {original["digit"]}', 31, 1)
+    a += txt(658, 680, 'หลังเก็บเฉพาะพิกเซลที่มีค่าตั้งแต่ 14', 30, 1)
+    a += flow(334, 540, 567) + flow(777, 971, 567)
+    a += rayburst(1080, 558, 118, 86, 13, hilite, seed=8)
+    a += code(1080, 606, predicted, 139, ink, stroke=base, sw=8)
+    a += mark(1147, 504, False, 27)
+    a += txt(1080, 680, f'ถูกอ่านเป็น {predicted}', 31, 1)
+    return a
 
 
 def render(step):
-    o=header(TITLE,4,738,68,f'{step}/{STEPS}')
-    frame='M69 178H1550L1523 695H42Z'
-    a=path('M46 169H553L429 700H30Z',hot)
-    burst=rayburst(292,474,364,367,19,base,inner=.66)+speed(290,465,226,691,59)
-    a+=clip('teachBG','M41 175H551L429 699H30Z',burst)
-    a+=path('M551 175L429 698',stroke=ink,w=6)
-    a+=cat(267,431,1.42,-9,'curious' if step==1 else 'teach',key='presenter')
-    a+=sparkle(123,308,31,base,-7)
-    a+=path('M360 571L796 330',stroke=ink,w=15)+path('M361 569L795 329',stroke=base,w=5)
-    a+=circle(796,330,15,'#ffc140',ink,5)
-    a+=use('paw',418,539,1.33,-24)+use('paw',136,674,1.4,10)
-    a+=path('M1429 169H1576V325Z','url(#aqua)',extra='opacity=".23"')
-    if step==1:
-        a+=group(rayburst(0,0,108,98,12,'#fff0c6')+txt(0,38,'?',112,1),946,330,1,9)
-    commits=line([581,747,913,1079,1245,1411],545,46,fs=28)
-    a+=graph('normal',commits,[Branch('main','6',1411,330,179,75,38)],
-             Head('main',946,330,188,81,46) if step==2 else None)
-    return o+boxdraw(frame,a,'normalframe',WHITE)+takeaway(CAPTIONS[step-1],1320,37,question=step==1)
+    o = header(TITLE, int(__name__[-2:]), 1148, 63, f'{step}/{STEPS}')
+    if step < STEPS:
+        n = 10-step
+        o += timeline(test_scene(n), selected=n, tested=range(9, n-1, -1))
+    else:
+        o += timeline(explanation(), selected=8, tested=(9, 8, 7))
+    return o + takeaway(CAPTIONS[step-1], 1350, 36, .83, question=step == 1)

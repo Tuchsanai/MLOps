@@ -1,71 +1,78 @@
 from art import *
-from graph import Branch, Commit, Head, graph
-from lab import OK, WARN, Terminal, lab_header, panel
-from lab3 import BAD_ID, READER, fault, handwriting, postcode
+from graph import Branch, Commit, Head, HISTORY, connect, graph, node
+from lab import OK, WARN, Terminal, check, cross, lab_header, panel
 
-TITLE = 'การค้นหา commit ที่เป็นสาเหตุ'
-QUESTION = 'เหตุใดการย้าย HEAD ในหน้านี้จึงไม่กระทบงานของผู้ร่วมงาน'
-ANSWER = 'git switch --detach ย้ายเฉพาะ HEAD ในเครื่อง main และ GitHub ไม่เปลี่ยน'
-GUIDE = ['4ก–4ข', '4ค', '4ง', '4จ']
+TITLE = 'การกู้คืน commit ด้วย git reflog'
+QUESTION = 'หากการแก้ไขยังไม่เคย commit จะกู้คืนด้วยวิธีนี้ได้หรือไม่'
+ANSWER = 'ไม่ได้ git reflog บันทึกเฉพาะ commit ที่ HEAD เคยชี้'
+GUIDE = ['5ก', '5ข', '5ค']
 STEPS = len(GUIDE)
-CAPTIONS = ['commit ใดเป็นสาเหตุ: 14, 15 หรือ 16',
-            'commit 13 ให้ผลถูกต้อง ข้อผิดพลาดจึงเกิดหลังจากนี้',
-            'ผลเปลี่ยนที่ commit 14 จึงเป็น commit ที่เป็นสาเหตุ',
-            'commit 14 ตัดหมึกจางทิ้งมากเกินไป เลข 2 จึงถูกอ่านเป็น 3']
-TESTS = ('4ข', '4ค', '4ง')
-NODES = [Commit(f'{i}@lab', x, 331, 39, 25) for i, x in enumerate((184, 410, 636, 862), 13)]
-
-
-def history(step):
-    a = path('M35 158H495L43 257ZM843 426L1007 371V429Z',
-             'url(#aqua)', extra='opacity=".21"')
-    if step in (1, 4):
-        head = Head('main', 636, 238, 154, 63, 38)
-    else:
-        target = NODES[step-2]
-        head = Head(target.name, target.x, 238, 154, 63, 38)
-    if step >= 3:
-        a += fault(NODES[1])
-    a += graph('tests', NODES, [Branch('main', '16@lab', 862, 238, 146, 55, 31)], head)
-    return a
+CAPTIONS = ['commit ใดหายไปโดยไม่ได้ตั้งใจ',
+            'ค้นหารหัสของ commit 13 จากตำแหน่งที่ HEAD เคยชี้',
+            'commit 13 กลับมา ส่วน commit T ไม่อยู่ใน history ตามที่ต้องการ']
+RECOVER = HISTORY['13@lab'][0]
 
 
 def console(step):
-    a = rect(24, 431, 990, 275, ink)
-    t = Terminal(3, 89, 863, 35, 33)
-    moves = ('git pull', 'git switch --detach HEAD~3', 'git switch --detach '+BAD_ID, 'git switch main')
-    a += t.run(483, ('4ก', '4ค', '4ง', '4จ')[step-1], moves[step-1],
-               mark=(None, 'HEAD~3', BAD_ID, None)[step-1])
-    if step == 4:
-        diff = Terminal(3, 89, 863, 35, indent=0)
-        return a + diff.run(548, '4จ', 'git show '+BAD_ID, (-2,), gap=86, colors=(WARN,))
-    color = OK if step == 2 else WARN
-    return a + t.run(548, TESTS[step-1], READER, (0, 1), colors=(color, color), gap=56, leading=50)
-
-
-def inspection(step):
-    a = rayburst(1288, 371, 350, 267, 19, base, seed=32)
-    a += speed(1288, 364, 174, 535, 53, width=1.37)
-    a += cat(1289, 316, .8, 5, ('shock', 'check', 'inspect', 'look')[step-1], key='observer')
-    a += rect(1040, 410, 470, 295, base, ink, 5)
-    a += use('paw', 1189, 410, .89, -13)
-    if step not in (2, 3):
-        a += use('paw', 1386, 410, .89, 15)
+    t = Terminal(2, 89, 1078, 34, 30, indent=0)
     if step == 1:
-        a += exclaim(1446, 280, .67, 11, base)
-    a += postcode(1144, 489, None) + chevron(1259, 468, NAVY)
-    reading = TESTS[min(step-1, 2)]
-    a += part('reading', postcode(1406, 489, reading))
-    a += handwriting(1144, 595, 0)
-    a += chevron(1259, 595)
-    if step < 4:
-        a += cover_panel(slant(1320, 513, 172, 164, 8), 1406, 595, .47)
+        a = t.run(241, '5ก', 'git commit -m "Add temp area"', (0,), gap=52)
+        a += t.run(367, '5ก', 'git reset --hard HEAD~2', (0,), colors=(WARN,), mark='HEAD~2', gap=52)
+    elif step == 2:
+        a = t.run(226, '5ข', 'git reflog -5', range(5), gap=47, leading=37, size=26, highlight=4)
     else:
-        a += part('filter', handwriting(1406, 595, 14), 170, 'reveal')
-    return panel(998, 1558, a, 'microscope', hot)
+        a = t.run(241, '5ค', 'git reset --hard ' + RECOVER, (0,), mark=RECOVER, gap=52)
+        a += t.run(367, '5ค', 'python check.py', (1,), colors=(OK,), gap=52)
+    return rect(22, 162, 1228, 286, ink) + a
+
+
+def history(step):
+    nodes = [Commit(name, x, 578, 33, 23) for name, x in
+             [('12@lab', 378), ('13@lab', 701), ('T', 1034)]]
+    current = 1 if step == 3 else 0
+    target = nodes[current]
+    a = path('M30 448H435L15 529ZM1143 701L1227 627V700Z', 'url(#aqua)', extra='opacity=".18"')
+    a += graph('recover', nodes[:current+1], [Branch('main', target.name, target.x, 494, 137, 48, 29)],
+               Head('main', target.x-199, 494, 139, 56, 33))
+    a += txt(378, 677, 'Add Bang Na', 27)
+    # Retain the former tip in the drawing, separate from the reachable history.
+    for i in range(current+1, len(nodes)):
+        n = nodes[i]
+        halo, body = node(n)
+        edge = connect(nodes[i-1], n, HISTORY[n.name][2])
+        a += part('recover-edge-'+n.name, group(edge, extra='opacity=".32"'))
+        a += part('recover-node-'+n.name, group(halo+body, extra='opacity=".58"'))
+    if step == 2:
+        a += part('located', circle(701, 578, 44, 'none', hot, 6))
+    a += part('count', txt(701, 677, 'Count areas in check', 27, fill=ink if current else '#77737b'))
+    a += txt(1034, 677, 'Add temp area', 27, fill='#77737b')
+    a += cross(1096, 558, 21)
+    return a
+
+
+def detective(step):
+    a = rayburst(1392, 401, 265, 299, 17, base, seed=18)
+    a += speed(1392, 401, 157, 553, 49, width=1.5)
+    a += cat(1386, 388, .96, 3, ['shock', 'look', 'relief'][step-1], key='find')
+    if step == 1:
+        a += exclaim(1469, 244, .61, 15, base)
+    else:
+        a += sparkle(1395, 229, 30, hot, 5)
+    if step == 1:
+        a += cover_panel(slant(1243, 491, 267, 158), 1377, 570, .64)
+    else:
+        tag = path(slant(1243, 491, 267, 158), base, ink, 5)
+        tag += rect(1276, 556, 203, 59, '#ffda83', r=5)
+        tag += code(1377, 598, RECOVER, 39)
+        a += part('found-id', tag, 150)
+        if step == 3:
+            a += check(1378, 518, 26)
+    a += use('paw', 1302, 493, .85, -14)
+    a += use('lens', 1386, 388, .96, 3) if step == 2 else use('paw', 1459, 493, .88, 14)
+    return panel(1199, 1558, a, 'reflog-cat', hot)
 
 
 def render(step):
-    o = lab_header(TITLE, 35, 3, GUIDE, step, 62, 902)
-    a = panel(41, 997, history(step)+console(step), 'find-cause', WHITE)
-    return o + a + inspection(step) + takeaway(CAPTIONS[step-1], 1360, 36, .82, step == 1, 335)
+    o = lab_header(TITLE, int(__name__[-2:]), 2, GUIDE, step, 56)
+    a = panel(41, 1198, console(step) + history(step), 'reflog', WHITE)
+    return o + a + detective(step) + takeaway(CAPTIONS[step-1], 1380, 35, .86, step == 1)

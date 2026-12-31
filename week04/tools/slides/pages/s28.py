@@ -1,41 +1,74 @@
 from art import *
-from lab import divider
+from lab import OK, WARN, Terminal, cross, lab_header, panel
 from sources import output
 
-TITLE = 'LAB 2: การจัดระเบียบ commit ด้วย git reset'
-QUESTION = 'เหตุใด LAB นี้จึงใช้ git reset ได้'
-ANSWER = 'commit ทั้งหมดยังอยู่ในเครื่องและยังไม่ได้ push'
-STEPS = 1
+TITLE = 'การคืนไฟล์ที่ถูกลบหรือเขียนทับ'
+QUESTION = 'จุดในคำสั่ง git restore . หมายถึงสิ่งใด'
+ANSWER = 'ทุกไฟล์ที่ Git ติดตามใน directory ปัจจุบัน'
+GUIDE = ['2ก', '2ข–2ค', '3ก', '3ข–3ค']
+STEPS = len(GUIDE)
+CAPTIONS = ['จะตรวจสอบได้อย่างไรว่าไฟล์ใดหายไป',
+            'git status ระบุไฟล์ที่หาย และ git restore นำกลับมา',
+            'เหตุใดรายการพื้นที่เดิมจึงหายไป',
+            '> เขียนทับทั้งไฟล์ ส่วน >> เพิ่มบรรทัดต่อท้าย']
 
 
-def snapshot(x, y, angle, label):
-    a = rect(-101, -82, 202, 164, base, ink, 6)
-    a += rect(-81, -63, 162, 73, light, ink, 4)
-    a += code(0, -14, label, 37)
-    a += path('M-58 48H58', stroke=ink, w=6)
-    a += circle(0, 48, 16, MAIN, ink, 4) + circle(0, 48, 10, 'none', base, 2)
-    return group(a, x, y, 1, angle)
+def console(step):
+    t = Terminal(1, 100, 840, 36, 31)
+    if step == 1:
+        a = t.run(304, '2ก', 'rm postcodes.txt')
+        a += t.run(499, '2ก', 'python reader.py', (-1,), colors=(WARN,),
+                   columns=43, gap=59, leading=55)
+    elif step == 2:
+        a = t.run(251, '2ข', 'git status', (1, 4), colors=(base, WARN), leading=49)
+        a += t.run(426, '2ค', 'git restore postcodes.txt')
+        a += t.run(499, '2ค', 'python reader.py', (0,), colors=(OK,))
+    elif step == 3:
+        a = t.run(351, '3ก', "echo '10110 Khlong Toei' > postcodes.txt", fs=31, mark='>')
+        a += t.run(499, '3ก', 'python reader.py', (0,), colors=(WARN,), gap=59)
+    else:
+        a = t.run(256, '3ข', 'git restore .', mark='.')
+        a += t.run(351, '3ค', "echo '10110 Khlong Toei' >> postcodes.txt", fs=31, mark='>>')
+        a += t.run(463, '3ค', 'git add postcodes.txt')
+        a += t.run(547, '3ค', 'git commit -m "Add Khlong Toei"', (0,), colors=(OK,), gap=68)
+    return panel(41, 980, a, 'restore-shell')
+
+
+def postcodes(step):
+    a = rayburst(1269, 382, 391, 301, 17, base, seed=58)
+    a += speed(1269, 394, 202, 642, 54)
+    pose = ['shock', 'relief', 'worry', 'idea'][step-1]
+    a += cat(1275, 321, .83, 4, pose, key='reader')
+    if step in (1, 3):
+        a += exclaim(1460, 282, .72, 13, base)
+    else:
+        a += sparkle(1455, 269, 36, hot) + sparkle(1494, 296, 17, base)
+    page = 'M1051 407H1491V720H1051Z'
+    a += path(page, base, ink, 5, 'stroke-dasharray="14 10"' if step == 1 else '')
+    a += use('paw', 1106, 403, .96, -12) + use('paw', 1436, 403, .96, 15)
+    a += code(1271, 467, 'postcodes.txt', 34)
+    a += path('M1075 485H1467', stroke=ink, w=3)
+    rows = output('lab1 5ข', 'cat postcodes.txt')[:4]
+    if step == 1:
+        a += cross(1448, 458, 23)
+    if step in (1, 3):
+        # The next version stays closed until the class predicts the result.
+        y = 501 if step == 1 else 554
+        a += cover_panel(slant(1082, y, 378, 669-y), 1271, (669+y)//2, .59 if step == 1 else .41)
+    visible = [[], rows[:3], rows[3:], rows][step-1]
+    for i, line in enumerate(visible):
+        y = 528 + i*45
+        item = ''
+        if line == rows[3]:
+            item += path(slant(1071, y-32, 393, 43, 9), hilite)
+            if step == 4:
+                item += path(f'M1084 {y-10}h20m-10 -10v20', stroke=ink, w=4)
+        item += code(1117, y, line, 31, anchor='start')
+        a += part(f'file-line-{i}', item, 125)
+    return panel(981, 1558, a, 'postcodes', hot)
 
 
 def render(step):
-    a = rect(0, 160, 1600, 410, 'url(#dot)', extra='opacity=".4"')
-    a += rayburst(932, 428, 809, 412, 22, base, seed=61, inner=.75, var=.12)
-    a += path('M0 160H377L292 560H0Z', light, ink, 7)
-    a += path('M0 160H377L292 560H0Z', 'url(#white)')
-    a += use('min', 200, 355, 1.27, 7) + use('laptop', 215, 525, 1.02, -4)
-    a += cat(1351, 352, 1, 7, 'idea')
-    a += sparkle(1176, 245, 42, hot, 7) + sparkle(1128, 278, 19, base)
-    # Open box, then the cards, then the front lip and the cat's paws.
-    a += path('M820 445L877 359H1190L1260 445Z', NAVY, ink, 6)
-    a += path('M1236 396Q1170 375 1097 398', stroke=ink, w=43)
-    a += path('M820 445L877 359L768 337L712 416ZM1260 445L1190 359L1265 373L1326 462Z', light, ink, 6)
-    for i, (x, y, angle) in enumerate([(480, 381, -14), (740, 297, 4), (997, 361, 14)]):
-        line = output('lab2 2ก', 'git log --oneline -4')[2-i]
-        a += snapshot(x, y, angle, line[line.index('wip'):])
-    a += path('M820 445H1260V565H820Z', hot, ink, 7)
-    a += rect(963, 480, 154, 23, ink, r=11)
-    a += use('paw', 1093, 400, .96, 29) + use('paw', 1237, 451, 1.07, 16)
-    a += path('M453 253l-13 -31M430 267l-28 -20M613 442l33 -9M621 469l52 -13', stroke=ink, w=7)
-    a += sparkle(1510, 310, 24, base, -9)
-    return divider(TITLE, 28, 2, 'แก้ไข รวม แยก และย้าย commit ที่ยังไม่ได้ push',
-                   a, fs=56, length=1280)
+    o = lab_header(TITLE, int(__name__[-2:]), 1, GUIDE, step, 62)
+    return o + console(step) + postcodes(step) + takeaway(
+        CAPTIONS[step-1], 1300, 37, .83, step in (1, 3))

@@ -1,0 +1,244 @@
+=== story commit
+$ git show --stat 2be8021
+commit 2be8021e5aed34ceea98ca95db960cdcc16c65bf
+Author: Kong <kong@example.com>
+Date:   Mon Dec 28 12:00:00 2026 +0700
+
+    Read postcode from a letter
+
+ postcodes.txt | 2 ++
+ reader.py     | 5 +++++
+ 2 files changed, 7 insertions(+)
+$ git log --oneline e39464d
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+2be8021 Read postcode from a letter
+c52faaa Add digit reader
+=== story history
+$ git log --oneline
+7e34082 Add Phaya Thai
+7b804db Keep dark ink only
+f25d8a7 Add Khlong Toei
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+2be8021 Read postcode from a letter
+c52faaa Add digit reader
+$ git log --format="%h  %an  %ad  %s" --date=format:"%d %b %H:%M"
+7e34082  Somchai Student  29 Dec 08:20  Add Phaya Thai
+7b804db  Somchai Student  29 Dec 07:20  Keep dark ink only
+f25d8a7  Somchai Student  29 Dec 06:20  Add Khlong Toei
+e39464d  Kong  28 Dec 18:00  Explain how to run
+5687d52  Kong  28 Dec 16:30  Add Bang Rak
+fb272e4  Kong  28 Dec 15:00  Add README
+e2c0658  Kong  28 Dec 13:30  Scale pixels to 0-1
+2be8021  Kong  28 Dec 12:00  Read postcode from a letter
+c52faaa  Kong  28 Dec 10:30  Add digit reader
+=== story at 1
+$ git switch --detach main~8
+HEAD is now at c52faaa Add digit reader
+$ ls
+clean.py
+reader.py
+$ python reader.py
+Wrong: 6 of 540 digits
+=== story at 2
+$ git switch --detach main~7
+Previous HEAD position was c52faaa Add digit reader
+HEAD is now at 2be8021 Read postcode from a letter
+$ ls
+clean.py
+postcodes.txt
+reader.py
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== story at 3
+$ git switch --detach main~6
+Previous HEAD position was 2be8021 Read postcode from a letter
+HEAD is now at e2c0658 Scale pixels to 0-1
+$ ls
+clean.py
+postcodes.txt
+reader.py
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== story at 4
+$ git switch --detach main~5
+Previous HEAD position was e2c0658 Scale pixels to 0-1
+HEAD is now at fb272e4 Add README
+$ ls
+README.md
+clean.py
+postcodes.txt
+reader.py
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== story at 5
+$ git switch --detach main~4
+Previous HEAD position was fb272e4 Add README
+HEAD is now at 5687d52 Add Bang Rak
+$ ls
+README.md
+clean.py
+postcodes.txt
+reader.py
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== story at 6
+$ git switch --detach main~3
+Previous HEAD position was 5687d52 Add Bang Rak
+HEAD is now at e39464d Explain how to run
+$ ls
+README.md
+clean.py
+postcodes.txt
+reader.py
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== story at 7
+$ git switch --detach main~2
+Previous HEAD position was e39464d Explain how to run
+HEAD is now at f25d8a7 Add Khlong Toei
+$ ls
+README.md
+clean.py
+postcodes.txt
+reader.py
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== story at 8
+$ git switch --detach main~1
+Previous HEAD position was f25d8a7 Add Khlong Toei
+HEAD is now at 7b804db Keep dark ink only
+$ ls
+README.md
+clean.py
+postcodes.txt
+reader.py
+$ python reader.py
+Letter: 10530 Nong Chok
+Wrong: 56 of 540 digits
+=== story at 9
+$ git switch --detach main~0
+Previous HEAD position was 7b804db Keep dark ink only
+HEAD is now at 7e34082 Add Phaya Thai
+$ ls
+README.md
+clean.py
+postcodes.txt
+reader.py
+$ python reader.py
+Letter: 10530 Nong Chok
+Wrong: 56 of 540 digits
+=== story each commit
+$ git show --stat --format=%s main~8
+Add digit reader
+
+ .gitignore |  1 +
+ clean.py   |  2 ++
+ reader.py  | 13 +++++++++++++
+ 3 files changed, 16 insertions(+)
+$ git show --stat --format=%s main~7
+Read postcode from a letter
+
+ postcodes.txt | 2 ++
+ reader.py     | 5 +++++
+ 2 files changed, 7 insertions(+)
+$ git show --stat --format=%s main~6
+Scale pixels to 0-1
+
+ clean.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git show --stat --format=%s main~5
+Add README
+
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
+$ git show --stat --format=%s main~4
+Add Bang Rak
+
+ postcodes.txt | 1 +
+ 1 file changed, 1 insertion(+)
+$ git show --stat --format=%s main~3
+Explain how to run
+
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
+$ git show --stat --format=%s main~2
+Add Khlong Toei
+
+ postcodes.txt | 1 +
+ 1 file changed, 1 insertion(+)
+$ git show --stat --format=%s main~1
+Keep dark ink only
+
+ clean.py | 1 +
+ 1 file changed, 1 insertion(+)
+$ git show --stat --format=%s main~0
+Add Phaya Thai
+
+ postcodes.txt | 1 +
+ 1 file changed, 1 insertion(+)
+=== story switch
+$ git switch --detach f25d8a7
+HEAD is now at f25d8a7 Add Khlong Toei
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+$ git log --oneline --all --decorate -4
+7e34082 (main) Add Phaya Thai
+7b804db Keep dark ink only
+f25d8a7 (HEAD) Add Khlong Toei
+e39464d Explain how to run
+$ git switch main
+Previous HEAD position was f25d8a7 Add Khlong Toei
+Switched to branch 'main'
+=== story restore
+$ echo '99999 Test' >> postcodes.txt
+$ git status --short
+ M postcodes.txt
+$ git restore postcodes.txt
+$ git status --short
+$ git log --oneline -1
+7e34082 Add Phaya Thai
+=== story reset
+$ git reset --hard f25d8a7
+HEAD is now at f25d8a7 Add Khlong Toei
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+$ git log --oneline -2
+f25d8a7 Add Khlong Toei
+e39464d Explain how to run
+$ tail -1 postcodes.txt
+10110 Khlong Toei
+$ git reset --hard 7e34082
+HEAD is now at 7e34082 Add Phaya Thai
+=== story revert
+$ git revert 7b804db
+[main 9fd20f3] Revert "Keep dark ink only"
+ Date: Tue Dec 29 09:20:00 2026 +0700
+ 1 file changed, 1 deletion(-)
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+$ git log --oneline -4
+9fd20f3 Revert "Keep dark ink only"
+7e34082 Add Phaya Thai
+7b804db Keep dark ink only
+f25d8a7 Add Khlong Toei
+$ tail -1 postcodes.txt
+10400 Phaya Thai
+=== story tag
+$ git tag -a v1.0 -m "First version"
+$ git log --oneline --decorate -1
+9fd20f3 (HEAD -> main, tag: v1.0) Revert "Keep dark ink only"

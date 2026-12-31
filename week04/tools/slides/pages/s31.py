@@ -1,68 +1,42 @@
 from art import *
-from graph import Branch, Commit, Head, graph
-from lab import OK, WARN, Terminal, lab_header, panel
+from lab import divider
+from sources import output
 
-TITLE = 'การย้าย commit ไปยัง branch ที่ถูกต้อง'
-QUESTION = 'หากใช้ git reset --hard ก่อนสร้าง branch จะเกิดผลอย่างไร'
-ANSWER = 'ไม่มี branch ใดชี้ commit นั้น ต้องค้นหารหัสจาก git reflog'
-GUIDE = ['4ก', '4ข', '4ค']
-STEPS = len(GUIDE)
-CAPTIONS = ['จะย้าย commit นี้ออกจาก main ได้อย่างไร',
-            'สร้าง branch ไว้ก่อน เพื่อให้มี pointer อ้างอิง commit นี้',
-            'main ถอยกลับ ส่วน commit ยังอยู่ใน many-letters']
+TITLE = 'LAB 2: การจัดระเบียบ commit ด้วย git reset'
+QUESTION = 'เหตุใด LAB นี้จึงใช้ git reset ได้'
+ANSWER = 'commit ทั้งหมดยังอยู่ในเครื่องและยังไม่ได้ push'
+STEPS = 1
+SECTION = 'LAB 2'  # starts here
 
 
-def console(step):
-    t = Terminal(2, 466, 1059, 35, 30)
-    if step == 1:
-        a = t.run(245, '4ก', 'git commit -m "Start reading many letters"', (0, 2),
-                  colors=(WARN, base), gap=63, leading=47)
-    elif step == 2:
-        a = t.run(239, '4ข', 'git branch many-letters')
-        a += t.run(299, '4ข', 'git log --oneline -2', (0,), fs=32, size=26, colors=(OK,), gap=54)
-    else:
-        a = t.run(253, '4ค', 'git reset --hard HEAD~1', (0,), colors=(OK,), mark='HEAD~1', gap=79)
-    return panel(415, 1558, a, 'branch-shell', bottom=385, skew=12)
-
-
-def flag(step):
-    a = rayburst(223, 484, 334, 374, 19, base, seed=62)
-    a += speed(223, 477, 171, 582, 48)
-    a += cat(205, 496, .99, -6, ['shock', 'focus', 'wink'][step-1], key='flag-bearer')
-    if step == 1:
-        a += exclaim(158, 288, .83, -14)
-    else:
-        # The flag stays planted after main moves back.
-        pole = path('M337 640L305 215', stroke=ink, w=14)
-        pole += path('M337 640L305 215', stroke=base, w=5)
-        pole += circle(305, 216, 13, '#ffda83', ink, 4)
-        pole += path('M306 230L122 260L156 300L132 341L313 312Z', SIDE, ink, 6)
-        pole += path('M192 304L262 291M207 301Q228 296 228 267L248 263', stroke=base, w=5)
-        for x, y in [(192, 304), (262, 291), (248, 263)]:
-            pole += circle(x, y, 9, base)
-        a += part('safety-flag', pole)
-        if step == 3:
-            a += sparkle(107, 332, 26, hot)
-    a += use('paw', 328, 596, .9, -23) + use('paw', 112, 648, 1, 14)
-    return panel(41, 402, a, 'keep-branch', hot)
-
-
-def history(step):
-    a = path('M383 396H818L395 484ZM1194 701L1552 623V700Z', 'url(#aqua)', extra='opacity=".19"')
-    nodes = [Commit('13@lab', 728, 556, 36, 24), Commit('D', 1114, 556, 36, 24)]
-    current = nodes[0] if step == 3 else nodes[1]
-    branches = [Branch('main', current.name, current.x, 463, 140, 51, 30)]
-    if step == 1:
-        a += cover_panel(slant(1245, 502, 253, 108), 1372, 556, .43)
-    else:
-        branches.append(Branch('many-letters', 'D', 1372, 556, 250, 60, 30))
-    a += graph('move', nodes, branches, Head('main', current.x-211, 463, 146, 59, 35))
-    a += txt(728, 673, 'Count areas in check', 28)
-    a += txt(1114, 673, 'Start reading many letters', 28)
-    return panel(399, 1545, a, 'branch-map', WHITE, top=409, skew=15)
+def snapshot(x, y, angle, label):
+    a = rect(-101, -82, 202, 164, base, ink, 6)
+    a += rect(-81, -63, 162, 73, light, ink, 4)
+    a += code(0, -14, label, 37)
+    a += path('M-58 48H58', stroke=ink, w=6)
+    a += circle(0, 48, 16, MAIN, ink, 4) + circle(0, 48, 10, 'none', base, 2)
+    return group(a, x, y, 1, angle)
 
 
 def render(step):
-    o = lab_header(TITLE, 31, 2, GUIDE, step, 47)
-    return o + flag(step) + console(step) + history(step) + takeaway(
-        CAPTIONS[step-1], 1340, 36, .13, step == 1)
+    a = rect(0, 160, 1600, 410, 'url(#dot)', extra='opacity=".4"')
+    a += rayburst(932, 428, 809, 412, 22, base, seed=61, inner=.75, var=.12)
+    a += path('M0 160H377L292 560H0Z', light, ink, 7)
+    a += path('M0 160H377L292 560H0Z', 'url(#white)')
+    a += use('min', 200, 355, 1.27, 7) + use('laptop', 215, 525, 1.02, -4)
+    a += cat(1351, 352, 1, 7, 'idea')
+    a += sparkle(1176, 245, 42, hot, 7) + sparkle(1128, 278, 19, base)
+    # Open box, then the cards, then the front lip and the cat's paws.
+    a += path('M820 445L877 359H1190L1260 445Z', NAVY, ink, 6)
+    a += path('M1236 396Q1170 375 1097 398', stroke=ink, w=43)
+    a += path('M820 445L877 359L768 337L712 416ZM1260 445L1190 359L1265 373L1326 462Z', light, ink, 6)
+    for i, (x, y, angle) in enumerate([(480, 381, -14), (740, 297, 4), (997, 361, 14)]):
+        line = output('lab2 2ก', 'git log --oneline -4')[2-i]
+        a += snapshot(x, y, angle, line[line.index('wip'):])
+    a += path('M820 445H1260V565H820Z', hot, ink, 7)
+    a += rect(963, 480, 154, 23, ink, r=11)
+    a += use('paw', 1093, 400, .96, 29) + use('paw', 1237, 451, 1.07, 16)
+    a += path('M453 253l-13 -31M430 267l-28 -20M613 442l33 -9M621 469l52 -13', stroke=ink, w=7)
+    a += sparkle(1510, 310, 24, base, -9)
+    return divider(TITLE, int(__name__[-2:]), 2, 'แก้ไข รวม แยก และย้าย commit ที่ยังไม่ได้ push',
+                   a, fs=56, length=1280)

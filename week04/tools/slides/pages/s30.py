@@ -1,77 +1,90 @@
 from art import *
 from graph import Branch, Commit, Head, graph
-from lab import OK, WARN, Terminal, lab_header, panel, sheet
+from lab import OK, WARN, Terminal, check, lab_header, panel
+from sources import output
 
-TITLE = 'การแยก commit ที่มีหลายเรื่อง'
-QUESTION = 'เหตุใดจึงไม่ใช้ --soft ในขั้นนี้'
-ANSWER = '--soft คงทั้งสองไฟล์ไว้ใน Staging Area จึงต้องนำออกก่อนจึงจะแยกได้'
-GUIDE = ['3ก', '3ข', '3ค']
+TITLE = 'การเลือก version ที่ใช้คืนไฟล์'
+QUESTION = 'HEAD~3 หมายถึง commit ใด'
+ANSWER = 'นับย้อนจาก commit 9 ไปสาม commit คือ commit 6 ซึ่งเป็นงานล่าสุดของก้อง'
+GUIDE = ['5ก', '5ข', '6ก', '6ค']
 STEPS = len(GUIDE)
-CAPTIONS = ['จะแยกเป็นสอง commit ได้อย่างไร',
-            'Staging Area ว่าง จึงเลือก git add ใหม่ทีละไฟล์ได้',
-            'หนึ่ง commit ต่อหนึ่งเรื่อง ทำให้ตรวจสอบและยกเลิกแยกกันได้']
+CAPTIONS = ['หลังใช้ git restore บรรทัดใดจะคงอยู่',
+            'git restore คืนไฟล์จาก Staging Area ไม่ใช่จาก commit ล่าสุด',
+            '--source เลือก commit ต้นทางได้ โดย history ไม่เปลี่ยน',
+            'คืนไฟล์กลับสู่ version ล่าสุดแล้วทดสอบอีกครั้ง']
+PHAYA = output('lab1 5ข', 'cat postcodes.txt')[-1]
 
 
 def console(step):
-    t = Terminal(2, 793, 717, 33, 30)
+    t = Terminal(1, 97, 820, 34, 30)
     if step == 1:
-        a = t.run(265, '3ก', 'git commit -m "Update"')
-        a += t.run(390, '3ก', 'git show --stat --oneline HEAD', range(4),
-                   colors=(base, WARN, WARN, base), gap=71, leading=55)
-    elif step == 2:
-        a = t.run(317, '3ข', 'git reset HEAD~1', (0, 1, 2), fs=38, size=32,
-                  gap=91, leading=64, colors=(base, WARN, WARN))
+        a = t.run(242, '5ก', "echo '10400 Phaya Thai' >> postcodes.txt", fs=31)
+        a += t.run(311, '5ก', 'git add postcodes.txt', mark='add')
+        a += t.run(380, '5ก', "echo '99999 Test' >> postcodes.txt")
+        a += t.run(469, '5ก', 'git status', (1, 3, 5, 8),
+                   colors=(base, OK, base, WARN), gap=50, leading=44, size=28)
+    elif step in (2, 3):
+        section = GUIDE[step-1]
+        if step == 2:
+            a = t.run(273, section, 'git restore postcodes.txt')
+        else:
+            a = t.run(273, section, 'git restore --source=HEAD~3 postcodes.txt', fs=30, mark='HEAD~3')
+        rows = range(5 if step == 2 else 3)
+        a += t.run(373, section, 'cat postcodes.txt', rows, gap=60, leading=49,
+                   colors=(base, base, base, base, OK), size=32)
     else:
-        a = t.run(245, '3ค', 'git add postcodes.txt')
-        a += t.run(307, '3ค', 'git commit -m "Add Bang Na"', (0,), colors=(OK,), fs=31)
-        a += path('M806 433H1485', stroke=base, w=2.5, extra='stroke-dasharray="6 11" opacity=".55"')
-        a += t.run(508, '3ค', 'git add check.py')
-        a += t.run(570, '3ค', 'git commit -m "Count areas in check"', (0,), colors=(OK,), fs=30)
-    return panel(731, 1558, a, 'split-shell')
+        a = t.run(273, '6ค', 'git restore postcodes.txt')
+        a += t.run(373, '6ค', 'git status', (1,), colors=(OK,))
+        a += t.run(534, '6ค', 'python reader.py', (0, 1), leading=48, colors=(OK, base))
+    return panel(41, 969, a, 'source-shell')
 
 
-def desktop(step):
-    a = rect(10, 155, 766, 350, light)
-    a += rect(10, 155, 766, 350, 'url(#white)')
-    a += rayburst(218, 362, 251, 220, 16, base, seed=61)
-    a += cat(219, 319, .84, -6, ['curious', 'focus', 'teach'][step-1], key='split')
-    a += rect(22, 412, 730, 312, WHITE, ink, 5)
-    a += use('paw', 125, 411, .89, -9) + use('paw', 311, 409, .83, 16)
+def files(step):
+    # Compare the trailing lines of the index and the file on disk.
+    a = rect(941, 407, 657, 312, WHITE, ink, 5)
+    a += rect(1018, 235, 313, 126, base, ink, 5)
+    a += txt(1174, 282, 'Staging Area', 33, 1)
+    a += code(1174, 334, PHAYA, 29, MAIN)
+    a += txt(1247, 465, 'Working Directory', 35, 1)
+    a += path(slant(1050, 494, 396, 54), '#cff4df')
+    a += code(1247, 533, PHAYA, 34, MAIN)
     if step == 1:
-        # A single backing card holds both changes.
-        a += rect(363, 205, 324, 184, NAVY, ink, 5)
-        a += cover_panel(slant(100, 441, 174, 84), 187, 483, .345)
-    elif step == 2:
-        a += txt(519, 392, 'Working Directory', 30, 1)
-        a += path('M138 571L191 464H575L622 571Z', light, ink, 6)
-        a += path('M138 571H327L344 589H410L431 571H622V659H138Z', hot, ink, 6)
-        a += txt(380, 637, 'Staging Area', 35, 1)
+        a += path(slant(1050, 564, 396, 54), hilite)
+        a += code(1247, 603, '99999 Test', 34)
+        a += cover_panel(slant(1073, 625, 345, 58), 1247, 654, .235)
     else:
-        a += sparkle(360, 232, 25, hot, -7)
-    a += sheet(525, [263, 234, 252][step-1], 'postcodes.txt', 292, 29, base,
-               -4 if step == 3 else 0, 'areas')
-    a += sheet(525, [344, 313, 356][step-1], 'check.py', 292, 30, '#ffe3a2',
-               4 if step == 3 else 0, 'check')
+        a += part('copied-line', check(1247, 612, 40))
     return a
 
 
 def history(step):
-    nodes = [Commit('11@lab', 127, 569, 32, 21)]
-    if step == 1:
-        nodes.append(Commit('U', 572, 569, 32, 21))
-        labels = code(572, 670, 'Update', 29)
-    else:
-        nodes += [Commit('12@lab', 287, 569, 32, 21), Commit('13@lab', 572, 569, 32, 21)]
-        labels = txt(276, 672, 'Add Bang Na', 26)
-        labels += txt(542, 672, 'Count areas in check', 26)
-    return graph('split', nodes, [Branch('main', nodes[-1].name, 572, 487, 142, 51, 30)],
-                 Head('main', 369, 487, 132, 57, 33)) + labels
+    # Only the source changes. All nodes and both pointers stay put.
+    nodes = [Commit(n, x, 563, 36, 23) for n, x in zip(
+        ['6', '7@lab', '8@lab', '9@lab'], [1043, 1176, 1309, 1442])]
+    a = rect(942, 407, 657, 300, WHITE, ink, 5)
+    x = nodes[0 if step == 3 else -1].x
+    a += part('source-ring', circle(x, 563, 49, 'none', hot, 7))
+    a += graph('from', nodes, [Branch('main', '9@lab', 1442, 464, 138, 49, 30)],
+               Head('main', 1204, 464, 147, 58))
+    # The cat holds a miniature of the chosen file. Rows align between versions.
+    a += rect(1023, 203, 309, 181, base, ink, 5)
+    a += code(1177, 249, 'postcodes.txt', 31)
+    for i, w in enumerate([224, 191, 161, 217, 195][:3 if step == 3 else 5]):
+        a += part('paper-'+str(i), path(f'M1062 {274+22*i}h{w}', stroke=ink if i < 3 else MAIN, w=8))
+    return a
+
+
+def illustration(step):
+    a = rect(955, 175, 645, 260, 'url(#white)')
+    a += cat(1421, 325, .82, 6, ['inspect', 'check', 'look', 'wink'][step-1], key='choose')
+    a += files(step) if step <= 2 else history(step)
+    a += use('paw', 1330, 376, .75, -21)
+    if step >= 3:
+        a += use('paw', 1484, 402, .79, 21)
+    return panel(970, 1558, a, 'versions', light)
 
 
 def render(step):
-    a = desktop(step)
-    if step != 2:
-        a += history(step)
-    o = lab_header(TITLE, 30, 2, GUIDE, step, 61)
-    return o + panel(41, 730, a, 'split', WHITE) + console(step) + takeaway(
-        CAPTIONS[step-1], 1360, 36, .24, step == 1)
+    o = lab_header(TITLE, int(__name__[-2:]), 1, GUIDE, step, 63)
+    return o + console(step) + illustration(step) + takeaway(
+        CAPTIONS[step-1], 1360, 36, .82, step == 1)

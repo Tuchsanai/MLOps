@@ -66,7 +66,6 @@ ssh -p 2222 root@localhost
 
 โปรเจกต์นี้มีประวัติติดมาแล้ว จึงไม่ต้องสั่ง `git init` คำสั่ง `curl` ดาวน์โหลดไฟล์ และ `tar xz` แตกไฟล์ออกเป็นโฟลเดอร์ `digit-lab`
 
-<!-- starter -->
 ```bash
 cd /workspace
 curl -sL https://github.com/Tuchsanai/MLOps/raw/main/week04/starter/digit-lab.tar.gz | tar xz

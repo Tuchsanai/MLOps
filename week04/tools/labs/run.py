@@ -11,11 +11,11 @@ SSH login, typing, cleaning and drawing come from week03/tools/labs/run_lab.py. 
   <!-- github -->                the block talks to GitHub. Without --github it is rehearsed against a bare repository in the
                                  container and the guide keeps what was recorded from the real GitHub before
                                  (or says that it is not recorded yet), never the rehearsal
-  <!-- starter -->               the block that downloads the starter project; only rehearsed, it needs week04 on GitHub
 
 --github FILE reads GIT_USER_NAME and GIT_TOKEN from FILE and uses https://github.com/<name>/digit-lab, which must be a new and
 empty private repository. The token only goes to the throwaway container; the account name is written as OWNER everywhere.
 
+LAB 1 downloads the starter project from main on GitHub: push starter/digit-lab.tar.gz before running when it changes.
 Commit dates are fixed, so the hashes stay the same every time the guides are run.
 """
 import argparse, concurrent.futures, json, os, re, secrets, sys, time
@@ -51,7 +51,7 @@ def blocks_of(text):
     out = w3.parse(text)
     for b in out:
         above = text[:b['start']].rstrip('\n').rsplit('\n', 1)[-1]
-        b['mark'] = next((m for m in ('github', 'starter') if above == f'<!-- {m} -->'), '')
+        b['mark'] = 'github' if above == '<!-- github -->' else ''
     return out
 
 
@@ -66,8 +66,6 @@ def spec_of(n, blocks):
                 continue
             if DATED.match(c):
                 spec.append({'cmd': f' export GIT_AUTHOR_DATE="{t} +0700" GIT_COMMITTER_DATE="{t} +0700"', 'hide': True, 'block': i})
-            if b['mark'] == 'starter' and c.startswith('curl'):
-                c = 'tar xzf /root/digit-lab.tar.gz -C /workspace'
             spec.append({'cmd': c, 'block': i})
     return spec
 
@@ -105,11 +103,9 @@ def write(n, text, blocks, res, names, real, pool):
         head = text[at:b['start']]
         if b['mark']:
             head = head[:head.rindex('<!-- ')]
-        if b['mark'] == 'starter':
-            block = text[b['start']:b['end']]
         out += head + block
         at = b['end']
-        key, live = f"{b['step'] or 'p' + str(b['practice'])}{b['letter']}", not b['mark'] or (real and b['mark'] == 'github')
+        key, live = f"{b['step'] or 'p' + str(b['practice'])}{b['letter']}", not b['mark'] or real
         if not live and [c['cmd'] for c in before.get(key, [])] != [c['cmd'] for c in cmds]:
             out += '\n\n' + WAIT
         else:
@@ -151,7 +147,6 @@ def main():
     w3.docker('run', '-dit', '--rm', '--name', box, '--hostname', 'devtools', '--privileged', w3.IMAGE)
     try:
         w3.docker('exec', box, 'timeout', '60', 'bash', '-c', 'until [ -f /etc/devtools/ssh/devtoolSSH ] && (echo > /dev/tcp/127.0.0.1/22) 2>/dev/null; do sleep 0.5; done')
-        w3.docker('cp', os.path.join(WEEK, 'starter', 'digit-lab.tar.gz'), f'{box}:/root/digit-lab.tar.gz')
         w3.docker('exec', '-i', box, 'bash', '-c', 'cat > /root/.gitconfig', stdin='[user]\n\tname = Somchai Student\n\temail = student@example.com\n[core]\n\tpager = cat\n' + hub + '\n\tinsteadOf = https://github.com/OWNER/\n')
         if real:
             w3.docker('exec', '-i', box, 'bash', '-c', 'umask 077; cat > /root/.git-credentials', stdin=f'https://{owner}:{env["GIT_TOKEN"]}@github.com\n')

@@ -1,58 +1,77 @@
 from art import *
-from lab import WARN, cross, divider
-from pages.s02 import postmark
-from people import person
-from sources import DIGITS, output
+from graph import Branch, Commit, Head, graph
+from lab import OK, WARN, Terminal, lab_header, panel, sheet
 
-TITLE = 'LAB 3: การยกเลิก commit ที่ push แล้วด้วย git revert'
-QUESTION = 'เหตุใดจึงใช้ git reset แบบ LAB 2 ไม่ได้'
-ANSWER = 'ก้องมี commit นั้นในเครื่องแล้ว การถอย history จะทำให้ repository ไม่ตรงกัน'
-STEPS = 1
+TITLE = 'การแยก commit ที่มีหลายเรื่อง'
+QUESTION = 'เหตุใดจึงไม่ใช้ --soft ในขั้นนี้'
+ANSWER = '--soft คงทั้งสองไฟล์ไว้ใน Staging Area จึงต้องนำออกก่อนจึงจะแยกได้'
+GUIDE = ['3ก', '3ข', '3ค']
+STEPS = len(GUIDE)
+CAPTIONS = ['จะแยกเป็นสอง commit ได้อย่างไร',
+            'Staging Area ว่าง จึงเลือก git add ใหม่ทีละไฟล์ได้',
+            'หนึ่ง commit ต่อหนึ่งเรื่อง ทำให้ตรวจสอบและยกเลิกแยกกันได้']
 
 
-def airmail():
-    a = rect(-168, -105, 336, 210, base, ink, 6, 5)
-    for y in (-101, 89):
-        for i in range(10):
-            a += path(slant(-161+33*i, y, 23, 12, 7), NAVY if i % 2 else hot)
-    # Reuse the paw postmark from the original handwriting case.
-    a += group(postmark(), 120-873*.64, -51-271*.64, .64)
-    a += path('M-142 -61h79M-142 -40h51', stroke=ink, w=5)
+def console(step):
+    t = Terminal(2, 793, 717, 33, 30)
+    if step == 1:
+        a = t.run(265, '3ก', 'git commit -m "Update"')
+        a += t.run(390, '3ก', 'git show --stat --oneline HEAD', range(4),
+                   colors=(base, WARN, WARN, base), gap=71, leading=55)
+    elif step == 2:
+        a = t.run(317, '3ข', 'git reset HEAD~1', (0, 1, 2), fs=38, size=32,
+                  gap=91, leading=64, colors=(base, WARN, WARN))
+    else:
+        a = t.run(245, '3ค', 'git add postcodes.txt')
+        a += t.run(307, '3ค', 'git commit -m "Add Bang Na"', (0,), colors=(OK,), fs=31)
+        a += path('M806 433H1485', stroke=base, w=2.5, extra='stroke-dasharray="6 11" opacity=".55"')
+        a += t.run(508, '3ค', 'git add check.py')
+        a += t.run(570, '3ค', 'git commit -m "Count areas in check"', (0,), colors=(OK,), fs=30)
+    return panel(731, 1558, a, 'split-shell')
+
+
+def desktop(step):
+    a = rect(10, 155, 766, 350, light)
+    a += rect(10, 155, 766, 350, 'url(#white)')
+    a += rayburst(218, 362, 251, 220, 16, base, seed=61)
+    a += cat(219, 319, .84, -6, ['curious', 'focus', 'teach'][step-1], key='split')
+    a += rect(22, 412, 730, 312, WHITE, ink, 5)
+    a += use('paw', 125, 411, .89, -9) + use('paw', 311, 409, .83, 16)
+    if step == 1:
+        # A single backing card holds both changes.
+        a += rect(363, 205, 324, 184, NAVY, ink, 5)
+        a += cover_panel(slant(100, 441, 174, 84), 187, 483, .345)
+    elif step == 2:
+        a += txt(519, 392, 'Working Directory', 30, 1)
+        a += path('M138 571L191 464H575L622 571Z', light, ink, 6)
+        a += path('M138 571H327L344 589H410L431 571H622V659H138Z', hot, ink, 6)
+        a += txt(380, 637, 'Staging Area', 35, 1)
+    else:
+        a += sparkle(360, 232, 25, hot, -7)
+    a += sheet(525, [263, 234, 252][step-1], 'postcodes.txt', 292, 29, base,
+               -4 if step == 3 else 0, 'areas')
+    a += sheet(525, [344, 313, 356][step-1], 'check.py', 292, 30, '#ffe3a2',
+               4 if step == 3 else 0, 'check')
     return a
 
 
-def mailbox():
-    wrong = output('lab3 4ข', 'python reader.py')[0].split()[1]
-    a = path('M978 566V327Q978 238 1064 238H1141Q1226 238 1226 327V566Z', hot, ink, 7)
-    a += path('M979 350H1224V558H979Z', 'url(#dot)', extra='opacity=".32"')
-    a += rect(994, 349, 216, 44, ink, r=9)
-    a += clip('slot', 'M957 212H1233V381H957Z', group(airmail(), 1104, 352, .55, 7))
-    a += rect(997, 379, 210, 16, NAVY, ink, 5, 5)
-    a += rect(995, 426, 214, 79, base, ink, 5, 8)
-    a += rect(1121, 436, 38, 59, hilite, r=4)
-    a += code(1102, 485, wrong, 60)
-    a += cross(1210, 411, 31)
-    return a
+def history(step):
+    nodes = [Commit('11@lab', 127, 569, 32, 21)]
+    if step == 1:
+        nodes.append(Commit('U', 572, 569, 32, 21))
+        labels = code(572, 670, 'Update', 29)
+    else:
+        nodes += [Commit('12@lab', 287, 569, 32, 21), Commit('13@lab', 572, 569, 32, 21)]
+        labels = txt(276, 672, 'Add Bang Na', 26)
+        labels += txt(542, 672, 'Count areas in check', 26)
+    return graph('split', nodes, [Branch('main', nodes[-1].name, 572, 487, 142, 51, 30)],
+                 Head('main', 369, 487, 132, 57, 33)) + labels
 
 
 def render(step):
-    a = rect(0, 160, 1600, 410, 'url(#dot)', extra='opacity=".39"')
-    a += rayburst(787, 414, 778, 388, 24, base, seed=29, inner=.72)
-    for edge in ('M0 162H378L288 570H0Z', 'M1320 160H1600V560H1238Z'):
-        a += path(edge, light, ink, 7) + path(edge, 'url(#white)')
-    a += person('min', 'curious', 202, 355, 1.25, 7) + use('laptop', 214, 537, 1.04, -5)
-    a += person('kong', 'shock', 1403, 349, 1.28, -6)
-    a += exclaim(1263, 235, .55, -14, base)
-    a += group(txt(0, 24, '?', 85, 1, hot, stroke=ink, sw=7), 309, 220, 1, 14)
-    a += path('M701 466H890L889 565H691Z', ink)
-    a += cat(806, 326, .83, 5, 'inspect')
-    address = ''.join(str(d['digit']) for d in DIGITS)
-    letter = airmail() + rect(23, -5, 46, 73, hilite, r=6) + code(0, 58, address, 75)
-    a += group(letter, 515, 384, 1, -8)
-    a += path('M686 401Q721 405 746 430', stroke=ink, w=41)
-    a += use('paw', 692, 393, .98, 32)
-    a += mailbox()
-    a += path('M728 460H879V431L977 478L879 525V496H728Z', WARN, ink, 6)
-    a += path('M696 470h72M666 489h40', stroke=ink, w=6)
-    return divider(TITLE, 33, 3, 'ค้นหา commit ที่เป็นสาเหตุ แล้วยกเลิกโดยรักษางานของผู้ร่วมงาน',
-                   a, fs=50, length=1293)
+    a = desktop(step)
+    if step != 2:
+        a += history(step)
+    o = lab_header(TITLE, int(__name__[-2:]), 2, GUIDE, step, 61)
+    return o + panel(41, 730, a, 'split', WHITE) + console(step) + takeaway(
+        CAPTIONS[step-1], 1360, 36, .24, step == 1)

@@ -1,66 +1,67 @@
 from art import *
 from graph import Branch, Commit, Head, graph, line
-from panels import PAPER, graph_frame
-from sources import output
 
-TITLE = 'git revert ยกเลิก commit โดยรักษา history ได้อย่างไร?'
-QUESTION = 'หากต้องการนำบรรทัดนั้นกลับมา ควรดำเนินการอย่างไร'
-ANSWER = 'ใช้ git revert กับ commit R แล้ว Git จะสร้าง commit ชื่อ Reapply "Add Bang Rak"'
-STEPS = 2
-CAPTIONS = ['หากยกเลิกเฉพาะ commit 5 แล้ว commit 6 จะยังคงอยู่หรือไม่',
-            'git revert สร้าง commit ใหม่ที่ทำตรงข้ามกับ commit 5 โดย history เดิมอยู่ครบ']
-REVERT = 'git revert 5687d52'
-BEFORE = output('hotfix', 'cat postcodes.txt')
-AFTER = output('revert', 'cat postcodes.txt')
-ADDITION = output('revert', 'git show 5687d52')[-1]
+TITLE = 'git reset ต่างจากการย้าย HEAD อย่างไร?'
+QUESTION = 'เหตุใดจึงควรใช้ git reset เฉพาะกับ commit ที่ยังไม่ได้ push'
+ANSWER = 'commit ที่ถอยไปแล้วยังอยู่ใน repository ของผู้ร่วมงาน history ของแต่ละคนจึงไม่ตรงกัน'
+STEPS = 3
+SECTION = 'git reset'  # starts here
+CAPTIONS = [
+    'หลังแต่ละคำสั่ง main จะชี้ commit ใด',
+    'git switch --detach ย้ายเฉพาะ HEAD',
+    'git reset ย้าย branch pointer ด้วย ทำให้ commit 6 ไม่อยู่ใน history ของ main',
+]
 
 
-def change(x, added):
-    # Identical paper strips tie the inverse operations to the two commits.
-    fill, color = ('#c5f5de', MAIN) if added else (light, HEAD)
-    tip = (555 if added else 879) - x
-    outline = f'M-177 -35H{tip-74}L{tip} -79L{tip-25} -35H185L173 35H-188Z'
-    strip = group(path(outline, ink), 4, 5) + path(outline, fill, ink, 4)
-    strip += circle(-146, 0, 23, color)
-    cross = 'M-158 0h24' + ('M-146 -12v24' if added else '')
-    strip += path(cross, stroke=WHITE, w=5)
-    strip += code(22, 10, ADDITION[1:], 31)
-    return group(strip, x, 610)
+def time_label(x, y, label, fill):
+    # Tabs follow the slanted left edge, even when the answer is covered.
+    tab = path('M-82 -28H51L38 28H-82Z', fill, ink, 4)
+    return group(tab+txt(0, 11, label, 31, 1), x, y)
 
 
-def paper(done):
-    a = rayburst(1290, 367, 350, 283, 18, base, seed=33)
-    a += speed(1290, 372, 174, 594, 52)
-    a += cat(1292, 329, 1.03, 5, 'wink' if done else 'look', key='reader')
-    a += rect(1074, 434, 412, 292, base, ink, 5)
-    a += use('paw', 1119, 432, .93, -12) + use('paw', 1438, 432, .93, 11)
-    a += code(1280, 484, 'postcodes.txt', 34)
-    a += path('M1093 501H1466', stroke=ink, w=3)
-    for i, row in enumerate(AFTER if done else BEFORE):
-        stripe = ''
-        if i == 2:
-            stripe = path('M1094 604L1468 598L1462 648L1089 654Z', '#c5f5de')
-        a += part('row-'+str(i), stripe + code(1117, 546+45*i, row, 31, anchor='start'))
-    if done:
-        a += part('success', sparkle(1467, 278, 34, hot, 6)+sparkle(1129, 260, 21, base))
-    return boxdraw(PAPER, a, 'file', hot)
+def start(key, revealed, reset):
+    a = rect(27, 161, 777, 176, light)+rect(27, 161, 777, 176, 'url(#white)')
+    pose = ('wink' if reset else 'teach') if revealed else ('worry' if reset else 'curious')
+    a += cat(246, 277, .6, -6 if reset else 5, pose, body=False, key=key+'-teacher')
+    a += time_label(116, 237, 'ก่อน', base)
+    a += graph(key+'-start', [Commit('6', 707, 237, 34, 22)],
+               [Branch('main', '6', 568, 237, 127, 50, 28)], Head('main', 402, 237, 125, 54, 31))
+    cmd = 'git reset --hard HEAD~1' if reset else 'git switch --detach HEAD~1'
+    a += rect(28, 333, 775, 79, NAVY)
+    a += code(415, 385, cmd, 36, base)
+    a += use('paw', 198, 331, .52, -5)+use('paw', 304, 331, .55, 8)
+    return a
+
+
+def result(key, reset):
+    commits = line([255, 455, 655], 586, 38, first=4, fs=24)
+    if reset:
+        main = Branch('main', '5', 455, 480, 141, 54, 30)
+        head = Head('main', 255, 480)
+    else:
+        main = Branch('main', '6', 655, 480, 141, 54, 30)
+        head = Head('5', 455, 480)
+    a = path('M24 411H220L20 520Z', 'url(#aqua)', extra='opacity=".20"')
+    a += graph(key+'-result', commits, [main], head)
+    if reset:
+        # The link and node are still there, but main no longer reaches them.
+        a += path('M493 533H734V681H521V633H493Z', WHITE, extra='opacity=".63"')
+    return a
+
+
+def panel(reset, revealed):
+    key = 'reset' if reset else 'detach'
+    frame = 'M69 177H790L762 698H41Z'
+    a = start(key, revealed, reset)
+    if revealed:
+        a += part(key+'-answer', result(key, reset), effect='reveal')
+    else:
+        a += cover_panel('M29 412H788V704H29Z', 408, 553, .89)
+    a += time_label(103, 480, 'หลัง', '#b4f6dc')
+    return boxdraw(frame, a, key+'-frame', WHITE)
 
 
 def render(step):
-    done = step == 2
-    o = header(TITLE, 17, 1223, 49, f'{step}/{STEPS}', width=1146)
-    commits = line([119, 228, 337, 446, 555, 717], 438, r=34, fs=21)
-    a = rayburst(555, 438, 62, 58, 14, '#ffda76', var=.06, inner=.7)
-    a += change(363, True)
-    if done:
-        message = output('revert', REVERT)[0].split('] ', 1)[1]
-        a += part('revert', band(100, 205, 389, 68, REVERT, 32) + chevron(512, 239)
-                  + code(768, 250, message, 31, NAVY, stroke=WHITE, sw=7))
-        commits.append(Commit('R', 879, 438, 36, 21, True))
-        a += part('deletion', change(778, False), 175, 'pop')
-    else:
-        a += cover_panel(slant(591, 560, 372, 94), 777, 607, .29)
-    target, x = ('R', 879) if done else ('6', 717)
-    a += graph('revert', commits, [Branch('main', target, x, 333, 147, 57, 32)],
-               Head('main', 327, 333, 152, 64, 37))
-    return o + graph_frame(a) + paper(done) + takeaway(CAPTIONS[step-1], 1400, 32, .82, not done, 240)
+    o = header(TITLE, int(__name__[-2:]), 1203, 58, f'{step}/{STEPS}')
+    o += panel(False, step >= 2)+group(panel(True, step == 3), 764)
+    return o+takeaway(CAPTIONS[step-1], 1398, 34, .8, step == 1)

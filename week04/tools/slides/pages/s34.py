@@ -1,120 +1,68 @@
 from art import *
-from graph import Branch, Commit, Head, badge, connect, node, tag
-from lab import WARN, lab_header, panel
-from people import person
+from graph import Branch, Commit, Head, graph
+from lab import OK, WARN, Terminal, lab_header, panel
 
-TITLE = 'การส่งงานให้ผู้ร่วมงานผ่าน GitHub'
-QUESTION = 'งานใดได้รับผลกระทบบ้าง'
-ANSWER = 'repository ทุกแห่งมี commit 14 แล้ว และ commit 15 กับ 16 พัฒนาต่อจาก commit นั้น'
-GUIDE = ['2', '3ก–3ค', '3ง']
+TITLE = 'การย้าย commit ไปยัง branch ที่ถูกต้อง'
+QUESTION = 'หากใช้ git reset --hard ก่อนสร้าง branch จะเกิดผลอย่างไร'
+ANSWER = 'ไม่มี branch ใดชี้ commit นั้น ต้องค้นหารหัสจาก git reflog'
+GUIDE = ['4ก', '4ข', '4ค']
 STEPS = len(GUIDE)
-CAPTIONS = ['มิน GitHub และก้องมี history ตรงกัน',
-            'มิน push commit 14 โดยยังไม่ได้ทดสอบ',
-            'หาก commit 14 มีข้อผิดพลาด งานใดได้รับผลกระทบบ้าง']
-CENTRES = (287, 800, 1313)
-TIPS = ((13, 13, 13), (15, 15, 13), (15, 16, 16))
-# (destination, commit) -> (source, delay in ms). None means a local commit.
-TRANSFERS = {
-    (1, 14): (0, 95), (1, 15): (0, 150),
-    (2, 14): (1, 0), (2, 15): (1, 50),
-    (2, 16): (None, 295), (1, 16): (2, 420),
-}
+CAPTIONS = ['จะย้าย commit นี้ออกจาก main ได้อย่างไร',
+            'สร้าง branch ไว้ก่อน เพื่อให้มี pointer อ้างอิง commit นี้',
+            'main ถอยกลับ ส่วน commit ยังอยู่ใน many-letters']
 
 
-def portrait(repo, step):
-    x = CENTRES[repo]
-    a = rect(x-266, 167, 532, 297, hot if repo == 1 else light)
-    a += rect(x-266, 167, 532, 297, 'url(#white)', extra='opacity=".68"')
-    if repo == 1:
-        a += rayburst(x, 305, 285, 177, 19, base, seed=11)
-        a += cat(x, 318, .79, 3, ['wink', 'look', 'curious'][step-1], key='host')
+def console(step):
+    t = Terminal(2, 466, 1059, 35, 30)
+    if step == 1:
+        a = t.run(245, '4ก', 'git commit -m "Start reading many letters"', (0, 2),
+                  colors=(WARN, base), gap=63, leading=47)
+    elif step == 2:
+        a = t.run(239, '4ข', 'git branch many-letters')
+        a += t.run(299, '4ข', 'git log --oneline -2', (0,), fs=32, size=26, colors=(OK,), gap=54)
     else:
-        left = repo == 0
-        actor = 'min' if left else 'kong'
-        cx = 191 if left else 1403
-        pose = (['smile', 'neutral', 'curious'] if left else ['smile', 'neutral', 'smile'])[step-1]
-        a += person(actor, pose, cx, 303, 1.03, 5 if left else -5, key=actor)
-        a += use('laptop', cx+(17 if left else -9), 441, .85, -4)
-        if step == 1:
-            a += part(actor+'-good', sparkle(cx+(114 if left else -116), 217, 24, WARN, 6))
-        if pose == 'curious':
-            a += part('doubt', group(txt(0, 20, '?', 68, 1, hot, stroke=ink, sw=6), 319, 233, 1, 12))
-    a += rect(x-267, 445, 534, 270, WHITE, ink, 5)
-    a += path(slant(x-103, 405, 206, 68), NAVY, ink, 5)
-    a += txt(x, 453, ('มิน', 'GitHub', 'ก้อง')[repo], 40, 1, base)
-    if repo == 1:
-        a += use('paw', x-103, 409, .72, -13) + use('paw', x+95, 406, .72, 16)
-    return panel(x-246, x+246, a, 'repo-'+str(repo), WHITE)
+        a = t.run(253, '4ค', 'git reset --hard HEAD~1', (0,), colors=(OK,), mark='HEAD~1', gap=79)
+    return panel(415, 1558, a, 'branch-shell', bottom=385, skew=12)
 
 
-def delivery(key, x, y, command, numbers, delay, left=False):
-    # Wide arrows denote transfers. Green edges in the three histories stay local.
-    height = 48 if '\n' in command else 35
-    shape = f'M-171 {-height}H130V{-height-17}L174 0L130 {height+17}V{height}H-171Z'
-    a = group(path(shape, ink), 5, 6, rot=180 if left else 0)
-    a += group(path(shape, '#beefdf', ink, 5), rot=180 if left else 0)
-    start = -134 if not left else 134
-    for i, n in enumerate(numbers):
-        pos = start + (60*i if not left else -60*i)
-        a += circle(pos, 0, 26, MAIN, WHITE, 3) + code(pos, 9, str(n), 26, WHITE)
-    rows = command.splitlines()
-    for i, line in enumerate(rows):
-        a += code((-1 if left else 1)*(10+34*(len(numbers)-1)),
-                  11+36*i-18*(len(rows)-1), line, 32)
-    return part(key, group(a, x, y), delay, 'reveal')
+def flag(step):
+    a = rayburst(223, 484, 334, 374, 19, base, seed=62)
+    a += speed(223, 477, 171, 582, 48)
+    a += cat(205, 496, .99, -6, ['shock', 'focus', 'wink'][step-1], key='flag-bearer')
+    if step == 1:
+        a += exclaim(158, 288, .83, -14)
+    else:
+        # The flag stays planted after main moves back.
+        pole = path('M337 640L305 215', stroke=ink, w=14)
+        pole += path('M337 640L305 215', stroke=base, w=5)
+        pole += circle(305, 216, 13, '#ffda83', ink, 4)
+        pole += path('M306 230L122 260L156 300L132 341L313 312Z', SIDE, ink, 6)
+        pole += path('M192 304L262 291M207 301Q228 296 228 267L248 263', stroke=base, w=5)
+        for x, y in [(192, 304), (262, 291), (248, 263)]:
+            pole += circle(x, y, 9, base)
+        a += part('safety-flag', pole)
+        if step == 3:
+            a += sparkle(107, 332, 26, hot)
+    a += use('paw', 328, 596, .9, -23) + use('paw', 112, 648, 1, 14)
+    return panel(41, 402, a, 'keep-branch', hot)
 
 
-def repository(repo, step):
-    x = CENTRES[repo]
-    tip = TIPS[step-1][repo]
-    commits = [Commit(f'{n}@lab', x-146+96*(n-13), 614, 32, 20) for n in range(13, tip+1)]
-    last = commits[-1]
-    head = None if repo == 1 else Head('main', x+(66 if tip == 13 else -136), 527, 130, 54, 32)
-    branch = Branch('main', last.name, last.x, 527, 118, 48, 27)
-    prefix = 'copy-'+str(repo)
-    # A transferred node starts at the matching node in the source repository.
-    # The drawing is outside the portrait clip so the whole trip stays visible.
-    a = ''
-    edges = ''
-    for n in range(13, 17):
-        key = f'{prefix}-{n}'
-        source, delay = TRANSFERS.get((repo, n), (None, 0))
-        if n > tip:
-            if source is not None:
-                a += part(key, group('', extra=f'data-x="{CENTRES[source]}" data-y="0"'), effect='move')
-            continue
-        item = commits[n-13]
-        halo, body = node(item)
-        if n > 13:
-            edge = connect(commits[n-14], item, MAIN)
-            edges += part(key+'-edge', edge, delay+(110 if source is not None else 0))
-        effect = 'move' if source is not None else 'appear'
-        if n == 13:
-            delay, effect = 190*repo, 'reveal'
-        a += part(key, group(halo+body, extra=f'data-x="{x}" data-y="0"'), delay, effect)
-    a += edges
-    active = head is not None
-    ref = tag(branch, active) + connect(branch, last, EDGE if active else MAIN, active)
-    a += part(prefix+'-branch', group(ref, extra=f'data-branch="main" data-target="{last.name}"'))
-    if active:
-        meta = f'data-head="main" data-x="{head.x}" data-y="{head.y}"'
-        a += part(prefix+'-head', group(badge(head), extra=meta), effect='move')
-        a += part(prefix+'-pointer', connect(head, branch, HEAD, pointing_at_active=True), 120)
-    return f'<g data-graph="{prefix}">{a}</g>\n'
+def history(step):
+    a = path('M383 396H818L395 484ZM1194 701L1552 623V700Z', 'url(#aqua)', extra='opacity=".19"')
+    nodes = [Commit('13@lab', 728, 556, 36, 24), Commit('D', 1114, 556, 36, 24)]
+    current = nodes[0] if step == 3 else nodes[1]
+    branches = [Branch('main', current.name, current.x, 463, 140, 51, 30)]
+    if step == 1:
+        a += cover_panel(slant(1245, 502, 253, 108), 1372, 556, .43)
+    else:
+        branches.append(Branch('many-letters', 'D', 1372, 556, 250, 60, 30))
+    a += graph('move', nodes, branches, Head('main', current.x-211, 463, 146, 59, 35))
+    a += txt(728, 673, 'Count areas in check', 28)
+    a += txt(1114, 673, 'Start reading many letters', 28)
+    return panel(399, 1545, a, 'branch-map', WHITE, top=409, skew=15)
 
 
 def render(step):
-    o = lab_header(TITLE, 34, 3, GUIDE, step, 56)
-    for repo in range(3):
-        o += portrait(repo, step)
-    for repo in (0, 2, 1):
-        o += repository(repo, step)
-    if step == 1:
-        o += delivery('publish', 495, 310, 'git push -u\norigin main', [13], 60)
-        o += delivery('clone', 1105, 310, 'git clone', [13], 265)
-    elif step == 2:
-        o += delivery('publish-two', 495, 310, 'git push', [14, 15], 35)
-    else:
-        o += delivery('pull-two', 1105, 246, 'git pull', [14, 15], 0)
-        o += delivery('push-one', 1109, 358, 'git push', [16], 360, True)
-    return o + takeaway(CAPTIONS[step-1], 1350, 36, .80, step == 3, 420)
+    o = lab_header(TITLE, int(__name__[-2:]), 2, GUIDE, step, 47)
+    return o + flag(step) + console(step) + history(step) + takeaway(
+        CAPTIONS[step-1], 1340, 36, .13, step == 1)

@@ -14,8 +14,7 @@ python week04/tools/labs/run.py 1 2 3 4
 | `{{ข้อความ commit}}` | แทนด้วยรหัสของ commit นั้น |
 | `<!-- key Ctrl+X -->` | กดปุ่มในหน้าจอ nano ที่คำสั่งก่อนหน้าเปิดไว้ |
 | `<!-- github -->` | ขั้นที่คุยกับ GitHub ถ้าไม่ใส่ `--github` จะซ้อมกับ repository จำลอง และคงผลที่เคยบันทึกจาก GitHub จริงไว้ |
-| `<!-- starter -->` | ขั้นดาวน์โหลดโปรเจกต์ตั้งต้น ใช้ได้จริงหลัง push `starter/digit-lab.tar.gz` ขึ้น GitHub |
 
 รันขั้น GitHub จริงด้วย `--github ไฟล์.env` ในไฟล์ต้องมี `GIT_USER_NAME` และ `GIT_TOKEN` และต้องสร้าง private repository ว่างชื่อ `digit-lab` ไว้ก่อนทุกครั้ง ชื่อบัญชีจริงถูกแทนด้วย `OWNER` ในคู่มือและ GIF
 
-`--check` รันเทียบอย่างเดียวโดยไม่เขียนไฟล์ ส่วนโปรเจกต์ตั้งต้นสร้างจาก `week04/starter/make_digit_lab.sh`
+`--check` รันเทียบอย่างเดียวโดยไม่เขียนไฟล์ ส่วนโปรเจกต์ตั้งต้นสร้างจาก `week04/starter/make_digit_lab.sh` และ LAB 1 ขั้น 1ก ดาวน์โหลดจาก `main` บน GitHub จริง ถ้าแก้ไฟล์ตั้งต้นต้อง push ก่อนรัน

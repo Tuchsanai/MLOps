@@ -4,6 +4,7 @@ TITLE = 'Undoing Changes และ Versioning ใน Git'
 QUESTION = 'หากส่ง commit ที่ผิดพลาดให้ผู้ร่วมงานแล้ว สามารถลบทิ้งได้ทันทีหรือไม่'
 ANSWER = 'ขึ้นอยู่กับสถานะของการเปลี่ยนแปลง บทนี้อธิบายหลักการเลือกคำสั่งตามสถานะนั้น'
 STEPS = 1
+SECTION = 'เปิดบท'  # starts here
 
 def render(step):
     o=rect(0,0,1600,900,accent)

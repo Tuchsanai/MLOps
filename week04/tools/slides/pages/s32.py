@@ -1,78 +1,92 @@
 from art import *
-from graph import Branch, Commit, Head, HISTORY, connect, graph, node
-from lab import OK, WARN, Terminal, check, cross, lab_header, panel
+from graph import Branch, Commit, Head, graph
+from lab import OK, WARN, Terminal, check, lab_header, panel, sheet
+from sources import output
 
-TITLE = 'การกู้คืน commit ด้วย git reflog'
-QUESTION = 'หากการแก้ไขยังไม่เคย commit จะกู้คืนด้วยวิธีนี้ได้หรือไม่'
-ANSWER = 'ไม่ได้ git reflog บันทึกเฉพาะ commit ที่ HEAD เคยชี้'
-GUIDE = ['5ก', '5ข', '5ค']
+TITLE = 'การแก้ไขและรวม commit ด้วย --soft'
+QUESTION = 'รหัส commit หลังแก้ไขเหมือนเดิมหรือไม่'
+ANSWER = 'ไม่เหมือน Git สร้าง commit ใหม่แทนรายการเดิม'
+GUIDE = ['1ข', '1ค–1ง', '2ก', '2ข–2ค']
 STEPS = len(GUIDE)
-CAPTIONS = ['commit ใดหายไปโดยไม่ได้ตั้งใจ',
-            'ค้นหารหัสของ commit 13 จากตำแหน่งที่ HEAD เคยชี้',
-            'commit 13 กลับมา ส่วน commit T ไม่อยู่ใน history ตามที่ต้องการ']
-RECOVER = HISTORY['13@lab'][0]
+CAPTIONS = ['จะเพิ่มไฟล์ที่ขาดใน commit นี้ได้อย่างไร',
+            'ถอย commit เพิ่มไฟล์ที่ขาด แล้ว commit ใหม่',
+            'จะรวมทั้งสาม commit เป็น commit เดียวได้อย่างไร',
+            'การเปลี่ยนแปลงของทั้งสาม commit รวมอยู่ใน commit เดียว']
+COMMIT = 'git commit -m "Add postcode check"'
 
 
 def console(step):
-    t = Terminal(2, 89, 1078, 34, 30, indent=0)
+    t = Terminal(2, 98, 746, 34, 30)
     if step == 1:
-        a = t.run(241, '5ก', 'git commit -m "Add temp area"', (0,), gap=52)
-        a += t.run(367, '5ก', 'git reset --hard HEAD~2', (0,), colors=(WARN,), mark='HEAD~2', gap=52)
+        a = t.run(260, '1ข', 'git add README.md')
+        a += t.run(373, '1ข', COMMIT, (0, 1), fs=32, gap=54)
+        a += t.run(552, '1ข', 'git status', (1, 3), colors=(base, WARN), gap=52, leading=48)
     elif step == 2:
-        a = t.run(226, '5ข', 'git reflog -5', range(5), gap=47, leading=37, size=26, highlight=4)
+        a = t.run(231, '1ค', 'git reset --soft HEAD~1', mark='--soft')
+        a += t.run(302, '1ง', 'git add check.py')
+        a += t.run(373, '1ง', COMMIT, (0, 1, 2), fs=32, colors=(base, OK, OK), gap=54)
+    elif step == 3:
+        a = t.run(302, '2ก', 'git log --oneline -4', range(4), gap=94,
+                  leading=60, size=33, colors=(WARN, WARN, WARN, base))
     else:
-        a = t.run(241, '5ค', 'git reset --hard ' + RECOVER, (0,), mark=RECOVER, gap=52)
-        a += t.run(367, '5ค', 'python check.py', (1,), colors=(OK,), gap=52)
-    return rect(22, 162, 1228, 286, ink) + a
+        a = t.run(302, '2ข', 'git reset --soft HEAD~3', mark='HEAD~3')
+        a += t.run(437, '2ค', 'git commit -m "Add three more areas"', (0, 1),
+                   fs=31, colors=(base, OK), gap=71, leading=54)
+    return panel(41, 885, a, 'soft-shell')
 
 
-def history(step):
-    nodes = [Commit(name, x, 578, 33, 23) for name, x in
-             [('12@lab', 378), ('13@lab', 701), ('T', 1034)]]
-    current = 1 if step == 3 else 0
-    target = nodes[current]
-    a = path('M30 448H435L15 529ZM1143 701L1227 627V700Z', 'url(#aqua)', extra='opacity=".18"')
-    a += graph('recover', nodes[:current+1], [Branch('main', target.name, target.x, 494, 137, 48, 29)],
-               Head('main', target.x-199, 494, 139, 56, 33))
-    a += txt(378, 677, 'Add Bang Na', 27)
-    # Retain the former tip in the drawing, separate from the reachable history.
-    for i in range(current+1, len(nodes)):
-        n = nodes[i]
-        halo, body = node(n)
-        edge = connect(nodes[i-1], n, HISTORY[n.name][2])
-        a += part('recover-edge-'+n.name, group(edge, extra='opacity=".32"'))
-        a += part('recover-node-'+n.name, group(halo+body, extra='opacity=".58"'))
-    if step == 2:
-        a += part('located', circle(701, 578, 44, 'none', hot, 6))
-    a += part('count', txt(701, 677, 'Count areas in check', 27, fill=ink if current else '#77737b'))
-    a += txt(1034, 677, 'Add temp area', 27, fill='#77737b')
-    a += cross(1096, 558, 21)
+def snapshot(step):
+    a = rect(868, 156, 728, 578, light)
+    a += rect(868, 156, 728, 578, 'url(#white)')
+    a += rayburst(1380, 355, 266, 234, 15, base, seed=26)
+    a += cat(1384, 322, .86, 5, 'worry' if step == 1 else 'wink', key='amend')
+    a += rect(941, 405, 544, 262, base, ink, 6)
+    a += rect(961, 428, 504, 138, light, ink, 4)
+    a += sheet(1092, 498, 'README.md', 232, 30)
+    if step == 1:
+        a += cover_panel(slant(1219, 453, 229, 88), 1334, 497, .34)
+        a += exclaim(1220, 246, .56, 11, base)
+    else:
+        a += part('success', check(1087, 308, 56))
+    a += sheet(1087 if step == 1 else 1334, 309 if step == 1 else 498, 'check.py',
+               227, 30, '#ffe3a2', -8 if step == 1 else 0, 'missing')
+    a += use('paw', 1259, 404, .96, -14) + use('paw', 1428, 402, .94, 8)
+    section = '1ข' if step == 1 else '1ง'
+    sha = output('lab2 ' + section, COMMIT)[0].split(']')[0].split()[-1]
+    a += part('commit-id', code(1056, 631, sha, 33, MAIN), 130)
+    a += path('M1160 619H1420', stroke=MAIN, w=5)
+    a += circle(1290, 619, 18, MAIN, ink, 4) + circle(1290, 619, 12, 'none', base, 2)
     return a
 
 
-def detective(step):
-    a = rayburst(1392, 401, 265, 299, 17, base, seed=18)
-    a += speed(1392, 401, 157, 553, 49, width=1.5)
-    a += cat(1386, 388, .96, 3, ['shock', 'look', 'relief'][step-1], key='find')
-    if step == 1:
-        a += exclaim(1469, 244, .61, 15, base)
+def squash(step):
+    a = rect(866, 155, 730, 201, light) + rect(866, 155, 730, 201, 'url(#white)')
+    a += cat(1391, 286, .67, 7, 'curious' if step == 3 else 'idea', key='combine')
+    a += rect(866, 354, 724, 355, WHITE, ink, 5)
+    a += use('paw', 1311, 354, .76, -14) + use('paw', 1473, 354, .76, 12)
+    a += path('M900 357H1180L891 432Z', 'url(#aqua)', extra='opacity=".25"')
+    nodes = [Commit('10@lab', 971, 544, 37, 22)]
+    if step == 3:
+        a += cover_panel(slant(970, 207, 257, 121), 1099, 267, .46)
+        for i, x in enumerate([1127, 1283, 1439], 1):
+            nodes.append(Commit(f'W{i}', x, 544, 37, 22))
+            a += code(x, 657, ['wip', 'wip 2', 'wip 3'][i-1], 29)
     else:
-        a += sparkle(1395, 229, 30, hot, 5)
-    if step == 1:
-        a += cover_panel(slant(1243, 491, 267, 158), 1377, 570, .64)
-    else:
-        tag = path(slant(1243, 491, 267, 158), base, ink, 5)
-        tag += rect(1276, 556, 203, 59, '#ffda83', r=5)
-        tag += code(1377, 598, RECOVER, 39)
-        a += part('found-id', tag, 150)
-        if step == 3:
-            a += check(1378, 518, 26)
-    a += use('paw', 1302, 493, .85, -14)
-    a += use('lens', 1386, 388, .96, 3) if step == 2 else use('paw', 1459, 493, .88, 14)
-    return panel(1199, 1558, a, 'reflog-cat', hot)
+        # One bundle replaces three work-in-progress snapshots.
+        stack = ''
+        for i in range(3):
+            stack += rect(-96+i*9, -41-i*7, 174, 92, base, ink, 4.5)
+        stack += check(9, -9, 31)
+        a += part('combined', group(stack, 1099, 272, 1, -6))
+        nodes.append(Commit('11@lab', 1439, 544, 37, 22))
+        a += code(1500, 657, 'Add three more areas', 27, anchor='end')
+    a += graph('soft', nodes, [Branch('main', nodes[-1].name, 1439, 441, 133, 54, 29)],
+               Head('main', 1131, 441))
+    return a
 
 
 def render(step):
-    o = lab_header(TITLE, 32, 2, GUIDE, step, 56)
-    a = panel(41, 1198, console(step) + history(step), 'reflog', WHITE)
-    return o + a + detective(step) + takeaway(CAPTIONS[step-1], 1380, 35, .86, step == 1)
+    o = lab_header(TITLE, int(__name__[-2:]), 2, GUIDE, step, 50)
+    image = snapshot(step) if step <= 2 else squash(step)
+    return o + console(step) + panel(886, 1558, image, 'soft', WHITE) + takeaway(
+        CAPTIONS[step-1], 1350, 36, .83, step in (1, 3))

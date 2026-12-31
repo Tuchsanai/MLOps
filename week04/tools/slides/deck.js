@@ -64,12 +64,35 @@
     $('canvas').setAttribute('aria-label',frame.getAttribute('aria-label'));
     $('prev').disabled=pos===0;
     $('next').disabled=pos===frames.length-1;
+    showProgress(+frame.dataset.page,+frame.dataset.step);
     if (interactive && !mode) transitions(before,frame);
     if (mode) updatePanel();
+  }
+  // The bar is full when the last step of the last page is shown. The marks are where a section starts.
+  function showProgress(page,step) {
+    const bar=$('progress');
+    bar.firstElementChild.style.width=(page-1+step/slides[page-1].count)/slides.length*100+'%';
+    bar.setAttribute('aria-valuenow',page);
+    bar.setAttribute('aria-valuetext','หน้า '+page+' จาก '+slides.length);
+  }
+  function buildProgress() {
+    $('progress').setAttribute('aria-valuemax',slides.length);
+    slides.forEach((slide,i)=>{
+      if(!slide.section||!i) return;
+      const mark=document.createElement('b');
+      mark.style.left=i/slides.length*100+'%';
+      $('progress').append(mark);
+    });
   }
   function buildIndex() {
     let first=0;
     slides.forEach((slide,i)=>{
+      if(slide.section) {
+        const head=document.createElement('div');
+        head.className='section';
+        head.textContent=slide.section;
+        $('index').append(head);
+      }
       const row=document.createElement('div');
       row.className='entry';
       const label=document.createElement('button');
@@ -96,14 +119,14 @@
     $('notes').hidden=!notes;
     $('index').hidden=notes;
     $('speaker').hidden=notes;
-    $('label').textContent=notes ? 'บันทึกผู้สอน · '+String(page).padStart(2,'0') : 'สารบัญ · Week 04';
+    $('label').textContent=notes ? 'บันทึกผู้สอน · '+String(page).padStart(2,'0') : 'สารบัญ · หน้า '+page+' จาก '+slides.length;
     if (notes) {
       $('subject').textContent=slide.title;
       $('question').textContent=slide.question;
       $('answer').textContent=slide.answer;
       $('notes').scrollTop=0;
     } else {
-      [...$('index').children].forEach((el,i)=>el.classList.toggle('active',i===page-1));
+      [...$('index').querySelectorAll('.entry')].forEach((el,i)=>el.classList.toggle('active',i===page-1));
       for (const b of $('index').querySelectorAll('.step')) {
         if (+b.dataset.pos===pos) b.setAttribute('aria-current','step');
         else b.removeAttribute('aria-current');
@@ -160,6 +183,7 @@
     if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5)go(pos+(dx<0?1:-1));
     touch=null;
   });
+  buildProgress();
   buildIndex();
   go(readLocation(),false);
 })();

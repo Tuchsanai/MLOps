@@ -1,86 +1,81 @@
 from art import *
-from graph import Branch, Commit, Head, graph, line
+from graph import Branch, Head, graph, line
 from sources import output
 
-TITLE = 'เมื่อ git revert เกิด conflict ควรดำเนินการอย่างไร?'
-QUESTION = 'หากยังไม่พร้อมแก้ไข ควรใช้คำสั่งใด'
-ANSWER = 'git revert --abort เพื่อกลับสู่สถานะก่อนใช้ git revert ส่วน conflict ของ git merge ใน Week 03 จบด้วย git commit'
+TITLE = 'commit ที่ไม่อยู่ใน history แล้วกู้คืนได้หรือไม่?'
+QUESTION = 'git reflog ช่วยกู้คืนการแก้ไขที่ยังไม่ได้ commit ได้หรือไม่'
+ANSWER = 'ไม่ได้ เพราะบันทึกเฉพาะ commit ที่ HEAD เคยชี้ และข้อมูลนี้อยู่ในเครื่องเท่านั้น ไม่ถูกส่งไปยัง GitHub'
 STEPS = 3
-CAPTIONS = ['เหตุใด Git จึงยกเลิก commit 5 โดยอัตโนมัติไม่ได้',
-            'บรรทัดที่ต้องลบอยู่ติดกับบรรทัดที่เพิ่มภายหลัง ผู้ใช้จึงต้องเลือกเอง',
-            'แก้ไฟล์ แล้วใช้ git add และ git revert --continue เพื่อสิ้นสุด conflict']
-REVERT = 'git revert 5687d52'
-READ = 'cat postcodes.txt'
-BEFORE = output('restore index', READ, 2)
-MARKED = output('conflict', READ)
-FIXED = output('conflict', READ, 2)
+CAPTIONS = [
+    'จะทราบรหัสของ commit 6 ได้จากที่ใด',
+    'git reflog บันทึกตำแหน่งที่ HEAD เคยชี้',
+    'ย้าย main กลับไปยังรหัสเดิม commit 6 จึงกลับสู่ history',
+]
+REFLOG = output('reflog', 'git reflog -2')
+SHA = REFLOG[1].split()[0]
 
 
-def history(step):
-    frame = 'M66 175H794L767 696H39Z'
-    a = rect(35, 163, 770, 222, ink)
-    if step < 3:
-        error = output('conflict', REVERT)[1]
-        # Split the error only at the space following its diagnostic prefix.
-        split = error.index(': ') + 1
-        prefix, message = error[:split], error[split+1:]
-        terminal = band(99, 198, 456, 61, REVERT, 36, base, ink)
-        terminal += code(102, 309, prefix, 32, '#ffda83', anchor='start')
-        terminal += code(102, 353, message, 31, base, anchor='start')
-    else:
-        terminal = band(99, 207, 533, 66, 'git add postcodes.txt', 35, base, ink)
-        terminal += band(99, 296, 533, 66, 'git revert --continue', 35, '#97f6d2', ink)
-    a += part('terminal', terminal)
-    a += path('M38 571L221 702H32ZM601 385H801V444Z', 'url(#aqua)', extra='opacity=".2"')
-    commits = line([144, 323, 502], 576, 39, first=5, fs=24)
-    if step == 3:
-        commits.append(Commit('R@7', 681, 576, 39, 24, True))
-    tip = commits[-1]
-    a += graph('resolve', commits, [Branch('main', tip.name, tip.x, 458, 142, 56, 31)],
-               Head('main', 204, 458, 158, 65, 38))
-    return boxdraw(frame, a, 'resolve-box', WHITE)
-
-
-def file_row(row, index):
-    # The two edits keep their identities when conflict markers shift them down.
-    y = 415 + 39*index
-    marked = row in (MARKED[2], MARKED[5], MARKED[6])
-    origin = {BEFORE[2]: '5', BEFORE[3]: '7'}.get(row)
-    a = ''
-    if origin:
-        tint = light if origin == '5' else '#c4f4e1'
-        a += path(slant(866, -29, 482, 37, 9), tint)
-        a += circle(1304, -11, 17, MAIN) + code(1304, -4, origin, 22, WHITE)
-    a += code(880, 0, row, 26 if marked else 29, HEAD if marked else ink, anchor='start')
-    key = 'marker-'+str(index) if marked else 'place-'+row.split()[0]
-    return part(key, group(a, 0, y, extra=f'data-x="0" data-y="{y}"'), 50, 'move')
-
-
-def document(step):
-    frame = 'M824 175H1558L1531 696H797Z'
-    a = rect(797, 161, 772, 208, 'url(#white)', extra='opacity=".68"')
-    a += rayburst(1359, 291, 223, 143, 18, base, seed=18)
-    a += cat(1361, 273, .76, 6, ['shock', 'inspect', 'relief'][step-1], key='editor')
-    a += rect(790, 346, 800, 365, base, ink, 5)
-    a += use('paw', 1271, 346, .69, -15)
-    if step == 2:
-        a += use('lens', 1361, 273, .76, 6)
-    else:
-        a += use('paw', 1447, 346, .7, 16)
+def terminal(step):
+    frame = 'M720 171H1557L1528 700H691Z'
+    a = band(757, 189, 435, 55, 'git log --oneline', 33, base, ink)
+    rows = output('reflog', 'git log --oneline', 2 if step == 3 else 1)
+    # Anchor the log at its last line, so the restored entry can appear above it.
+    for i, row in enumerate(reversed(rows)):
+        fg = '#ffda83' if row.startswith(SHA) else base
+        a += part('log-'+row[:7], code(763, 455-i*34, row, 28, fg, anchor='start'), 170)
     if step == 1:
-        a += part('alarm', exclaim(1228, 237, .53, -17))
-    elif step == 3:
-        a += part('cleared', sparkle(1227, 251, 25, hot, 9) + sparkle(1240, 212, 16, base))
-    title = band(852, 228, 355, 72, READ if step == 2 else 'postcodes.txt', 30 if step == 2 else 35)
-    a += part('read', title)
-    rows = (BEFORE, MARKED, FIXED)[step-1]
-    for i, row in enumerate(rows):
-        a += file_row(row, i)
+        a += cover_panel('M673 480H1562V712H673Z', 1123, 589, .7)
+    else:
+        a += path('M680 480H1550', stroke=hot, w=5)
+        entry = band(753, 499, 344, 53, 'git reflog -2', 32, base, ink)
+        entry += code(765, 596, REFLOG[0], 27, base, anchor='start')
+        a += part('reflog', entry)
+    return boxdraw(frame, a, 'log', ink)
+
+
+def search(step):
+    a = rect(27, 161, 684, 105, 'url(#aqua)', extra='opacity=".23"')
+    cmd = 'git reset --hard '+(SHA if step == 3 else 'HEAD~1')
+    a += part('reset', band(95, 195, 554, 68, cmd, 33))
+    recovered = step == 3
+    nodes = line([142, 351, 560][:3 if recovered else 2], 424, 37, first=4, fs=23)
+    main = Branch('main', '6', 560, 323) if recovered else Branch('main', '5', 351, 323)
+    head = Head('main', 351 if recovered else 142, 323, 136, 58, 33)
+    if recovered:
+        a += part('found', rayburst(560, 424, 71, 57, 14, hilite, var=.07, inner=.71))
+    else:
+        gap = circle(560, 424, 37, WHITE, MAIN, 4, 'stroke-dasharray="8 8"')
+        a += group(gap+code(560, 436, '6', 35, MAIN), extra='opacity=".53"')
+    a += graph('recover', nodes, [main], head)
+    d = 'M26 517L685 509V713H18Z'
+    a += path(d, light)+path(d, 'url(#white)')+path('M26 517L685 509', stroke=ink, w=5)
+    a += cat(387, 632, .73, -6, ['curious', 'teach', 'wink'][step-1], key='detective')
+    a += use('paw', 282, 696, .72, 14)
     if step == 1:
-        a += cover_panel(slant(862, 572, 624, 95), 1174, 620, .3)
-    return boxdraw(frame, a, 'postcode-conflict', light)
+        a += use('lens', 387, 632, .73, -6)
+        a += exclaim(576, 606, .64, 12, hot)
+    else:
+        a += sparkle(212, 588, 29, hot, -6)+sparkle(181, 627, 15, base, 6)
+    return boxdraw('M69 171H688L659 700H40Z', a, 'search', WHITE)
+
+
+def magnifier():
+    # Extend the lens across the gutter, leaving the rest of the line readable.
+    a = path('M494 687L750 650', stroke=ink, w=28)
+    a += path('M494 687L750 650', stroke=hot, w=15)
+    a += use('paw', 540, 676, .81, 13)
+    for rx, ry, fill, edge, w in [(84, 46, hot, ink, 6), (73, 36, '#ffda83', ink, 4)]:
+        a += f'<ellipse cx="818" cy="650" rx="{rx}" ry="{ry}" fill="{fill}" stroke="{edge}" stroke-width="{w}"/>'
+    # Keep the full transcript line selectable, including the enlarged hash.
+    a += (f'<text y="660" font-family="SpaceMono" font-weight="600" font-size="27" fill="{base}">'
+          f'<tspan x="818" text-anchor="middle" font-size="30" fill="{ink}">{escape(SHA)}</tspan>'
+          f'<tspan x="903">{escape(REFLOG[1][len(SHA):])}</tspan></text>')
+    return part('magnify', a, 115)
 
 
 def render(step):
-    o = header(TITLE, 19, 1223, 52, f'{step}/{STEPS}', width=1145)
-    return o + history(step) + document(step) + takeaway(CAPTIONS[step-1], 1380, 34, .82, step == 1, 245)
+    o = header(TITLE, int(__name__[-2:]), 1229, 51, f'{step}/{STEPS}', width=1162)
+    o += search(step)+terminal(step)
+    if step >= 2:
+        o += magnifier()
+    return o+takeaway(CAPTIONS[step-1], 1320, 36, .78, step == 1)

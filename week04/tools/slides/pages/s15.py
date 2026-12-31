@@ -1,81 +1,67 @@
 from art import *
-from areas import AREAS, legend, paper, symbol
-from graph import Branch, Commit, connect, node, tag
+from areas import STAGE, WORK, legend, paper, symbol, tray
 from sources import output
 
-TITLE = 'git reset ทั้งสามรูปแบบต่างกันอย่างไร?'
-QUESTION = 'หากต้องการรวมหลาย commit ล่าสุดเป็น commit เดียว ควรใช้รูปแบบใด'
-ANSWER = '--soft เพราะการเปลี่ยนแปลงทั้งหมดยังอยู่ใน Staging Area'
-STEPS = 4
+TITLE = 'จะนำไฟล์ออกจาก Staging Area ได้อย่างไร?'
+QUESTION = 'หากไม่ระบุ --staged ผลจะต่างกันอย่างไร'
+ANSWER = 'Git จะคืนไฟล์ใน Working Directory จาก Staging Area ส่วน memo.txt ยังคง stage อยู่และจะเข้าไปใน commit ถัดไป'
+STEPS = 2
 CAPTIONS = [
-    'เมื่อ main ย้ายไปยัง commit 5 บรรทัดนี้จะคงอยู่ในส่วนใด',
-    '--soft คงการเปลี่ยนแปลงไว้ใน Staging Area จึง commit ใหม่ได้ทันที',
-    'เมื่อไม่ระบุตัวเลือก การเปลี่ยนแปลงคงอยู่เฉพาะใน Working Directory',
-    '--hard นำการเปลี่ยนแปลงออกจากทั้ง Staging Area และ Working Directory',
+    'จะนำ memo.txt ออกจาก commit ถัดไปโดยไม่ลบไฟล์ได้อย่างไร',
+    '--staged นำไฟล์ออกจาก Staging Area โดยไม่เปลี่ยน Working Directory',
 ]
-COMMANDS = ['git reset --soft HEAD~1', 'git reset HEAD~1', 'git reset --hard HEAD~1']
-RUN = output('reset --soft', 'cat README.md')[1]
 
 
-def example(step):
-    frame = 'M64 151H549L533 355H48Z'
-    a = rect(36, 139, 520, 241, 'url(#white)')
-    a += cat(144, 205, .325, -5, ['curious', 'teach', 'focus', 'shock'][step-1], key='author')
-    a += paper(214, 166, 298, 102, 25)
-    a += code(361, 209, 'README.md', 31, NAVY)
-    a += use('paw', 205, 210, .5, -42)
-    a += rect(40, 281, 510, 80, NAVY)
-    a += path('M86 239L519 234L513 291L80 296Z', base, ink, 4)
-    a += path('M95 247L509 242L504 283L90 288Z', hilite)
-    a += path('M103 268h20m-10 -10v20', stroke=ink, w=5)
-    a += code(137, 275, RUN, 28, anchor='start')
-    a += txt(295, 338, 'ก่อนใช้คำสั่ง', 33, 1, base)
-    a += use('paw', 105, 302, .47, 9)
-    return boxdraw(frame, a, 'readme', light, shadow=6, w=5)
-
-
-def marker(x, y, present):
-    if present:
-        mark = circle(0, 0, 33, MAIN, ink, 4)
-        mark += path('M-16 0L-4 13L18 -13', stroke=WHITE, w=8)
+def status(step):
+    frame = 'M68 179H688L660 697H40Z'
+    a = rect(30, 167, 670, 265, light)+rect(30, 167, 670, 265, 'url(#white)')
+    a += band(221, 204, 297, 66, 'git add .', 36, NAVY)
+    a += group(chevron(0, 0, ink), 367, 282, .76, 90)
+    if step == 1:
+        a += cover_panel(slant(78, 329, 573, 69), 364, 363, .24)
     else:
-        mark = circle(0, 0, 33, hot, ink, 4)
-        mark += path('M-12 -12L12 12M-12 12L12 -12', stroke=ink, w=7)
-    return group(mark, x, y)
+        a += part('unstage', band(78, 329, 573, 69, 'git restore --staged memo.txt', 30))
+    a += rect(28, 428, 672, 275, ink)
+    a += band(101, 461, 284, 61, 'git status', 34, base, ink)
+    lines = output('restore staged', 'git status', step)
+    status = code(94, 582, lines[1], 32, base, anchor='start')
+    status += code(140, 643, lines[3].lstrip(), 33, '#ffda83', anchor='start')
+    return boxdraw(frame, a+part('status', status, 145), 'status', ink)
 
 
-def state(row):
-    # In this comparison the branch is always current. Show only its target.
-    target = '5' if row else '6'
-    commit = Commit(target, 783, 36, 26, 20)
-    main = Branch('main', target, 656, 36, 118, 45, 26)
-    halo, body = node(commit)
-    a = halo+connect(main, commit, EDGE, active=True)+tag(main, True)+body
-    a += path('M942 11L936 94M1228 11L1222 94', stroke=ink, w=3)
-    a += marker(878, 52, row == 0)
-    a += marker(1082, 52, row <= 1)
-    a += marker(1382, 52, row <= 2)
-    return a
+def memo(x, y, height=189):
+    a = paper(-177, 0, 354, height, 34)
+    a += code(0, 66, 'memo.txt', 35, NAVY)
+    a += path('M-150 88H150', stroke=ink, w=3)
+    a += code(0, 137, output('restore staged', 'cat memo.txt')[0], 26)
+    return group(a, x, y)
 
 
-def comparison(row, revealed):
-    frame = 'M63 0H1554L1540 104H49Z'
-    command = path('M27 -5H564L550 110H27Z', NAVY)
-    command += code(304, 64, COMMANDS[row-1], 32, base)
-    if revealed:
-        a = part('mode-'+str(row), state(row), effect='reveal')
+def staging(step):
+    frame = 'M-187 253H210L186 697H-211Z'
+    a = rect(-228, 244, 456, 478, 'url(#screen)', extra='opacity=".29"')
+    if step == 1:
+        contents = part('staged-memo', memo(-9, 360, 240))
+        a += path('M-86 292v62m-12 -13l12 13l12 -13M68 292v62m-12 -13l12 13l12 -13', stroke=ink, w=6)
     else:
-        a = cover_panel('M532 -6H1578V110H532Z', 1057, 52, .33)
-    return boxdraw(frame, a+command, 'comparison'+str(row), WHITE, shadow=6, w=5)
+        contents = ''
+        a += part('empty', rayburst(-2, 529, 231, 172, 17, WHITE, inner=.66)
+                  +sparkle(-9, 440, 48, hot, -6)+sparkle(57, 402, 27, base, 7))
+    a += tray(-11, 584, 1.52, contents)
+    return legend(STAGE, 6, 218, 36)+boxdraw(frame, a, 'staged', base)
+
+
+def working(step):
+    frame = 'M-186 253H210L186 697H-210Z'
+    a = rayburst(-18, 452, 350, 261, 18, base, seed=2)+speed(0, 446, 191, 498, 54)
+    a += cat(0, 380, .79, -6, 'worry' if step == 1 else 'wink', key='keeper')
+    a += memo(0, 461)
+    a += use('paw', -114, 461, .7, -9)+use('paw', 111, 460, .7, 12)
+    a += symbol(WORK, -17, 675, 1.27)
+    return legend(WORK, 7, 218, 36)+boxdraw(frame, a, 'kept', hot)
 
 
 def render(step):
-    o = header(TITLE, 15, 1180, 60, f'{step}/{STEPS}')
-    o += example(step)
-    for area, center, scale in zip(AREAS, [757, 1082, 1386], [.42, .40, .54]):
-        o += symbol(area, center, 169, scale)+legend(area, center, 232, 29)
-    start = 'M582 0H1554L1540 104H568Z'
-    o += group(boxdraw(start, state(0), 'before', WHITE, shadow=6, w=5), 0, 251)
-    for row in (1, 2, 3):
-        o += group(comparison(row, step > row), 0, 251+row*117)
-    return o+takeaway(CAPTIONS[step-1], 1388, 34, .84, step == 1)
+    o = header(TITLE, int(__name__[-2:]), 1226, 56, f'{step}/{STEPS}')
+    o += status(step)+group(staging(step), 910)+group(working(step), 1344)
+    return o+takeaway(CAPTIONS[step-1], 1380, 35, .87, step == 1)

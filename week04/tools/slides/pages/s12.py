@@ -1,67 +1,47 @@
 from art import *
-from areas import STAGE, WORK, legend, paper, symbol, tray
+from graph import Commit, Branch, Head, graph, line
 from sources import output
 
-TITLE = 'จะนำไฟล์ออกจาก Staging Area ได้อย่างไร?'
-QUESTION = 'หากไม่ระบุ --staged ผลจะต่างกันอย่างไร'
-ANSWER = 'Git จะคืนไฟล์ใน Working Directory จาก Staging Area ส่วน memo.txt ยังคง stage อยู่และจะเข้าไปใน commit ถัดไป'
+TITLE = 'หาก commit ไปแล้วโดยไม่มี branch จะกู้คืนได้อย่างไร?'
+QUESTION = 'หาก HEAD ยังอยู่ที่ X ควรใช้คำสั่งใด'
+ANSWER = 'git switch -c keep-days เพื่อสร้าง branch ที่ตำแหน่งปัจจุบัน'
 STEPS = 2
-CAPTIONS = [
-    'จะนำ memo.txt ออกจาก commit ถัดไปโดยไม่ลบไฟล์ได้อย่างไร',
-    '--staged นำไฟล์ออกจาก Staging Area โดยไม่เปลี่ยน Working Directory',
-]
+CAPTIONS = ['ข้อมูลใดในข้อความนี้ใช้กู้คืน commit ได้',
+            'สร้าง branch ให้ชี้ไปยังรหัส commit เพื่อให้ X กลับสู่ history']
 
 
-def status(step):
-    frame = 'M68 179H688L660 697H40Z'
-    a = rect(30, 167, 670, 265, light)+rect(30, 167, 670, 265, 'url(#white)')
-    a += band(221, 204, 297, 66, 'git add .', 36, NAVY)
-    a += group(chevron(0, 0, ink), 367, 282, .76, 90)
-    if step == 1:
-        a += cover_panel(slant(78, 329, 573, 69), 364, 363, .24)
-    else:
-        a += part('unstage', band(78, 329, 573, 69, 'git restore --staged memo.txt', 30))
-    a += rect(28, 428, 672, 275, ink)
-    a += band(101, 461, 284, 61, 'git status', 34, base, ink)
-    lines = output('restore staged', 'git status', step)
-    status = code(94, 582, lines[1], 32, base, anchor='start')
-    status += code(140, 643, lines[3].lstrip(), 33, '#ffda83', anchor='start')
-    return boxdraw(frame, a+part('status', status, 145), 'status', ink)
-
-
-def memo(x, y, height=189):
-    a = paper(-177, 0, 354, height, 34)
-    a += code(0, 66, 'memo.txt', 35, NAVY)
-    a += path('M-150 88H150', stroke=ink, w=3)
-    a += code(0, 137, output('restore staged', 'cat memo.txt')[0], 26)
-    return group(a, x, y)
-
-
-def staging(step):
-    frame = 'M-187 253H210L186 697H-211Z'
-    a = rect(-228, 244, 456, 478, 'url(#screen)', extra='opacity=".29"')
-    if step == 1:
-        contents = part('staged-memo', memo(-9, 360, 240))
-        a += path('M-86 292v62m-12 -13l12 13l12 -13M68 292v62m-12 -13l12 13l12 -13', stroke=ink, w=6)
-    else:
-        contents = ''
-        a += part('empty', rayburst(-2, 529, 231, 172, 17, WHITE, inner=.66)
-                  +sparkle(-9, 440, 48, hot, -6)+sparkle(57, 402, 27, base, 7))
-    a += tray(-11, 584, 1.52, contents)
-    return legend(STAGE, 6, 218, 36)+boxdraw(frame, a, 'staged', base)
-
-
-def working(step):
-    frame = 'M-186 253H210L186 697H-210Z'
-    a = rayburst(-18, 452, 350, 261, 18, base, seed=2)+speed(0, 446, 191, 498, 54)
-    a += cat(0, 380, .79, -6, 'worry' if step == 1 else 'wink', key='keeper')
-    a += memo(0, 461)
-    a += use('paw', -114, 461, .7, -9)+use('paw', 111, 460, .7, 12)
-    a += symbol(WORK, -17, 675, 1.27)
-    return legend(WORK, 7, 218, 36)+boxdraw(frame, a, 'kept', hot)
+def warning(recovered):
+    frame='M68 179H882L856 695H41Z'
+    a=path('M69 174H890V428H47Z','url(#white)')
+    a+=band(109,253,441,82,'git switch main',39)
+    a+=cat(690,321,.9,8,'look' if recovered else 'curious',key='search')
+    a+=sparkle(554,211,24,accent,-4) if recovered else exclaim(552,224,.43,-14,base)
+    a+=rect(34,405,850,298,ink)
+    a+=use('paw',598,408,.95,-5)+use('lens',690,321,.9,8)
+    warning=output('commit there','git switch main')
+    first,second=warning[0].split(' behind')
+    rows=[first,'behind'+second,warning[1]]
+    for i,row in enumerate(rows):
+        a+=code(95,466+i*46,row,30,base,anchor='start',maxw=721)
+    sha,message=warning[3].strip().split(' ',1)
+    if recovered:
+        a+=part('marked',rect(139,603,161,64,'#ffda72',r=6))
+    a+=code(148,648,sha,34,ink if recovered else base,anchor='start')
+    a+=code(314,648,message,34,base,anchor='start')
+    return boxdraw(frame,a,'warning',light)
 
 
 def render(step):
-    o = header(TITLE, 12, 1226, 56, f'{step}/{STEPS}')
-    o += status(step)+group(staging(step), 910)+group(working(step), 1344)
-    return o+takeaway(CAPTIONS[step-1], 1380, 35, .87, step == 1)
+    o=header(TITLE,int(__name__[-2:]),1225,51,f'{step}/{STEPS}',width=1145)
+    frame='M911 179H1557L1530 695H885Z'
+    a=path('M890 180H1565L1557 221L906 275Z','url(#aqua)',extra='opacity=".23"')
+    commits=line([1001,1216,1431],559,39,first=4,fs=25)
+    branches=[Branch('main','6',1431,448,150,56,32)]
+    if step==2:
+        a+=part('rescue-command',band(923,205,610,73,'git branch keep-days 3e0d9a1',32))
+        commits.append(Commit('X',1216,378,36,24))
+        branches.append(Branch('keep-days','X',1037,378,199,55,29))
+    else:
+        a+=group(txt(0,47,'?',138,1,NAVY,stroke=WHITE,sw=9),1120,357,1,-8)
+    a+=graph('recovered',commits,branches,Head('main',1431,343))
+    return o+warning(step==2)+boxdraw(frame,a,'rescue',WHITE)+takeaway(CAPTIONS[step-1],1350,37,question=step==1)

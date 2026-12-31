@@ -19,6 +19,9 @@ HISTORY = {
     'X': ('3e0d9a1', '4', VIOLET),
     # theory: revert, tag and hotfix (data/theory2.txt)
     '7': ('f25d8a7', '6', MAIN),
+    '8': ('7b804db', '7', MAIN),  # opening story (data/story.txt): the commit that misreads the letter
+    '9': ('7e34082', '8', MAIN),
+    'R@9': ('9fd20f3', '9', MAIN),
     'R': ('bd41bc9', '6', MAIN),
     'R@7': ('f4b085c', '7', MAIN),
     'F': ('766a1cb', '6', SIDE),

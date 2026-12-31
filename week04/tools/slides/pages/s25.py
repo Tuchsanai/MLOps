@@ -1,74 +1,87 @@
 from art import *
-from lab import OK, WARN, Terminal, cross, lab_header, panel
+from graph import Branch, Commit, Head, graph
+from release import label, tag
 from sources import output
 
-TITLE = 'การคืนไฟล์ที่ถูกลบหรือเขียนทับ'
-QUESTION = 'จุดในคำสั่ง git restore . หมายถึงสิ่งใด'
-ANSWER = 'ทุกไฟล์ที่ Git ติดตามใน directory ปัจจุบัน'
-GUIDE = ['2ก', '2ข–2ค', '3ก', '3ข–3ค']
-STEPS = len(GUIDE)
-CAPTIONS = ['จะตรวจสอบได้อย่างไรว่าไฟล์ใดหายไป',
-            'git status ระบุไฟล์ที่หาย และ git restore นำกลับมา',
-            'เหตุใดรายการพื้นที่เดิมจึงหายไป',
-            '> เขียนทับทั้งไฟล์ ส่วน >> เพิ่มบรรทัดต่อท้าย']
+TITLE = 'จะแก้ไขข้อผิดพลาดใน version ที่ส่งมอบแล้วได้อย่างไร?'
+QUESTION = 'หากไม่ merge กลับเข้า main จะเกิดผลอย่างไร'
+ANSWER = 'main ยังมีข้อผิดพลาดเดิม และจะปรากฏอีกครั้งใน version ถัดไป'
+STEPS = 3
+CAPTIONS = ['ควรเริ่มแก้ไขจาก commit 6 หรือ commit 7',
+            'เริ่มจาก v1.0 เพื่อไม่ให้รวมงานใน commit 7 ที่ยังไม่ได้ส่งมอบ',
+            'merge กลับเข้า main เพื่อให้ version ถัดไปได้รับการแก้ไขด้วย']
+OLD, NEW = output('hotfix', 'git tag')
+BAD = output('hotfix', 'cat README.md')[0]
+GOOD = output('hotfix', 'cat README.md', 2)[0]
 
 
-def console(step):
-    t = Terminal(1, 100, 840, 36, 31)
+def telephone():
+    # Receiver and coiled lead on the cat's right ear.
+    a = path('M-3 89c0 9 -22 15 -12 27s29 10 21 22s-27 5 -24 24s-6 42 -25 47',
+             stroke=ink, w=9)
+    a += path('M-10 -90C53 -90 55 101 -12 96L-16 55Q1 54 0 0Q-1 -47 -14 -47Z',
+              TEAL, ink, 6)
+    for y in (-69, 73):
+        a += rect(-31, y-28, 36, 56, '#82edd0', ink, 6, 11)
+    return group(a, 611, 352, 1, -8) + use('paw', 621, 349, .8, 66)
+
+
+def report(step):
+    outline = 'M66 175H693L677 464H50Z'
+    a = rect(39, 168, 670, 324, 'url(#white)', extra='opacity=".74"')
+    a += rayburst(535, 333, 194, 218, 18, base, seed=13)
+    a += cat(524, 324, .89, -5, ['worry','look','wink'][step-1], key='maintainer')
+    a += telephone()
+    a += path('M79 218H440V472H79Z', base, ink, 5)
+    a += label(OLD, 173, 226, w=154, h=62, fs=34)
+    a += code(347, 254, 'README.md', 29)
+    a += path('M99 277H418', stroke=ink, w=3)
+    a += rect(93, 301, 331, 53, light) + rect(93, 369, 331, 53, '#c8f5df')
+    a += path('M107 319l17 17M124 319l-17 17', stroke=HEAD, w=5)
+    a += path('M105 395l8 9l16 -18', stroke=MAIN, w=5)
+    a += code(139, 337, BAD, 26, anchor='start')
+    a += code(139, 405, GOOD, 26, anchor='start')
+    a += use('paw', 454, 430, .72, -20)
+    return boxdraw(outline, a, 'report', hot)
+
+
+def commands(step):
+    frame = 'M49 489H676L664 697H37Z'
     if step == 1:
-        a = t.run(304, '2ก', 'rm postcodes.txt')
-        a += t.run(499, '2ก', 'python reader.py', (-1,), colors=(WARN,),
-                   columns=43, gap=59, leading=55)
-    elif step == 2:
-        a = t.run(251, '2ข', 'git status', (1, 4), colors=(base, WARN), leading=49)
-        a += t.run(426, '2ค', 'git restore postcodes.txt')
-        a += t.run(499, '2ค', 'python reader.py', (0,), colors=(OK,))
-    elif step == 3:
-        a = t.run(351, '3ก', "echo '10110 Khlong Toei' > postcodes.txt", fs=31, mark='>')
-        a += t.run(499, '3ก', 'python reader.py', (0,), colors=(WARN,), gap=59)
+        return cover_panel(frame, 356, 594, .66)
+    if step == 2:
+        a = code(68, 531, 'git switch -c fix-v1.0 v1.0', 30, base, anchor='start')
+        a += code(68, 579, 'git commit -m "Fix README title"', 30, base, anchor='start', width=566)
+        # Keep the two lines selectable as a single command.
+        a += (f'<text x="68" y="627" font-family="SpaceMono" font-weight="600" font-size="30" '
+              f'fill="#ffda83">git tag -a {escape(NEW)}<tspan x="104" y="669"> -m "Fix README title"</tspan></text>')
     else:
-        a = t.run(256, '3ข', 'git restore .', mark='.')
-        a += t.run(351, '3ค', "echo '10110 Khlong Toei' >> postcodes.txt", fs=31, mark='>>')
-        a += t.run(463, '3ค', 'git add postcodes.txt')
-        a += t.run(547, '3ค', 'git commit -m "Add Khlong Toei"', (0,), colors=(OK,), gap=68)
-    return panel(41, 980, a, 'restore-shell')
+        a = code(68, 574.5, 'git switch main', 35, base, anchor='start')
+        a += code(68, 633.5, 'git merge fix-v1.0', 35, '#ffda83', anchor='start')
+    return boxdraw(frame, part('commands', a), 'hotfix-console', ink)
 
 
-def postcodes(step):
-    a = rayburst(1269, 382, 391, 301, 17, base, seed=58)
-    a += speed(1269, 394, 202, 642, 54)
-    pose = ['shock', 'relief', 'worry', 'idea'][step-1]
-    a += cat(1275, 321, .83, 4, pose, key='reader')
-    if step in (1, 3):
-        a += exclaim(1460, 282, .72, 13, base)
-    else:
-        a += sparkle(1455, 269, 36, hot) + sparkle(1494, 296, 17, base)
-    page = 'M1051 407H1491V720H1051Z'
-    a += path(page, base, ink, 5, 'stroke-dasharray="14 10"' if step == 1 else '')
-    a += use('paw', 1106, 403, .96, -12) + use('paw', 1436, 403, .96, 15)
-    a += code(1271, 467, 'postcodes.txt', 34)
-    a += path('M1075 485H1467', stroke=ink, w=3)
-    rows = output('lab1 5ข', 'cat postcodes.txt')[:4]
-    if step == 1:
-        a += cross(1448, 458, 23)
-    if step in (1, 3):
-        # The next version stays closed until the class predicts the result.
-        y = 501 if step == 1 else 554
-        a += cover_panel(slant(1082, y, 378, 669-y), 1271, (669+y)//2, .59 if step == 1 else .41)
-    visible = [[], rows[:3], rows[3:], rows][step-1]
-    for i, line in enumerate(visible):
-        y = 528 + i*45
-        item = ''
-        if line == rows[3]:
-            item += path(slant(1071, y-32, 393, 43, 9), hilite)
-            if step == 4:
-                item += path(f'M1084 {y-10}h20m-10 -10v20', stroke=ink, w=4)
-        item += code(1117, y, line, 31, anchor='start')
-        a += part(f'file-line-{i}', item, 125)
-    return panel(981, 1558, a, 'postcodes', hot)
+def branches(step):
+    frame = 'M718 175H1555L1529 697H690Z'
+    a = path('M1144 161H1584V263ZM679 572L927 707H676Z', 'url(#aqua)', extra='opacity=".23"')
+    stable = Commit('6', 946, 359, 40, 24)
+    commits = [stable, Commit('7', 1195, 359, 40, 24)]
+    merged = step == 3
+    branches = [Branch('main', 'M' if merged else '7', 1421 if merged else 1195, 243, 148, 56, 32)]
+    if step >= 2:
+        fix = Commit('F', 1195, 568, 40, 24)
+        commits.append(fix)
+        branches.append(Branch('fix-v1.0', 'F', 988, 568, 199, 56, 29))
+    if merged:
+        commits.append(Commit('M', 1421, 359, 40, 24, True))
+    head = Head('fix-v1.0', 794, 568, 130, 56, 34) if step == 2 else Head('main', 811, 243, 130, 56, 34)
+    a += graph('hotfix', commits, branches, head)
+    a += tag('stable', OLD, stable, 802, 385, w=154, h=72, fs=34)
+    if step >= 2:
+        a += tag('patch', NEW, fix, 1394, 597, w=205, h=82, fs=34)
+    return boxdraw(frame, a, 'hotfix-graph', WHITE)
 
 
 def render(step):
-    o = lab_header(TITLE, 25, 1, GUIDE, step, 62)
-    return o + console(step) + postcodes(step) + takeaway(
-        CAPTIONS[step-1], 1300, 37, .83, step in (1, 3))
+    o = header(TITLE, int(__name__[-2:]), 1223, 50, f'{step}/{STEPS}', width=1147)
+    return o + report(step) + commands(step) + branches(step) + takeaway(CAPTIONS[step-1], 1330, 35, .25, step == 1, 245)

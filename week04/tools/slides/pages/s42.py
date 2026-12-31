@@ -1,105 +1,69 @@
 from art import *
-from areas import paper
-from graph import Branch, Commit, Head, graph
-from lab import OK, WARN, Terminal, check, lab_header, panel
-from lab4 import CORRECTED, GREP, MISSPELT, PATCH, STABLE
-from release import GOLD, tag
-from sources import output
+from lab import divider
+from lab4 import STABLE, PATCH
+from people import person
+from release import GOLD, label
 
-TITLE = 'การออก version แก้ไขและนำกลับเข้า main'
-QUESTION = 'หลัง merge แล้วเหตุใดจึงลบ branch fix-v1.0 ได้'
-ANSWER = 'commit F อยู่ใน history ของ main และมี tag v1.0.1 อ้างอิงแล้ว'
-GUIDE = ['6', '7ก', '7ข–7ค', '7ง–7ช']
-STEPS = len(GUIDE)
-CAPTIONS = ['v1.0.1 มีเฉพาะการแก้ไข ไม่รวม commit 21',
-            'เหตุใด main จึงยังสะกดผิด',
-            'merge นำการแก้ไขจาก fix-v1.0 เข้าสู่ main',
-            'งานที่พักไว้กลับมา และ GitHub มีครบทั้ง main และ v1.0.1']
+TITLE = 'LAB 4: การกำหนด version ด้วย git tag'
+QUESTION = 'LAB นี้ใช้คำสั่งย้าย HEAD ใดจากช่วงต้นบท'
+ANSWER = 'git stash, git switch --detach และ git switch -c'
+STEPS = 1
+SECTION = 'LAB 4'  # starts here
 
 
-def command(y, section, first, second):
-    # Wrap at an argument boundary and keep the full command selectable.
-    output('lab4 ' + section, first + ' ' + second)
-    prompt = code(82, y, '$', 32, hot, anchor='start')
-    line = (f'<text x="124" y="{y}" font-family="SpaceMono" font-size="32" font-weight="600" '
-            f'fill="{base}">{escape(first)}<tspan x="142" dy="48"> {escape(second)}</tspan></text>')
-    return part('line-' + str(y), prompt + line)
-
-
-def console(step):
-    t = Terminal(4, 82, 692, 34, 29)
-    if step == 1:
-        a = t.run(421, '6ก', 'git switch -c fix-v1.0', fs=32, mark='fix-v1.0')
-        a += t.run(469, '6ข', 'git add postcodes.txt', fs=32)
-        a += command(517, '6ข', 'git commit -m', '"Fix name of Thung Khru"')
-        a += command(615, '6ค', 'git tag -a v1.0.1', '-m "Fix name of Thung Khru"')
-    elif step == 2:
-        a = t.run(440, '7ก', 'git switch main', mark='main')
-        a += t.run(535, '7ก', GREP, (0,), colors=(WARN,), size=34, gap=85)
-    elif step == 3:
-        a = t.run(447, '7ข', 'git merge fix-v1.0', mark='fix-v1.0')
-        for i, row in enumerate(output('lab4 7ค', 'Ctrl+X')[:2]):
-            a += part('merge-'+str(i), code(101, 539+i*64, row, 30, OK if i else base, anchor='start'), 85)
-    else:
-        a = t.run(421, '7ง', 'git stash pop', fs=32)
-        a += t.run(469, '7จ', 'git add postcodes.txt', fs=32)
-        a += t.run(517, '7จ', 'git commit -m "Add Bang Khun Thian"', fs=30)
-        a += t.run(573, '7ฉ', 'git push origin main v1.0.1', (-2, -1), colors=(OK, OK),
-                   fs=32, size=27, gap=48, leading=42)
-    return rect(19, 364, 800, 355, ink) + a
-
-
-def change(step):
-    a = rect(38, 147, 790, 236, 'url(#white)', extra='opacity=".7"')
-    a += rayburst(202, 298, 197, 180, 17, base, seed=32)
-    a += cat(202, 294, .70, -6, ['teach', 'curious', 'relief', 'wink'][step-1], key='proofreader')
-    a += paper(326, 204, 419, 182, 28, stroke=5)
-    if step == 1:
-        rows = output('lab4 6ข', 'git diff')[8:10]
-        for i, row in enumerate(rows):
-            y = 260+i*65
-            a += path(slant(347, y-35, 373, 49, 7), '#c7f5df' if i else light)
-            a += code(531, y, row, 32, MAIN if i else HEAD)
-    elif step == 2:
-        a += code(532, 259, MISSPELT, 33, HEAD)
-        a += cover_panel(slant(359, 279, 352, 63, 9), 535, 310, .23)
-        a += exclaim(303, 238, .45, 12, hot)
-    elif step == 3:
-        a += code(531, 258, 'postcodes.txt', 32)
-        a += path(slant(346, 284, 381, 54, 7), '#c7f5df')
-        a += check(381, 311, 19) + code(418, 322, CORRECTED, 29, MAIN, anchor='start')
-    else:
-        a += code(531, 258, 'postcodes.txt', 32)
-        a += path(slant(340, 284, 392, 54, 7), hilite)
-        a += code(535, 322, output('lab4 7ง', 'git diff')[-1], 27)
-    if step in (1, 3, 4):
-        a += sparkle(304, 230, 20, GOLD, 5)
+def parcel():
+    # Wrap a parcel in the same pink ribbon as the little gift on page 23.
+    a = path('M407 363L464 301H761L718 363Z', '#fff1d5', ink, 6)
+    a += path('M718 363L761 301V566H718Z', '#e29c58', ink, 6)
+    a += rect(407, 363, 311, 202, '#ffdd9e', ink, 6)
+    a += path('M407 365H718V400H407Z', '#fff1d5', ink, 5)
+    a += path('M718 365L761 301V337L718 400Z', '#edb169', ink, 5)
+    a += path('M454 566V363L506 301H566L515 363V566Z', hot, ink, 5)
+    a += path('M455 363H514M470 385V541', stroke=light, w=5)
+    # Loops and loose ends meet at the knot on top of the box.
+    a += path('M513 331Q476 358 451 374L453 355L433 351Q473 343 504 326'
+              'M513 331Q546 366 586 371L578 348L592 342Q555 341 522 325', hot, ink, 5)
+    a += path('M507 333C476 335 440 308 453 282Q478 258 511 322'
+              'M518 329C535 275 594 257 594 295Q591 333 518 329Z', hot, ink, 6)
+    a += path('M472 302Q491 313 505 328M524 327Q547 305 573 303', stroke=ink, w=5)
+    a += rect(496, 311, 36, 36, hot, ink, 5, 12)
+    a += label(STABLE, 611, 468, w=252, h=98, fs=58, angle=8)
+    cord = 'M511 331Q454 418 520 455'
+    a += path(cord, stroke=ink, w=10) + path(cord, stroke=GOLD, w=4)
     return a
 
 
-def history(step):
-    a = path('M807 160H1202L793 250ZM1566 533V711H1268Z', 'url(#aqua)', extra='opacity=".21"')
-    old = Commit('20@lab', 1055, 359, 38, 23)
-    fix = Commit('F@lab', 1221, 561, 38, 23)
-    commits = [old, fix, Commit('21@lab', 1196, 359, 38, 23)]
-    if step >= 3:
-        commits.append(Commit('M@lab', 1335, 359, 38, 23, True))
-    if step == 4:
-        commits.append(Commit('22@lab', 1461, 359, 38, 23, True))
-    tip = commits[-1]
-    branches = [Branch('main', tip.name, tip.x, 245, 133, 54, 30)]
-    if step < 4:
-        branches.append(Branch('fix-v1.0', fix.name, 1063, 561, 182, 52, 27))
-    head = Head('fix-v1.0', 886, 561, 118, 55, 32) if step == 1 else Head('main', 903, 245, 134, 57, 34)
-    a += graph('hotfix', commits, branches, head)
-    a += tag('stable', STABLE, old, 912, 382, w=155, h=70, fs=35)
-    a += tag('patch', PATCH, fix, 1408, 597, w=201, h=78, fs=34)
-    return panel(795, 1558, a, 'history', WHITE)
+def tying():
+    # Min's cuff and fingers overlap the ribbon, leaving the tag unobstructed.
+    a = path('M274 465Q303 439 330 463L345 473L391 398L445 437'
+             'Q389 577 327 553Q289 540 275 502', TEAL, ink, 7)
+    a += path('M291 499Q341 554 380 502L432 431L440 436Q391 562 337 552Q299 544 291 499Z',
+              '#08716f')
+    a += path('M345 473L330 496M342 480L328 475', stroke=ink, w=5)
+    a += path('M393 411L407 385C404 359 414 341 438 332L467 318'
+              'Q491 310 486 330L457 350Q481 344 483 359Q495 371 484 382'
+              'Q489 393 477 402Q476 414 454 416L434 440Z', '#ffd7b1', ink, 6)
+    a += path('M457 350L439 364M483 359L460 372Q448 378 453 387L460 393'
+              'M484 382L465 389Q455 399 477 402M438 364Q455 374 434 390', stroke=ink, w=4)
+    a += path('M377 412L393 390L453 431L438 456Z', '#16a7a1', ink, 6)
+    return a + circle(398, 410, 6, base, ink, 3)
 
 
 def render(step):
-    o = lab_header(TITLE, 42, 4, GUIDE, step, 45)
-    a = change(step) + console(step)
-    a += use('paw', 129, 363, .72, -13) + use('paw', 285, 363, .73, 16)
-    o += panel(41, 795, a, 'transcript', light)
-    return o + history(step) + takeaway(CAPTIONS[step-1], 1330, 36, .24, step == 2, 230)
+    a = rect(36, 158, 1540, 405, 'url(#dot)', extra='opacity=".38"')
+    a += rayburst(1193, 404, 526, 352, 19, base, seed=34, inner=.71)
+    a += speed(1207, 406, 292, 655, 54, width=1.4)
+    left = 'M20 155H884L774 572H20Z'
+    a += path(left, light, ink, 7) + path(left, 'url(#white)')
+    a += person('min', 'smile', 230, 345, 1.47, 8) + parcel() + tying()
+    a += sparkle(395, 256, 33, GOLD, 8) + sparkle(420, 225, 15, base)
+    a += path('M602 260l13 -29M623 275l30 -20M635 292l34 -6', stroke=ink, w=6)
+    a += group(path('M-59 -22H3V-53L73 0L3 53V22H-59Z', hot, ink, 7), 827, 358, .88, -8)
+    a += cat(1358, 362, 1.02, 8, 'wink')
+    a += path('M1268 482Q1225 457 1177 348', stroke=ink, w=55)
+    a += label(PATCH, 1045, 405, w=376, h=142, fs=66, angle=-9)
+    a += use('paw', 1168, 317, 1.13, 18) + use('paw', 1217, 455, 1.11, -23)
+    a += sparkle(991, 264, 45, GOLD, -7) + sparkle(1047, 237, 21, hot, 8)
+    a += sparkle(1480, 479, 30, base, 4)
+    return divider(TITLE, int(__name__[-2:]), 4, 'กำหนด v1.0 แล้วแก้ไขข้อผิดพลาดใน version ที่ส่งมอบแล้ว',
+                   a, fs=65, length=1260)

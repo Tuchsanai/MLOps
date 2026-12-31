@@ -1,90 +1,71 @@
 from art import *
 from graph import Branch, Commit, Head, graph
-from lab import OK, Terminal, lab_header, panel
-from lab3 import BAD_ID, READER, REVERT_ID, editor_result, fault, handwriting, postcode
-from sources import output
+from lab import OK, WARN, Terminal, lab_header, panel
+from lab3 import BAD_ID, READER, fault, handwriting, postcode
 
-TITLE = 'การนำการเปลี่ยนแปลงที่ยกเลิกแล้วกลับมาใช้'
-QUESTION = 'เหตุใดจึงไม่ใช้ git reset เพื่อลบ commit 14 และ 17 ออก'
-ANSWER = 'ทั้งสอง commit ถูก push แล้ว และ history แสดงเหตุผลของการเปลี่ยนแปลงแต่ละครั้ง'
-GUIDE = ['8ก', '8ข', '8ค–8จ']
+TITLE = 'การค้นหา commit ที่เป็นสาเหตุ'
+QUESTION = 'เหตุใดการย้าย HEAD ในหน้านี้จึงไม่กระทบงานของผู้ร่วมงาน'
+ANSWER = 'git switch --detach ย้ายเฉพาะ HEAD ในเครื่อง main และ GitHub ไม่เปลี่ยน'
+GUIDE = ['4ก–4ข', '4ค', '4ง', '4จ']
 STEPS = len(GUIDE)
-CAPTIONS = ['การใช้ git revert กับ commit ที่เป็น Revert ให้ผลอย่างไร',
-            'การเปลี่ยนแปลงของ commit 14 กลับมาในรูปของ commit ใหม่',
-            'ทดสอบก่อน commit จำนวนที่อ่านผิดลดจาก 6 เหลือ 5']
-POSITIONS = (197, 355, 513, 671, 866, 1116, 1383)
-ORIGINAL = output('lab3 4จ', 'git show '+BAD_ID)[-2]
-REVISED = output('lab3 8ค', "cat > clean.py <<'EOF'")[1]
-
-
-def change(n):
-    # The two opposite patches use the same + and - strips as page 17.
-    x = POSITIONS[n-14]
-    condition = (REVISED if n == 20 else ORIGINAL).split('(')[1].split(')')[0]
-    fg, bg = (HEAD, light) if n == 17 else (MAIN, '#c5f5de')
-    outline = 'M-105 -25H-20L0 -32L16 -25H113L104 25H-114Z'
-    a = group(path(outline, ink), 3, 3) + path(outline, bg, ink, 4)
-    if n == 20:
-        a += code(0, 10, condition, 30)
-    else:
-        a += circle(-76, 0, 18, fg)
-        symbol = 'M-86 0h20' + ('M-76 -10v20' if n != 17 else '')
-        a += path(symbol, stroke=WHITE, w=4.5)
-        a += code(22, 10, condition, 29)
-    return part('patch-'+str(n), group(a, x, 407), 170, 'pop')
+CAPTIONS = ['commit ใดเป็นสาเหตุ: 14, 15 หรือ 16',
+            'commit 13 ให้ผลถูกต้อง ข้อผิดพลาดจึงเกิดหลังจากนี้',
+            'ผลเปลี่ยนที่ commit 14 จึงเป็น commit ที่เป็นสาเหตุ',
+            'commit 14 ตัดหมึกจางทิ้งมากเกินไป เลข 2 จึงถูกอ่านเป็น 3']
+TESTS = ('4ข', '4ค', '4ง')
+NODES = [Commit(f'{i}@lab', x, 331, 39, 25) for i, x in enumerate((184, 410, 636, 862), 13)]
 
 
 def history(step):
-    commits = [Commit(f'{n}@lab', x, 300, 33, 22)
-               for n, x in enumerate(POSITIONS[:4+step], 14)]
-    tip = commits[-1]
-    a = path('M42 173H502L60 239ZM1200 448L1568 368V448Z',
-             'url(#aqua)', extra='opacity=".2"')
-    a += fault(commits[0])
-    a += graph('reapply', commits, [Branch('main', tip.name, tip.x, 219, 135, 47, 28)],
-               Head('main', 630, 219, 130, 53, 32))
-    a += change(14) + change(17)
-    if step == 1:
-        a += cover_panel(slant(1007, 250, 218, 178, 11), 1116, 339, .59)
+    a = path('M35 158H495L43 257ZM843 426L1007 371V429Z',
+             'url(#aqua)', extra='opacity=".21"')
+    if step in (1, 4):
+        head = Head('main', 636, 238, 154, 63, 38)
     else:
-        a += change(19)
-    if step == 3:
-        a += change(20)
-    return panel(41, 1558, a, 'patches', WHITE, bottom=447, skew=15)
+        target = NODES[step-2]
+        head = Head(target.name, target.x, 238, 154, 63, 38)
+    if step >= 3:
+        a += fault(NODES[1])
+    a += graph('tests', NODES, [Branch('main', '16@lab', 862, 238, 146, 55, 31)], head)
+    return a
 
 
 def console(step):
-    t = Terminal(3, 92, 922, 34, 29)
-    if step < 3:
-        a = t.run(556, '8ก', 'git revert '+REVERT_ID, mark=REVERT_ID)
-        if step == 1:
-            goal = path(slant(108, 585, 772, 71, 13), base)
-            goal += txt(494, 633, 'ต้องการปรับแนวคิดของ commit 14 ให้เหมาะสม', 34)
-            a += part('goal', goal)
-        else:
-            a += editor_result('reapply', '8ข', 134, 637, 32)
+    a = rect(24, 431, 990, 275, ink)
+    t = Terminal(3, 89, 863, 35, 33)
+    moves = ('git pull', 'git switch --detach HEAD~3', 'git switch --detach '+BAD_ID, 'git switch main')
+    a += t.run(483, ('4ก', '4ค', '4ง', '4จ')[step-1], moves[step-1],
+               mark=(None, 'HEAD~3', BAD_ID, None)[step-1])
+    if step == 4:
+        diff = Terminal(3, 89, 863, 35, indent=0)
+        return a + diff.run(548, '4จ', 'git show '+BAD_ID, (-2,), gap=86, colors=(WARN,))
+    color = OK if step == 2 else WARN
+    return a + t.run(548, TESTS[step-1], READER, (0, 1), colors=(color, color), gap=56, leading=50)
+
+
+def inspection(step):
+    a = rayburst(1288, 371, 350, 267, 19, base, seed=32)
+    a += speed(1288, 364, 174, 535, 53, width=1.37)
+    a += cat(1289, 316, .8, 5, ('shock', 'check', 'inspect', 'look')[step-1], key='observer')
+    a += rect(1040, 410, 470, 295, base, ink, 5)
+    a += use('paw', 1189, 410, .89, -13)
+    if step not in (2, 3):
+        a += use('paw', 1386, 410, .89, 15)
+    if step == 1:
+        a += exclaim(1446, 280, .67, 11, base)
+    a += postcode(1144, 489, None) + chevron(1259, 468, NAVY)
+    reading = TESTS[min(step-1, 2)]
+    a += part('reading', postcode(1406, 489, reading))
+    a += handwriting(1144, 595, 0)
+    a += chevron(1259, 595)
+    if step < 4:
+        a += cover_panel(slant(1320, 513, 172, 164, 8), 1406, 595, .47)
     else:
-        a = t.run(506, '8ค', READER, (0, 1), colors=(OK, OK), fs=32, size=28, gap=34, leading=34)
-        a += t.run(612, '8ง', 'git add clean.py', fs=32)
-        a += t.run(648, '8ง', 'git commit -m "Drop only very light ink"', fs=32)
-        a += t.run(684, '8จ', 'git push', fs=32)
-    return panel(41, 1062, a, 'reapply-shell', top=470, bottom=705, skew=12)
-
-
-def result(step):
-    a = rayburst(1320, 606, 292, 170, 16, base, seed=15)
-    a += speed(1320, 606, 155, 419, 35)
-    a += cat(1420, 602, .76, 4, ('inspect', 'worry', 'wink')[step-1], key='test')
-    if step == 3:
-        a += sparkle(1317, 519, 17, hot, -7)
-    a += rect(1113, 488, 186, 223, base, ink, 5, 5)
-    a += part('address', postcode(1206, 540, (None, '4ง', '8ค')[step-1], 45))
-    a += part('sample', handwriting(1206, 619, (0, 14, 2)[step-1], 15))
-    a += use('paw', 1301, 651, .71, 36)
-    return panel(1077, 1545, a, 'test-card', hot, top=470, bottom=705, skew=12)
+        a += part('filter', handwriting(1406, 595, 14), 170, 'reveal')
+    return panel(998, 1558, a, 'microscope', hot)
 
 
 def render(step):
-    o = lab_header(TITLE, 38, 3, GUIDE, step, 44)
-    return o + history(step) + console(step) + result(step) + takeaway(
-        CAPTIONS[step-1], 1360, 36, .87, step == 1, 225)
+    o = lab_header(TITLE, int(__name__[-2:]), 3, GUIDE, step, 62, 902)
+    a = panel(41, 997, history(step)+console(step), 'find-cause', WHITE)
+    return o + a + inspection(step) + takeaway(CAPTIONS[step-1], 1360, 36, .82, step == 1, 335)

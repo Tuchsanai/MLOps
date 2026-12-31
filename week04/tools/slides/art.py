@@ -5,6 +5,7 @@ from pathlib import Path
 import random
 
 IMG = Path(__file__).resolve().parent / 'img'
+TOTAL = len(list((IMG.parent/'pages').glob('s[0-9][0-9].py')))
 FUR = ink = '#18141f'
 NAVY = '#12305e'
 TEAL = '#0f8f8c'
@@ -94,6 +95,12 @@ def lensicon(x,y,s,question=False):
     return group(path('M16 15L36 35',stroke=ink,w=15)+path('M18 17L36 35',stroke=hot,w=6)+circle(0,0,25,base,ink,5)+circle(0,0,17,light)+mark,x,y,s,-6)
 
 
+def badge(page):
+    """This page and how many there are in the whole deck."""
+    return (path('M1420 -6H1557L1535 109L1398 125Z',ink)+txt(1481,61,str(page),55,1,base)
+            +txt(1474,100,f'จาก {TOTAL}',29,1,hilite))
+
+
 def header(title, page, length, fs=65, step='', width=0):
     o=rect(0,0,1600,900,base)
     o+=path('M-4 -3H1606V42L0 125Z','url(#screen)',extra='opacity=".32"')
@@ -103,8 +110,7 @@ def header(title, page, length, fs=65, step='', width=0):
     if step:
         o+=path('M1278 37L1445 32L1427 95L1266 100Z',light,ink,4)
         o+=code(1344,80,step,32,ink)
-    o+=path('M1420 -6H1557L1535 109L1398 125Z',ink)
-    return o+txt(1478,82,f'{page:02}',59,1,base)
+    return o+badge(page)
 
 
 def footer():

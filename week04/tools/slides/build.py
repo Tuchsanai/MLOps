@@ -41,7 +41,8 @@ def build():
     meta=[]
     frames=[]
     for n,page in enumerate(pages(),1):
-        meta.append(dict(title=page.TITLE,count=page.STEPS,question=page.QUESTION,answer=page.ANSWER))
+        meta.append(dict(title=page.TITLE,count=page.STEPS,question=page.QUESTION,answer=page.ANSWER,
+                         section=getattr(page,'SECTION','')))
         for step in range(1,page.STEPS+1):
             frames.append(frame(n,step,page))
     doc=(ROOT/'deck.html').read_text(encoding='utf-8')

@@ -4,7 +4,7 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / 'data'
 SECTIONS = {}
-for name in ('theory', 'theory2', 'lab1', 'lab2', 'lab3', 'lab4'):
+for name in ('story', 'theory', 'theory2', 'lab1', 'lab2', 'lab3', 'lab4'):
     for value in ('\n'+(DATA/(name+'.txt')).read_text(encoding='utf-8')).split('\n=== ')[1:]:
         title, *rows = value.splitlines()
         # LAB sections carry the LAB: 'lab2 5ข'. Theory sections keep their own name.
