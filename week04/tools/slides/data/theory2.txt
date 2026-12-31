@@ -1,0 +1,365 @@
+=== restore
+$ rm postcodes.txt
+$ git status --short
+ D postcodes.txt
+$ git restore postcodes.txt
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+=== restore index
+$ git add postcodes.txt
+$ echo '99999 Test' >> postcodes.txt
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   postcodes.txt
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+99999 Test
+$ git restore postcodes.txt
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+$ git status --short
+M  postcodes.txt
+=== restore staged
+$ echo 'call the post office' > memo.txt
+$ git add .
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	new file:   memo.txt
+
+$ git restore --staged memo.txt
+$ git status
+On branch main
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	memo.txt
+
+nothing added to commit but untracked files present (use "git add" to track)
+$ cat memo.txt
+call the post office
+=== restore staged tracked
+$ echo '10110 Khlong Toei' >> postcodes.txt
+$ git add postcodes.txt
+$ git restore --staged postcodes.txt
+$ git status --short
+ M postcodes.txt
+$ tail -1 postcodes.txt
+10110 Khlong Toei
+=== restore source
+$ git restore --source=HEAD~2 postcodes.txt
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+$ cat README.md
+# Digit reader
+Run: python reader.py
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git log --oneline -3
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+$ git restore postcodes.txt
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+=== reset vs detach
+$ git switch --detach HEAD~1
+HEAD is now at 5687d52 Add Bang Rak
+$ git log --oneline --all --decorate -3
+e39464d (main) Explain how to run
+5687d52 (HEAD) Add Bang Rak
+fb272e4 Add README
+$ git switch main
+Previous HEAD position was 5687d52 Add Bang Rak
+Switched to branch 'main'
+$ git reset --hard HEAD~1
+HEAD is now at 5687d52 Add Bang Rak
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ git log --oneline --all --decorate -3
+5687d52 (HEAD -> main) Add Bang Rak
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+=== reset --soft
+$ git reset --soft HEAD~1
+$ git status --short
+M  README.md
+$ cat README.md
+# Digit reader
+Run: python reader.py
+$ git log --oneline -1
+5687d52 Add Bang Rak
+=== reset --mixed
+$ git reset --mixed HEAD~1
+Unstaged changes after reset:
+M	README.md
+$ git status --short
+ M README.md
+$ cat README.md
+# Digit reader
+Run: python reader.py
+$ git log --oneline -1
+5687d52 Add Bang Rak
+=== reset --hard
+$ git reset --hard HEAD~1
+HEAD is now at 5687d52 Add Bang Rak
+$ git status --short
+$ cat README.md
+# Digit reader
+$ git log --oneline -1
+5687d52 Add Bang Rak
+=== revert
+$ git log --oneline -3
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+$ git show 5687d52
+commit 5687d523935b0035ed6d21cce4cda887f407cf35
+Author: Kong <kong@example.com>
+Date:   Mon Dec 28 16:30:00 2026 +0700
+
+    Add Bang Rak
+
+diff --git a/postcodes.txt b/postcodes.txt
+index 691306e..45bb6ee 100644
+--- a/postcodes.txt
++++ b/postcodes.txt
+@@ -1,2 +1,3 @@
+ 10520 Lat Krabang
+ 10530 Nong Chok
++10500 Bang Rak
+$ git revert 5687d52
+[main bd41bc9] Revert "Add Bang Rak"
+ Date: Tue Dec 29 06:20:00 2026 +0700
+ 1 file changed, 1 deletion(-)
+$ git log --oneline
+bd41bc9 Revert "Add Bang Rak"
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+2be8021 Read postcode from a letter
+c52faaa Add digit reader
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+$ cat README.md
+# Digit reader
+Run: python reader.py
+=== revert the revert
+$ git revert bd41bc9
+[main f314d47] Reapply "Add Bang Rak"
+ Date: Tue Dec 29 06:20:00 2026 +0700
+ 1 file changed, 1 insertion(+)
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ git log --oneline -3
+f314d47 Reapply "Add Bang Rak"
+bd41bc9 Revert "Add Bang Rak"
+e39464d Explain how to run
+=== pushed
+$ git push -u origin main
+To /root/origin.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+$ git reset --hard HEAD~2
+HEAD is now at fb272e4 Add README
+$ git push
+To /root/origin.git
+ ! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs to '/root/origin.git'
+hint: Updates were rejected because the tip of your current branch is behind
+hint: its remote counterpart. If you want to integrate the remote changes,
+hint: use 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+$ git reset --hard origin/main
+HEAD is now at e39464d Explain how to run
+$ git revert 5687d52
+[main bd41bc9] Revert "Add Bang Rak"
+ Date: Tue Dec 29 06:20:00 2026 +0700
+ 1 file changed, 1 deletion(-)
+$ git push
+To /root/origin.git
+   e39464d..bd41bc9  main -> main
+=== conflict
+$ git log --oneline -3
+f25d8a7 Add Khlong Toei
+e39464d Explain how to run
+5687d52 Add Bang Rak
+$ git revert 5687d52
+Auto-merging postcodes.txt
+CONFLICT (content): Merge conflict in postcodes.txt
+error: could not revert 5687d52... Add Bang Rak
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git revert --continue".
+hint: You can instead skip this commit with "git revert --skip".
+hint: To abort and get back to the state before "git revert",
+hint: run "git revert --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+$ git status
+On branch main
+You are currently reverting commit 5687d52.
+  (fix conflicts and run "git revert --continue")
+  (use "git revert --skip" to skip this patch)
+  (use "git revert --abort" to cancel the revert operation)
+
+Unmerged paths:
+  (use "git restore --staged <file>..." to unstage)
+  (use "git add <file>..." to mark resolution)
+	both modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+<<<<<<< HEAD
+10500 Bang Rak
+10110 Khlong Toei
+=======
+>>>>>>> parent of 5687d52 (Add Bang Rak)
+$ git revert --abort
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ git add postcodes.txt
+$ git revert --continue
+[main f4b085c] Revert "Add Bang Rak"
+ 1 file changed, 1 deletion(-)
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10110 Khlong Toei
+$ git log --oneline -3
+f4b085c Revert "Add Bang Rak"
+f25d8a7 Add Khlong Toei
+e39464d Explain how to run
+=== tag
+$ git tag -a v1.0 -m "First version"
+$ git log --oneline -2
+e39464d Explain how to run
+5687d52 Add Bang Rak
+$ git commit -m "Add Khlong Toei"
+[main f25d8a7] Add Khlong Toei
+ 1 file changed, 1 insertion(+)
+$ git log --oneline -3
+f25d8a7 Add Khlong Toei
+e39464d Explain how to run
+5687d52 Add Bang Rak
+$ git tag
+v1.0
+$ git show v1.0 --stat
+tag v1.0
+Tagger: Somchai Student <student@example.com>
+Date:   Tue Dec 29 06:20:00 2026 +0700
+
+First version
+
+commit e39464d407104fabc80235e19d26294472fd1d5c
+Author: Kong <kong@example.com>
+Date:   Mon Dec 28 18:00:00 2026 +0700
+
+    Explain how to run
+
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
+=== hotfix
+$ git switch -c fix-v1.0 v1.0
+Switched to a new branch 'fix-v1.0'
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ git add README.md
+$ git commit -m "Fix README title"
+[fix-v1.0 766a1cb] Fix README title
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git tag -a v1.0.1 -m "Fix README title"
+$ git log --oneline --graph --all
+* 766a1cb Fix README title
+| * f25d8a7 Add Khlong Toei
+|/  
+* e39464d Explain how to run
+* 5687d52 Add Bang Rak
+* fb272e4 Add README
+* e2c0658 Scale pixels to 0-1
+* 2be8021 Read postcode from a letter
+* c52faaa Add digit reader
+$ git switch main
+Switched to branch 'main'
+$ cat README.md
+# Digit reader
+Run: python reader.py
+$ git merge fix-v1.0
+Merge made by the 'ort' strategy.
+ README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git log --oneline --graph --all
+*   c46bba0 Merge branch 'fix-v1.0'
+|\  
+| * 766a1cb Fix README title
+* | f25d8a7 Add Khlong Toei
+|/  
+* e39464d Explain how to run
+* 5687d52 Add Bang Rak
+* fb272e4 Add README
+* e2c0658 Scale pixels to 0-1
+* 2be8021 Read postcode from a letter
+* c52faaa Add digit reader
+$ cat README.md
+# Postcode reader
+Run: python reader.py
+$ tail -1 postcodes.txt
+10110 Khlong Toei
+$ git tag
+v1.0
+v1.0.1
+=== reflog
+$ git reset --hard HEAD~1
+HEAD is now at 5687d52 Add Bang Rak
+$ git log --oneline
+5687d52 Add Bang Rak
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+2be8021 Read postcode from a letter
+c52faaa Add digit reader
+$ git reflog -2
+5687d52 HEAD@{0}: reset: moving to HEAD~1
+e39464d HEAD@{1}: commit: Explain how to run
+$ git reset --hard e39464d
+HEAD is now at e39464d Explain how to run
+$ git log --oneline
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+2be8021 Read postcode from a letter
+c52faaa Add digit reader

@@ -1,0 +1,310 @@
+=== 2ก
+$ cd /workspace/digit-lab
+$ git remote add origin https://github.com/OWNER/digit-lab.git
+$ git push -u origin main
+Enumerating objects: 43, done.
+Counting objects:   2% (1/43)Counting objects:   4% (2/43)Counting objects:   6% (3/43)Counting objects:   9% (4/43)Counting objects:  11% (5/43)Counting objects:  13% (6/43)Counting objects:  16% (7/43)Counting objects:  18% (8/43)Counting objects:  20% (9/43)Counting objects:  23% (10/43)Counting objects:  25% (11/43)Counting objects:  27% (12/43)Counting objects:  30% (13/43)Counting objects:  32% (14/43)Counting objects:  34% (15/43)Counting objects:  37% (16/43)Counting objects:  39% (17/43)Counting objects:  41% (18/43)Counting objects:  44% (19/43)Counting objects:  46% (20/43)Counting objects:  48% (21/43)Counting objects:  51% (22/43)Counting objects:  53% (23/43)Counting objects:  55% (24/43)Counting objects:  58% (25/43)Counting objects:  60% (26/43)Counting objects:  62% (27/43)Counting objects:  65% (28/43)Counting objects:  67% (29/43)Counting objects:  69% (30/43)Counting objects:  72% (31/43)Counting objects:  74% (32/43)Counting objects:  76% (33/43)Counting objects:  79% (34/43)Counting objects:  81% (35/43)Counting objects:  83% (36/43)Counting objects:  86% (37/43)Counting objects:  88% (38/43)Counting objects:  90% (39/43)Counting objects:  93% (40/43)Counting objects:  95% (41/43)Counting objects:  97% (42/43)Counting objects: 100% (43/43)Counting objects: 100% (43/43), done.
+Delta compression using up to 32 threads
+Compressing objects:   3% (1/31)Compressing objects:   6% (2/31)Compressing objects:   9% (3/31)Compressing objects:  12% (4/31)Compressing objects:  16% (5/31)Compressing objects:  19% (6/31)Compressing objects:  22% (7/31)Compressing objects:  25% (8/31)Compressing objects:  29% (9/31)Compressing objects:  32% (10/31)Compressing objects:  35% (11/31)Compressing objects:  38% (12/31)Compressing objects:  41% (13/31)Compressing objects:  45% (14/31)Compressing objects:  48% (15/31)Compressing objects:  51% (16/31)Compressing objects:  54% (17/31)Compressing objects:  58% (18/31)Compressing objects:  61% (19/31)Compressing objects:  64% (20/31)Compressing objects:  67% (21/31)Compressing objects:  70% (22/31)Compressing objects:  74% (23/31)Compressing objects:  77% (24/31)Compressing objects:  80% (25/31)Compressing objects:  83% (26/31)Compressing objects:  87% (27/31)Compressing objects:  90% (28/31)Compressing objects:  93% (29/31)Compressing objects:  96% (30/31)Compressing objects: 100% (31/31)Compressing objects: 100% (31/31), done.
+Writing objects:   2% (1/43)Writing objects:   4% (2/43)Writing objects:   6% (3/43)Writing objects:   9% (4/43)Writing objects:  11% (5/43)Writing objects:  13% (6/43)Writing objects:  16% (7/43)Writing objects:  18% (8/43)Writing objects:  20% (9/43)Writing objects:  23% (10/43)Writing objects:  25% (11/43)Writing objects:  27% (12/43)Writing objects:  30% (13/43)Writing objects:  32% (14/43)Writing objects:  34% (15/43)Writing objects:  37% (16/43)Writing objects:  39% (17/43)Writing objects:  41% (18/43)Writing objects:  44% (19/43)Writing objects:  46% (20/43)Writing objects:  48% (21/43)Writing objects:  51% (22/43)Writing objects:  53% (23/43)Writing objects:  55% (24/43)Writing objects:  58% (25/43)Writing objects:  60% (26/43)Writing objects:  62% (27/43)Writing objects:  65% (28/43)Writing objects:  67% (29/43)Writing objects:  69% (30/43)Writing objects:  72% (31/43)Writing objects:  74% (32/43)Writing objects:  76% (33/43)Writing objects:  79% (34/43)Writing objects:  81% (35/43)Writing objects:  83% (36/43)Writing objects:  86% (37/43)Writing objects:  88% (38/43)Writing objects:  90% (39/43)Writing objects:  93% (40/43)Writing objects:  95% (41/43)Writing objects:  97% (42/43)Writing objects: 100% (43/43)Writing objects: 100% (43/43), 3.83 KiB | 3.83 MiB/s, done.
+Total 43 (delta 17), reused 20 (delta 5), pack-reused 0 (from 0)
+remote: Resolving deltas:   0% (0/17)remote: Resolving deltas:   5% (1/17)remote: Resolving deltas:  11% (2/17)remote: Resolving deltas:  17% (3/17)remote: Resolving deltas:  23% (4/17)remote: Resolving deltas:  29% (5/17)remote: Resolving deltas:  35% (6/17)remote: Resolving deltas:  41% (7/17)remote: Resolving deltas:  47% (8/17)remote: Resolving deltas:  52% (9/17)remote: Resolving deltas:  58% (10/17)remote: Resolving deltas:  64% (11/17)remote: Resolving deltas:  70% (12/17)remote: Resolving deltas:  76% (13/17)remote: Resolving deltas:  82% (14/17)remote: Resolving deltas:  88% (15/17)remote: Resolving deltas:  94% (16/17)remote: Resolving deltas: 100% (17/17)remote: Resolving deltas: 100% (17/17), done.
+To https://github.com/OWNER/digit-lab.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+=== 2ข
+$ mkdir /workspace/kong
+$ cd /workspace/kong
+$ git clone https://github.com/OWNER/digit-lab.git
+Cloning into 'digit-lab'...
+remote: Enumerating objects: 43, done.
+remote: Counting objects:   2% (1/43)remote: Counting objects:   4% (2/43)remote: Counting objects:   6% (3/43)remote: Counting objects:   9% (4/43)remote: Counting objects:  11% (5/43)remote: Counting objects:  13% (6/43)remote: Counting objects:  16% (7/43)remote: Counting objects:  18% (8/43)remote: Counting objects:  20% (9/43)remote: Counting objects:  23% (10/43)remote: Counting objects:  25% (11/43)remote: Counting objects:  27% (12/43)remote: Counting objects:  30% (13/43)remote: Counting objects:  32% (14/43)remote: Counting objects:  34% (15/43)remote: Counting objects:  37% (16/43)remote: Counting objects:  39% (17/43)remote: Counting objects:  41% (18/43)remote: Counting objects:  44% (19/43)remote: Counting objects:  46% (20/43)remote: Counting objects:  48% (21/43)remote: Counting objects:  51% (22/43)remote: Counting objects:  53% (23/43)remote: Counting objects:  55% (24/43)remote: Counting objects:  58% (25/43)remote: Counting objects:  60% (26/43)remote: Counting objects:  62% (27/43)remote: Counting objects:  65% (28/43)remote: Counting objects:  67% (29/43)remote: Counting objects:  69% (30/43)remote: Counting objects:  72% (31/43)remote: Counting objects:  74% (32/43)remote: Counting objects:  76% (33/43)remote: Counting objects:  79% (34/43)remote: Counting objects:  81% (35/43)remote: Counting objects:  83% (36/43)remote: Counting objects:  86% (37/43)remote: Counting objects:  88% (38/43)remote: Counting objects:  90% (39/43)remote: Counting objects:  93% (40/43)remote: Counting objects:  95% (41/43)remote: Counting objects:  97% (42/43)remote: Counting objects: 100% (43/43)remote: Counting objects: 100% (43/43), done.
+remote: Compressing objects:   5% (1/19)remote: Compressing objects:  10% (2/19)remote: Compressing objects:  15% (3/19)remote: Compressing objects:  21% (4/19)remote: Compressing objects:  26% (5/19)remote: Compressing objects:  31% (6/19)remote: Compressing objects:  36% (7/19)remote: Compressing objects:  42% (8/19)remote: Compressing objects:  47% (9/19)remote: Compressing objects:  52% (10/19)remote: Compressing objects:  57% (11/19)remote: Compressing objects:  63% (12/19)remote: Compressing objects:  68% (13/19)remote: Compressing objects:  73% (14/19)remote: Compressing objects:  78% (15/19)remote: Compressing objects:  84% (16/19)remote: Compressing objects:  89% (17/19)remote: Compressing objects:  94% (18/19)remote: Compressing objects: 100% (19/19)remote: Compressing objects: 100% (19/19), done.
+remote: Total 43 (delta 17), reused 43 (delta 17), pack-reused 0 (from 0)
+Receiving objects:   2% (1/43)Receiving objects:   4% (2/43)Receiving objects:   6% (3/43)Receiving objects:   9% (4/43)Receiving objects:  11% (5/43)Receiving objects:  13% (6/43)Receiving objects:  16% (7/43)Receiving objects:  18% (8/43)Receiving objects:  20% (9/43)Receiving objects:  23% (10/43)Receiving objects:  25% (11/43)Receiving objects:  27% (12/43)Receiving objects:  30% (13/43)Receiving objects:  32% (14/43)Receiving objects:  34% (15/43)Receiving objects:  37% (16/43)Receiving objects:  39% (17/43)Receiving objects:  41% (18/43)Receiving objects:  44% (19/43)Receiving objects:  46% (20/43)Receiving objects:  48% (21/43)Receiving objects:  51% (22/43)Receiving objects:  53% (23/43)Receiving objects:  55% (24/43)Receiving objects:  58% (25/43)Receiving objects:  60% (26/43)Receiving objects:  62% (27/43)Receiving objects:  65% (28/43)Receiving objects:  67% (29/43)Receiving objects:  69% (30/43)Receiving objects:  72% (31/43)Receiving objects:  74% (32/43)Receiving objects:  76% (33/43)Receiving objects:  79% (34/43)Receiving objects:  81% (35/43)Receiving objects:  83% (36/43)Receiving objects:  86% (37/43)Receiving objects:  88% (38/43)Receiving objects:  90% (39/43)Receiving objects:  93% (40/43)Receiving objects:  95% (41/43)Receiving objects:  97% (42/43)Receiving objects: 100% (43/43)Receiving objects: 100% (43/43), done.
+Resolving deltas:   0% (0/17)Resolving deltas:   5% (1/17)Resolving deltas:  11% (2/17)Resolving deltas:  17% (3/17)Resolving deltas:  23% (4/17)Resolving deltas:  29% (5/17)Resolving deltas:  35% (6/17)Resolving deltas:  41% (7/17)Resolving deltas:  47% (8/17)Resolving deltas:  52% (9/17)Resolving deltas:  58% (10/17)Resolving deltas:  64% (11/17)Resolving deltas:  70% (12/17)Resolving deltas:  76% (13/17)Resolving deltas:  82% (14/17)Resolving deltas:  88% (15/17)Resolving deltas:  94% (16/17)Resolving deltas: 100% (17/17)Resolving deltas: 100% (17/17), done.
+$ cd digit-lab
+$ git config user.name "Kong"
+$ git config user.email "kong@example.com"
+=== 3ก
+$ cd /workspace/digit-lab
+$ cat > clean.py <<'EOF'
+def clean(X):
+    X = X * (X >= 14)  # keep dark ink only
+    return X / 16
+EOF
+$ git add clean.py
+$ git commit -m "Keep dark ink only"
+[main 71b141e] Keep dark ink only
+ 1 file changed, 1 insertion(+)
+=== 3ข
+$ echo '10140 Thung Kru' >> postcodes.txt
+$ git add postcodes.txt
+$ git commit -m "Add Thung Kru"
+[main 933f8a6] Add Thung Kru
+ 1 file changed, 1 insertion(+)
+=== 3ค
+$ git push
+Enumerating objects: 9, done.
+Counting objects:  11% (1/9)Counting objects:  22% (2/9)Counting objects:  33% (3/9)Counting objects:  44% (4/9)Counting objects:  55% (5/9)Counting objects:  66% (6/9)Counting objects:  77% (7/9)Counting objects:  88% (8/9)Counting objects: 100% (9/9)Counting objects: 100% (9/9), done.
+Delta compression using up to 32 threads
+Compressing objects:  16% (1/6)Compressing objects:  33% (2/6)Compressing objects:  50% (3/6)Compressing objects:  66% (4/6)Compressing objects:  83% (5/6)Compressing objects: 100% (6/6)Compressing objects: 100% (6/6), done.
+Writing objects:  16% (1/6)Writing objects:  33% (2/6)Writing objects:  50% (3/6)Writing objects:  66% (4/6)Writing objects:  83% (5/6)Writing objects: 100% (6/6)Writing objects: 100% (6/6), 652 bytes | 652.00 KiB/s, done.
+Total 6 (delta 3), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas:   0% (0/3)remote: Resolving deltas:  33% (1/3)remote: Resolving deltas:  66% (2/3)remote: Resolving deltas: 100% (3/3)remote: Resolving deltas: 100% (3/3), completed with 2 local objects.
+To https://github.com/OWNER/digit-lab.git
+   cefd48a..933f8a6  main -> main
+=== 3ง
+$ cd /workspace/kong/digit-lab
+$ git pull
+remote: Enumerating objects: 9, done.
+remote: Counting objects:  11% (1/9)remote: Counting objects:  22% (2/9)remote: Counting objects:  33% (3/9)remote: Counting objects:  44% (4/9)remote: Counting objects:  55% (5/9)remote: Counting objects:  66% (6/9)remote: Counting objects:  77% (7/9)remote: Counting objects:  88% (8/9)remote: Counting objects: 100% (9/9)remote: Counting objects: 100% (9/9), done.
+remote: Compressing objects:  33% (1/3)remote: Compressing objects:  66% (2/3)remote: Compressing objects: 100% (3/3)remote: Compressing objects: 100% (3/3), done.
+remote: Total 6 (delta 3), reused 6 (delta 3), pack-reused 0 (from 0)
+Unpacking objects:  16% (1/6)Unpacking objects:  33% (2/6)Unpacking objects:  50% (3/6)Unpacking objects:  66% (4/6)Unpacking objects:  83% (5/6)Unpacking objects: 100% (6/6)Unpacking objects: 100% (6/6), 632 bytes | 632.00 KiB/s, done.
+From https://github.com/OWNER/digit-lab
+   cefd48a..933f8a6  main       -> origin/main
+Updating cefd48a..933f8a6
+Fast-forward
+ clean.py      | 1 +
+ postcodes.txt | 1 +
+ 2 files changed, 2 insertions(+)
+$ echo '10700 Bangkok Noi' >> postcodes.txt
+$ git add postcodes.txt
+$ git commit -m "Add Bangkok Noi"
+[main f7bd365] Add Bangkok Noi
+ 1 file changed, 1 insertion(+)
+$ git push
+Enumerating objects: 5, done.
+Counting objects:  20% (1/5)Counting objects:  40% (2/5)Counting objects:  60% (3/5)Counting objects:  80% (4/5)Counting objects: 100% (5/5)Counting objects: 100% (5/5), done.
+Delta compression using up to 32 threads
+Compressing objects:  33% (1/3)Compressing objects:  66% (2/3)Compressing objects: 100% (3/3)Compressing objects: 100% (3/3), done.
+Writing objects:  33% (1/3)Writing objects:  66% (2/3)Writing objects: 100% (3/3)Writing objects: 100% (3/3), 301 bytes | 301.00 KiB/s, done.
+Total 3 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas:   0% (0/2)remote: Resolving deltas:  50% (1/2)remote: Resolving deltas: 100% (2/2)remote: Resolving deltas: 100% (2/2), completed with 2 local objects.
+To https://github.com/OWNER/digit-lab.git
+   933f8a6..f7bd365  main -> main
+=== 4ก
+$ cd /workspace/digit-lab
+$ git pull
+remote: Enumerating objects: 5, done.
+remote: Counting objects:  20% (1/5)remote: Counting objects:  40% (2/5)remote: Counting objects:  60% (3/5)remote: Counting objects:  80% (4/5)remote: Counting objects: 100% (5/5)remote: Counting objects: 100% (5/5), done.
+remote: Compressing objects: 100% (1/1)remote: Compressing objects: 100% (1/1), done.
+remote: Total 3 (delta 2), reused 3 (delta 2), pack-reused 0 (from 0)
+Unpacking objects:  33% (1/3)Unpacking objects:  66% (2/3)Unpacking objects: 100% (3/3)Unpacking objects: 100% (3/3), 281 bytes | 281.00 KiB/s, done.
+From https://github.com/OWNER/digit-lab
+   933f8a6..f7bd365  main       -> origin/main
+Updating 933f8a6..f7bd365
+Fast-forward
+ postcodes.txt | 1 +
+ 1 file changed, 1 insertion(+)
+=== 4ข
+$ python reader.py
+Letter: 10530 Nong Chok
+Wrong: 56 of 540 digits
+$ git log --oneline -5
+f7bd365 (HEAD -> main, origin/main, origin/HEAD) Add Bangkok Noi
+933f8a6 Add Thung Kru
+71b141e Keep dark ink only
+cefd48a Count areas in check
+fb2dd8b Add Bang Na
+=== 4ค
+$ git switch --detach HEAD~3
+HEAD is now at cefd48a Count areas in check
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== 4ง
+$ git switch --detach 71b141e
+Previous HEAD position was cefd48a Count areas in check
+HEAD is now at 71b141e Keep dark ink only
+$ python reader.py
+Letter: 10530 Nong Chok
+Wrong: 56 of 540 digits
+=== 4จ
+$ git switch main
+Previous HEAD position was 71b141e Keep dark ink only
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+$ git show 71b141e
+commit 71b141ef303cf22d25d69af59caf9421bfb033ec
+Author: Somchai Student <student@example.com>
+Date:   Wed Dec 30 09:13:00 2026 +0700
+
+    Keep dark ink only
+
+diff --git a/clean.py b/clean.py
+index 3f0f025..f5f8cd3 100644
+--- a/clean.py
++++ b/clean.py
+@@ -1,2 +1,3 @@
+ def clean(X):
++    X = X * (X >= 14)  # keep dark ink only
+     return X / 16
+=== 5ก
+$ git reset --hard HEAD~3
+HEAD is now at cefd48a Count areas in check
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+$ tail -2 postcodes.txt
+10300 Dusit
+10260 Bang Na
+=== 5ข
+$ git push
+To https://github.com/OWNER/digit-lab.git
+ ! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs to 'https://github.com/OWNER/digit-lab.git'
+hint: Updates were rejected because the tip of your current branch is behind
+hint: its remote counterpart. If you want to integrate the remote changes,
+hint: use 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+=== 5ค
+$ git reset --hard origin/main
+HEAD is now at f7bd365 Add Bangkok Noi
+$ git log --oneline -4
+f7bd365 (HEAD -> main, origin/main, origin/HEAD) Add Bangkok Noi
+933f8a6 Add Thung Kru
+71b141e Keep dark ink only
+cefd48a Count areas in check
+=== 6ก
+$ git revert 71b141e
+
+=== 6ข
+$ Ctrl+X
+[main bacf066] Revert "Keep dark ink only"
+ 1 file changed, 1 deletion(-)
+=== 6ค
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+$ tail -2 postcodes.txt
+10140 Thung Kru
+10700 Bangkok Noi
+$ git log --oneline -5
+bacf066 (HEAD -> main) Revert "Keep dark ink only"
+f7bd365 (origin/main, origin/HEAD) Add Bangkok Noi
+933f8a6 Add Thung Kru
+71b141e Keep dark ink only
+cefd48a Count areas in check
+=== 6ง
+$ git push
+Enumerating objects: 5, done.
+Counting objects:  20% (1/5)Counting objects:  40% (2/5)Counting objects:  60% (3/5)Counting objects:  80% (4/5)Counting objects: 100% (5/5)Counting objects: 100% (5/5), done.
+Delta compression using up to 32 threads
+Compressing objects:  50% (1/2)Compressing objects: 100% (2/2)Compressing objects: 100% (2/2), done.
+Writing objects:  33% (1/3)Writing objects:  66% (2/3)Writing objects: 100% (3/3)Writing objects: 100% (3/3), 345 bytes | 345.00 KiB/s, done.
+Total 3 (delta 1), reused 1 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas:   0% (0/1)remote: Resolving deltas: 100% (1/1)remote: Resolving deltas: 100% (1/1), completed with 1 local object.
+To https://github.com/OWNER/digit-lab.git
+   f7bd365..bacf066  main -> main
+=== 6จ
+$ cd /workspace/kong/digit-lab
+$ git pull
+remote: Enumerating objects: 5, done.
+remote: Counting objects:  20% (1/5)remote: Counting objects:  40% (2/5)remote: Counting objects:  60% (3/5)remote: Counting objects:  80% (4/5)remote: Counting objects: 100% (5/5)remote: Counting objects: 100% (5/5), done.
+remote: Compressing objects: 100% (1/1)remote: Compressing objects: 100% (1/1), done.
+remote: Total 3 (delta 1), reused 3 (delta 1), pack-reused 0 (from 0)
+Unpacking objects:  33% (1/3)Unpacking objects:  66% (2/3)Unpacking objects: 100% (3/3)Unpacking objects: 100% (3/3), 325 bytes | 325.00 KiB/s, done.
+From https://github.com/OWNER/digit-lab
+   f7bd365..bacf066  main       -> origin/main
+Updating f7bd365..bacf066
+Fast-forward
+ clean.py | 1 -
+ 1 file changed, 1 deletion(-)
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== 7ก
+$ cd /workspace/digit-lab
+$ git revert a0b5544
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+error: could not revert a0b5544... Explain postcodes file
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git revert --continue".
+hint: You can instead skip this commit with "git revert --skip".
+hint: To abort and get back to the state before "git revert",
+hint: run "git revert --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+=== 7ข
+$ git revert --abort
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+=== 7ค
+$ git revert a0b5544
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+error: could not revert a0b5544... Explain postcodes file
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git revert --continue".
+hint: You can instead skip this commit with "git revert --skip".
+hint: To abort and get back to the state before "git revert",
+hint: run "git revert --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+$ cat README.md
+# Digit reader
+Run: python reader.py
+<<<<<<< HEAD
+Area names: postcodes.txt
+Check codes: python check.py
+=======
+>>>>>>> parent of a0b5544 (Explain postcodes file)
+=== 7ง
+$ cat > README.md <<'EOF'
+# Digit reader
+Run: python reader.py
+Check codes: python check.py
+EOF
+$ git add README.md
+$ git revert --continue
+
+=== 7จ
+$ Ctrl+X
+[main b03bc09] Revert "Explain postcodes file"
+ 1 file changed, 1 deletion(-)
+=== 8ก
+$ git revert bacf066
+
+=== 8ข
+$ Ctrl+X
+[main ddd3583] Reapply "Keep dark ink only"
+ 1 file changed, 1 insertion(+)
+=== 8ค
+$ cat > clean.py <<'EOF'
+def clean(X):
+    X = X * (X >= 2)  # drop only very light ink
+    return X / 16
+EOF
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 5 of 540 digits
+=== 8ง
+$ git add clean.py
+$ git commit -m "Drop only very light ink"
+[main 880d680] Drop only very light ink
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git log --oneline -7
+880d680 (HEAD -> main) Drop only very light ink
+ddd3583 Reapply "Keep dark ink only"
+b03bc09 Revert "Explain postcodes file"
+bacf066 (origin/main, origin/HEAD) Revert "Keep dark ink only"
+f7bd365 Add Bangkok Noi
+933f8a6 Add Thung Kru
+71b141e Keep dark ink only
+=== 8จ
+$ git push
+Enumerating objects: 12, done.
+Counting objects:   8% (1/12)Counting objects:  16% (2/12)Counting objects:  25% (3/12)Counting objects:  33% (4/12)Counting objects:  41% (5/12)Counting objects:  50% (6/12)Counting objects:  58% (7/12)Counting objects:  66% (8/12)Counting objects:  75% (9/12)Counting objects:  83% (10/12)Counting objects:  91% (11/12)Counting objects: 100% (12/12)Counting objects: 100% (12/12), done.
+Delta compression using up to 32 threads
+Compressing objects:  11% (1/9)Compressing objects:  22% (2/9)Compressing objects:  33% (3/9)Compressing objects:  44% (4/9)Compressing objects:  55% (5/9)Compressing objects:  66% (6/9)Compressing objects:  77% (7/9)Compressing objects:  88% (8/9)Compressing objects: 100% (9/9)Compressing objects: 100% (9/9), done.
+Writing objects:  11% (1/9)Writing objects:  22% (2/9)Writing objects:  33% (3/9)Writing objects:  44% (4/9)Writing objects:  55% (5/9)Writing objects:  66% (6/9)Writing objects:  77% (7/9)Writing objects:  88% (8/9)Writing objects: 100% (9/9)Writing objects: 100% (9/9), 1.05 KiB | 1.05 MiB/s, done.
+Total 9 (delta 3), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas:   0% (0/3)remote: Resolving deltas:  33% (1/3)remote: Resolving deltas:  66% (2/3)remote: Resolving deltas: 100% (3/3)remote: Resolving deltas: 100% (3/3), completed with 1 local object.
+To https://github.com/OWNER/digit-lab.git
+   bacf066..880d680  main -> main

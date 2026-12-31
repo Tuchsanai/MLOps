@@ -1,0 +1,179 @@
+=== 1ข
+$ cd digit-lab
+$ ls
+README.md  clean.py  postcodes.txt  reader.py
+$ git log --oneline
+e39464d (HEAD -> main) Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+2be8021 Read postcode from a letter
+c52faaa Add digit reader
+=== 1ค
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== 2ก
+$ rm postcodes.txt
+$ python reader.py
+Traceback (most recent call last):
+  File "/workspace/digit-lab/reader.py", line 16, in <module>
+    areas = dict(line.split(maxsplit=1) for line in open("postcodes.txt"))
+                                                    ^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'postcodes.txt'
+=== 2ข
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	deleted:    postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+=== 2ค
+$ git restore postcodes.txt
+$ ls
+README.md  __pycache__  clean.py  postcodes.txt  reader.py
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== 3ก
+$ echo '10110 Khlong Toei' > postcodes.txt
+$ echo 'Area names: postcodes.txt' > README.md
+$ python reader.py
+Letter: 10520 unknown
+Wrong: 6 of 540 digits
+$ git diff --stat
+ README.md     | 3 +--
+ postcodes.txt | 4 +---
+ 2 files changed, 2 insertions(+), 5 deletions(-)
+=== 3ข
+$ git restore .
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+=== 3ค
+$ echo '10110 Khlong Toei' >> postcodes.txt
+$ git add postcodes.txt
+$ git commit -m "Add Khlong Toei"
+[main ce1bbec] Add Khlong Toei
+ 1 file changed, 1 insertion(+)
+=== 4ก
+$ echo 'call the post office on Monday' > memo.txt
+$ echo 'Area names: postcodes.txt' >> README.md
+$ git add .
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   README.md
+	new file:   memo.txt
+
+=== 4ข
+$ git restore --staged memo.txt
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   README.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	memo.txt
+
+$ cat memo.txt
+call the post office on Monday
+=== 4ค
+$ git commit -m "Explain postcodes file"
+[main a0b5544] Explain postcodes file
+ 1 file changed, 1 insertion(+)
+$ rm memo.txt
+$ git status
+On branch main
+nothing to commit, working tree clean
+=== 5ก
+$ echo '10400 Phaya Thai' >> postcodes.txt
+$ git add postcodes.txt
+$ echo '99999 Test' >> postcodes.txt
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   postcodes.txt
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+=== 5ข
+$ git restore postcodes.txt
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+10400 Phaya Thai
+=== 5ค
+$ git commit -m "Add Phaya Thai"
+[main 22034dd] Add Phaya Thai
+ 1 file changed, 1 insertion(+)
+$ git log --oneline
+22034dd (HEAD -> main) Add Phaya Thai
+a0b5544 Explain postcodes file
+ce1bbec Add Khlong Toei
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+2be8021 Read postcode from a letter
+c52faaa Add digit reader
+=== 6ก
+$ git restore --source=HEAD~3 postcodes.txt
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ cat README.md
+# Digit reader
+Run: python reader.py
+Area names: postcodes.txt
+=== 6ข
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git log --oneline -3
+22034dd (HEAD -> main) Add Phaya Thai
+a0b5544 Explain postcodes file
+ce1bbec Add Khlong Toei
+=== 6ค
+$ git restore postcodes.txt
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== p1
+$ echo 'oops' >> clean.py
+$ git add clean.py
+$ git restore --staged clean.py
+$ git restore clean.py
+$ git status
+On branch main
+nothing to commit, working tree clean
+=== p2
+$ echo 'draft' > draft.txt
+$ git restore .
+$ ls
+README.md  __pycache__  clean.py  draft.txt  postcodes.txt  reader.py
+$ rm draft.txt

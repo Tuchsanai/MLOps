@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 04 · Undoing Changes และ Versioning ใน Git</title>
+<style>
+<!--FONTS-->
+<!--STYLES-->
+</style>
+</head>
+<body>
+<main id="deck">
+  <svg id="canvas" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" role="img">
+    <!--ART-->
+  </svg>
+  <nav id="buttons" aria-label="การนำเสนอ">
+    <button id="prev" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>
+    <button id="menu" aria-label="สารบัญ"><svg viewBox="0 0 24 24" class="grid"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg></button>
+    <button id="next" aria-label="ถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button>
+  </nav>
+  <aside hidden id="overlay" role="dialog" aria-modal="true" aria-labelledby="label">
+    <div id="panel">
+      <div class="heading">
+        <h1 id="label"></h1>
+        <button id="speaker" aria-label="บันทึกผู้สอน"><svg viewBox="0 0 24 24"><path d="M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12"/></svg></button>
+        <button id="full" aria-label="เต็มจอ"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg></button>
+        <button id="close" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
+      </div>
+      <div id="index"></div>
+      <div id="notes" hidden>
+        <h2 id="subject"></h2>
+        <h3>คำถาม</h3><p id="question"></p>
+        <h3>แนวตอบ</h3><p id="answer"></p>
+      </div>
+    </div>
+  </aside>
+</main>
+<script id="metadata" type="application/json"><!--DATA--></script>
+<script>
+<!--SCRIPT-->
+</script>
+</body>
+</html>

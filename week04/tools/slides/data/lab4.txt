@@ -1,0 +1,278 @@
+=== 1ก
+$ cd /workspace/digit-lab
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 5 of 540 digits
+$ python check.py
+Postcodes OK
+11 areas
+=== 1ข
+$ git tag -a v1.0 -m "First version for the post office"
+$ git log --oneline -2
+880d680 (HEAD -> main, tag: v1.0, origin/main, origin/HEAD) Drop only very light ink
+ddd3583 Reapply "Keep dark ink only"
+=== 1ค
+$ git tag -a v0.1 -m "Version from Kong" e39464d
+$ git tag -n
+v0.1            Version from Kong
+v1.0            First version for the post office
+=== 2ก
+$ git log --oneline v0.1..v1.0
+880d680 (HEAD -> main, tag: v1.0, origin/main, origin/HEAD) Drop only very light ink
+ddd3583 Reapply "Keep dark ink only"
+b03bc09 Revert "Explain postcodes file"
+bacf066 Revert "Keep dark ink only"
+f7bd365 Add Bangkok Noi
+933f8a6 Add Thung Kru
+71b141e Keep dark ink only
+cefd48a Count areas in check
+fb2dd8b Add Bang Na
+35a5f36 Add three more areas
+68884da Add postcode check
+22034dd Add Phaya Thai
+a0b5544 Explain postcodes file
+ce1bbec Add Khlong Toei
+$ git diff --stat v0.1 v1.0
+ README.md     | 1 +
+ check.py      | 5 +++++
+ clean.py      | 1 +
+ postcodes.txt | 8 ++++++++
+ 4 files changed, 15 insertions(+)
+=== 3ก
+$ git push
+Everything up-to-date
+$ git push origin --tags
+Enumerating objects: 2, done.
+Counting objects:  50% (1/2)Counting objects: 100% (2/2)Counting objects: 100% (2/2), done.
+Delta compression using up to 32 threads
+Compressing objects:  50% (1/2)Compressing objects: 100% (2/2)Compressing objects: 100% (2/2), done.
+Writing objects:  50% (1/2)Writing objects: 100% (2/2)Writing objects: 100% (2/2), 317 bytes | 317.00 KiB/s, done.
+Total 2 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To https://github.com/OWNER/digit-lab.git
+ * [new tag]         v0.1 -> v0.1
+ * [new tag]         v1.0 -> v1.0
+=== 3ข
+$ cd /workspace/kong/digit-lab
+$ git pull
+remote: Enumerating objects: 14, done.
+remote: Counting objects:   7% (1/14)remote: Counting objects:  14% (2/14)remote: Counting objects:  21% (3/14)remote: Counting objects:  28% (4/14)remote: Counting objects:  35% (5/14)remote: Counting objects:  42% (6/14)remote: Counting objects:  50% (7/14)remote: Counting objects:  57% (8/14)remote: Counting objects:  64% (9/14)remote: Counting objects:  71% (10/14)remote: Counting objects:  78% (11/14)remote: Counting objects:  85% (12/14)remote: Counting objects:  92% (13/14)remote: Counting objects: 100% (14/14)remote: Counting objects: 100% (14/14), done.
+remote: Compressing objects:  12% (1/8)remote: Compressing objects:  25% (2/8)remote: Compressing objects:  37% (3/8)remote: Compressing objects:  50% (4/8)remote: Compressing objects:  62% (5/8)remote: Compressing objects:  75% (6/8)remote: Compressing objects:  87% (7/8)remote: Compressing objects: 100% (8/8)remote: Compressing objects: 100% (8/8), done.
+remote: Total 11 (delta 3), reused 11 (delta 3), pack-reused 0 (from 0)
+Unpacking objects:   9% (1/11)Unpacking objects:  18% (2/11)Unpacking objects:  27% (3/11)Unpacking objects:  36% (4/11)Unpacking objects:  45% (5/11)Unpacking objects:  54% (6/11)Unpacking objects:  63% (7/11)Unpacking objects:  72% (8/11)Unpacking objects:  81% (9/11)Unpacking objects:  90% (10/11)Unpacking objects: 100% (11/11)Unpacking objects: 100% (11/11), 1.31 KiB | 672.00 KiB/s, done.
+From https://github.com/OWNER/digit-lab
+   bacf066..880d680  main       -> origin/main
+ * [new tag]         v0.1       -> v0.1
+ * [new tag]         v1.0       -> v1.0
+Updating bacf066..880d680
+Fast-forward
+ README.md | 1 -
+ clean.py  | 1 +
+ 2 files changed, 1 insertion(+), 1 deletion(-)
+$ git tag
+v0.1
+v1.0
+=== 4ก
+$ cd /workspace/digit-lab
+$ echo '10240 Bang Kapi' >> postcodes.txt
+$ git add postcodes.txt
+$ git commit -m "Add Bang Kapi"
+[main 5cd60c7] Add Bang Kapi
+ 1 file changed, 1 insertion(+)
+$ git log --oneline -2
+5cd60c7 (HEAD -> main) Add Bang Kapi
+880d680 (tag: v1.0, origin/main, origin/HEAD) Drop only very light ink
+=== 4ข
+$ echo '10150 Bang Khun Thian' >> postcodes.txt
+$ git switch --detach v1.0
+error: Your local changes to the following files would be overwritten by checkout:
+	postcodes.txt
+Please commit your changes or stash them before you switch branches.
+Aborting
+=== 4ค
+$ git stash
+Saved working directory and index state WIP on main: 5cd60c7 Add Bang Kapi
+$ git status
+On branch main
+Your branch is ahead of 'origin/main' by 1 commit.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+$ git stash list
+stash@{0}: WIP on main: 5cd60c7 Add Bang Kapi
+=== 5ก
+$ git switch --detach v1.0
+HEAD is now at 880d680 Drop only very light ink
+$ git status
+HEAD detached at v1.0
+nothing to commit, working tree clean
+$ grep 10140 postcodes.txt
+10140 Thung Kru
+=== 6ก
+$ git switch -c fix-v1.0
+Switched to a new branch 'fix-v1.0'
+$ git status
+On branch fix-v1.0
+nothing to commit, working tree clean
+=== 6ข
+$ sed -i 's/Thung Kru/Thung Khru/' postcodes.txt
+$ git diff
+diff --git a/postcodes.txt b/postcodes.txt
+index 7c460ed..41b530c 100644
+--- a/postcodes.txt
++++ b/postcodes.txt
+@@ -7,5 +7,5 @@
+ 10900 Chatuchak
+ 10300 Dusit
+ 10260 Bang Na
+-10140 Thung Kru
++10140 Thung Khru
+ 10700 Bangkok Noi
+$ git add postcodes.txt
+$ git commit -m "Fix name of Thung Khru"
+[fix-v1.0 16bdbb2] Fix name of Thung Khru
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+=== 6ค
+$ git tag -a v1.0.1 -m "Fix name of Thung Khru"
+$ git tag -n
+v0.1            Version from Kong
+v1.0            First version for the post office
+v1.0.1          Fix name of Thung Khru
+$ git log --oneline --graph main fix-v1.0 -4
+* 16bdbb2 (HEAD -> fix-v1.0, tag: v1.0.1) Fix name of Thung Khru
+| * 5cd60c7 (main) Add Bang Kapi
+|/  
+* 880d680 (tag: v1.0, origin/main, origin/HEAD) Drop only very light ink
+* ddd3583 Reapply "Keep dark ink only"
+=== 7ก
+$ git switch main
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 1 commit.
+  (use "git push" to publish your local commits)
+$ grep 10140 postcodes.txt
+10140 Thung Kru
+=== 7ข
+$ git merge fix-v1.0
+
+=== 7ค
+$ Ctrl+X
+Auto-merging postcodes.txt
+Merge made by the 'ort' strategy.
+ postcodes.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+=== 7ง
+$ git stash pop
+Auto-merging postcodes.txt
+On branch main
+Your branch is ahead of 'origin/main' by 3 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (e24660813c71915c1c79b45b71b3a94527161f89)
+$ git diff
+diff --git a/postcodes.txt b/postcodes.txt
+index 9215f9d..3c67b72 100644
+--- a/postcodes.txt
++++ b/postcodes.txt
+@@ -10,3 +10,4 @@
+ 10140 Thung Khru
+ 10700 Bangkok Noi
+ 10240 Bang Kapi
++10150 Bang Khun Thian
+=== 7จ
+$ git add postcodes.txt
+$ git commit -m "Add Bang Khun Thian"
+[main 3794896] Add Bang Khun Thian
+ 1 file changed, 1 insertion(+)
+$ git branch -d fix-v1.0
+Deleted branch fix-v1.0 (was 16bdbb2).
+$ git log --oneline --graph -6
+* 3794896 (HEAD -> main) Add Bang Khun Thian
+*   7463f27 Merge branch 'fix-v1.0'
+|\  
+| * 16bdbb2 (tag: v1.0.1) Fix name of Thung Khru
+* | 5cd60c7 Add Bang Kapi
+|/  
+* 880d680 (tag: v1.0, origin/main, origin/HEAD) Drop only very light ink
+* ddd3583 Reapply "Keep dark ink only"
+=== 7ฉ
+$ git push origin main v1.0.1
+Enumerating objects: 15, done.
+Counting objects:   6% (1/15)Counting objects:  13% (2/15)Counting objects:  20% (3/15)Counting objects:  26% (4/15)Counting objects:  33% (5/15)Counting objects:  40% (6/15)Counting objects:  46% (7/15)Counting objects:  53% (8/15)Counting objects:  60% (9/15)Counting objects:  66% (10/15)Counting objects:  73% (11/15)Counting objects:  80% (12/15)Counting objects:  86% (13/15)Counting objects:  93% (14/15)Counting objects: 100% (15/15)Counting objects: 100% (15/15), done.
+Delta compression using up to 32 threads
+Compressing objects:   7% (1/13)Compressing objects:  15% (2/13)Compressing objects:  23% (3/13)Compressing objects:  30% (4/13)Compressing objects:  38% (5/13)Compressing objects:  46% (6/13)Compressing objects:  53% (7/13)Compressing objects:  61% (8/13)Compressing objects:  69% (9/13)Compressing objects:  76% (10/13)Compressing objects:  84% (11/13)Compressing objects:  92% (12/13)Compressing objects: 100% (13/13)Compressing objects: 100% (13/13), done.
+Writing objects:   7% (1/13)Writing objects:  15% (2/13)Writing objects:  23% (3/13)Writing objects:  30% (4/13)Writing objects:  38% (5/13)Writing objects:  46% (6/13)Writing objects:  53% (7/13)Writing objects:  61% (8/13)Writing objects:  69% (9/13)Writing objects:  76% (10/13)Writing objects:  84% (11/13)Writing objects:  92% (12/13)Writing objects: 100% (13/13)Writing objects: 100% (13/13), 1.16 KiB | 1.16 MiB/s, done.
+Total 13 (delta 9), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas:   0% (0/9)remote: Resolving deltas:  11% (1/9)remote: Resolving deltas:  22% (2/9)remote: Resolving deltas:  33% (3/9)remote: Resolving deltas:  44% (4/9)remote: Resolving deltas:  55% (5/9)remote: Resolving deltas:  66% (6/9)remote: Resolving deltas:  77% (7/9)remote: Resolving deltas:  88% (8/9)remote: Resolving deltas: 100% (9/9)remote: Resolving deltas: 100% (9/9), completed with 2 local objects.
+To https://github.com/OWNER/digit-lab.git
+   880d680..3794896  main -> main
+ * [new tag]         v1.0.1 -> v1.0.1
+=== 7ช
+$ python check.py
+Postcodes OK
+13 areas
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 5 of 540 digits
+$ git tag
+v0.1
+v1.0
+v1.0.1
+=== p1
+$ git switch --detach v1.0
+HEAD is now at 880d680 Drop only very light ink
+$ echo 'Open: Mon-Fri' >> README.md
+$ git add README.md
+$ git commit -m "Add opening days"
+[detached HEAD 602b66c] Add opening days
+ 1 file changed, 1 insertion(+)
+$ git switch main
+Warning: you are leaving 1 commit behind, not connected to
+any of your branches:
+
+  602b66c Add opening days
+
+If you want to keep it by creating a new branch, this may be a good time
+to do so with:
+
+ git branch <new-branch-name> 602b66c
+
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+$ git branch keep-days 602b66c
+$ git log --oneline -2 keep-days
+602b66c (keep-days) Add opening days
+880d680 (tag: v1.0) Drop only very light ink
+$ git branch -D keep-days
+Deleted branch keep-days (was 602b66c).
+=== p2
+$ echo 'idea' > idea.txt
+$ git stash
+No local changes to save
+$ ls
+README.md  __pycache__  check.py  clean.py  idea.txt  postcodes.txt  reader.py
+$ git stash -u
+Saved working directory and index state WIP on main: 3794896 Add Bang Khun Thian
+$ ls
+README.md  __pycache__  check.py  clean.py  postcodes.txt  reader.py
+$ git stash pop
+Already up to date.
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	idea.txt
+
+nothing added to commit but untracked files present (use "git add" to track)
+Dropped refs/stash@{0} (5467cbb5ad2aa51e365c4993717e37d4857fc6d1)
+$ rm idea.txt

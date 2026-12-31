@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-218 -114 436 348" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<g id="min" stroke="#18141f" stroke-width="5">
+  <!-- Bob, blazer and lapels -->
+  <path fill="#24212f" d="M-83 40Q-109 -34 -66 -73C-40 -101 3 -109 42 -87C83 -90 97 -41 96 -5Q107 71 46 76L-24 87Q-72 82 -87 47L-71 58Z"/>
+  <path d="M-92 232L-94 140Q-93 86 -53 78L-23 68L22 69L51 84Q74 90 82 129L98 232Z" fill="#0f8f8c"/>
+  <path d="M-80 110Q-59 125 -61 164L-66 210L-93 227L-94 149" fill="#08716f" stroke="none"/>
+  <path d="M-81 104Q-59 118 -60 165M-39 100L-25 132" fill="none" stroke-width="4"/>
+  <path fill="#fffbef" d="M-22 77L31 73L37 222L-9 222Z"/>
+  <path fill="#ffd1a5" d="M-21 48L-21 79Q-5 114 29 83L24 55Z"/>
+  <path d="M-23 58L23 68L25 80Q1 88 -19 72Z" fill="#ef9975" stroke="none"/>
+  <path d="M-21 63Q-26 113 19 203L-55 124L-25 113L-63 107L-46 77ZM30 66Q37 126 25 202L68 119L49 111L68 101L52 76Z" fill="#16a7a1"/>
+  <!-- Face -->
+  <path d="M-55 7Q-73 -5 -78 12Q-81 37 -47 38L-40 45C-16 67 11 80 32 72Q75 56 77 6Q78 -66 9 -63Q-50 -62 -55 7Z" fill="#ffd7b1"/>
+  <path d="M-43 28Q-16 68 36 68Q18 82 -14 63Q-38 47 -43 28M-55 10Q-63 1 -71 10Q-65 11 -60 25" stroke="none" fill="#ef9e7c"/>
+  <path d="M-39 -11Q-28 -7 -14 -20M36 -20Q48 -9 60 -11" fill="none" stroke-width="4"/>
+  <ellipse cx="-18" cy="10" rx="16" ry="19" fill="#fffbef" stroke-width="3"/>
+  <ellipse cx="48" cy="9" rx="14" ry="18" fill="#fffbef" stroke-width="3"/>
+  <path d="M-40 0L-34 3Q-22 -17 -4 -1M35 -1Q48 -15 60 0L64 -3" stroke-width="5" fill="none"/>
+  <g stroke="none">
+    <ellipse cx="-12" cy="15" rx="9.5" ry="13" fill="#18141f"/>
+    <ellipse cx="49" cy="15" rx="9" ry="12" fill="#18141f"/>
+    <circle cx="-14" cy="10" r="4" fill="white"/><circle cx="47" cy="11" r="4" fill="white"/>
+    <path d="M16 21L21 26L14 27Z" fill="#d57d5d"/>
+    <path d="M-43 29l-4 7M-36 31l-4 7M55 30l-3 5M61 28l-3 5" stroke="#ee806a" stroke-width="3"/>
+  </g>
+  <path d="M5 52Q6 33 17 34Q29 33 29 51Q25 60 15 59Q7 59 5 52Z" fill="#c85146" stroke-width="3.5"/>
+  <path d="M10 53Q15 46 25 50Q26 55 18 56Q12 57 10 53Z" fill="#ffa28a" stroke="none"/>
+  <!-- Fringe and side locks -->
+  <path fill="#24212f" d="M-87 -10Q-85 -75 -28 -91Q5 -102 41 -83C75 -85 103 -44 92 8Q80 -30 58 -42L48 -57Q42 -32 0 -24L15 -39Q-8 -21 -44 -21Q-59 3 -40 31Q-47 52 -23 72Q-70 72 -84 38Q-91 14 -87 -10Z"/>
+  <path d="M-81 -18Q-68 -73 -17 -77Q-57 -61 -58 -35L-41 -46Q-61 -24 -69 -7L-67 -25ZM48 -79Q86 -73 87 -31Q76 -65 48 -79Z" fill="#494253" stroke="none"/>
+  <path d="M37 -80Q15 -86 2 -73M-43 -64L-49 -58" stroke="#696071" fill="none" stroke-width="4"/>
+  <path d="M-51 16Q-59 41 -42 55" stroke="#18141f" fill="none" stroke-width="3"/>
+  <path d="M-66 -3Q-82 15 -72 20Q-60 24 -66 -3Z" stroke-width="2.5" fill="#fffbef"/>
+</g>
+<g id="kong" stroke="#18141f" stroke-width="5">
+  <!-- Hood, drawstrings and collar -->
+  <path d="M-86 230L-84 146Q-80 93 -45 87L47 67Q92 84 94 158V230" fill="#f18a28"/>
+  <path d="M27 86L52 82Q95 106 85 158L54 196L45 138Z" fill="#e37019" stroke="none"/>
+  <path d="M-28 44L-34 83L1 116L44 81L27 39Z" fill="#ffd1a5"/>
+  <path d="M-26 55L33 53L31 68Q8 85 -30 85Z" fill="#ec9771" stroke="none"/>
+  <path d="M-35 77L-5 104L28 79L-7 127Z" fill="#fffbef"/>
+  <path fill="#ff9c3f" d="M-2 128Q-72 120 -73 73Q-73 58 -30 50Q-58 70 -1 113Q44 66 33 47Q82 34 83 63Q81 108 -2 128Z"/>
+  <path d="M-44 62Q-63 85 -28 105M48 63Q32 92 4 107M68 61Q59 89 41 93" fill="none" stroke-width="4"/>
+  <path d="M-33 117Q-37 142 -30 176M25 117Q29 144 24 175" fill="none" stroke-width="11"/>
+  <path d="M-33 117Q-37 142 -30 176M25 117Q29 144 24 175" fill="none" stroke="#fffbef" stroke-width="4.5"/>
+  <path d="M75 107Q57 120 60 145" fill="none" stroke-width="4"/>
+  <!-- Face and round glasses -->
+  <path d="M-77 -19Q-90 49 -32 71Q-5 83 24 57Q53 34 56 22Q79 21 78 2Q75 -18 55 -10Q42 -74 -31 -68Z" fill="#ffd7b1"/>
+  <path d="M-57 55Q-27 76 24 46Q56 28 56 11L66 -2Q67 13 55 18Q45 38 13 61Q-23 86 -57 55" stroke="none" fill="#ed9d73"/>
+  <path d="M-66 -19L-46 -25M-4 -24L20 -19" fill="none"/>
+  <g fill="#fffbef" stroke="none">
+    <ellipse cx="-56" cy="8" rx="14" ry="17"/><ellipse cx="6" cy="9" rx="14" ry="17"/>
+    <ellipse cx="-59" cy="13" rx="9" ry="12" fill="#18141f"/><ellipse cx="0" cy="15" rx="9" ry="12" fill="#18141f"/>
+    <circle cx="-61" cy="9" r="3.6"/><circle cx="-2" cy="11" r="3.6"/>
+  </g>
+  <g stroke-width="4.2" fill="none">
+    <circle cx="-56" cy="6" r="24"/><circle cx="5" cy="7" r="25"/>
+    <path d="M-32 4Q-26 1 -20 5M30 4L57 -5"/>
+  </g>
+  <path d="M-27 22L-32 27L-25 28" fill="#da855b" stroke="none"/>
+  <path d="M-39 47Q-34 40 -26 44L-17 41L-9 47" fill="none" stroke-width="4"/>
+  <path d="M31 29l-4 5M38 24l-5 8" stroke="#e7765c" stroke-width="3.5" />
+  <path fill="#23202a" d="M-76 -14Q-92 -40 -73 -69L-88 -66Q-78 -84 -50 -88L-64 -101Q-41 -98 -16 -92Q11 -113 43 -99L22 -92Q72 -93 91 -49L76 -57Q90 -29 71 -9L56 -4L45 11L44 -15Q24 -21 15 -50L6 -30Q-11 -35 -16 -57Q-32 -27 -56 -32L-49 -47Q-65 -40 -76 -14Z"/>
+  <path d="M-69 -54Q-48 -83 -13 -80L-23 -72Q-3 -87 33 -81Q66 -76 68 -46L49 -59L56 -41Q25 -79 2 -67L-10 -61L-7 -68L-38 -61L-32 -69Z" fill="#494253" stroke="none"/>
+  <path d="M4 -78Q16 -81 26 -77M38 -73L44 -69" stroke="#6e6270" stroke-width="4" fill="none"/>
+</g>
+</defs>
+<use href="#min" transform="translate(-111 0) rotate(7)"/>
+<use href="#kong" transform="translate(111 0) rotate(-7)"/>
+</svg>

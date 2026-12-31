@@ -1,0 +1,218 @@
+=== HEAD
+$ git branch
+  add-area
+* main
+$ git log --oneline
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+2be8021 Read postcode from a letter
+c52faaa Add digit reader
+$ git log --oneline --graph --all
+* c5a6871 Add Dusit
+* c62c1b2 Add Chatuchak
+* fbcc0c8 Add Khlong Toei
+| * e39464d Explain how to run
+| * 5687d52 Add Bang Rak
+|/  
+* fb272e4 Add README
+* e2c0658 Scale pixels to 0-1
+* 2be8021 Read postcode from a letter
+* c52faaa Add digit reader
+=== switch
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ git switch add-area
+Switched to branch 'add-area'
+$ git branch
+* add-area
+  main
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10110 Khlong Toei
+10900 Chatuchak
+10300 Dusit
+$ git switch main
+Switched to branch 'main'
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+=== stash
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git switch add-area
+error: Your local changes to the following files would be overwritten by checkout:
+	postcodes.txt
+Please commit your changes or stash them before you switch branches.
+Aborting
+$ git stash
+Saved working directory and index state WIP on main: e39464d Explain how to run
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ git switch add-area
+Switched to branch 'add-area'
+$ git switch main
+Switched to branch 'main'
+$ git stash pop
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (ded2ec068cb4c22e1e77ef6fb01dbb8ff3706235)
+$ tail -1 postcodes.txt
+10400 Phaya Thai
+=== detach
+$ git switch --detach HEAD~2
+HEAD is now at fb272e4 Add README
+$ git branch
+* (HEAD detached at fb272e4)
+  add-area
+  main
+$ git log --oneline
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+2be8021 Read postcode from a letter
+c52faaa Add digit reader
+$ cat README.md
+# Digit reader
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+$ git switch main
+Previous HEAD position was fb272e4 Add README
+Switched to branch 'main'
+=== detach other branch
+$ git switch --detach HEAD~2
+HEAD is now at fb272e4 Add README
+$ git switch --detach add-area~2
+Previous HEAD position was fb272e4 Add README
+HEAD is now at fbcc0c8 Add Khlong Toei
+$ git log --oneline -1
+fbcc0c8 Add Khlong Toei
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10110 Khlong Toei
+$ git switch --detach add-area~1
+Previous HEAD position was fbcc0c8 Add Khlong Toei
+HEAD is now at c62c1b2 Add Chatuchak
+$ git log --oneline -1
+c62c1b2 Add Chatuchak
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10110 Khlong Toei
+10900 Chatuchak
+$ git log --oneline --graph --all
+* c5a6871 Add Dusit
+* c62c1b2 Add Chatuchak
+* fbcc0c8 Add Khlong Toei
+| * e39464d Explain how to run
+| * 5687d52 Add Bang Rak
+|/  
+* fb272e4 Add README
+* e2c0658 Scale pixels to 0-1
+* 2be8021 Read postcode from a letter
+* c52faaa Add digit reader
+$ git switch main
+Previous HEAD position was c62c1b2 Add Chatuchak
+Switched to branch 'main'
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+=== commit there
+$ git switch --detach HEAD~2
+HEAD is now at fb272e4 Add README
+$ git add README.md
+$ git commit -m "Add opening days"
+[detached HEAD 3e0d9a1] Add opening days
+ 1 file changed, 1 insertion(+)
+$ git log --oneline --graph --all
+* c5a6871 Add Dusit
+* c62c1b2 Add Chatuchak
+* fbcc0c8 Add Khlong Toei
+| * 3e0d9a1 Add opening days
+|/  
+| * e39464d Explain how to run
+| * 5687d52 Add Bang Rak
+|/  
+* fb272e4 Add README
+* e2c0658 Scale pixels to 0-1
+* 2be8021 Read postcode from a letter
+* c52faaa Add digit reader
+$ git switch main
+Warning: you are leaving 1 commit behind, not connected to
+any of your branches:
+
+  3e0d9a1 Add opening days
+
+If you want to keep it by creating a new branch, this may be a good time
+to do so with:
+
+ git branch <new-branch-name> 3e0d9a1
+
+Switched to branch 'main'
+$ git log --oneline --all
+c5a6871 Add Dusit
+c62c1b2 Add Chatuchak
+fbcc0c8 Add Khlong Toei
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+2be8021 Read postcode from a letter
+c52faaa Add digit reader
+$ git branch keep-days 3e0d9a1
+$ git log --oneline --graph --all
+* c5a6871 Add Dusit
+* c62c1b2 Add Chatuchak
+* fbcc0c8 Add Khlong Toei
+| * 3e0d9a1 Add opening days
+|/  
+| * e39464d Explain how to run
+| * 5687d52 Add Bang Rak
+|/  
+* fb272e4 Add README
+* e2c0658 Scale pixels to 0-1
+* 2be8021 Read postcode from a letter
+* c52faaa Add digit reader
+=== right way
+$ git switch --detach HEAD~2
+HEAD is now at fb272e4 Add README
+$ git switch -c open-days
+Switched to a new branch 'open-days'
+$ git add README.md
+$ git commit -m "Add opening days"
+[open-days 3e0d9a1] Add opening days
+ 1 file changed, 1 insertion(+)
+$ git switch main
+Switched to branch 'main'
+$ git log --oneline --graph --all
+* c5a6871 Add Dusit
+* c62c1b2 Add Chatuchak
+* fbcc0c8 Add Khlong Toei
+| * 3e0d9a1 Add opening days
+|/  
+| * e39464d Explain how to run
+| * 5687d52 Add Bang Rak
+|/  
+* fb272e4 Add README
+* e2c0658 Scale pixels to 0-1
+* 2be8021 Read postcode from a letter
+* c52faaa Add digit reader
