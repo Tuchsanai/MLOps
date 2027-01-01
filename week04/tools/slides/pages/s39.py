@@ -1,103 +1,84 @@
 from art import *
-from graph import Branch, Commit, Head, arrow, graph, tag
+from graph import Branch, Commit, Head, HISTORY, connect, graph, node
 from lab import OK, WARN, Terminal, check, cross, lab_header, panel
-from lab3 import BAD_ID, READER, TAIL, editor_result, fault
-from people import person
-from sources import output
 
-TITLE = 'การเปรียบเทียบผลของ git reset และ git revert'
-QUESTION = 'origin/main หมายถึงสิ่งใด'
-ANSWER = 'ตำแหน่งของ main บน GitHub ตามที่เครื่องของเราทราบล่าสุด'
-GUIDE = ['5ก', '5ข–5ค', '6ก–6ค', '6ง–6จ']
+TITLE = 'การกู้คืน commit ด้วย git reflog'
+QUESTION = 'หากการแก้ไขยังไม่เคย commit จะกู้คืนด้วยวิธีนี้ได้หรือไม่'
+ANSWER = 'ไม่ได้ git reflog บันทึกเฉพาะ commit ที่ HEAD เคยชี้'
+HINT_ABOUT = 'ฝึกกู้คืน commit ที่สูญหายจากการย้อนกลับเกินจำนวนที่ต้องการ'
+HINT_STEPS = [
+    'วัตถุประสงค์คือนำ commit T ออกเพียงรายการเดียว แต่ระบุ `HEAD~2` ให้พิจารณา node ที่แสดงเป็นสีจาง',
+    'แต่ละบรรทัดประกอบด้วยรหัส ลำดับ `HEAD@{n}` และการดำเนินการ บรรทัดที่เน้นคือการสร้าง commit 13 รหัส `cefd48a`',
+    '`main` กลับมาชี้ commit 13 ส่วน commit T ยังไม่อยู่ใน history ซึ่งตรงตามวัตถุประสงค์เดิม',
+]
+GUIDE = ['5ก', '5ข', '5ค']
 STEPS = len(GUIDE)
-CAPTIONS = ['หากใช้ git push ต่อ จะเกิดผลอย่างไร',
-            'GitHub ปฏิเสธ จึงกลับไปให้ตรงกับ origin/main ก่อน',
-            'git revert ยกเลิกเฉพาะ commit 14 งานของทุกคนยังอยู่ครบ',
-            'ก้องรับการแก้ไขด้วย git pull ตามปกติ']
-NODES = [Commit(f'{n}@lab', 1035+(n-13)*104, 531, 31, 21) for n in range(13, 18)]
+CAPTIONS = ['commit ใดหายไปโดยไม่ได้ตั้งใจ',
+            'ค้นหารหัสของ commit 13 จากตำแหน่งที่ HEAD เคยชี้',
+            'commit 13 กลับมา ส่วน commit T ไม่อยู่ใน history ตามที่ต้องการ']
+RECOVER = HISTORY['13@lab'][0]
 
 
 def console(step):
-    t = Terminal(3, 89, 824, 34, 31)
-    if step in (1, 3):
-        if step == 1:
-            a = t.run(236, '5ก', 'git reset --hard HEAD~3', (0,), mark='HEAD~3',
-                      gap=52, size=28, key='change')
-            a += cover_panel(slant(86, 586, 784, 85, 13), 478, 629, .28)
-        else:
-            a = t.run(236, '6ก', 'git revert '+BAD_ID, mark=BAD_ID, key='change')
-            a += editor_result('inverse', '6ข', 131, 288, 28)
-        section = '5ก' if step == 1 else '6ค'
-        a += t.run(350, section, READER, (0,), gap=53, colors=(OK,), key='reader')
-        a += t.run(467, section, TAIL, (0, 1), gap=49, leading=42,
-                   colors=(WARN, WARN) if step == 1 else (OK, OK))
+    t = Terminal(2, 89, 1078, 34, 30, indent=0)
+    if step == 1:
+        a = t.run(241, '5ก', 'git commit -m "Add temp area"', (0,), gap=52)
+        a += t.run(367, '5ก', 'git reset --hard HEAD~2', (0,), colors=(WARN,), mark='HEAD~2', gap=52)
     elif step == 2:
-        wide = Terminal(3, 80, 835, 35, 26, indent=0)
-        a = wide.run(269, '5ข', 'git push', (1,), gap=71, colors=(WARN,), key='push')
-        a += part('break', path('M95 422H875', stroke=base, w=3, extra='stroke-dasharray="8 11" opacity=".5"'))
-        a += t.run(523, '5ค', 'git reset --hard origin/main', (0,), gap=72,
-                   colors=(OK,), mark='origin/main')
+        a = t.run(226, '5ข', 'git reflog -5', range(5), gap=47, leading=37, size=26, highlight=4)
     else:
-        a = t.run(236, '6ง', 'git push', (-1,), colors=(OK,), gap=59, key='push')
-        a += part('break', path('M95 354H875', stroke=base, w=3, extra='stroke-dasharray="8 11" opacity=".5"'))
-        a += t.run(432, '6จ', 'git pull', (8,), gap=57, colors=(OK,))
-        a += t.run(557, '6จ', READER, (0,), gap=58, colors=(OK,), key='kong-reader')
-        for name, y in [('มิน', 222), ('ก้อง', 418)]:
-            a += path(slant(718, y-29, 144, 56, 11), light)
-            a += txt(790, y+11, name, 31, 1)
-    return panel(41, 939, a, 'comparison')
-
-
-def remote(target):
-    # Route through the gap between the two hashes, then up to the rim.
-    x, y = target.x, target.y
-    ref = Branch('origin/main', target.name, x-132, y+119, 204, 49, 27)
-    a = tag(ref, False)
-    a += path(f'M{x-52} {ref.y-ref.h/2-1.5}V{y+39}', stroke=MAIN, w=4.6)
-    a += arrow(x-52, y+39, x-.8*target.r, y+.6*target.r, MAIN)
-    return part('remote', group(a, extra=f'data-branch="origin/main" data-target="{target.name}"'))
+        a = t.run(241, '5ค', 'git reset --hard ' + RECOVER, (0,), mark=RECOVER, gap=52)
+        a += t.run(367, '5ค', 'python check.py', (1,), colors=(OK,), gap=52)
+    return rect(22, 162, 1228, 286, ink) + a
 
 
 def history(step):
-    nodes = NODES[:4 if step < 3 else 5]
-    local = nodes[0] if step == 1 else nodes[-1]
-    tracked = NODES[4 if step == 4 else 3]
-    a = path('M920 376H1195L910 452ZM1310 704L1544 600V704Z',
-             'url(#aqua)', extra='opacity=".19"')
-    a += fault(nodes[1])
-    head = Head('main', 1191, 441, 118, 55, 32)
-    a += graph('shared', nodes, [Branch('main', local.name, local.x, 441, 116, 48, 27)], head)
-    return a + remote(tracked)
-
-
-def evidence(step):
-    a = rect(920, 153, 660, 225, light)
-    a += rect(920, 153, 660, 225, 'url(#white)')
-    a += rayburst(1080, 306, 198, 146, 17, base, seed=91)
-    if step < 4:
-        a += cat(1071, 302, .68, -4, ('worry', 'shock', 'wink')[step-1], key='review')
-    else:
-        a += part('recipient', person('kong', 'thumbs_up', 1116, 278, .79, -4))
-    a += rect(1185, 205, 350, 191, base, ink, 5, 5)
-    a += code(1365, 248, 'postcodes.txt', 30)
-    a += path('M1212 261H1517', stroke=ink, w=3)
-    for i, row in enumerate(output('lab3 6ค', TAIL)):
-        y = 304+48*i
-        shade = light if step == 1 else '#c5f5de'
-        badge = cross if step == 1 else check
-        a += part('kept-'+str(i), path(slant(1191, y-31, 338, 40, 7), shade)
-                  + badge(1218, y-10, 16), 140+60*i)
-        a += code(1240, y, row, 26, anchor='start')
-    a = clip('portraits', 'M920 165H1570V378H920Z', a)
-    a += path('M932 378H1562', stroke=ink, w=5)
-    if step < 4:
-        a += use('paw', 1008, 377, .65, -12) + use('paw', 1138, 377, .65, 14)
-    if step >= 3:
-        a += sparkle(1168 if step == 3 else 1004, 225, 18, hot, 5)
+    nodes = [Commit(name, x, 578, 33, 23) for name, x in
+             [('12@lab', 378), ('13@lab', 701), ('T', 1034)]]
+    current = 1 if step == 3 else 0
+    target = nodes[current]
+    a = path('M30 448H435L15 529ZM1143 701L1227 627V700Z', 'url(#aqua)', extra='opacity=".18"')
+    a += graph('recover', nodes[:current+1], [Branch('main', target.name, target.x, 494, 137, 48, 29)],
+               Head('main', target.x-199, 494, 139, 56, 33))
+    a += txt(378, 677, 'Add Bang Na', 27)
+    # Retain the former tip in the drawing, separate from the reachable history.
+    for i in range(current+1, len(nodes)):
+        n = nodes[i]
+        halo, body = node(n)
+        edge = connect(nodes[i-1], n, HISTORY[n.name][2])
+        a += part('recover-edge-'+n.name, group(edge, extra='opacity=".32"'))
+        a += part('recover-node-'+n.name, group(halo+body, extra='opacity=".58"'))
+    if step == 2:
+        a += part('located', circle(701, 578, 44, 'none', hot, 6))
+    a += part('count', txt(701, 677, 'Count areas in check', 27, fill=ink if current else '#77737b'))
+    a += txt(1034, 677, 'Add temp area', 27, fill='#77737b')
+    a += cross(1096, 558, 21)
     return a
 
 
+def detective(step):
+    a = rayburst(1392, 401, 265, 299, 17, base, seed=18)
+    a += speed(1392, 401, 157, 553, 49, width=1.5)
+    a += cat(1386, 388, .96, 3, ['shock', 'look', 'relief'][step-1], key='find')
+    if step == 1:
+        a += exclaim(1469, 244, .61, 15, base)
+    else:
+        a += sparkle(1395, 229, 30, hot, 5)
+    if step == 1:
+        a += cover_panel(slant(1243, 491, 267, 158), 1377, 570, .64)
+    else:
+        tag = path(slant(1243, 491, 267, 158), base, ink, 5)
+        tag += rect(1276, 556, 203, 59, '#ffda83', r=5)
+        tag += code(1377, 598, RECOVER, 39)
+        a += part('found-id', tag, 150)
+        if step == 3:
+            a += check(1378, 518, 26)
+    a += use('paw', 1302, 493, .85, -14)
+    a += use('lens', 1386, 388, .96, 3) if step == 2 else use('paw', 1459, 493, .88, 14)
+    return panel(1199, 1558, a, 'reflog-cat', hot)
+
+
 def render(step):
-    o = lab_header(TITLE, int(__name__[-2:]), 3, GUIDE, step, 39)
-    b = panel(937, 1558, history(step)+evidence(step), 'effect', WHITE)
-    return o + console(step) + b + takeaway(CAPTIONS[step-1], 1370, 36, .73, step == 1, 175)
+    o = lab_header(TITLE, int(__name__[-2:]), 2, GUIDE, step, 56)
+    a = panel(41, 1198, console(step) + history(step), 'reflog', WHITE)
+    return o + a + detective(step) + takeaway(CAPTIONS[step-1], 1380, 35, .86, step == 1)

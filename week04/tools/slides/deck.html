@@ -11,15 +11,39 @@
 </head>
 <body>
 <main id="deck">
-  <svg id="canvas" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" role="img">
-    <!--ART-->
-  </svg>
-  <div id="progress" role="progressbar" aria-label="ความคืบหน้า" aria-valuemin="1"><i></i></div>
-  <nav id="buttons" aria-label="การนำเสนอ">
-    <button id="prev" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>
-    <button id="menu" aria-label="สารบัญ"><svg viewBox="0 0 24 24" class="grid"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg></button>
-    <button id="next" aria-label="ถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button>
-  </nav>
+  <div id="slide">
+    <svg id="canvas" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" role="img">
+      <!--ART-->
+    </svg>
+    <div id="progress" role="progressbar" aria-label="ความคืบหน้า" aria-valuemin="1"><i></i></div>
+    <nav id="buttons" aria-label="การนำเสนอ">
+      <button id="hintButton" aria-controls="hint" aria-expanded="false" aria-keyshortcuts="H" title="คำอธิบาย (H)">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M15 29C15 24 9 23 9 16a11 11 0 0 1 22 0c0 7-6 8-6 13Z" fill="var(--page)"/>
+          <path d="M16 33h8m-6 4h4M20 28v-8l-4-4m4 4 4-4M2 15h2m32 0h2M5 5l2 2m26 0 2-2"/>
+        </svg>
+        Hint
+      </button>
+      <button id="prev" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button>
+      <button id="menu" aria-label="สารบัญ"><svg viewBox="0 0 24 24" class="grid"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg></button>
+      <button id="next" aria-label="ถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button>
+    </nav>
+  </div>
+  <aside id="hint" aria-live="polite" aria-label="คำอธิบาย" lang="th">
+    <svg viewBox="0 0 1600 180" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0H748L724 180H0Z" fill="var(--pale)"/>
+      <path d="M0 0H141L117 180H0Z" fill="var(--accent)"/>
+      <path d="M0 0H141L117 180H0Z" fill="url(#white)" opacity=".65"/>
+      <path d="M141 0L117 180M748 0L724 180" stroke="#18141f" stroke-width="5"/>
+      <g transform="translate(61 114) rotate(-10) scale(.39)">
+        <use href="#body"/><use href="#face"/><use href="#gaze-r"/><use href="#happy"/>
+        <use href="#paw" transform="translate(78 84) rotate(-32)"/>
+      </g>
+      <path d="M98 35l3-14m7 20 11-10m-5 21 10-2" fill="none" stroke="#18141f" stroke-width="5"/>
+    </svg>
+    <p><b>สาระสำคัญ</b> <span id="about"></span></p>
+    <p><b>ข้อสังเกต<span id="hintStep"></span></b> <span id="guide"></span></p>
+  </aside>
   <aside hidden id="overlay" role="dialog" aria-modal="true" aria-labelledby="label">
     <div id="panel">
       <div class="heading">
@@ -28,7 +52,16 @@
         <button id="full" aria-label="เต็มจอ"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg></button>
         <button id="close" aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
       </div>
-      <div id="index"></div>
+      <div id="index">
+        <section data-course-part="1">
+          <h2>ส่วนที่ 1 ทฤษฎี<span></span></h2>
+          <div class="entries" aria-label="หน้าทฤษฎี"></div>
+        </section>
+        <section data-course-part="2">
+          <h2>ส่วนที่ 2 ปฏิบัติการ (LAB)<span></span></h2>
+          <div class="entries" aria-label="หน้าปฏิบัติการ"></div>
+        </section>
+      </div>
       <div id="notes" hidden>
         <h2 id="subject"></h2>
         <h3>คำถาม</h3><p id="question"></p>

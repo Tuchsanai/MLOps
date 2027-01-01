@@ -9,7 +9,7 @@ from textwrap import wrap
 
 from art import (MAIN, NAVY, WHITE, base, hot, ink, light, boxdraw,
                  chevron, circle, code, group, header, part, path, rect, slant,
-                 takeaway, txt)
+                 takeaway, theme, txt)
 from sources import output
 
 OK = '#97f6d2'
@@ -23,14 +23,18 @@ def panel(x1, x2, inside, uid, bg=ink, *, top=178, bottom=695, skew=27):
 
 
 def divider(title, page, lab, subtitle, art, *, fs=58, length=1240, bg=hot):
+    palette = theme(page)
     o = header(title, page, length, fs)
     o += panel(41, 1558, art, 'lab-scene', bg, top=175, bottom=550)
     for i, cmd in enumerate(ROUTE, 1):
         x = 218 + 387*(i-1)
         active, done = i == lab, i < lab
         label = slant(x-165, 587, 330, 121)
-        color = hot if active else light if done else WHITE
+        color = palette.accent if active else palette.tint if done else WHITE
         o += group(path(label, ink), 6, 7) + path(label, color, ink, 5)
+        if active:
+            # The manual hint identifies the current stop by its pink marker.
+            o += path(slant(x-76, 595, 159, 48, 9), hot, ink, 3)
         o += txt(x+4, 633, f'LAB {i}', 36, 1, MAIN if done else ink)
         o += code(x-3, 684, cmd, 36, ink if active else NAVY)
         if done:
@@ -42,7 +46,7 @@ def divider(title, page, lab, subtitle, art, *, fs=58, length=1240, bg=hot):
 
 def lab_header(title, page, lab, steps, step, fs=55, length=914):
     o = header(title, page, length, fs, f'{step}/{len(steps)}')
-    o += path(slant(952, 34, 308, 75, 15), NAVY)
+    o += path(slant(952, 34, 308, 75, 15), MAIN)
     reference = f'LAB {lab} · ขั้น {steps[step-1]}'
     return o + part('manual', txt(1106, 82, reference, 31, 0, base, maxw=281))
 

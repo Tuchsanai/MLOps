@@ -1,81 +1,96 @@
 from art import *
-from graph import Branch, Head, graph, line
+from graph import Branch, Commit, Head, graph, line
+from people import person
 from sources import output
 
-TITLE = 'commit ที่ไม่อยู่ใน history แล้วกู้คืนได้หรือไม่?'
-QUESTION = 'git reflog ช่วยกู้คืนการแก้ไขที่ยังไม่ได้ commit ได้หรือไม่'
-ANSWER = 'ไม่ได้ เพราะบันทึกเฉพาะ commit ที่ HEAD เคยชี้ และข้อมูลนี้อยู่ในเครื่องเท่านั้น ไม่ถูกส่งไปยัง GitHub'
-STEPS = 3
-CAPTIONS = [
-    'จะทราบรหัสของ commit 6 ได้จากที่ใด',
-    'git reflog บันทึกตำแหน่งที่ HEAD เคยชี้',
-    'ย้าย main กลับไปยังรหัสเดิม commit 6 จึงกลับสู่ history',
+TITLE = 'เหตุใด commit ที่ push แล้วจึงไม่ควรใช้ git reset?'
+QUESTION = 'หากบังคับด้วย git push --force จะเกิดผลอย่างไร'
+ANSWER = 'commit 8 และ 9 จะหายจาก main ใน GitHub และ history ของก้องจะไม่ตรงกับทีม'
+HINT_ABOUT = 'เปรียบเทียบผลของ `git reset` และ `git revert` เมื่อ commit อยู่ใน repository ของผู้ร่วมงานแล้ว'
+HINT_STEPS = [
+    '`main` ของมินชี้ commit 7 งานใน commit 9 จึงหายไปด้วย แต่ GitHub และก้องยังมีครบ ข้อความ `rejected` คือการปฏิเสธ push',
+    '`git reset --hard origin/main` ทำให้มินกลับมาตรงกับ GitHub จากนั้น `git revert` เพิ่ม commit R และก้องรับได้ด้วย `git pull`',
 ]
-REFLOG = output('reflog', 'git reflog -2')
-SHA = REFLOG[1].split()[0]
+CAPTIONS = [
+    'GitHub ปฏิเสธ เพราะ history ของมินขาด commit 8 และ 9',
+    'git revert เพิ่ม commit ต่อจากเดิม จึง push และ pull ได้ตามปกติ',
+]
+STEPS = 2
 
 
-def terminal(step):
-    frame = 'M720 171H1557L1528 700H691Z'
-    a = band(757, 189, 435, 55, 'git log --oneline', 33, base, ink)
-    rows = output('reflog', 'git log --oneline', 2 if step == 3 else 1)
-    # Anchor the log at its last line, so the restored entry can appear above it.
-    for i, row in enumerate(reversed(rows)):
-        fg = '#ffda83' if row.startswith(SHA) else base
-        a += part('log-'+row[:7], code(763, 455-i*34, row, 28, fg, anchor='start'), 170)
-    if step == 1:
-        a += cover_panel('M673 480H1562V712H673Z', 1123, 589, .7)
+def portrait(repo, step):
+    a = rect(-263, 158, 526, 131, hot if repo == 'origin' else light)
+    a += rect(-263, 158, 526, 131, 'url(#white)', extra='opacity=".68"')
+    if repo == 'origin':
+        a += rayburst(-72, 243, 160, 123, 15, base, seed=7)
+        a += cat(-70, 231, .55, -5, ['shock', 'wink'][step-1], key='host')
+        a += txt(80, 243, 'GitHub', 39, 1, stroke=base, sw=9)
+        if step == 1:
+            a += part('denied', exclaim(-152, 213, .46, -14, base))
+        if step == 2:
+            a += part('accepted', sparkle(-149, 210, 27, '#ffda73', 6))
     else:
-        a += path('M680 480H1550', stroke=hot, w=5)
-        entry = band(753, 499, 344, 53, 'git reflog -2', 32, base, ink)
-        entry += code(765, 596, REFLOG[0], 27, base, anchor='start')
-        a += part('reflog', entry)
-    return boxdraw(frame, a, 'log', ink)
+        is_min = repo == 'min'
+        pose = ['shock' if is_min else 'curious', 'smile'][step-1]
+        a += person(repo, pose, -106 if is_min else -23, 225, .68, 5 if is_min else -4, key=repo+'-face')
+        a += use('laptop', -31 if is_min else -96, 309, .48, -3)
+        a += txt(39 if is_min else 126, 247, 'มิน' if is_min else 'ก้อง', 45, 1, stroke=base, sw=9)
+        if pose == 'smile':
+            a += part(repo+'-success', sparkle(-190 if is_min else 55, 210, 23, '#ffda73', 8))
+    a += rect(-266, 286, 532, 250, WHITE)
+    a += path('M-260 286H260', stroke=ink, w=5)
+    if repo == 'origin':
+        a += use('paw', -132, 284, .54, -18) + use('paw', -7, 284, .55, 13)
+    return a
 
 
-def search(step):
-    a = rect(27, 161, 684, 105, 'url(#aqua)', extra='opacity=".23"')
-    cmd = 'git reset --hard '+(SHA if step == 3 else 'HEAD~1')
-    a += part('reset', band(95, 195, 554, 68, cmd, 33))
-    recovered = step == 3
-    nodes = line([142, 351, 560][:3 if recovered else 2], 424, 37, first=4, fs=23)
-    main = Branch('main', '6', 560, 323) if recovered else Branch('main', '5', 351, 323)
-    head = Head('main', 351 if recovered else 142, 323, 136, 58, 33)
-    if recovered:
-        a += part('found', rayburst(560, 424, 71, 57, 14, hilite, var=.07, inner=.71))
+def repository(repo, step):
+    frame = 'M-224 165H249L227 515H-246Z'
+    a = portrait(repo, step)
+    behind = step == 1 and repo == 'min'
+    commits = line([-152] if behind else [-152, -47, 58], 429, 29, first=7, fs=20)
+    if step == 2:
+        commits.append(Commit('R@9', 163, 429, 29, 20, True))
+    tip = commits[-1]
+    branch = Branch('main', tip.name, tip.x, 343, 116, 45, 26)
+    head = None if repo == 'origin' else Head('main', 4 if repo == 'min' else -115, 343, 119, 51, 31)
+    a += graph(repo, commits, [branch], head)
+    if behind:
+        # Empty positions on Min's row line up with the missing commits on GitHub.
+        for x in (-47, 58):
+            a += part('missing'+str(x), circle(x, 429, 28, '#fff5f6', HEAD, 3, 'stroke-dasharray="5 7"')
+                      + path(f'M{x-10} 419l20 20m-20 0l20 -20', stroke=HEAD, w=5))
+    return boxdraw(frame, a, repo+'-panel', WHITE)
+
+
+def console(step):
+    frame = 'M53 544H1543L1533 699H43Z'
+    # Restore Min's local branch before creating R. Kong pulls only after the push.
+    cmd = 'git reset --hard f25d8a7' if step == 1 else 'git reset --hard origin/main'
+    a = part('reset', band(80, 558, 556, 56, cmd, 30, base, ink))
+    a += chevron(657, 586)
+    if step == 2:
+        a += part('inverse', band(714, 558, 383, 56, 'git revert 7b804db', 31, base, ink)
+                  + chevron(1111, 586))
     else:
-        gap = circle(560, 424, 37, WHITE, MAIN, 4, 'stroke-dasharray="8 8"')
-        a += group(gap+code(560, 436, '6', 35, MAIN), extra='opacity=".53"')
-    a += graph('recover', nodes, [main], head)
-    d = 'M26 517L685 509V713H18Z'
-    a += path(d, light)+path(d, 'url(#white)')+path('M26 517L685 509', stroke=ink, w=5)
-    a += cat(387, 632, .73, -6, ['curious', 'teach', 'wink'][step-1], key='detective')
-    a += use('paw', 282, 696, .72, 14)
-    if step == 1:
-        a += use('lens', 387, 632, .73, -6)
-        a += exclaim(576, 606, .64, 12, hot)
-    else:
-        a += sparkle(212, 588, 29, hot, -6)+sparkle(181, 627, 15, base, 6)
-    return boxdraw('M69 171H688L659 700H40Z', a, 'search', WHITE)
-
-
-def magnifier():
-    # Extend the lens across the gutter, leaving the rest of the line readable.
-    a = path('M494 687L750 650', stroke=ink, w=28)
-    a += path('M494 687L750 650', stroke=hot, w=15)
-    a += use('paw', 540, 676, .81, 13)
-    for rx, ry, fill, edge, w in [(84, 46, hot, ink, 6), (73, 36, '#ffda83', ink, 4)]:
-        a += f'<ellipse cx="818" cy="650" rx="{rx}" ry="{ry}" fill="{fill}" stroke="{edge}" stroke-width="{w}"/>'
-    # Keep the full transcript line selectable, including the enlarged hash.
-    a += (f'<text y="660" font-family="SpaceMono" font-weight="600" font-size="27" fill="{base}">'
-          f'<tspan x="818" text-anchor="middle" font-size="30" fill="{ink}">{escape(SHA)}</tspan>'
-          f'<tspan x="903">{escape(REFLOG[1][len(SHA):])}</tspan></text>')
-    return part('magnify', a, 115)
+        a += path('M715 586H1138L1115 565M1138 586L1115 607', stroke=hot, w=6)
+    a += band(1167, 558, 218, 56, 'git push', 33, base, ink)
+    result = output('case push', 'git push', step)[1]
+    a += part('response', code(788, 669, result, 33, '#ffda83' if step == 1 else '#97f6d2',
+                              extra='xml:space="preserve"'), 145)
+    return boxdraw(frame, a, 'console', ink)
 
 
 def render(step):
-    o = header(TITLE, int(__name__[-2:]), 1229, 51, f'{step}/{STEPS}', width=1162)
-    o += search(step)+terminal(step)
-    if step >= 2:
-        o += magnifier()
-    return o+takeaway(CAPTIONS[step-1], 1320, 36, .78, step == 1)
+    o = header(TITLE, int(__name__[-2:]), 1222, 52, f'{step}/{STEPS}', width=1146)
+    for x, repo in zip([284, 794, 1304], ['min', 'origin', 'kong']):
+        o += group(repository(repo, step), x)
+    if step == 1:
+        denied = circle(536, 226, 36, HEAD, ink, 5) + path('M522 212l28 28m0 -28l-28 28', stroke=base, w=9)
+        o += part('stop', denied, 145, 'pop')
+    else:
+        for x, action in [(517, 'git push'), (1063, 'git pull')]:
+            transfer = path('M-94 -28H55V-45L103 0L55 45V28H-94Z', '#b4f6dc', ink, 5)
+            transfer += code(-12, 10, action, 30)
+            o += part(action.split()[1], group(transfer, x, 224), 100 if action == 'git push' else 285, 'pop')
+    return o + console(step) + takeaway(CAPTIONS[step-1], 1350, 35, .79)

@@ -1,0 +1,467 @@
+c5a6871 Add Dusit
+c62c1b2 Add Chatuchak
+fbcc0c8 Add Khlong Toei
+commit 7 = f25d8a7
+git version 2.56.1
+=== form switch 1
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git switch add-area
+Switched to branch 'add-area'
+[end]
+work:  new:  short: 
+stage: 
+repo: c5a6871 Add Dusit|c62c1b2 Add Chatuchak|fbcc0c8 Add Khlong Toei|fb272e4 Add README|
+head: add-area c5a6871; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+=== form switch 5
+[start]
+work:  new:  short: 
+stage: 
+repo: c5a6871 Add Dusit|c62c1b2 Add Chatuchak|fbcc0c8 Add Khlong Toei|fb272e4 Add README|
+head: add-area c5a6871; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git switch -
+Switched to branch 'main'
+[end]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+=== form switch 2
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git switch -c open-days
+Switched to a new branch 'open-days'
+[end]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: open-days e39464d; branches: add-area=c5a6871 main=e39464d open-days=e39464d ; tags: 
+stash: 
+=== form switch 3
+[start]
+work:  new:  short: 
+stage: 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 ; tags: v1.0=e39464d 
+stash: 
+$ git switch -c fix-v1.0 v1.0
+Switched to a new branch 'fix-v1.0'
+[end]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: fix-v1.0 e39464d; branches: add-area=c5a6871 fix-v1.0=e39464d main=f25d8a7 ; tags: v1.0=e39464d 
+stash: 
+=== form switch 4
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git switch --detach fb272e4
+HEAD is now at fb272e4 Add README
+[end]
+work:  new:  short: 
+stage: 
+repo: fb272e4 Add README|e2c0658 Scale pixels to 0-1|2be8021 Read postcode from a letter|c52faaa Add digit reader|
+head: detached fb272e4; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+=== form stash 1
+[start]
+work: <postcodes.txt> +10400 Phaya Thai  new: memo.txt  short:  M postcodes.txt|?? memo.txt|
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git stash
+Saved working directory and index state WIP on main: e39464d Explain how to run
+[end]
+work:  new: memo.txt  short: ?? memo.txt|
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: stash@{0}: WIP on main: e39464d Explain how to run|
+=== form stash 2
+[start]
+work: <postcodes.txt> +10400 Phaya Thai  new: memo.txt  short:  M postcodes.txt|?? memo.txt|
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git stash -u
+Saved working directory and index state WIP on main: e39464d Explain how to run
+[end]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: stash@{0}: WIP on main: e39464d Explain how to run|
+=== form stash 3
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: stash@{0}: WIP on main: e39464d Explain how to run|
+$ git stash list
+stash@{0}: WIP on main: e39464d Explain how to run
+[end]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: stash@{0}: WIP on main: e39464d Explain how to run|
+=== form stash 4
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: stash@{0}: WIP on main: e39464d Explain how to run|
+$ git stash pop
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (ded2ec068cb4c22e1e77ef6fb01dbb8ff3706235)
+[end]
+work: <postcodes.txt> +10400 Phaya Thai  new:  short:  M postcodes.txt|
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+=== form stash 5
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: stash@{0}: WIP on main: e39464d Explain how to run|
+$ git stash drop
+Dropped refs/stash@{0} (ded2ec068cb4c22e1e77ef6fb01dbb8ff3706235)
+[end]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+=== form restore 1
+[start]
+work: <postcodes.txt> +99999 Test  new:  short: MM postcodes.txt|
+stage: <postcodes.txt> +10110 Khlong Toei 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git restore postcodes.txt
+[end]
+work:  new:  short: M  postcodes.txt|
+stage: <postcodes.txt> +10110 Khlong Toei 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+=== form restore 2
+[start]
+work: <README.md> +Draft <postcodes.txt> +99999 Test  new:  short:  M README.md| M postcodes.txt|
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git restore .
+[end]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+=== form restore 3
+[start]
+work:  new:  short: A  memo.txt|
+stage: <memo.txt> +call the post office 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git restore --staged memo.txt
+[end]
+work:  new: memo.txt  short: ?? memo.txt|
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+=== form restore 5
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git restore --source=HEAD~2 postcodes.txt
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+[end]
+work: <postcodes.txt> -10500 Bang Rak  new:  short:  M postcodes.txt|
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+=== form reset 1
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git reset --soft HEAD~1
+[end]
+work:  new:  short: M  README.md|
+stage: <README.md> +Run: python reader.py 
+repo: 5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|2be8021 Read postcode from a letter|
+head: main 5687d52; branches: add-area=c5a6871 main=5687d52 ; tags: 
+stash: 
+=== form reset 2
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git reset 5687d52
+Unstaged changes after reset:
+M	README.md
+[end]
+work: <README.md> +Run: python reader.py  new:  short:  M README.md|
+stage: 
+repo: 5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|2be8021 Read postcode from a letter|
+head: main 5687d52; branches: add-area=c5a6871 main=5687d52 ; tags: 
+stash: 
+=== form reset 3
+[start]
+work: <postcodes.txt> +99999 Test  new:  short:  M postcodes.txt|
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d ; tags: 
+stash: 
+$ git reset --hard 5687d52
+HEAD is now at 5687d52 Add Bang Rak
+[end]
+work:  new:  short: 
+stage: 
+repo: 5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|2be8021 Read postcode from a letter|
+head: main 5687d52; branches: add-area=c5a6871 main=5687d52 ; tags: 
+stash: 
+=== form reset 4
+[start]
+work:  new:  short: 
+stage: 
+repo: 5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|2be8021 Read postcode from a letter|
+head: main 5687d52; branches: add-area=c5a6871 main=5687d52 origin/main=e39464d ; tags: 
+stash: 
+$ git reset --hard origin/main
+HEAD is now at e39464d Explain how to run
+[end]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d origin/main=e39464d ; tags: 
+stash: 
+=== form reset 5
+[start]
+work:  new:  short: 
+stage: 
+repo: 5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|2be8021 Read postcode from a letter|
+head: main 5687d52; branches: add-area=c5a6871 main=5687d52 origin/main=e39464d ; tags: 
+stash: 
+$ git reflog -2
+5687d52 HEAD@{0}: reset: moving to HEAD~1
+e39464d HEAD@{1}: reset: moving to e39464d
+[end]
+work:  new:  short: 
+stage: 
+repo: 5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|2be8021 Read postcode from a letter|
+head: main 5687d52; branches: add-area=c5a6871 main=5687d52 origin/main=e39464d ; tags: 
+stash: 
+=== form revert 1
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d origin/main=e39464d ; tags: 
+stash: 
+$ git revert 5687d52
+[main bd41bc9] Revert "Add Bang Rak"
+ Date: Tue Dec 29 06:20:00 2026 +0700
+ 1 file changed, 1 deletion(-)
+[end]
+work:  new:  short: 
+stage: 
+repo: bd41bc9 Revert "Add Bang Rak"|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main bd41bc9; branches: add-area=c5a6871 main=bd41bc9 origin/main=e39464d ; tags: 
+stash: 
+=== form revert 2
+[start]
+work:  new:  short: 
+stage: 
+repo: bd41bc9 Revert "Add Bang Rak"|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main bd41bc9; branches: add-area=c5a6871 main=bd41bc9 origin/main=e39464d ; tags: 
+stash: 
+$ git revert bd41bc9
+[main f314d47] Reapply "Add Bang Rak"
+ Date: Tue Dec 29 06:20:00 2026 +0700
+ 1 file changed, 1 insertion(+)
+[end]
+work:  new:  short: 
+stage: 
+repo: f314d47 Reapply "Add Bang Rak"|bd41bc9 Revert "Add Bang Rak"|e39464d Explain how to run|5687d52 Add Bang Rak|
+head: main f314d47; branches: add-area=c5a6871 main=f314d47 origin/main=e39464d ; tags: 
+stash: 
+=== form revert 3
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d origin/main=e39464d ; tags: 
+stash: 
+$ git revert --no-commit 5687d52
+[end]
+work:  new:  short: M  postcodes.txt|
+stage: <postcodes.txt> -10500 Bang Rak 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d origin/main=e39464d ; tags: 
+stash: 
+=== form revert 4
+[start]
+work:  new:  short: M  postcodes.txt|
+stage: <postcodes.txt> -10500 Bang Rak 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 origin/main=e39464d ; tags: 
+stash: 
+$ git revert --continue
+[main f4b085c] Revert "Add Bang Rak"
+ 1 file changed, 1 deletion(-)
+[end]
+work:  new:  short: 
+stage: 
+repo: f4b085c Revert "Add Bang Rak"|f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|
+head: main f4b085c; branches: add-area=c5a6871 main=f4b085c origin/main=e39464d ; tags: 
+stash: 
+--- conflict file
+10520 Lat Krabang
+10530 Nong Chok
+<<<<<<< HEAD
+10500 Bang Rak
+10110 Khlong Toei
+=======
+>>>>>>> parent of 5687d52 (Add Bang Rak)
+=== form revert 5
+[start]
+work: diff --cc postcodes.txt  new:  short: UU postcodes.txt|
+stage: 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 origin/main=e39464d ; tags: 
+stash: 
+$ git revert --abort
+[end]
+work:  new:  short: 
+stage: 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 origin/main=e39464d ; tags: 
+stash: 
+=== form tag 2
+[start]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d origin/main=e39464d ; tags: 
+stash: 
+$ git tag -a v1.0 -m "First version"
+[end]
+work:  new:  short: 
+stage: 
+repo: e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|e2c0658 Scale pixels to 0-1|
+head: main e39464d; branches: add-area=c5a6871 main=e39464d origin/main=e39464d ; tags: v1.0=e39464d 
+stash: 
+=== form tag 3
+[start]
+work:  new:  short: 
+stage: 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 origin/main=e39464d ; tags: 
+stash: 
+$ git tag -a v0.1 -m "Version from Kong" e39464d
+[end]
+work:  new:  short: 
+stage: 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 origin/main=e39464d ; tags: v0.1=e39464d 
+stash: 
+=== form tag 1
+[start]
+work:  new:  short: 
+stage: 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 origin/main=e39464d ; tags: v0.1=e39464d v1.0=f25d8a7 
+stash: 
+$ git tag
+v0.1
+v1.0
+[end]
+work:  new:  short: 
+stage: 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 origin/main=e39464d ; tags: v0.1=e39464d v1.0=f25d8a7 
+stash: 
+=== form tag 4
+[start]
+work:  new:  short: 
+stage: 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 origin/main=f25d8a7 ; tags: v0.1=e39464d v1.0=f25d8a7 
+stash: 
+$ git push origin v1.0
+To /root/o.git
+ * [new tag]         v1.0 -> v1.0
+$ git ls-remote --tags origin
+30259e8eb2666f1519ef0e9bcf8a714c17cf23b0	refs/tags/v1.0
+f25d8a79bd49070dc4d34d96b9b2e98ab13ccd21	refs/tags/v1.0^{}
+[end]
+work:  new:  short: 
+stage: 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 origin/main=f25d8a7 ; tags: v0.1=e39464d v1.0=f25d8a7 
+stash: 
+=== form tag 5
+[start]
+work:  new:  short: 
+stage: 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 origin/main=f25d8a7 ; tags: v0.1=e39464d v1.0=f25d8a7 
+stash: 
+$ git push origin --tags
+To /root/o.git
+ * [new tag]         v0.1 -> v0.1
+$ git ls-remote --tags origin
+461daf4d61acfe601f205d14a41d6adc64683bda	refs/tags/v0.1
+e39464d407104fabc80235e19d26294472fd1d5c	refs/tags/v0.1^{}
+30259e8eb2666f1519ef0e9bcf8a714c17cf23b0	refs/tags/v1.0
+f25d8a79bd49070dc4d34d96b9b2e98ab13ccd21	refs/tags/v1.0^{}
+[end]
+work:  new:  short: 
+stage: 
+repo: f25d8a7 Add Khlong Toei|e39464d Explain how to run|5687d52 Add Bang Rak|fb272e4 Add README|
+head: main f25d8a7; branches: add-area=c5a6871 main=f25d8a7 origin/main=f25d8a7 ; tags: v0.1=e39464d v1.0=f25d8a7 
+stash: 

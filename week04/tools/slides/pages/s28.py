@@ -1,74 +1,68 @@
-from art import *
-from lab import OK, WARN, Terminal, cross, lab_header, panel
-from sources import output
+from art import (NAVY, band, base, boxdraw, cat, circle, exclaim, footer,
+                 group, header, hot, ink, light, path, rayburst, rect, slant,
+                 sparkle, speech, speed, txt, use)
+from release import label
 
-TITLE = 'การคืนไฟล์ที่ถูกลบหรือเขียนทับ'
-QUESTION = 'จุดในคำสั่ง git restore . หมายถึงสิ่งใด'
-ANSWER = 'ทุกไฟล์ที่ Git ติดตามใน directory ปัจจุบัน'
-GUIDE = ['2ก', '2ข–2ค', '3ก', '3ข–3ค']
-STEPS = len(GUIDE)
-CAPTIONS = ['จะตรวจสอบได้อย่างไรว่าไฟล์ใดหายไป',
-            'git status ระบุไฟล์ที่หาย และ git restore นำกลับมา',
-            'เหตุใดรายการพื้นที่เดิมจึงหายไป',
-            '> เขียนทับทั้งไฟล์ ส่วน >> เพิ่มบรรทัดต่อท้าย']
-
-
-def console(step):
-    t = Terminal(1, 100, 840, 36, 31)
-    if step == 1:
-        a = t.run(304, '2ก', 'rm postcodes.txt')
-        a += t.run(499, '2ก', 'python reader.py', (-1,), colors=(WARN,),
-                   columns=43, gap=59, leading=55)
-    elif step == 2:
-        a = t.run(251, '2ข', 'git status', (1, 4), colors=(base, WARN), leading=49)
-        a += t.run(426, '2ค', 'git restore postcodes.txt')
-        a += t.run(499, '2ค', 'python reader.py', (0,), colors=(OK,))
-    elif step == 3:
-        a = t.run(351, '3ก', "echo '10110 Khlong Toei' > postcodes.txt", fs=31, mark='>')
-        a += t.run(499, '3ก', 'python reader.py', (0,), colors=(WARN,), gap=59)
-    else:
-        a = t.run(256, '3ข', 'git restore .', mark='.')
-        a += t.run(351, '3ค', "echo '10110 Khlong Toei' >> postcodes.txt", fs=31, mark='>>')
-        a += t.run(463, '3ค', 'git add postcodes.txt')
-        a += t.run(547, '3ค', 'git commit -m "Add Khlong Toei"', (0,), colors=(OK,), gap=68)
-    return panel(41, 980, a, 'restore-shell')
+SECTION = 'สรุป'
+TITLE = 'ควรใช้คำสั่งใดในแต่ละสถานะ?'
+QUESTION = 'เหตุใดการเปลี่ยนแปลงที่ push แล้วจึงใช้คำสั่งต่างจากงานที่อยู่ในเครื่อง'
+ANSWER = 'ผู้ร่วมงานอาจมี commit นั้นแล้ว การลบออกจาก history จะทำให้ repository ของแต่ละคนไม่ตรงกัน'
+HINT_ABOUT = 'สรุปหลักการเลือกคำสั่งตามสถานะของการเปลี่ยนแปลง ตั้งแต่ Working Directory จนถึง Remote Repository'
+HINT_STEPS = [
+    'สามช่องแรกเป็นงานที่ยังอยู่ในเครื่อง จึงแก้ไขได้โดยไม่กระทบผู้อื่น ช่องสุดท้าย push แล้ว จึงเพิ่ม commit แทนการปรับ history เมื่อผลถูกต้องแล้วจึงกำหนด version ด้วย `git tag`',
+]
+STEPS = 1
 
 
-def postcodes(step):
-    a = rayburst(1269, 382, 391, 301, 17, base, seed=58)
-    a += speed(1269, 394, 202, 642, 54)
-    pose = ['shock', 'relief', 'worry', 'idea'][step-1]
-    a += cat(1275, 321, .83, 4, pose, key='reader')
-    if step in (1, 3):
-        a += exclaim(1460, 282, .72, 13, base)
-    else:
-        a += sparkle(1455, 269, 36, hot) + sparkle(1494, 296, 17, base)
-    page = 'M1051 407H1491V720H1051Z'
-    a += path(page, base, ink, 5, 'stroke-dasharray="14 10"' if step == 1 else '')
-    a += use('paw', 1106, 403, .96, -12) + use('paw', 1436, 403, .96, 15)
-    a += code(1271, 467, 'postcodes.txt', 34)
-    a += path('M1075 485H1467', stroke=ink, w=3)
-    rows = output('lab1 5ข', 'cat postcodes.txt')[:4]
-    if step == 1:
-        a += cross(1448, 458, 23)
-    if step in (1, 3):
-        # The next version stays closed until the class predicts the result.
-        y = 501 if step == 1 else 554
-        a += cover_panel(slant(1082, y, 378, 669-y), 1271, (669+y)//2, .59 if step == 1 else .41)
-    visible = [[], rows[:3], rows[3:], rows][step-1]
-    for i, line in enumerate(visible):
-        y = 528 + i*45
-        item = ''
-        if line == rows[3]:
-            item += path(slant(1071, y-32, 393, 43, 9), hilite)
-            if step == 4:
-                item += path(f'M1084 {y-10}h20m-10 -10v20', stroke=ink, w=4)
-        item += code(1117, y, line, 31, anchor='start')
-        a += part(f'file-line-{i}', item, 125)
-    return panel(981, 1558, a, 'postcodes', hot)
+def illustrations():
+    work = rect(-216, -170, 450, 340, 'url(#white)') + cat(32, 2, 1, 6, 'look')
+    work += use('paw', 109, 110, 1, -13) + use('laptop', -41, 96, 1.05, -2)
+    work += path('M-166 -36l35 22M-172 -6l32 9M-129 -60l17 31', stroke=ink, w=5)
+    error = circle(0, 0, 31, hot, ink, 4) + path('M-12 12L12 -12M-12 -12L12 12', stroke=ink, w=7)
+    work += group(error, -115, -86, 1.05, -6)
+
+    stage = rect(-219, -170, 440, 340, 'url(#screen)', extra='opacity=".38"')
+    stage += cat(-103, 6, .73, 0, 'focus') + use('file', 74, -41, 1.1, 13)
+    stage += use('paw', -1, 16, .79, -27) + use('tray', -1, -1)
+    stage += path('M4 -124V-80M-5 -91L4 -78L13 -91M164 -88V-44M152 -57L164 -43L176 -57',
+                  stroke=ink, w=5.5)
+
+    local = speed(15, 42, 98, 382, 54, ink, width=1.35) + cat(-62, -5, .94, -6, 'wink')
+    local += use('snapshot', 53, 28, 1.03, 10)
+    local += use('paw', -45, 93, .78, 27) + use('paw', 141, 91, .78, -42)
+    local += sparkle(114, -111, 34, hot, 8) + sparkle(150, -78, 18, base, -6)
+
+    remote = rect(-210, -160, 420, 330, 'url(#dot)', extra='opacity=".39"')
+    remote += rayburst(0, 40, 294, 195, 19, base, seed=25)
+    remote += use('min', -95, -46, .88, 7) + use('kong', 105, -46, .86, -6)
+    remote += cat(4, 42, .495, 3, 'worry') + use('screen-base', 6, 143, .86, -2)
+    remote += use('paw', -94, 84, .6, -9) + use('paw', 85, 84, .6, 11)
+    remote += exclaim(9, -89, .57, 7, base) + group(error, -16, 119, .79, 4)
+    return work, stage, local, remote
 
 
 def render(step):
-    o = lab_header(TITLE, int(__name__[-2:]), 1, GUIDE, step, 62)
-    return o + console(step) + postcodes(step) + takeaway(
-        CAPTIONS[step-1], 1300, 37, .83, step in (1, 3))
+    a = header(TITLE, int(__name__[-2:]), 987, 68)
+    cases = (
+        (224, 352, 'Working Directory', 'แก้ไขไฟล์ ยังไม่ได้ stage', 'git restore'),
+        (598, 366, 'Staging Area', 'stage แล้ว ยังไม่ได้ commit', 'git restore --staged'),
+        (982, 364, 'Local Repository', 'commit แล้ว ยังไม่ได้ push', 'git reset'),
+        (1366, 368, 'Remote Repository', 'push แล้ว', 'git revert'),
+    )
+    for i, (inside, (cx, w, area, state, command)) in enumerate(zip(illustrations(), cases)):
+        d = f'M{-w//2+11} -151h{w}l-22 302h{-w}Z'
+        cell = txt(0, -181, area, 34, 1, maxw=w)
+        cell += boxdraw(d, inside, f'case-{i}', (light, base, light, hot)[i])
+        cell += txt(-1, 218, state, 28, maxw=w+4)
+        remote = i == 3
+        cell += band(-w//2-4, 248, w+8, 70, command, 32, hot if remote else NAVY,
+                     ink if remote else base, 12, 4 if remote else 0, 330 if i == 1 else 0)
+        a += group(cell, cx, 378)
+
+    a += footer()
+    a += speech(46, 755, 951, 'เมื่อ push แล้ว ควรใช้ git revert เพื่อรักษา history เดิม', 31, .82)
+    a += path(slant(1040, 758, 441, 102, 14), NAVY, ink, 5)
+    a += label('git tag', 1125, 809, w=214, h=78, fs=33, angle=-5)
+    a += txt(1350, 800, 'เมื่อ version', 31, 1, base)
+    a += txt(1350, 837, 'พร้อมส่งมอบ', 31, 1, base)
+    return a

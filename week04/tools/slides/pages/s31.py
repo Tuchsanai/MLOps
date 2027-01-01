@@ -1,42 +1,50 @@
 from art import *
-from lab import divider
-from sources import output
+from lab import check, cross, divider
 
-TITLE = 'LAB 2: การจัดระเบียบ commit ด้วย git reset'
-QUESTION = 'เหตุใด LAB นี้จึงใช้ git reset ได้'
-ANSWER = 'commit ทั้งหมดยังอยู่ในเครื่องและยังไม่ได้ push'
+TITLE = 'LAB 1: การกู้คืนไฟล์ด้วย git restore'
+QUESTION = 'ข้อผิดพลาดใน LAB นี้เกิดขึ้นในสถานะใด'
+ANSWER = 'ก่อน commit ทั้งหมด จึงแก้ไขได้ด้วย git restore'
+HINT_ABOUT = 'แนะนำ LAB 1 ซึ่งฝึกแก้ไขข้อผิดพลาดที่เกิดขึ้นก่อนการสร้าง commit'
+HINT_STEPS = [
+    'แถบด้านล่างแสดงลำดับของ LAB ทั้งสี่ โดยสีชมพูเข้มคือ LAB ปัจจุบัน ภาพด้านบนแสดงการคืนไฟล์ที่สูญหาย',
+]
 STEPS = 1
-SECTION = 'LAB 2'  # starts here
+SECTION = 'LAB 1'  # starts here
 
 
-def snapshot(x, y, angle, label):
-    a = rect(-101, -82, 202, 164, base, ink, 6)
-    a += rect(-81, -63, 162, 73, light, ink, 4)
-    a += code(0, -14, label, 37)
-    a += path('M-58 48H58', stroke=ink, w=6)
-    a += circle(0, 48, 16, MAIN, ink, 4) + circle(0, 48, 10, 'none', base, 2)
-    return group(a, x, y, 1, angle)
+def document(missing):
+    outline = 'M-161 -104H111L161 -54V104H-161Z'
+    a = path(outline, base, ink, 6, 'stroke-dasharray="13 11"' if missing else '')
+    if not missing:
+        a += path('M111 -104V-54H161Z', light, ink, 5)
+        a += path('M-128 -65H41M-128 38H53M-128 68H9', stroke=ink, w=7)
+    a += code(0, 1, 'postcodes.txt', 33)
+    a += cross(0, 57, 30) if missing else check(106, 53, 34)
+    return a
 
 
 def render(step):
-    a = rect(0, 160, 1600, 410, 'url(#dot)', extra='opacity=".4"')
-    a += rayburst(932, 428, 809, 412, 22, base, seed=61, inner=.75, var=.12)
-    a += path('M0 160H377L292 560H0Z', light, ink, 7)
-    a += path('M0 160H377L292 560H0Z', 'url(#white)')
-    a += use('min', 200, 355, 1.27, 7) + use('laptop', 215, 525, 1.02, -4)
-    a += cat(1351, 352, 1, 7, 'idea')
-    a += sparkle(1176, 245, 42, hot, 7) + sparkle(1128, 278, 19, base)
-    # Open box, then the cards, then the front lip and the cat's paws.
-    a += path('M820 445L877 359H1190L1260 445Z', NAVY, ink, 6)
-    a += path('M1236 396Q1170 375 1097 398', stroke=ink, w=43)
-    a += path('M820 445L877 359L768 337L712 416ZM1260 445L1190 359L1265 373L1326 462Z', light, ink, 6)
-    for i, (x, y, angle) in enumerate([(480, 381, -14), (740, 297, 4), (997, 361, 14)]):
-        line = output('lab2 2ก', 'git log --oneline -4')[2-i]
-        a += snapshot(x, y, angle, line[line.index('wip'):])
-    a += path('M820 445H1260V565H820Z', hot, ink, 7)
-    a += rect(963, 480, 154, 23, ink, r=11)
-    a += use('paw', 1093, 400, .96, 29) + use('paw', 1237, 451, 1.07, 16)
-    a += path('M453 253l-13 -31M430 267l-28 -20M613 442l33 -9M621 469l52 -13', stroke=ink, w=7)
-    a += sparkle(1510, 310, 24, base, -9)
-    return divider(TITLE, int(__name__[-2:]), 2, 'แก้ไข รวม แยก และย้าย commit ที่ยังไม่ได้ push',
-                   a, fs=56, length=1280)
+    a = path('M0 165H798L693 560H0Z', light)
+    a += path('M0 165H798L693 560H0Z', 'url(#white)')
+    a += path('M798 165L693 560', stroke=ink, w=8)
+    a += use('min', 220, 339, 1.36, 8) + use('laptop', 243, 530, 1.09, -4)
+    a += exclaim(375, 232, .58, 15, hot)
+    a += group(document(True), 535, 376, 1, -4)
+    a += clip('burst', 'M798 165H1590V560H693Z',
+              rayburst(1160, 410, 493, 341, 20, base, inner=.69) +
+              speed(1160, 400, 292, 718, 66, width=1.6))
+    a += use('kong', 1435, 315, 1.12, -10)
+    a += cat(943, 339, .99, -6, 'teach')
+    a += group(document(False), 1203, 428, 1, 3)
+    a += use('paw', 1044, 466, .91, -37) + use('paw', 915, 518, 1, 10)
+    # Kong supports the far edge of the recovered sheet.
+    a += path('M1446 507Q1422 533 1386 517L1367 500L1387 456L1426 469',
+              '#ff9c3f', ink, 5)
+    a += path('M1389 460Q1381 435 1362 442L1347 449Q1334 455 1343 468'
+              'Q1334 479 1344 488Q1343 501 1356 502L1382 498L1395 478Z',
+              '#ffd7b1', ink, 5)
+    a += path('M1343 468L1361 462M1344 488L1362 481', stroke=ink, w=4)
+    a += sparkle(1189, 250, 45, hot, 6) + sparkle(1237, 282, 21, base, -4)
+    a += group(path('M-68 -23H4V-58L79 0L4 58V23H-68Z', hot, ink, 7), 752, 355, .78, -9)
+    return divider(TITLE, int(__name__[-2:]), 1, 'คืนไฟล์ที่ลบหรือเขียนทับ และนำไฟล์ออกจาก Staging Area',
+                   a, fs=64, length=1228)

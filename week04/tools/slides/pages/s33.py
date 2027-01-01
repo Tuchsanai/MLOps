@@ -1,77 +1,64 @@
 from art import *
-from graph import Branch, Commit, Head, graph
+from graph import Commit, graph
 from lab import OK, WARN, Terminal, lab_header, panel, sheet
 
-TITLE = 'การแยก commit ที่มีหลายเรื่อง'
-QUESTION = 'เหตุใดจึงไม่ใช้ --soft ในขั้นนี้'
-ANSWER = '--soft คงทั้งสองไฟล์ไว้ใน Staging Area จึงต้องนำออกก่อนจึงจะแยกได้'
-GUIDE = ['3ก', '3ข', '3ค']
+TITLE = 'การนำไฟล์ออกจาก Staging Area'
+QUESTION = 'ตรวจสอบก่อน commit ได้อย่างไรว่ามีไฟล์ใดบ้าง'
+ANSWER = 'ใช้ git status แล้วดูรายการใต้ Changes to be committed'
+HINT_ABOUT = 'ฝึกตรวจสอบรายการที่จะอยู่ใน commit ถัดไป และปรับให้มีเฉพาะไฟล์ที่ต้องการ'
+HINT_STEPS = [
+    '`Changes to be committed` แสดงการเปลี่ยนแปลงของสองไฟล์ แต่ต้องการบันทึกเฉพาะ `README.md`',
+    '`memo.txt` ย้ายจากกลุ่ม `Changes to be committed` ไปอยู่ในกลุ่ม `Untracked files` โดยไฟล์ไม่ถูกลบ',
+    'ข้อความ `1 file changed` ยืนยันว่า commit 8 เปลี่ยนแปลงเฉพาะ `README.md` ส่วน `memo.txt` ยังอยู่ใน Working Directory',
+]
+GUIDE = ['4ก', '4ข', '4ค']
 STEPS = len(GUIDE)
-CAPTIONS = ['จะแยกเป็นสอง commit ได้อย่างไร',
-            'Staging Area ว่าง จึงเลือก git add ใหม่ทีละไฟล์ได้',
-            'หนึ่ง commit ต่อหนึ่งเรื่อง ทำให้ตรวจสอบและยกเลิกแยกกันได้']
+CAPTIONS = ['จะ commit เฉพาะ README.md ได้อย่างไร',
+            'memo.txt ออกจาก Staging Area แต่ไฟล์ยังอยู่',
+            'commit นี้มีเฉพาะ README.md ตามที่ต้องการ']
 
 
 def console(step):
-    t = Terminal(2, 793, 717, 33, 30)
-    if step == 1:
-        a = t.run(265, '3ก', 'git commit -m "Update"')
-        a += t.run(390, '3ก', 'git show --stat --oneline HEAD', range(4),
-                   colors=(base, WARN, WARN, base), gap=71, leading=55)
-    elif step == 2:
-        a = t.run(317, '3ข', 'git reset HEAD~1', (0, 1, 2), fs=38, size=32,
-                  gap=91, leading=64, colors=(base, WARN, WARN))
+    t = Terminal(1, 94, 741)
+    if step < 3:
+        cmd = 'git add .' if step == 1 else 'git restore --staged memo.txt'
+        a = t.run(267, GUIDE[step-1], cmd, mark='--staged' if step == 2 else None)
+        rows = (1, 3, 4) if step == 1 else (1, 3, 5, 7)
+        a += t.run(372, GUIDE[step-1], 'git status', rows, leading=61, gap=62,
+                   colors=(base, OK, OK if step == 1 else base, WARN))
     else:
-        a = t.run(245, '3ค', 'git add postcodes.txt')
-        a += t.run(307, '3ค', 'git commit -m "Add Bang Na"', (0,), colors=(OK,), fs=31)
-        a += path('M806 433H1485', stroke=base, w=2.5, extra='stroke-dasharray="6 11" opacity=".55"')
-        a += t.run(508, '3ค', 'git add check.py')
-        a += t.run(570, '3ค', 'git commit -m "Count areas in check"', (0,), colors=(OK,), fs=30)
-    return panel(731, 1558, a, 'split-shell')
+        a = t.run(350, '4ค', 'git commit -m "Explain postcodes file"', (0, 1),
+                  colors=(OK, base), fs=30, size=29, gap=87, leading=61)
+    return panel(41, 863, a, 'stage-shell')
 
 
-def desktop(step):
-    a = rect(10, 155, 766, 350, light)
-    a += rect(10, 155, 766, 350, 'url(#white)')
-    a += rayburst(218, 362, 251, 220, 16, base, seed=61)
-    a += cat(219, 319, .84, -6, ['curious', 'focus', 'teach'][step-1], key='split')
-    a += rect(22, 412, 730, 312, WHITE, ink, 5)
-    a += use('paw', 125, 411, .89, -9) + use('paw', 311, 409, .83, 16)
-    if step == 1:
-        # A single backing card holds both changes.
-        a += rect(363, 205, 324, 184, NAVY, ink, 5)
-        a += cover_panel(slant(100, 441, 174, 84), 187, 483, .345)
-    elif step == 2:
-        a += txt(519, 392, 'Working Directory', 30, 1)
-        a += path('M138 571L191 464H575L622 571Z', light, ink, 6)
-        a += path('M138 571H327L344 589H410L431 571H622V659H138Z', hot, ink, 6)
-        a += txt(380, 637, 'Staging Area', 35, 1)
+def desk(step):
+    a = rect(850, 155, 734, 380, light)
+    a += rect(850, 155, 734, 380, 'url(#white)')
+    a += rayburst(1373, 371, 216, 205, 15, base, seed=19)
+    a += cat(1383, 357, 1.02, 5, ['worry', 'look', 'wink'][step-1], key='sort')
+    a += rect(834, 515, 750, 197, WHITE, ink, 5)
+    a += txt(1197, 664, 'Working Directory', 32, 1)
+    if step < 3:
+        a += path('M916 431L953 254H1216L1263 431Z', NAVY, ink, 6)
+        a += path('M914 426H1013L1034 443H1146L1164 426H1263V514H914Z', hot, ink, 6)
+        a += txt(1088, 491, 'Staging Area', 34, 1)
     else:
-        a += sparkle(360, 232, 25, hot, -7)
-    a += sheet(525, [263, 234, 252][step-1], 'postcodes.txt', 292, 29, base,
-               -4 if step == 3 else 0, 'areas')
-    a += sheet(525, [344, 313, 356][step-1], 'check.py', 292, 30, '#ffe3a2',
-               4 if step == 3 else 0, 'check')
-    return a
-
-
-def history(step):
-    nodes = [Commit('11@lab', 127, 569, 32, 21)]
+        mount = rect(917, 232, 344, 282, base, ink, 6)
+        mount += rect(933, 247, 312, 110, light, ink, 4)
+        mount += path('M952 419H1224', stroke=MAIN, w=5)
+        mount += graph('saved', [Commit('8@lab', 1088, 419, 39, 24)], [])
+        a += part('commit-photo', mount)
+        a += sparkle(1206, 222, 26, hot)
+    a += sheet(1088, 302, 'README.md', key='readme')
     if step == 1:
-        nodes.append(Commit('U', 572, 569, 32, 21))
-        labels = code(572, 670, 'Update', 29)
-    else:
-        nodes += [Commit('12@lab', 287, 569, 32, 21), Commit('13@lab', 572, 569, 32, 21)]
-        labels = txt(276, 672, 'Add Bang Na', 26)
-        labels += txt(542, 672, 'Count areas in check', 26)
-    return graph('split', nodes, [Branch('main', nodes[-1].name, 572, 487, 142, 51, 30)],
-                 Head('main', 369, 487, 132, 57, 33)) + labels
+        a += cover_panel(slant(1066, 535, 262, 86), 1197, 578, .31)
+    a += sheet(1088 if step == 1 else 1197, 387 if step == 1 else 578,
+               'memo.txt', color='#ffe3a2', key='memo')
+    a += use('paw', 1280, 464, .95, -29) + use('paw', 1468, 510, .94, 11)
+    return panel(864, 1558, a, 'stage-desk', WHITE)
 
 
 def render(step):
-    a = desktop(step)
-    if step != 2:
-        a += history(step)
-    o = lab_header(TITLE, int(__name__[-2:]), 2, GUIDE, step, 61)
-    return o + panel(41, 730, a, 'split', WHITE) + console(step) + takeaway(
-        CAPTIONS[step-1], 1360, 36, .24, step == 1)
+    o = lab_header(TITLE, int(__name__[-2:]), 1, GUIDE, step, 56)
+    return o + console(step) + desk(step) + takeaway(CAPTIONS[step-1], 1290, 38, .81, step == 1)

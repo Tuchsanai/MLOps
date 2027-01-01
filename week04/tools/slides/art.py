@@ -1,11 +1,15 @@
 """Shared comic art and lettering, in 1600 × 900 SVG coordinates."""
 from html import escape
+from functools import cache
+from importlib import import_module
 from math import cos, sin, radians, pi
 from pathlib import Path
+from typing import NamedTuple
 import random
 
 IMG = Path(__file__).resolve().parent / 'img'
-TOTAL = len(list((IMG.parent/'pages').glob('s[0-9][0-9].py')))
+_FILES = sorted((IMG.parent/'pages').glob('s[0-9][0-9].py'))
+TOTAL = len(_FILES)
 FUR = ink = '#18141f'
 NAVY = '#12305e'
 TEAL = '#0f8f8c'
@@ -20,6 +24,36 @@ HEAD = '#b80f17'
 VIOLET = '#713f97'
 ACTIVE = '#f0892b'
 EDGE = '#c86005'
+
+
+class Palette(NamedTuple):
+    label: str
+    accent: str
+    tint: str
+    highlight: str
+    screen: str
+
+
+THEORY = Palette('ทฤษฎี', hot, light, hilite, 'screen')
+LAB = Palette('LAB', '#66ded1', '#bcf5ea', '#8aebdb', 'lab-screen')
+
+
+@cache
+def pages():
+    """Load the ordered modules once, after the drawing helpers are defined."""
+    for n, file in enumerate(_FILES, 1):
+        assert file.stem == f's{n:02}', file
+    return tuple(import_module('pages.' + file.stem) for file in _FILES)
+
+
+@cache
+def part_number(page):
+    # The cover precedes both parts.
+    return next((p.PART for p in reversed(pages()[:page]) if hasattr(p, 'PART')), 0)
+
+
+def theme(page):
+    return (THEORY, THEORY, LAB)[part_number(page)]
 
 
 def part(name, content, delay=0, effect='appear'):
@@ -47,7 +81,8 @@ def code(x,y,t,size,fill=None,**kw):
     return txt(x,y,t,size,fill=fill,mono=True,**kw)
 def defs():
     o='<defs>\n'
-    for name,w,r,color in [('dot',13,2.4,ink),('screen',14,3,accent),('white',17,3.8,base),('hatch',8,1.45,ink),('tiny',10,2,hot),('aqua',14,3,TEAL)]:
+    for name,w,r,color in [('dot',13,2.4,ink),('screen',14,3,accent),(LAB.screen,14,3,LAB.accent),
+                           ('white',17,3.8,base),('hatch',8,1.45,ink),('tiny',10,2,hot),('aqua',14,3,TEAL)]:
         o+=f'<pattern id="{name}" width="{w}" height="{w}" patternUnits="userSpaceOnUse">'+circle(w/4,w/4,r,color)+circle(3*w/4,3*w/4,r,color)+'</pattern>\n'
     for stem in ('cat','min-kong'):
         artdef=(IMG/(stem+'.svg')).read_text(encoding='utf-8').split('<defs>')[1].split('</defs>')[0]
@@ -96,26 +131,54 @@ def lensicon(x,y,s,question=False):
 
 
 def badge(page):
-    """This page and how many there are in the whole deck."""
-    return (path('M1420 -6H1557L1535 109L1398 125Z',ink)+txt(1481,61,str(page),55,1,base)
-            +txt(1474,100,f'จาก {TOTAL}',29,1,hilite))
+    palette = theme(page)
+    a = path('M1420 -6H1557L1535 111H1398Z', ink)
+    a += txt(1477, 79, str(page), 44, 1, base)
+    a += txt(1470, 105, f'จาก {TOTAL}', 27, 1, palette.highlight)
+    a += path(slant(1412, -5, 145, 48, 8), palette.accent, ink, 4)
+    a += txt(1485, 31, palette.label, 27, 1)
+    return group(a, extra=f'data-badge="{page}"')
+
+
+@cache
+def topics():
+    """First page and name of each command in the theory part, in teaching order."""
+    return tuple((i, p.SECTION.removeprefix('git ')) for i, p in enumerate(pages(), 1)
+                 if part_number(i) == 1 and getattr(p, 'SECTION', '').startswith('git '))
+
+
+def tracker(page):
+    """Where this page is among the four commands. Done before the current one, all done in the recap."""
+    if part_number(page) != 1:
+        return ''
+    section = max(i for i, p in enumerate(pages()[:page], 1) if hasattr(p, 'SECTION'))
+    a = ''
+    for i, (first, name) in enumerate(topics()):
+        x, active, done = 46+147*i, first == section, first < section
+        color = ink if active else MAIN if done else '#6b6876'
+        a += path(slant(x, 3, 140, 36, 7), theme(page).accent if active else theme(page).tint if done else base,
+                  color, 3.5 if active else 2)
+        a += txt(x+71, 31, f"{i+1} {name}", 27, 1, color)
+    return group(a, extra=f'data-topic="{section}"')
 
 
 def header(title, page, length, fs=65, step='', width=0):
+    palette=theme(page)
     o=rect(0,0,1600,900,base)
-    o+=path('M-4 -3H1606V42L0 125Z','url(#screen)',extra='opacity=".32"')
-    o+=path(f'M-4 92L{length} 67l-23 44L-4 138Z',accent)
-    o+=path(f'M{length+12} 67l23 -1l-22 44l-25 1Z',hot)
+    o+=path('M-4 -3H1606V42L0 125Z',f'url(#{palette.screen})',extra='opacity=".32"')
+    o+=path(f'M-4 92L{length} 67l-23 44L-4 138Z',palette.accent)
+    o+=path(f'M{length+12} 67l23 -1l-22 44l-25 1Z',palette.accent)
     o+=txt(53,112,title,fs,1,ink,'start',base,11,maxw=1190 if step else 1280,width=width)
     if step:
-        o+=path('M1278 37L1445 32L1427 95L1266 100Z',light,ink,4)
+        o+=path('M1278 37L1445 32L1427 95L1266 100Z',palette.tint,ink,4)
         o+=code(1344,80,step,32,ink)
-    return o+badge(page)
+    return o+tracker(page)+badge(page)
 
 
 def footer():
+    # The frame supplies the part colour, even on pages with a custom header.
     edge='M-5 792L1606 744V905H-5Z'
-    return path(edge,accent,ink,6)+path(edge,'url(#dot)',extra='opacity=".42"')
+    return path(edge,'currentColor',ink,6)+path(edge,'url(#dot)',extra='opacity=".42"')
 
 
 def speech(x, y, width, text, fs=36, tail=.83, question=False, delay=0, key='speech'):

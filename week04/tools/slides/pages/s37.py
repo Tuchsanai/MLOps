@@ -1,120 +1,83 @@
 from art import *
-from graph import Branch, Commit, Head, badge, connect, node, tag
-from lab import WARN, lab_header, panel
-from people import person
+from graph import Branch, Commit, Head, graph
+from lab import OK, WARN, Terminal, lab_header, panel, sheet
 
-TITLE = 'การส่งงานให้ผู้ร่วมงานผ่าน GitHub'
-QUESTION = 'งานใดได้รับผลกระทบบ้าง'
-ANSWER = 'repository ทุกแห่งมี commit 14 แล้ว และ commit 15 กับ 16 พัฒนาต่อจาก commit นั้น'
-GUIDE = ['2', '3ก–3ค', '3ง']
+TITLE = 'การแยก commit ที่มีหลายเรื่อง'
+QUESTION = 'เหตุใดจึงไม่ใช้ --soft ในขั้นนี้'
+ANSWER = '--soft คงทั้งสองไฟล์ไว้ใน Staging Area จึงต้องนำออกก่อนจึงจะแยกได้'
+HINT_ABOUT = 'ฝึกแยก commit ที่มีการเปลี่ยนแปลงสองเรื่อง ให้เป็นสอง commit ที่มีขอบเขตชัดเจน'
+HINT_STEPS = [
+    '`git show --stat` แสดงว่า commit U เปลี่ยนแปลงสองไฟล์ คือข้อมูลพื้นที่และ code ตรวจสอบ แต่ชื่อ `Update` ไม่ระบุสาระของการเปลี่ยนแปลง',
+    '`git reset` ที่ไม่ระบุตัวเลือกนำการเปลี่ยนแปลงออกจาก Staging Area อักษร `M` แสดงว่าการแก้ไขทั้งสองไฟล์ยังอยู่ใน Working Directory',
+    'ดำเนินการสองรอบ แต่ละรอบใช้ `git add` กับไฟล์เดียวแล้วสร้าง commit จึงได้ commit 12 และ 13 แทน commit U',
+]
+GUIDE = ['3ก', '3ข', '3ค']
 STEPS = len(GUIDE)
-CAPTIONS = ['มิน GitHub และก้องมี history ตรงกัน',
-            'มิน push commit 14 โดยยังไม่ได้ทดสอบ',
-            'หาก commit 14 มีข้อผิดพลาด งานใดได้รับผลกระทบบ้าง']
-CENTRES = (287, 800, 1313)
-TIPS = ((13, 13, 13), (15, 15, 13), (15, 16, 16))
-# (destination, commit) -> (source, delay in ms). None means a local commit.
-TRANSFERS = {
-    (1, 14): (0, 95), (1, 15): (0, 150),
-    (2, 14): (1, 0), (2, 15): (1, 50),
-    (2, 16): (None, 295), (1, 16): (2, 420),
-}
+CAPTIONS = ['จะแยกเป็นสอง commit ได้อย่างไร',
+            'Staging Area ว่าง จึงเลือก git add ใหม่ทีละไฟล์ได้',
+            'หนึ่ง commit ต่อหนึ่งเรื่อง ทำให้ตรวจสอบและยกเลิกแยกกันได้']
 
 
-def portrait(repo, step):
-    x = CENTRES[repo]
-    a = rect(x-266, 167, 532, 297, hot if repo == 1 else light)
-    a += rect(x-266, 167, 532, 297, 'url(#white)', extra='opacity=".68"')
-    if repo == 1:
-        a += rayburst(x, 305, 285, 177, 19, base, seed=11)
-        a += cat(x, 318, .79, 3, ['wink', 'look', 'curious'][step-1], key='host')
+def console(step):
+    t = Terminal(2, 793, 717, 33, 30)
+    if step == 1:
+        a = t.run(265, '3ก', 'git commit -m "Update"')
+        a += t.run(390, '3ก', 'git show --stat --oneline HEAD', range(4),
+                   colors=(base, WARN, WARN, base), gap=71, leading=55)
+    elif step == 2:
+        a = t.run(317, '3ข', 'git reset HEAD~1', (0, 1, 2), fs=38, size=32,
+                  gap=91, leading=64, colors=(base, WARN, WARN))
     else:
-        left = repo == 0
-        actor = 'min' if left else 'kong'
-        cx = 191 if left else 1403
-        pose = (['smile', 'neutral', 'curious'] if left else ['smile', 'neutral', 'smile'])[step-1]
-        a += person(actor, pose, cx, 303, 1.03, 5 if left else -5, key=actor)
-        a += use('laptop', cx+(17 if left else -9), 441, .85, -4)
-        if step == 1:
-            a += part(actor+'-good', sparkle(cx+(114 if left else -116), 217, 24, WARN, 6))
-        if pose == 'curious':
-            a += part('doubt', group(txt(0, 20, '?', 68, 1, hot, stroke=ink, sw=6), 319, 233, 1, 12))
-    a += rect(x-267, 445, 534, 270, WHITE, ink, 5)
-    a += path(slant(x-103, 405, 206, 68), NAVY, ink, 5)
-    a += txt(x, 453, ('มิน', 'GitHub', 'ก้อง')[repo], 40, 1, base)
-    if repo == 1:
-        a += use('paw', x-103, 409, .72, -13) + use('paw', x+95, 406, .72, 16)
-    return panel(x-246, x+246, a, 'repo-'+str(repo), WHITE)
+        a = t.run(245, '3ค', 'git add postcodes.txt')
+        a += t.run(307, '3ค', 'git commit -m "Add Bang Na"', (0,), colors=(OK,), fs=31)
+        a += path('M806 433H1485', stroke=base, w=2.5, extra='stroke-dasharray="6 11" opacity=".55"')
+        a += t.run(508, '3ค', 'git add check.py')
+        a += t.run(570, '3ค', 'git commit -m "Count areas in check"', (0,), colors=(OK,), fs=30)
+    return panel(731, 1558, a, 'split-shell')
 
 
-def delivery(key, x, y, command, numbers, delay, left=False):
-    # Wide arrows denote transfers. Green edges in the three histories stay local.
-    height = 48 if '\n' in command else 35
-    shape = f'M-171 {-height}H130V{-height-17}L174 0L130 {height+17}V{height}H-171Z'
-    a = group(path(shape, ink), 5, 6, rot=180 if left else 0)
-    a += group(path(shape, '#beefdf', ink, 5), rot=180 if left else 0)
-    start = -134 if not left else 134
-    for i, n in enumerate(numbers):
-        pos = start + (60*i if not left else -60*i)
-        a += circle(pos, 0, 26, MAIN, WHITE, 3) + code(pos, 9, str(n), 26, WHITE)
-    rows = command.splitlines()
-    for i, line in enumerate(rows):
-        a += code((-1 if left else 1)*(10+34*(len(numbers)-1)),
-                  11+36*i-18*(len(rows)-1), line, 32)
-    return part(key, group(a, x, y), delay, 'reveal')
+def desktop(step):
+    a = rect(10, 155, 766, 350, light)
+    a += rect(10, 155, 766, 350, 'url(#white)')
+    a += rayburst(218, 362, 251, 220, 16, base, seed=61)
+    a += cat(219, 319, .84, -6, ['curious', 'focus', 'teach'][step-1], key='split')
+    a += rect(22, 412, 730, 312, WHITE, ink, 5)
+    a += use('paw', 125, 411, .89, -9) + use('paw', 311, 409, .83, 16)
+    if step == 1:
+        # A single backing card holds both changes.
+        a += rect(363, 205, 324, 184, NAVY, ink, 5)
+        a += cover_panel(slant(100, 441, 174, 84), 187, 483, .345)
+    elif step == 2:
+        a += txt(519, 392, 'Working Directory', 30, 1)
+        a += path('M138 571L191 464H575L622 571Z', light, ink, 6)
+        a += path('M138 571H327L344 589H410L431 571H622V659H138Z', hot, ink, 6)
+        a += txt(380, 637, 'Staging Area', 35, 1)
+    else:
+        a += sparkle(360, 232, 25, hot, -7)
+    a += sheet(525, [263, 234, 252][step-1], 'postcodes.txt', 292, 29, base,
+               -4 if step == 3 else 0, 'areas')
+    a += sheet(525, [344, 313, 356][step-1], 'check.py', 292, 30, '#ffe3a2',
+               4 if step == 3 else 0, 'check')
+    return a
 
 
-def repository(repo, step):
-    x = CENTRES[repo]
-    tip = TIPS[step-1][repo]
-    commits = [Commit(f'{n}@lab', x-146+96*(n-13), 614, 32, 20) for n in range(13, tip+1)]
-    last = commits[-1]
-    head = None if repo == 1 else Head('main', x+(66 if tip == 13 else -136), 527, 130, 54, 32)
-    branch = Branch('main', last.name, last.x, 527, 118, 48, 27)
-    prefix = 'copy-'+str(repo)
-    # A transferred node starts at the matching node in the source repository.
-    # The drawing is outside the portrait clip so the whole trip stays visible.
-    a = ''
-    edges = ''
-    for n in range(13, 17):
-        key = f'{prefix}-{n}'
-        source, delay = TRANSFERS.get((repo, n), (None, 0))
-        if n > tip:
-            if source is not None:
-                a += part(key, group('', extra=f'data-x="{CENTRES[source]}" data-y="0"'), effect='move')
-            continue
-        item = commits[n-13]
-        halo, body = node(item)
-        if n > 13:
-            edge = connect(commits[n-14], item, MAIN)
-            edges += part(key+'-edge', edge, delay+(110 if source is not None else 0))
-        effect = 'move' if source is not None else 'appear'
-        if n == 13:
-            delay, effect = 190*repo, 'reveal'
-        a += part(key, group(halo+body, extra=f'data-x="{x}" data-y="0"'), delay, effect)
-    a += edges
-    active = head is not None
-    ref = tag(branch, active) + connect(branch, last, EDGE if active else MAIN, active)
-    a += part(prefix+'-branch', group(ref, extra=f'data-branch="main" data-target="{last.name}"'))
-    if active:
-        meta = f'data-head="main" data-x="{head.x}" data-y="{head.y}"'
-        a += part(prefix+'-head', group(badge(head), extra=meta), effect='move')
-        a += part(prefix+'-pointer', connect(head, branch, HEAD, pointing_at_active=True), 120)
-    return f'<g data-graph="{prefix}">{a}</g>\n'
+def history(step):
+    nodes = [Commit('11@lab', 127, 569, 32, 21)]
+    if step == 1:
+        nodes.append(Commit('U', 572, 569, 32, 21))
+        labels = code(572, 670, 'Update', 29)
+    else:
+        nodes += [Commit('12@lab', 287, 569, 32, 21), Commit('13@lab', 572, 569, 32, 21)]
+        labels = txt(276, 672, 'Add Bang Na', 26)
+        labels += txt(542, 672, 'Count areas in check', 26)
+    return graph('split', nodes, [Branch('main', nodes[-1].name, 572, 487, 142, 51, 30)],
+                 Head('main', 369, 487, 132, 57, 33)) + labels
 
 
 def render(step):
-    o = lab_header(TITLE, int(__name__[-2:]), 3, GUIDE, step, 56)
-    for repo in range(3):
-        o += portrait(repo, step)
-    for repo in (0, 2, 1):
-        o += repository(repo, step)
-    if step == 1:
-        o += delivery('publish', 495, 310, 'git push -u\norigin main', [13], 60)
-        o += delivery('clone', 1105, 310, 'git clone', [13], 265)
-    elif step == 2:
-        o += delivery('publish-two', 495, 310, 'git push', [14, 15], 35)
-    else:
-        o += delivery('pull-two', 1105, 246, 'git pull', [14, 15], 0)
-        o += delivery('push-one', 1109, 358, 'git push', [16], 360, True)
-    return o + takeaway(CAPTIONS[step-1], 1350, 36, .80, step == 3, 420)
+    a = desktop(step)
+    if step != 2:
+        a += history(step)
+    o = lab_header(TITLE, int(__name__[-2:]), 2, GUIDE, step, 61)
+    return o + panel(41, 730, a, 'split', WHITE) + console(step) + takeaway(
+        CAPTIONS[step-1], 1360, 36, .24, step == 1)

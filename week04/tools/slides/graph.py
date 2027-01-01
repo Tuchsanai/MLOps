@@ -24,8 +24,16 @@ HISTORY = {
     'R@9': ('9fd20f3', '9', MAIN),
     'R': ('bd41bc9', '6', MAIN),
     'R@7': ('f4b085c', '7', MAIN),
+    '+@R': ('4167e84', 'R@9', MAIN),     # Reapply (data/case.txt)
+    'C': ('b9f874b', '9', MAIN),         # revert of commit 5 after a conflict
     'F': ('766a1cb', '6', SIDE),
     'M': ('c46bba0', ('7', 'F'), MAIN),
+    # theory: join, split and move a commit (data/theory3.txt)
+    'S': ('2eb3b30', '4', SIDE),        # A1, A2 and A3 joined on add-area
+    'U@6': ('0006140', '6', MAIN),      # two subjects in one commit ...
+    '7@split': ('044765d', '6', MAIN),  # ... split into two
+    '8@split': ('b0dfb28', '7@split', MAIN),
+    'D@6': ('cd028e5', '6', SIDE),      # made on main by mistake
 }
 # LAB commits on main, in order (rec/lab1-4.rec.json)
 LAB_MAIN = ['ce1bbec', 'a0b5544', '22034dd',                                  # LAB 1: 7-9

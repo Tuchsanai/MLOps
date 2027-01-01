@@ -1,105 +1,96 @@
 from art import *
-from areas import paper
 from graph import Branch, Commit, Head, graph
-from lab import OK, WARN, Terminal, check, lab_header, panel
-from lab4 import CORRECTED, GREP, MISSPELT, PATCH, STABLE
-from release import GOLD, tag
+from lab import OK, Terminal, lab_header, panel
+from lab3 import BAD_ID, READER, REVERT_ID, editor_result, fault, handwriting, postcode
 from sources import output
 
-TITLE = 'การออก version แก้ไขและนำกลับเข้า main'
-QUESTION = 'หลัง merge แล้วเหตุใดจึงลบ branch fix-v1.0 ได้'
-ANSWER = 'commit F อยู่ใน history ของ main และมี tag v1.0.1 อ้างอิงแล้ว'
-GUIDE = ['6', '7ก', '7ข–7ค', '7ง–7ช']
+TITLE = 'การนำการเปลี่ยนแปลงที่ยกเลิกแล้วกลับมาใช้'
+QUESTION = 'เหตุใดจึงไม่ใช้ git reset เพื่อลบ commit 14 และ 17 ออก'
+ANSWER = 'ทั้งสอง commit ถูก push แล้ว และ history แสดงเหตุผลของการเปลี่ยนแปลงแต่ละครั้ง'
+HINT_ABOUT = 'ฝึกวิเคราะห์ผลของ `git revert` เมื่อใช้กับ commit ที่เป็นการยกเลิกอยู่แล้ว และปรับปรุงเกณฑ์ให้เหมาะสม'
+HINT_STEPS = [
+    'commit 14 เพิ่มเงื่อนไข `X >= 14` และ commit 17 นำเงื่อนไขเดียวกันออก ให้คาดการณ์ผลของการยกเลิก commit 17',
+    'commit 19 มีชื่อขึ้นต้นด้วย Reapply และนำเงื่อนไข `X >= 14` กลับมา ผลการอ่านจึงผิดเช่นเดียวกับ commit 14',
+    'เมื่อปรับเกณฑ์จาก 14 เป็น 2 โปรแกรมตัดเฉพาะพิกเซลที่จางมาก ผลการอ่านจึงถูกต้อง และจำนวนที่ผิดลดเหลือ 5 ตัว',
+]
+GUIDE = ['8ก', '8ข', '8ค–8จ']
 STEPS = len(GUIDE)
-CAPTIONS = ['v1.0.1 มีเฉพาะการแก้ไข ไม่รวม commit 21',
-            'เหตุใด main จึงยังสะกดผิด',
-            'merge นำการแก้ไขจาก fix-v1.0 เข้าสู่ main',
-            'งานที่พักไว้กลับมา และ GitHub มีครบทั้ง main และ v1.0.1']
+CAPTIONS = ['การใช้ git revert กับ commit ที่เป็น Revert ให้ผลอย่างไร',
+            'การเปลี่ยนแปลงของ commit 14 กลับมาในรูปของ commit ใหม่',
+            'ทดสอบก่อน commit จำนวนที่อ่านผิดลดจาก 6 เหลือ 5']
+POSITIONS = (197, 355, 513, 671, 866, 1116, 1383)
+ORIGINAL = output('lab3 4จ', 'git show '+BAD_ID)[-2]
+REVISED = output('lab3 8ค', "cat > clean.py <<'EOF'")[1]
 
 
-def command(y, section, first, second):
-    # Wrap at an argument boundary and keep the full command selectable.
-    output('lab4 ' + section, first + ' ' + second)
-    prompt = code(82, y, '$', 32, hot, anchor='start')
-    line = (f'<text x="124" y="{y}" font-family="SpaceMono" font-size="32" font-weight="600" '
-            f'fill="{base}">{escape(first)}<tspan x="142" dy="48"> {escape(second)}</tspan></text>')
-    return part('line-' + str(y), prompt + line)
-
-
-def console(step):
-    t = Terminal(4, 82, 692, 34, 29)
-    if step == 1:
-        a = t.run(421, '6ก', 'git switch -c fix-v1.0', fs=32, mark='fix-v1.0')
-        a += t.run(469, '6ข', 'git add postcodes.txt', fs=32)
-        a += command(517, '6ข', 'git commit -m', '"Fix name of Thung Khru"')
-        a += command(615, '6ค', 'git tag -a v1.0.1', '-m "Fix name of Thung Khru"')
-    elif step == 2:
-        a = t.run(440, '7ก', 'git switch main', mark='main')
-        a += t.run(535, '7ก', GREP, (0,), colors=(WARN,), size=34, gap=85)
-    elif step == 3:
-        a = t.run(447, '7ข', 'git merge fix-v1.0', mark='fix-v1.0')
-        for i, row in enumerate(output('lab4 7ค', 'Ctrl+X')[:2]):
-            a += part('merge-'+str(i), code(101, 539+i*64, row, 30, OK if i else base, anchor='start'), 85)
+def change(n):
+    # The two opposite patches use the same + and - strips as page 17.
+    x = POSITIONS[n-14]
+    condition = (REVISED if n == 20 else ORIGINAL).split('(')[1].split(')')[0]
+    fg, bg = (HEAD, light) if n == 17 else (MAIN, '#c5f5de')
+    outline = 'M-105 -25H-20L0 -32L16 -25H113L104 25H-114Z'
+    a = group(path(outline, ink), 3, 3) + path(outline, bg, ink, 4)
+    if n == 20:
+        a += code(0, 10, condition, 30)
     else:
-        a = t.run(421, '7ง', 'git stash pop', fs=32)
-        a += t.run(469, '7จ', 'git add postcodes.txt', fs=32)
-        a += t.run(517, '7จ', 'git commit -m "Add Bang Khun Thian"', fs=30)
-        a += t.run(573, '7ฉ', 'git push origin main v1.0.1', (-2, -1), colors=(OK, OK),
-                   fs=32, size=27, gap=48, leading=42)
-    return rect(19, 364, 800, 355, ink) + a
-
-
-def change(step):
-    a = rect(38, 147, 790, 236, 'url(#white)', extra='opacity=".7"')
-    a += rayburst(202, 298, 197, 180, 17, base, seed=32)
-    a += cat(202, 294, .70, -6, ['teach', 'curious', 'relief', 'wink'][step-1], key='proofreader')
-    a += paper(326, 204, 419, 182, 28, stroke=5)
-    if step == 1:
-        rows = output('lab4 6ข', 'git diff')[8:10]
-        for i, row in enumerate(rows):
-            y = 260+i*65
-            a += path(slant(347, y-35, 373, 49, 7), '#c7f5df' if i else light)
-            a += code(531, y, row, 32, MAIN if i else HEAD)
-    elif step == 2:
-        a += code(532, 259, MISSPELT, 33, HEAD)
-        a += cover_panel(slant(359, 279, 352, 63, 9), 535, 310, .23)
-        a += exclaim(303, 238, .45, 12, hot)
-    elif step == 3:
-        a += code(531, 258, 'postcodes.txt', 32)
-        a += path(slant(346, 284, 381, 54, 7), '#c7f5df')
-        a += check(381, 311, 19) + code(418, 322, CORRECTED, 29, MAIN, anchor='start')
-    else:
-        a += code(531, 258, 'postcodes.txt', 32)
-        a += path(slant(340, 284, 392, 54, 7), hilite)
-        a += code(535, 322, output('lab4 7ง', 'git diff')[-1], 27)
-    if step in (1, 3, 4):
-        a += sparkle(304, 230, 20, GOLD, 5)
-    return a
+        a += circle(-76, 0, 18, fg)
+        symbol = 'M-86 0h20' + ('M-76 -10v20' if n != 17 else '')
+        a += path(symbol, stroke=WHITE, w=4.5)
+        a += code(22, 10, condition, 29)
+    return part('patch-'+str(n), group(a, x, 407), 170, 'pop')
 
 
 def history(step):
-    a = path('M807 160H1202L793 250ZM1566 533V711H1268Z', 'url(#aqua)', extra='opacity=".21"')
-    old = Commit('20@lab', 1055, 359, 38, 23)
-    fix = Commit('F@lab', 1221, 561, 38, 23)
-    commits = [old, fix, Commit('21@lab', 1196, 359, 38, 23)]
-    if step >= 3:
-        commits.append(Commit('M@lab', 1335, 359, 38, 23, True))
-    if step == 4:
-        commits.append(Commit('22@lab', 1461, 359, 38, 23, True))
+    commits = [Commit(f'{n}@lab', x, 300, 33, 22)
+               for n, x in enumerate(POSITIONS[:4+step], 14)]
     tip = commits[-1]
-    branches = [Branch('main', tip.name, tip.x, 245, 133, 54, 30)]
-    if step < 4:
-        branches.append(Branch('fix-v1.0', fix.name, 1063, 561, 182, 52, 27))
-    head = Head('fix-v1.0', 886, 561, 118, 55, 32) if step == 1 else Head('main', 903, 245, 134, 57, 34)
-    a += graph('hotfix', commits, branches, head)
-    a += tag('stable', STABLE, old, 912, 382, w=155, h=70, fs=35)
-    a += tag('patch', PATCH, fix, 1408, 597, w=201, h=78, fs=34)
-    return panel(795, 1558, a, 'history', WHITE)
+    a = path('M42 173H502L60 239ZM1200 448L1568 368V448Z',
+             'url(#aqua)', extra='opacity=".2"')
+    a += fault(commits[0])
+    a += graph('reapply', commits, [Branch('main', tip.name, tip.x, 219, 135, 47, 28)],
+               Head('main', 630, 219, 130, 53, 32))
+    a += change(14) + change(17)
+    if step == 1:
+        a += cover_panel(slant(1007, 250, 218, 178, 11), 1116, 339, .59)
+    else:
+        a += change(19)
+    if step == 3:
+        a += change(20)
+    return panel(41, 1558, a, 'patches', WHITE, bottom=447, skew=15)
+
+
+def console(step):
+    t = Terminal(3, 92, 922, 34, 29)
+    if step < 3:
+        a = t.run(556, '8ก', 'git revert '+REVERT_ID, mark=REVERT_ID)
+        if step == 1:
+            goal = path(slant(108, 585, 772, 71, 13), base)
+            goal += txt(494, 633, 'ต้องการปรับแนวคิดของ commit 14 ให้เหมาะสม', 34)
+            a += part('goal', goal)
+        else:
+            a += editor_result('reapply', '8ข', 134, 637, 32)
+    else:
+        a = t.run(506, '8ค', READER, (0, 1), colors=(OK, OK), fs=32, size=28, gap=34, leading=34)
+        a += t.run(612, '8ง', 'git add clean.py', fs=32)
+        a += t.run(648, '8ง', 'git commit -m "Drop only very light ink"', fs=32)
+        a += t.run(684, '8จ', 'git push', fs=32)
+    return panel(41, 1062, a, 'reapply-shell', top=470, bottom=705, skew=12)
+
+
+def result(step):
+    a = rayburst(1320, 606, 292, 170, 16, base, seed=15)
+    a += speed(1320, 606, 155, 419, 35)
+    a += cat(1420, 602, .76, 4, ('inspect', 'worry', 'wink')[step-1], key='test')
+    if step == 3:
+        a += sparkle(1317, 519, 17, hot, -7)
+    a += rect(1113, 488, 186, 223, base, ink, 5, 5)
+    a += part('address', postcode(1206, 540, (None, '4ง', '8ค')[step-1], 45))
+    a += part('sample', handwriting(1206, 619, (0, 14, 2)[step-1], 15))
+    a += use('paw', 1301, 651, .71, 36)
+    return panel(1077, 1545, a, 'test-card', hot, top=470, bottom=705, skew=12)
 
 
 def render(step):
-    o = lab_header(TITLE, int(__name__[-2:]), 4, GUIDE, step, 45)
-    a = change(step) + console(step)
-    a += use('paw', 129, 363, .72, -13) + use('paw', 285, 363, .73, 16)
-    o += panel(41, 795, a, 'transcript', light)
-    return o + history(step) + takeaway(CAPTIONS[step-1], 1330, 36, .24, step == 2, 230)
+    o = lab_header(TITLE, int(__name__[-2:]), 3, GUIDE, step, 44)
+    return o + history(step) + console(step) + result(step) + takeaway(
+        CAPTIONS[step-1], 1360, 36, .87, step == 1, 225)

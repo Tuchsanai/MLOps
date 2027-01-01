@@ -1,13 +1,12 @@
 """Build a single offline file from ordered page modules. Standard library only."""
 import base64
 from html import escape
-from importlib import import_module
 import json
 from pathlib import Path
 import re
 import sys
 sys.dont_write_bytecode = True
-from art import defs
+from art import defs, pages, part_number, theme
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT/'Week04_Git_Slides.html'
@@ -19,13 +18,6 @@ def font_css():
         yield f"@font-face{{font-family:{font};font-weight:{weight};src:url(data:font/ttf;base64,{fontdata}) format('truetype')}}"
 
 
-def pages():
-    files=sorted((ROOT/'pages').glob('s[0-9][0-9].py'))
-    for n,file in enumerate(files,1):
-        assert file.stem==f's{n:02}',file
-        yield import_module('pages.'+file.stem)
-
-
 def frame(n,step,page):
     svg=page.render(step)
     # Inline SVGs share IDs, so give local clips a per-frame namespace.
@@ -34,15 +26,17 @@ def frame(n,step,page):
         svg=svg.replace(f'id="{uid}"',f'id="{scoped}"').replace(f'url(#{uid})',f'url(#{scoped})')
     keys=re.findall('data-part="([^"]+)"',svg)
     assert len(set(keys))==len(keys),(n,step,keys)
-    return f'<g class="frame" data-page="{n}" data-step="{step}" aria-label="{escape(page.TITLE)}">{svg}</g>'
+    return (f'<g class="frame" data-page="{n}" data-step="{step}" color="{theme(n).accent}" '
+            f'aria-label="{escape(page.TITLE)}">{svg}</g>')
 
 
 def build():
     meta=[]
     frames=[]
     for n,page in enumerate(pages(),1):
-        meta.append(dict(title=page.TITLE,count=page.STEPS,question=page.QUESTION,answer=page.ANSWER,
-                         section=getattr(page,'SECTION','')))
+        assert len(page.HINT_STEPS)==page.STEPS,(n,'one hint per step')
+        meta.append(dict(title=page.TITLE,count=page.STEPS,part=part_number(n),question=page.QUESTION,answer=page.ANSWER,
+                         section=getattr(page,'SECTION',''),about=page.HINT_ABOUT,guide=page.HINT_STEPS))
         for step in range(1,page.STEPS+1):
             frames.append(frame(n,step,page))
     doc=(ROOT/'deck.html').read_text(encoding='utf-8')

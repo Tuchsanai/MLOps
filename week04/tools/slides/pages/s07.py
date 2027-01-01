@@ -1,31 +1,20 @@
-from art import *
-from graph import Branch, Head, line, graph
+from pages.s05 import ROWS
+from walk import walkthrough
 
-TITLE = 'HEAD ชี้ไปยังสิ่งใด?'
-QUESTION = 'เมื่อสร้าง commit ใหม่ สิ่งใดเลื่อนตำแหน่ง'
-ANSWER = 'branch pointer เลื่อนไปยัง commit ใหม่ ส่วน HEAD ยังชี้ branch เดิม'
-STEPS = 2
-SECTION = 'HEAD'  # starts here
-CAPTIONS = ['HEAD ชี้ไปยัง commit หรือ branch',
-            'โดยปกติ HEAD ชี้ไปยัง branch และ branch ชี้ไปยัง commit ล่าสุด']
+TITLE = 'ตัวอย่างการใช้ git restore'
+QUESTION = 'ก่อนใช้ git restore ควรตรวจสอบด้วยคำสั่งใด'
+ANSWER = 'git status และ git diff เพราะการแก้ไขที่ไม่เคย stage หรือ commit เมื่อยกเลิกแล้วกู้คืนไม่ได้'
+HINT_ABOUT = 'ศึกษาสามรูปแบบแรกตามลำดับในตาราง ซึ่งใช้กับงานที่ยังไม่ได้ commit ส่วน `--source` อยู่ในหน้าถัดไป'
+HINT_STEPS = [
+    '`10110 Khlong Toei` ผ่าน `git add` แล้วจึงคงอยู่ ส่วน `99999 Test` ถูกยกเลิก เนื่องจากคำสั่งคืนไฟล์จาก Staging Area',
+    'เครื่องหมายจุดแทน directory ปัจจุบัน การแก้ไขที่ยังไม่ได้ stage ของไฟล์ที่ Git ติดตามจึงถูกยกเลิกทั้งหมด',
+    'การ์ดย้ายจาก Staging Area กลับไปยัง Working Directory โดยเนื้อหาไม่เปลี่ยน ทิศทางตรงข้ามกับ `git add`',
+]
+CAPTIONS = [
+    'ยกเลิกเฉพาะส่วนที่ยังไม่ได้ stage การเปลี่ยนแปลงใน Staging Area คงอยู่',
+    'ยกเลิกการแก้ไขที่ยังไม่ได้ stage ของทุกไฟล์ใน directory ปัจจุบัน',
+    'memo.txt ออกจาก Staging Area โดยไฟล์ยังอยู่ใน Working Directory',
+]
+STEPS = 3
 
-
-def render(step):
-    o=header(TITLE,int(__name__[-2:]),738,68,f'{step}/{STEPS}')
-    frame='M69 178H1550L1523 695H42Z'
-    a=path('M46 169H553L429 700H30Z',hot)
-    burst=rayburst(292,474,364,367,19,base,inner=.66)+speed(290,465,226,691,59)
-    a+=clip('teachBG','M41 175H551L429 699H30Z',burst)
-    a+=path('M551 175L429 698',stroke=ink,w=6)
-    a+=cat(267,431,1.42,-9,'curious' if step==1 else 'teach',key='presenter')
-    a+=sparkle(123,308,31,base,-7)
-    a+=path('M360 571L796 330',stroke=ink,w=15)+path('M361 569L795 329',stroke=base,w=5)
-    a+=circle(796,330,15,'#ffc140',ink,5)
-    a+=use('paw',418,539,1.33,-24)+use('paw',136,674,1.4,10)
-    a+=path('M1429 169H1576V325Z','url(#aqua)',extra='opacity=".23"')
-    if step==1:
-        a+=group(rayburst(0,0,108,98,12,'#fff0c6')+txt(0,38,'?',112,1),946,330,1,9)
-    commits=line([581,747,913,1079,1245,1411],545,46,fs=28)
-    a+=graph('normal',commits,[Branch('main','6',1411,330,179,75,38)],
-             Head('main',946,330,188,81,46) if step==2 else None)
-    return o+boxdraw(frame,a,'normalframe',WHITE)+takeaway(CAPTIONS[step-1],1320,37,question=step==1)
+render = walkthrough(TITLE, int(__name__[-2:]), 'restore', ROWS[:STEPS], CAPTIONS, total=len(ROWS))

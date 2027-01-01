@@ -1,92 +1,81 @@
 from art import *
-from graph import Branch, Commit, Head, graph
-from lab import OK, WARN, Terminal, check, lab_header, panel, sheet
+from lab import OK, WARN, Terminal, cross, lab_header, panel
 from sources import output
 
-TITLE = 'การแก้ไขและรวม commit ด้วย --soft'
-QUESTION = 'รหัส commit หลังแก้ไขเหมือนเดิมหรือไม่'
-ANSWER = 'ไม่เหมือน Git สร้าง commit ใหม่แทนรายการเดิม'
-GUIDE = ['1ข', '1ค–1ง', '2ก', '2ข–2ค']
+TITLE = 'การคืนไฟล์ที่ถูกลบหรือเขียนทับ'
+QUESTION = 'จุดในคำสั่ง git restore . หมายถึงสิ่งใด'
+ANSWER = 'ทุกไฟล์ที่ Git ติดตามใน directory ปัจจุบัน'
+HINT_ABOUT = 'ฝึกตรวจสอบและคืนไฟล์ `postcodes.txt` เมื่อไฟล์หรือเนื้อหาในไฟล์สูญหาย'
+HINT_STEPS = [
+    'ข้อความ `FileNotFoundError` แสดงว่าโปรแกรมไม่พบไฟล์ที่ต้องใช้ ให้พิจารณาว่าคำสั่งใดแสดงสถานะของไฟล์',
+    'สถานะ `deleted` ในผลของ `git status` ระบุไฟล์ที่สูญหาย หลังใช้ `git restore` เนื้อหากลับมาครบทั้งสามบรรทัด',
+    'ไฟล์เหลือเพียงบรรทัดที่เพิ่มใหม่ โปรแกรมจึงแสดง `unknown` ให้พิจารณาหน้าที่ของเครื่องหมาย `>` ในคำสั่ง',
+    'หลังคืนไฟล์แล้วจึงเพิ่มข้อมูลด้วย `>>` เนื้อหาเดิมคงอยู่ครบ และมีบรรทัดใหม่ต่อท้าย ซึ่งต่างจากผลของ `>`',
+]
+GUIDE = ['2ก', '2ข–2ค', '3ก', '3ข–3ค']
 STEPS = len(GUIDE)
-CAPTIONS = ['จะเพิ่มไฟล์ที่ขาดใน commit นี้ได้อย่างไร',
-            'ถอย commit เพิ่มไฟล์ที่ขาด แล้ว commit ใหม่',
-            'จะรวมทั้งสาม commit เป็น commit เดียวได้อย่างไร',
-            'การเปลี่ยนแปลงของทั้งสาม commit รวมอยู่ใน commit เดียว']
-COMMIT = 'git commit -m "Add postcode check"'
+CAPTIONS = ['จะตรวจสอบได้อย่างไรว่าไฟล์ใดหายไป',
+            'git status ระบุไฟล์ที่หาย และ git restore นำกลับมา',
+            'เหตุใดรายการพื้นที่เดิมจึงหายไป',
+            '> เขียนทับทั้งไฟล์ ส่วน >> เพิ่มบรรทัดต่อท้าย']
 
 
 def console(step):
-    t = Terminal(2, 98, 746, 34, 30)
+    t = Terminal(1, 100, 840, 36, 31)
     if step == 1:
-        a = t.run(260, '1ข', 'git add README.md')
-        a += t.run(373, '1ข', COMMIT, (0, 1), fs=32, gap=54)
-        a += t.run(552, '1ข', 'git status', (1, 3), colors=(base, WARN), gap=52, leading=48)
+        a = t.run(304, '2ก', 'rm postcodes.txt')
+        a += t.run(499, '2ก', 'python reader.py', (-1,), colors=(WARN,),
+                   columns=43, gap=59, leading=55)
     elif step == 2:
-        a = t.run(231, '1ค', 'git reset --soft HEAD~1', mark='--soft')
-        a += t.run(302, '1ง', 'git add check.py')
-        a += t.run(373, '1ง', COMMIT, (0, 1, 2), fs=32, colors=(base, OK, OK), gap=54)
+        a = t.run(251, '2ข', 'git status', (1, 4), colors=(base, WARN), leading=49)
+        a += t.run(426, '2ค', 'git restore postcodes.txt')
+        a += t.run(499, '2ค', 'python reader.py', (0,), colors=(OK,))
     elif step == 3:
-        a = t.run(302, '2ก', 'git log --oneline -4', range(4), gap=94,
-                  leading=60, size=33, colors=(WARN, WARN, WARN, base))
+        a = t.run(351, '3ก', "echo '10110 Khlong Toei' > postcodes.txt", fs=31, mark='>')
+        a += t.run(499, '3ก', 'python reader.py', (0,), colors=(WARN,), gap=59)
     else:
-        a = t.run(302, '2ข', 'git reset --soft HEAD~3', mark='HEAD~3')
-        a += t.run(437, '2ค', 'git commit -m "Add three more areas"', (0, 1),
-                   fs=31, colors=(base, OK), gap=71, leading=54)
-    return panel(41, 885, a, 'soft-shell')
+        a = t.run(256, '3ข', 'git restore .', mark='.')
+        a += t.run(351, '3ค', "echo '10110 Khlong Toei' >> postcodes.txt", fs=31, mark='>>')
+        a += t.run(463, '3ค', 'git add postcodes.txt')
+        a += t.run(547, '3ค', 'git commit -m "Add Khlong Toei"', (0,), colors=(OK,), gap=68)
+    return panel(41, 980, a, 'restore-shell')
 
 
-def snapshot(step):
-    a = rect(868, 156, 728, 578, light)
-    a += rect(868, 156, 728, 578, 'url(#white)')
-    a += rayburst(1380, 355, 266, 234, 15, base, seed=26)
-    a += cat(1384, 322, .86, 5, 'worry' if step == 1 else 'wink', key='amend')
-    a += rect(941, 405, 544, 262, base, ink, 6)
-    a += rect(961, 428, 504, 138, light, ink, 4)
-    a += sheet(1092, 498, 'README.md', 232, 30)
+def postcodes(step):
+    a = rayburst(1269, 382, 391, 301, 17, base, seed=58)
+    a += speed(1269, 394, 202, 642, 54)
+    pose = ['shock', 'relief', 'worry', 'idea'][step-1]
+    a += cat(1275, 321, .83, 4, pose, key='reader')
+    if step in (1, 3):
+        a += exclaim(1460, 282, .72, 13, base)
+    else:
+        a += sparkle(1455, 269, 36, hot) + sparkle(1494, 296, 17, base)
+    page = 'M1051 407H1491V720H1051Z'
+    a += path(page, base, ink, 5, 'stroke-dasharray="14 10"' if step == 1 else '')
+    a += use('paw', 1106, 403, .96, -12) + use('paw', 1436, 403, .96, 15)
+    a += code(1271, 467, 'postcodes.txt', 34)
+    a += path('M1075 485H1467', stroke=ink, w=3)
+    rows = output('lab1 5ข', 'cat postcodes.txt')[:4]
     if step == 1:
-        a += cover_panel(slant(1219, 453, 229, 88), 1334, 497, .34)
-        a += exclaim(1220, 246, .56, 11, base)
-    else:
-        a += part('success', check(1087, 308, 56))
-    a += sheet(1087 if step == 1 else 1334, 309 if step == 1 else 498, 'check.py',
-               227, 30, '#ffe3a2', -8 if step == 1 else 0, 'missing')
-    a += use('paw', 1259, 404, .96, -14) + use('paw', 1428, 402, .94, 8)
-    section = '1ข' if step == 1 else '1ง'
-    sha = output('lab2 ' + section, COMMIT)[0].split(']')[0].split()[-1]
-    a += part('commit-id', code(1056, 631, sha, 33, MAIN), 130)
-    a += path('M1160 619H1420', stroke=MAIN, w=5)
-    a += circle(1290, 619, 18, MAIN, ink, 4) + circle(1290, 619, 12, 'none', base, 2)
-    return a
-
-
-def squash(step):
-    a = rect(866, 155, 730, 201, light) + rect(866, 155, 730, 201, 'url(#white)')
-    a += cat(1391, 286, .67, 7, 'curious' if step == 3 else 'idea', key='combine')
-    a += rect(866, 354, 724, 355, WHITE, ink, 5)
-    a += use('paw', 1311, 354, .76, -14) + use('paw', 1473, 354, .76, 12)
-    a += path('M900 357H1180L891 432Z', 'url(#aqua)', extra='opacity=".25"')
-    nodes = [Commit('10@lab', 971, 544, 37, 22)]
-    if step == 3:
-        a += cover_panel(slant(970, 207, 257, 121), 1099, 267, .46)
-        for i, x in enumerate([1127, 1283, 1439], 1):
-            nodes.append(Commit(f'W{i}', x, 544, 37, 22))
-            a += code(x, 657, ['wip', 'wip 2', 'wip 3'][i-1], 29)
-    else:
-        # One bundle replaces three work-in-progress snapshots.
-        stack = ''
-        for i in range(3):
-            stack += rect(-96+i*9, -41-i*7, 174, 92, base, ink, 4.5)
-        stack += check(9, -9, 31)
-        a += part('combined', group(stack, 1099, 272, 1, -6))
-        nodes.append(Commit('11@lab', 1439, 544, 37, 22))
-        a += code(1500, 657, 'Add three more areas', 27, anchor='end')
-    a += graph('soft', nodes, [Branch('main', nodes[-1].name, 1439, 441, 133, 54, 29)],
-               Head('main', 1131, 441))
-    return a
+        a += cross(1448, 458, 23)
+    if step in (1, 3):
+        # The next version stays closed until the class predicts the result.
+        y = 501 if step == 1 else 554
+        a += cover_panel(slant(1082, y, 378, 669-y), 1271, (669+y)//2, .59 if step == 1 else .41)
+    visible = [[], rows[:3], rows[3:], rows][step-1]
+    for i, line in enumerate(visible):
+        y = 528 + i*45
+        item = ''
+        if line == rows[3]:
+            item += path(slant(1071, y-32, 393, 43, 9), hilite)
+            if step == 4:
+                item += path(f'M1084 {y-10}h20m-10 -10v20', stroke=ink, w=4)
+        item += code(1117, y, line, 31, anchor='start')
+        a += part(f'file-line-{i}', item, 125)
+    return panel(981, 1558, a, 'postcodes', hot)
 
 
 def render(step):
-    o = lab_header(TITLE, int(__name__[-2:]), 2, GUIDE, step, 50)
-    image = snapshot(step) if step <= 2 else squash(step)
-    return o + console(step) + panel(886, 1558, image, 'soft', WHITE) + takeaway(
-        CAPTIONS[step-1], 1350, 36, .83, step in (1, 3))
+    o = lab_header(TITLE, int(__name__[-2:]), 1, GUIDE, step, 62)
+    return o + console(step) + postcodes(step) + takeaway(
+        CAPTIONS[step-1], 1300, 37, .83, step in (1, 3))

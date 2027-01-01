@@ -1,0 +1,171 @@
+=== case tag -n
+$ git tag
+v0.1
+v1.0
+$ git tag -n
+v0.1            Version from Kong
+v1.0            First version
+=== case find
+$ git log --oneline -3
+7e34082 Add Phaya Thai
+7b804db Keep dark ink only
+f25d8a7 Add Khlong Toei
+$ python reader.py
+Letter: 10530 Nong Chok
+Wrong: 56 of 540 digits
+$ git switch --detach 7b804db
+HEAD is now at 7b804db Keep dark ink only
+$ python reader.py
+Letter: 10530 Nong Chok
+Wrong: 56 of 540 digits
+$ git switch --detach f25d8a7
+Previous HEAD position was 7b804db Keep dark ink only
+HEAD is now at f25d8a7 Add Khlong Toei
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+$ git switch main
+Previous HEAD position was f25d8a7 Add Khlong Toei
+Switched to branch 'main'
+$ git show 7b804db
+commit 7b804dba1e9e763986d0552d602b968f6cbb2a73
+Author: Somchai Student <student@example.com>
+Date:   Tue Dec 29 07:20:00 2026 +0700
+
+    Keep dark ink only
+
+diff --git a/clean.py b/clean.py
+index 3f0f025..f5f8cd3 100644
+--- a/clean.py
++++ b/clean.py
+@@ -1,2 +1,3 @@
+ def clean(X):
++    X = X * (X >= 14)  # keep dark ink only
+     return X / 16
+=== case revert
+$ git revert 7b804db
+[main 9fd20f3] Revert "Keep dark ink only"
+ Date: Tue Dec 29 09:20:00 2026 +0700
+ 1 file changed, 1 deletion(-)
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+$ git log --oneline -4
+9fd20f3 Revert "Keep dark ink only"
+7e34082 Add Phaya Thai
+7b804db Keep dark ink only
+f25d8a7 Add Khlong Toei
+$ tail -1 postcodes.txt
+10400 Phaya Thai
+=== case reapply
+$ git revert 9fd20f3
+[main 4167e84] Reapply "Keep dark ink only"
+ Date: Tue Dec 29 09:20:00 2026 +0700
+ 1 file changed, 1 insertion(+)
+$ python reader.py
+Letter: 10530 Nong Chok
+Wrong: 56 of 540 digits
+$ git log --oneline -5
+4167e84 Reapply "Keep dark ink only"
+9fd20f3 Revert "Keep dark ink only"
+7e34082 Add Phaya Thai
+7b804db Keep dark ink only
+f25d8a7 Add Khlong Toei
+=== case no-commit
+$ git revert --no-commit 7b804db
+$ git status --short
+M  clean.py
+$ git diff --staged
+diff --git a/clean.py b/clean.py
+index f5f8cd3..3f0f025 100644
+--- a/clean.py
++++ b/clean.py
+@@ -1,3 +1,2 @@
+ def clean(X):
+-    X = X * (X >= 14)  # keep dark ink only
+     return X / 16
+$ git log --oneline -1
+7e34082 Add Phaya Thai
+=== case push
+$ git reset --hard f25d8a7
+HEAD is now at f25d8a7 Add Khlong Toei
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+$ tail -1 postcodes.txt
+10110 Khlong Toei
+$ git push
+To /root/o.git
+ ! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs to '/root/o.git'
+hint: Updates were rejected because the tip of your current branch is behind
+hint: its remote counterpart. If you want to integrate the remote changes,
+hint: use 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+$ git reset --hard origin/main
+HEAD is now at 7e34082 Add Phaya Thai
+$ git revert 7b804db
+[main 9fd20f3] Revert "Keep dark ink only"
+ Date: Tue Dec 29 09:20:00 2026 +0700
+ 1 file changed, 1 deletion(-)
+$ git push
+To /root/o.git
+   7e34082..9fd20f3  main -> main
+$ git pull
+From /root/o
+   7e34082..9fd20f3  main       -> origin/main
+Updating 7e34082..9fd20f3
+Fast-forward
+ clean.py | 1 -
+ 1 file changed, 1 deletion(-)
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+=== case conflict
+$ git revert 5687d52
+Auto-merging postcodes.txt
+CONFLICT (content): Merge conflict in postcodes.txt
+error: could not revert 5687d52... Add Bang Rak
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+<<<<<<< HEAD
+10500 Bang Rak
+10110 Khlong Toei
+10400 Phaya Thai
+=======
+>>>>>>> parent of 5687d52 (Add Bang Rak)
+$ git status
+On branch main
+Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+
+You are currently reverting commit 5687d52.
+  (fix conflicts and run "git revert --continue")
+  (use "git revert --skip" to skip this patch)
+  (use "git revert --abort" to cancel the revert operation)
+
+Unmerged paths:
+  (use "git restore --staged <file>..." to unstage)
+  (use "git add <file>..." to mark resolution)
+	both modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git revert --abort
+$ git status --short
+$ git log --oneline -1
+7e34082 Add Phaya Thai
+=== case continue
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10110 Khlong Toei
+10400 Phaya Thai
+$ git add postcodes.txt
+$ git revert --continue
+[main b9f874b] Revert "Add Bang Rak"
+ 1 file changed, 1 deletion(-)
+$ git log --oneline -3
+b9f874b Revert "Add Bang Rak"
+7e34082 Add Phaya Thai
+7b804db Keep dark ink only

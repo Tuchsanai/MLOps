@@ -2,6 +2,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const slides = JSON.parse($('metadata').textContent);
+  const labStart = slides.findIndex(slide => slide.part === 2);
   const frames = [...document.querySelectorAll('.frame')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let pos = -1, mode = '', touch;
@@ -64,34 +65,75 @@
     $('canvas').setAttribute('aria-label',frame.getAttribute('aria-label'));
     $('prev').disabled=pos===0;
     $('next').disabled=pos===frames.length-1;
-    showProgress(+frame.dataset.page,+frame.dataset.step);
+    const {page,step}=frame.dataset;
+    $('deck').dataset.coursePart=slides[page-1].part;
+    showProgress(+page,+step);
+    if(page!==before?.dataset.page) hintText($('about'),slides[page-1].about);
+    showGuide(slides[page-1],+step);
     if (interactive && !mode) transitions(before,frame);
     if (mode) updatePanel();
+  }
+  function hintText(node,text) {
+    // Chrome would break the line inside this word.
+    text=text.replace(/รูปแบบ/g,'รูป\u2060แบบ');
+    node.replaceChildren(...text.split('`').map((piece,i)=>{
+      if(i%2===0) return piece;
+      const code=document.createElement('code');
+      code.textContent=piece;
+      return code;
+    }));
+  }
+  function showGuide({count,guide},step) {
+    $('hintStep').hidden=count===1;
+    $('hintStep').textContent=count===1?'':'ขั้น '+step+'/'+count;
+    hintText($('guide'),guide[step-1]);
+  }
+  function toggleHint() {
+    const deck=$('deck'), from=deck.getBoundingClientRect();
+    deck.getAnimations().forEach(a=>a.cancel());
+    const open=deck.classList.toggle('hinting');
+    $('hintButton').setAttribute('aria-expanded',open);
+    if(reduced.matches) return;
+    // Lay out the SVG only once, then move the entire stage from its previous bounds.
+    const to=deck.getBoundingClientRect();
+    const start='translateY('+(from.top-to.top)+'px) scale('+from.width/to.width+')';
+    deck.animate({transform:[start,'none'],overflow:['visible','visible']},{duration:160,easing:'ease-out'});
   }
   // The bar is full when the last step of the last page is shown. The marks are where a section starts.
   function showProgress(page,step) {
     const bar=$('progress');
-    bar.firstElementChild.style.width=(page-1+step/slides[page-1].count)/slides.length*100+'%';
+    const fraction=(page-1+step/slides[page-1].count)/slides.length;
+    bar.style.setProperty('--remaining',(1-fraction)*100+'%');
     bar.setAttribute('aria-valuenow',page);
     bar.setAttribute('aria-valuetext','หน้า '+page+' จาก '+slides.length);
   }
   function buildProgress() {
-    $('progress').setAttribute('aria-valuemax',slides.length);
+    const bar=$('progress');
+    bar.setAttribute('aria-valuemax',slides.length);
+    bar.style.setProperty('--split',labStart/slides.length*100+'%');
     slides.forEach((slide,i)=>{
-      if(!slide.section||!i) return;
+      if(!i || (!slide.section && i!==labStart)) return;
       const mark=document.createElement('b');
+      if(i===labStart) mark.className='boundary';
       mark.style.left=i/slides.length*100+'%';
-      $('progress').append(mark);
+      bar.append(mark);
     });
   }
   function buildIndex() {
+    const columns=[...$('index').querySelectorAll('section')];
+    columns.forEach(column=>{
+      const start=slides.findIndex(s=>s.part===+column.dataset.coursePart);
+      const end=slides.findLastIndex(s=>s.part===+column.dataset.coursePart);
+      column.querySelector('h2 span').textContent='หน้า '+(start+1)+'–'+(end+1);
+    });
     let first=0;
     slides.forEach((slide,i)=>{
+      const list=columns[slide.part===2?1:0].querySelector('.entries');
       if(slide.section) {
         const head=document.createElement('div');
         head.className='section';
         head.textContent=slide.section;
-        $('index').append(head);
+        list.append(head);
       }
       const row=document.createElement('div');
       row.className='entry';
@@ -101,15 +143,18 @@
       label.append(number,slide.title);
       label.dataset.pos=first;
       row.append(label);
+      const steps=document.createElement('div');
+      steps.className='steps';
       for(let step=1;step<=slide.count;step++) {
         const b=document.createElement('button');
         b.textContent=step;
         b.className='step';
         b.dataset.pos=first++;
         b.setAttribute('aria-label','หน้า '+(i+1)+' ขั้น '+step);
-        row.append(b);
+        steps.append(b);
       }
-      $('index').append(row);
+      row.append(steps);
+      list.append(row);
     });
   }
   function updatePanel() {
@@ -131,13 +176,17 @@
         if (+b.dataset.pos===pos) b.setAttribute('aria-current','step');
         else b.removeAttribute('aria-current');
       }
-      $('index').querySelector('.active').scrollIntoView({block:'nearest'});
+      // Only scroll the selected column. The hidden hint extends below #deck.
+      const active=$('index').querySelector('.active'), list=active.parentElement;
+      const row=active.getBoundingClientRect(), bounds=list.getBoundingClientRect();
+      list.scrollTop+=row.top-bounds.top+(row.height-bounds.height)/2;
     }
   }
   function panel(next) {
     mode=mode===next?'':next;
     $('overlay').hidden=!mode;
     $('buttons').inert=!!mode;
+    $('canvas').inert=!!mode;
     if(mode) {
       updatePanel();
       $('close').focus({preventScroll:true});
@@ -154,6 +203,7 @@
     panel('');
   };
   $('prev').onclick=()=>go(pos-1);
+  $('hintButton').onclick=toggleHint;
   $('next').onclick=()=>go(pos+1);
   $('menu').onclick=()=>panel('index');
   $('speaker').onclick=()=>panel('notes');
@@ -163,7 +213,9 @@
   window.addEventListener('hashchange',()=>{panel('');go(readLocation(),false)});
   window.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey) return;
-    switch(e.key.toLowerCase()) {
+    // The letter keys also work while the keyboard is set to Thai.
+    switch(/^Key/.test(e.code) ? e.code[3].toLowerCase() : e.key.toLowerCase()) {
+      case 'h': if(!e.repeat&&!mode)toggleHint(); break;
       case 'o': if(!e.repeat)panel('index'); break;
       case 'n': if(!e.repeat)panel('notes'); break;
       case 'f': if(!e.repeat)fullscreen(); break;

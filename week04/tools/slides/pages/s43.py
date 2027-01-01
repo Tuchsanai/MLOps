@@ -1,68 +1,110 @@
 from art import *
-from graph import HISTORY, Branch, Commit, Head, arrow, graph
-from lab import OK, WARN, Terminal, lab_header, panel
-from lab4 import PREVIEW, STABLE
-from release import GOLD, label, tag
+from graph import Branch, Commit, Head, arrow, graph, tag
+from lab import OK, WARN, Terminal, check, cross, lab_header, panel
+from lab3 import BAD_ID, READER, TAIL, editor_result, fault
+from people import person
 from sources import output
 
-TITLE = 'การกำหนด version และส่ง tag ไปยัง GitHub'
-QUESTION = 'คำสั่งใดแสดงความแตกต่างระหว่างสอง version'
-ANSWER = 'git log --oneline v0.1..v1.0 และ git diff --stat v0.1 v1.0 ซึ่งฝึกในขั้น 2'
-GUIDE = ['1', '3ก', '3ก–3ข']
+TITLE = 'การเปรียบเทียบผลของ git reset และ git revert'
+QUESTION = 'origin/main หมายถึงสิ่งใด'
+ANSWER = 'ตำแหน่งของ main บน GitHub ตามที่เครื่องของเราทราบล่าสุด'
+HINT_ABOUT = 'เปรียบเทียบผลของสองคำสั่งต่อปัญหาเดียวกัน โดยพิจารณาความครบถ้วนของงานจากผู้ร่วมงาน'
+HINT_STEPS = [
+    'ผลการอ่านถูกต้อง แต่ข้อมูลสองพื้นที่ในไฟล์สูญหาย และ `main` อยู่ที่ commit 13 ขณะที่ `origin/main` อยู่ที่ commit 16',
+    'ข้อความ `rejected` แสดงว่า push ไม่สำเร็จ การ reset ไปยัง `origin/main` ทำให้ history กลับมาตรงกับ GitHub',
+    'ผลการอ่านถูกต้องเช่นเดียวกัน แต่ข้อมูลทั้งสองพื้นที่ยังอยู่ เนื่องจาก commit 17 ยกเลิกเฉพาะผลของ commit 14',
+    'ส่วนบนคือคำสั่งของมิน ส่วนล่างคือคำสั่งของก้อง `Fast-forward` หมายถึงการรับ commit ต่อจาก history เดิมโดยตรง',
+]
+GUIDE = ['5ก', '5ข–5ค', '6ก–6ค', '6ง–6จ']
 STEPS = len(GUIDE)
-CAPTIONS = ['ระบุรหัส commit เพื่อกำหนด tag ให้ version เดิมได้',
-            'GitHub ได้รับ tag แล้วหรือไม่',
-            'ต้องระบุ --tags จึงจะส่ง tag ไปยัง GitHub']
+CAPTIONS = ['หากใช้ git push ต่อ จะเกิดผลอย่างไร',
+            'GitHub ปฏิเสธ จึงกลับไปให้ตรงกับ origin/main ก่อน',
+            'git revert ยกเลิกเฉพาะ commit 14 งานของทุกคนยังอยู่ครบ',
+            'ก้องรับการแก้ไขด้วย git pull ตามปกติ']
+NODES = [Commit(f'{n}@lab', 1035+(n-13)*104, 531, 31, 21) for n in range(13, 18)]
 
 
 def console(step):
-    t = Terminal(4, 89, 1065, 35, 31)
-    if step == 1:
-        sha = HISTORY['6'][0]
-        a = t.run(264, '1ข', 'git tag -a v1.0 -m "First version for the post office"', fs=30, mark=STABLE)
-        a += t.run(355, '1ค', 'git tag -a v0.1 -m "Version from Kong" ' + sha, fs=30, mark=sha)
+    t = Terminal(3, 89, 824, 34, 31)
+    if step in (1, 3):
+        if step == 1:
+            a = t.run(236, '5ก', 'git reset --hard HEAD~3', (0,), mark='HEAD~3',
+                      gap=52, size=28, key='change')
+            a += cover_panel(slant(86, 586, 784, 85, 13), 478, 629, .28)
+        else:
+            a = t.run(236, '6ก', 'git revert '+BAD_ID, mark=BAD_ID, key='change')
+            a += editor_result('inverse', '6ข', 131, 288, 28)
+        section = '5ก' if step == 1 else '6ค'
+        a += t.run(350, section, READER, (0,), gap=53, colors=(OK,), key='reader')
+        a += t.run(467, section, TAIL, (0, 1), gap=49, leading=42,
+                   colors=(WARN, WARN) if step == 1 else (OK, OK))
     elif step == 2:
-        a = t.run(264, '3ก', 'git push', (0,), colors=(WARN,), gap=91, size=35)
+        wide = Terminal(3, 80, 835, 35, 26, indent=0)
+        a = wide.run(269, '5ข', 'git push', (1,), gap=71, colors=(WARN,), key='push')
+        a += part('break', path('M95 422H875', stroke=base, w=3, extra='stroke-dasharray="8 11" opacity=".5"'))
+        a += t.run(523, '5ค', 'git reset --hard origin/main', (0,), gap=72,
+                   colors=(OK,), mark='origin/main')
     else:
-        a = t.run(245, '3ก', 'git push origin --tags', (-2, -1), colors=(OK, OK),
-                  gap=67, leading=56, mark='--tags', size=33)
-    return rect(30, 165, 1180, 253, ink) + a
+        a = t.run(236, '6ง', 'git push', (-1,), colors=(OK,), gap=59, key='push')
+        a += part('break', path('M95 354H875', stroke=base, w=3, extra='stroke-dasharray="8 11" opacity=".5"'))
+        a += t.run(432, '6จ', 'git pull', (8,), gap=57, colors=(OK,))
+        a += t.run(557, '6จ', READER, (0,), gap=58, colors=(OK,), key='kong-reader')
+        for name, y in [('มิน', 222), ('ก้อง', 418)]:
+            a += path(slant(718, y-29, 144, 56, 11), light)
+            a += txt(790, y+11, name, 31, 1)
+    return panel(41, 939, a, 'comparison')
 
 
-def history():
-    old, latest = Commit('6', 411, 564, 42, 26), Commit('20@lab', 963, 564, 42, 26)
-    a = path('M41 416H432L42 518ZM998 699L1175 610V702Z', 'url(#aqua)', extra='opacity=".22"')
-    # Omit the intervening commits without making 6 appear to be 20's parent.
-    a += path('M453 564H637', stroke=MAIN, w=5)
-    a += ''.join(circle(x, 564, 6, MAIN) for x in (661, 685, 709))
-    a += arrow(733, 564, latest.x-latest.r, 564, MAIN, 5, 20)
-    a += graph('versions', [old, latest], [Branch('main', latest.name, 963, 470, 161, 57, 33)],
-               Head('main', 633, 470, 164, 65, 39))
-    a += tag('preview', PREVIEW, old, 213, 577, w=221, h=88, fs=46)
-    a += tag('stable', STABLE, latest, 756, 625, w=220, h=83, fs=46)
+def remote(target):
+    # Route through the gap between the two hashes, then up to the rim.
+    x, y = target.x, target.y
+    ref = Branch('origin/main', target.name, x-132, y+119, 204, 49, 27)
+    a = tag(ref, False)
+    a += path(f'M{x-52} {ref.y-ref.h/2-1.5}V{y+39}', stroke=MAIN, w=4.6)
+    a += arrow(x-52, y+39, x-.8*target.r, y+.6*target.r, MAIN)
+    return part('remote', group(a, extra=f'data-branch="origin/main" data-target="{target.name}"'))
+
+
+def history(step):
+    nodes = NODES[:4 if step < 3 else 5]
+    local = nodes[0] if step == 1 else nodes[-1]
+    tracked = NODES[4 if step == 4 else 3]
+    a = path('M920 376H1195L910 452ZM1310 704L1544 600V704Z',
+             'url(#aqua)', extra='opacity=".19"')
+    a += fault(nodes[1])
+    head = Head('main', 1191, 441, 118, 55, 32)
+    a += graph('shared', nodes, [Branch('main', local.name, local.x, 441, 116, 48, 27)], head)
+    return a + remote(tracked)
+
+
+def evidence(step):
+    a = rect(920, 153, 660, 225, light)
+    a += rect(920, 153, 660, 225, 'url(#white)')
+    a += rayburst(1080, 306, 198, 146, 17, base, seed=91)
+    if step < 4:
+        a += cat(1071, 302, .68, -4, ('worry', 'shock', 'wink')[step-1], key='review')
+    else:
+        a += part('recipient', person('kong', 'thumbs_up', 1116, 278, .79, -4))
+    a += rect(1185, 205, 350, 191, base, ink, 5, 5)
+    a += code(1365, 248, 'postcodes.txt', 30)
+    a += path('M1212 261H1517', stroke=ink, w=3)
+    for i, row in enumerate(output('lab3 6ค', TAIL)):
+        y = 304+48*i
+        shade = light if step == 1 else '#c5f5de'
+        badge = cross if step == 1 else check
+        a += part('kept-'+str(i), path(slant(1191, y-31, 338, 40, 7), shade)
+                  + badge(1218, y-10, 16), 140+60*i)
+        a += code(1240, y, row, 26, anchor='start')
+    a = clip('portraits', 'M920 165H1570V378H920Z', a)
+    a += path('M932 378H1562', stroke=ink, w=5)
+    if step < 4:
+        a += use('paw', 1008, 377, .65, -12) + use('paw', 1138, 377, .65, 14)
+    if step >= 3:
+        a += sparkle(1168 if step == 3 else 1004, 225, 18, hot, 5)
     return a
 
 
-def remote(step):
-    a = rayburst(1361, 374, 303, 279, 18, base, seed=48)
-    a += speed(1361, 372, 162, 496, 55, width=1.3)
-    a += cat(1366, 350, .98, 4, ['look', 'shock', 'wink'][step-1], key='host')
-    a += rect(1207, 449, 291, 271, base, ink, 5)
-    a += txt(1353, 502, 'GitHub', 39, 1)
-    a += use('paw', 1251, 449, .8, -15) + use('paw', 1456, 449, .8, 17)
-    if step < 3:
-        a += cover_panel(slant(1224, 526, 255, 143, 10), 1351, 597, .51)
-        if step == 2:
-            a += part('surprise', exclaim(1227, 268, .50, -18, hot))
-    else:
-        for i, name in enumerate(output('lab4 3ข', 'git tag')):
-            item = label(name, 1348, 553+84*i, w=202, h=68, fs=38, angle=-4)
-            a += part('published-'+name, item, 130+i*100, 'pop')
-        a += part('delivered', sparkle(1224, 272, 26, GOLD, 9) + sparkle(1241, 232, 12, base))
-    return panel(1169, 1558, a, 'github', hot)
-
-
 def render(step):
-    o = lab_header(TITLE, int(__name__[-2:]), 4, GUIDE, step, 42)
-    o += panel(41, 1169, console(step) + history(), 'local', WHITE)
-    return o + remote(step) + takeaway(CAPTIONS[step-1], 1340, 36, .85, step == 2, 240)
+    o = lab_header(TITLE, int(__name__[-2:]), 3, GUIDE, step, 39)
+    b = panel(937, 1558, history(step)+evidence(step), 'effect', WHITE)
+    return o + console(step) + b + takeaway(CAPTIONS[step-1], 1370, 36, .73, step == 1, 175)
