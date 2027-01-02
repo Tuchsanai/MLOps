@@ -1,0 +1,218 @@
+{
+  "type": "walk",
+  "title": "หลัง clone ก้องมีบัตร แต่ยังไม่มีข้อมูล",
+  "path": "kong",
+  "panels": [
+    {
+      "label": "dev2 · ที่เก็บส่วนกลาง",
+      "theme": "git",
+      "symbol": "branch",
+      "states": {
+        "ready": {
+          "file": "data-v1",
+          "stat": "มีบัตรและข้อมูล",
+          "items": [
+            "ticket:V1",
+            "bag:V1"
+          ]
+        }
+      }
+    },
+    {
+      "label": "ก้อง · โฟลเดอร์งาน",
+      "theme": "work",
+      "symbol": "folder",
+      "states": {
+        "card": {
+          "file": "raw.csv.dvc",
+          "stat": "มีเพียงบัตรรับฝาก",
+          "items": [
+            "ticket:V1"
+          ]
+        },
+        "ready": {
+          "file": "raw.csv",
+          "stat": "พร้อมบัตรรับฝาก",
+          "items": [
+            "ticket:V1",
+            "bag:V1"
+          ]
+        }
+      }
+    },
+    {
+      "label": "ก้อง · ห้องเก็บของ",
+      "theme": "dvc",
+      "symbol": "box",
+      "states": {
+        "empty": [
+          ".dvc/cache",
+          "ยังไม่มีข้อมูล"
+        ],
+        "ready": {
+          "file": ".dvc/cache",
+          "stat": "เก็บรอบแรกแล้ว",
+          "items": [
+            "bag:V1"
+          ]
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "phase": "รับบัตร",
+      "title": "ก้องคัดลอกโครงการจาก dev2",
+      "note": "ก้องใช้ git clone รับประวัติ Git รวมทั้งบัตรรับฝากและที่อยู่ของที่เก็บส่วนกลางมาไว้ในโฟลเดอร์ kong",
+      "run": "3/01a:1",
+      "keep": [
+        1,
+        2
+      ],
+      "focus": [
+        "Cloning into 'kong'"
+      ],
+      "locations": [
+        "ready",
+        "card",
+        "empty"
+      ],
+      "io": [
+        "r",
+        "w",
+        "-"
+      ],
+      "hint": "สังเกตที่เก็บของ Git ต้นทางและชื่อโฟลเดอร์ปลายทาง ก่อนตรวจรายชื่อไฟล์ที่ได้รับ",
+      "path": "digit8-lab",
+      "head": 2
+    },
+    {
+      "phase": "รับบัตร",
+      "title": "ก้องได้บัตร แต่ยังไม่มีไฟล์งาน",
+      "note": "ก้องใช้ cd kong เข้าโฟลเดอร์ของตน แล้วใช้ ls ดูรายชื่อไฟล์ พบเพียง raw.csv.dvc",
+      "run": "3/01a:2",
+      "focus": [
+        "raw.csv.dvc"
+      ],
+      "locations": [
+        "ready",
+        "card",
+        "empty"
+      ],
+      "io": [
+        "-",
+        "r",
+        "-"
+      ],
+      "hint": "สังเกตนามสกุลของไฟล์ในผลของ ls แล้วแยกบัตรรับฝากออกจากข้อมูลที่โปรแกรมต้องใช้",
+      "head": 2
+    },
+    {
+      "phase": "ตรวจ",
+      "title": "ห้องเก็บของของก้องยังว่าง",
+      "note": "บัตรรับฝากระบุรหัสของ raw.csv แล้ว แต่ก้องยังไม่มีโฟลเดอร์ .dvc/cache ในโครงการนี้",
+      "run": "3/01b",
+      "keep": [
+        1,
+        3,
+        6,
+        7,
+        8
+      ],
+      "focus": [
+        "f720b6",
+        "No such file or directory"
+      ],
+      "locations": [
+        "ready",
+        "card",
+        "empty"
+      ],
+      "io": [
+        "-",
+        "card",
+        "cache"
+      ],
+      "hint": "เทียบค่า md5 บนบัตรกับผลการค้นไฟล์ในเครื่องก้อง",
+      "head": 2
+    },
+    {
+      "phase": "ลองกู้",
+      "title": "ก้องกู้จากเครื่องตนเองไม่ได้",
+      "note": "dvc checkout อ่านบัตรได้ แต่หาข้อมูลที่ตรงกันในห้องเก็บของของก้องไม่พบ",
+      "run": "3/02a",
+      "focus": [
+        "ERROR:",
+        "Is your cache up to date?"
+      ],
+      "locations": [
+        "ready",
+        "card",
+        "empty"
+      ],
+      "io": [
+        "-",
+        "card",
+        "cache"
+      ],
+      "hint": "พิจารณาคำว่า cache ในข้อความผิดพลาด และสังเกตว่าเครื่องใดมีข้อมูลอยู่",
+      "head": 2
+    },
+    {
+      "phase": "รับไฟล์",
+      "title": "ก้องรับข้อมูลจาก dev2",
+      "note": "dvc pull ใช้ที่อยู่ที่มากับ Git รับข้อมูลเข้าห้องเก็บของ แล้ววาง raw.csv ในโฟลเดอร์งาน",
+      "run": "3/02b",
+      "keep": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "focus": [
+        "1 file fetched",
+        "1 file added",
+        "raw.csv  raw.csv.dvc"
+      ],
+      "locations": [
+        "ready",
+        "ready",
+        "ready"
+      ],
+      "io": [
+        "r",
+        "rw",
+        "w"
+      ],
+      "hint": "เทียบคำว่า fetched กับ added และตรวจรายชื่อสองไฟล์หลังรับข้อมูล",
+      "head": 2,
+      "moves": [
+        [
+          1,
+          3,
+          "bag:V1"
+        ]
+      ]
+    }
+  ],
+  "id": "receive",
+  "nodes": [
+    {
+      "hash": "b906ef9",
+      "message": "Data round 1"
+    },
+    {
+      "hash": "b3b4595",
+      "message": "Add remote storage",
+      "tag": "data-v1"
+    }
+  ],
+  "lead": {
+    "title": "ก้องเพิ่งเข้าทีม",
+    "note": "ก้องรับโครงการจากมินผ่าน dev2 เป็นครั้งแรก Git ส่งบัตรรับฝากมาให้แล้ว แต่ห้องเก็บของของก้องยังว่าง",
+    "hint": "สังเกตบัตรในมือก้องกับชั้นเก็บของ แล้วพิจารณาว่าเมื่อต้องการใช้ไฟล์จริงต้องตรวจที่ใดบ้าง",
+    "image": "empty-shelf.jpg",
+    "alt": "ก้องถือบัตรรับฝากอยู่หน้าชั้นเก็บของที่ยังว่าง"
+  },
+  "topic": 3
+}

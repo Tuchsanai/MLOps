@@ -29,6 +29,8 @@
 | 02 | **Git สำหรับงาน ML (1/3):** private repository, token, `clone`, `add`, `commit`, `push`, `diff`, `log`, `.gitignore` | [README](week02/README.md) | [Week02_Git_Slides.html](week02/Week02_Git_Slides.html) |
 | 03 | **Git สำหรับงาน ML (2/3):** `branch`, `switch`, `merge`, conflict | [README](week03/README.md) | [Week03_Git_Slides.html](week03/Week03_Git_Slides.html) |
 | 04 | **Git สำหรับงาน ML (3/3):** `restore`, `reset`, `revert`, `tag` | [README](week04/README.md) | [Week04_Git_Slides.html](week04/Week04_Git_Slides.html) |
+| 05 | **DVC (1/2):** ทำไมต้องมี DVC, `dvc add`, `checkout`, `push`, `pull` และรุ่นของข้อมูล | [README](week05/README.md) | [Week05_DVC_Slides.html](week05/Week05_DVC_Slides.html) |
+| 06 | **DVC (2/2):** data pipeline ด้วย `dvc repro`, วัดผล และรุ่นของโมเดล | [README](week06/README.md) | [Week06_DVC_Slides.html](week06/Week06_DVC_Slides.html) |
 
 🚧 สัปดาห์ถัดไปอยู่ระหว่างจัดทำ
 

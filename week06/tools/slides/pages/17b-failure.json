@@ -1,0 +1,71 @@
+{
+  "type": "pipeline",
+  "id": "failure",
+  "title": "ถ้าขั้นหนึ่งล้มเหลว เกิดอะไรกับขั้นถัดไป",
+  "topic": 2,
+  "path": "min",
+  "nodes": [
+    {
+      "message": "Model A",
+      "hash": "5ef81f5",
+      "tag": "model-a"
+    }
+  ],
+  "head": 1,
+  "steps": [
+    {
+      "title": "ตั้ง k เป็น 0",
+      "note": "เมื่อ k = 0 โปรแกรม train.py จบแบบมี error (exited with 1) DVC จึงหยุดก่อนถึง evaluate ที่รอโมเดลอยู่",
+      "status": [
+        "skip",
+        "fail",
+        "blocked"
+      ],
+      "cause": [
+        "k"
+      ],
+      "practice": {
+        "run": "7/p2:1,2",
+        "keep": [
+          1,
+          2,
+          5
+        ],
+        "focus": [
+          "k: 0",
+          "failed to reproduce 'train'",
+          "exited with 1"
+        ]
+      },
+      "hint": "evaluate ต้องรอโมเดลจาก train เมื่อ train ล้มเหลว DVC จึงหยุดก่อนถึง evaluate ส่วน tail -3 เลือกเฉพาะสามบรรทัดท้ายของ error"
+    },
+    {
+      "title": "คืนค่า k เป็น 3",
+      "note": "เมื่อคืน params.yaml แล้วรันอีกครั้ง DVC หยิบโมเดลเดิมมาให้ ขั้น evaluate จึงข้ามได้เพราะไฟล์ที่อ่านยังเหมือนเดิม",
+      "status": [
+        "skip",
+        "cached",
+        "skip"
+      ],
+      "cause": [
+        "model.joblib"
+      ],
+      "practice": {
+        "run": "7/p2:3,4",
+        "keep": [
+          1,
+          2,
+          4,
+          5,
+          7
+        ],
+        "focus": [
+          "git restore",
+          "is cached",
+          "Stage 'evaluate'"
+        ]
+      },
+      "hint": "เมื่อ train ล้มเหลว DVC ยังไปไม่ถึง evaluate ต่างจากรอบนี้ที่ตรวจแล้วพบว่าไม่ต้องวัดซ้ำ"
+    }
+  ]
+}

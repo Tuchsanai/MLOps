@@ -1,0 +1,227 @@
+{
+  "type": "walk",
+  "title": "เมื่อฝาก raw.csv แล้ว Git ต้องเก็บไฟล์ไหน?",
+  "path": "min",
+  "panels": [
+    {
+      "label": "โฟลเดอร์งาน",
+      "theme": "work",
+      "symbol": "folder",
+      "states": {
+        "file": {
+          "file": "raw.csv",
+          "stat": "บรรทัด",
+          "items": [
+            "bag:V1"
+          ],
+          "number": 861
+        },
+        "card": {
+          "file": "raw.csv",
+          "stat": "พร้อมบัตรรับฝาก",
+          "items": [
+            "bag:V1",
+            "ticket:V1"
+          ]
+        },
+        "init": [
+          ".dvc/",
+          "ตั้งค่า DVC แล้ว"
+        ]
+      }
+    },
+    {
+      "label": "Git · ประวัติ",
+      "theme": "git",
+      "symbol": "branch",
+      "states": {
+        "empty": [
+          "raw.csv.dvc",
+          "ยังไม่มีบัตรรับฝาก"
+        ],
+        "pending": [
+          "raw.csv.dvc",
+          "ยังไม่ได้บันทึก"
+        ],
+        "saved": {
+          "file": "raw.csv.dvc",
+          "stat": "บันทึกแล้ว",
+          "items": [
+            "ticket:V1"
+          ]
+        },
+        "init": [
+          ".git/",
+          "เริ่มใช้ Git แล้ว"
+        ]
+      }
+    },
+    {
+      "label": "DVC · ห้องเก็บของ",
+      "theme": "dvc",
+      "symbol": "box",
+      "states": {
+        "empty": [
+          ".dvc/cache",
+          "ยังไม่มีข้อมูล"
+        ],
+        "stored": {
+          "file": ".dvc/cache",
+          "stat": "บรรทัด",
+          "items": [
+            "bag:V1"
+          ],
+          "number": 861
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "phase": "เริ่ม",
+      "title": "เริ่มจากศูนย์ในโฟลเดอร์ min",
+      "note": "มินเริ่มใช้ Git ก่อน ตั้งชื่อสาขาหลักว่า main แล้วใช้ dvc init -q เพื่อตั้งค่า DVC",
+      "run": "1/02a",
+      "focus": [
+        "git init",
+        "min/.git/",
+        "dvc init"
+      ],
+      "locations": [
+        "init",
+        "init",
+        "empty"
+      ],
+      "io": [
+        "w",
+        "w",
+        "-"
+      ],
+      "hint": "อ่านคำสั่งเทียบกับโฟลเดอร์ที่สร้างขึ้น ตัวเลือก -q ของ DVC ซ่อนทั้งข้อความต้อนรับและข้อความผิดพลาด จึงใช้เฉพาะกับ dvc init"
+    },
+    {
+      "phase": "รับไฟล์",
+      "title": "มินรับ raw.csv รอบแรก",
+      "note": "ไปรษณีย์ส่งภาพฝึก 500 ภาพและภาพทดสอบ 360 ภาพ มินใช้ wc -l นับรวมหัวตารางได้ 861 บรรทัด",
+      "run": "1/02b:1,2",
+      "focus": [
+        "861 raw.csv"
+      ],
+      "locations": [
+        "file",
+        "empty",
+        "empty"
+      ],
+      "io": [
+        "rw",
+        "-",
+        "-"
+      ],
+      "hint": "คำสั่งแรกจำลองการส่งภาพ สังเกตว่า V1 บนกระเป๋าแทนข้อมูลรอบแรก แล้วเทียบจำนวนภาพกับจำนวนบรรทัดในไฟล์"
+    },
+    {
+      "phase": "ฝาก",
+      "title": "dvc add เก็บข้อมูลไว้ในเครื่อง",
+      "note": "DVC เก็บข้อมูลรอบแรกใน .dvc/cache ส่วน raw.csv ยังอยู่ในโฟลเดอร์งานให้ใช้ต่อได้",
+      "run": "1/03a:1",
+      "keep": [
+        1,
+        3,
+        5
+      ],
+      "focus": [
+        ".gitignore", "raw.csv.dvc"
+      ],
+      "locations": [
+        "card",
+        "pending",
+        "stored"
+      ],
+      "io": [
+        "rw",
+        "-",
+        "w"
+      ],
+      "hint": "ติดตามกระเป๋า V1 ซึ่งแทนข้อมูลรอบแรก แล้วสังเกตชื่อไฟล์ที่ DVC แนะนำให้ส่งเข้า Git",
+      "moves": [
+        [
+          1,
+          3,
+          "bag:V1"
+        ]
+      ]
+    },
+    {
+      "phase": "อ่านบัตร",
+      "title": "การฝากครั้งเดียวได้ไฟล์เพิ่มอีกสองไฟล์",
+      "note": "ใช้ cat อ่านบัตร raw.csv.dvc ที่จดรหัส md5 ของข้อมูล แล้วดู .gitignore ที่บอกให้ Git ข้าม raw.csv",
+      "run": "1/03a:2,3",
+      "keep": [
+        1,
+        3,
+        6,
+        7,
+        8
+      ],
+      "focus": [
+        "md5:",
+        "path: raw.csv",
+        "/raw.csv"
+      ],
+      "locations": [
+        "card",
+        "pending",
+        "stored"
+      ],
+      "io": [
+        "r",
+        "-",
+        "-"
+      ],
+      "hint": "คำสั่ง cat แสดงเนื้อหาไฟล์ อ่านค่า md5 ซึ่งเป็นรหัสจากเนื้อหาข้อมูล แล้วเทียบชื่อหลัง path กับรายการที่ Git ข้าม"
+    },
+    {
+      "phase": "บันทึก",
+      "title": "Git บันทึกบัตรรับฝาก",
+      "note": "มินเลือกไฟล์ด้วย git add แล้วบันทึกด้วย git commit ในรายการมี raw.csv.dvc แต่ไม่มีตัวข้อมูล raw.csv",
+      "run": "1/03c",
+      "keep": [
+        1,
+        2,
+        6,
+        7,
+        8
+      ],
+      "focus": [
+        "A  raw.csv.dvc",
+        "Data round 1"
+      ],
+      "locations": [
+        "card",
+        "saved",
+        "stored"
+      ],
+      "io": [
+        "card",
+        "w",
+        "-"
+      ],
+      "hint": "พิจารณาชื่อไฟล์ที่เตรียมบันทึก แล้วเปรียบเทียบสิ่งที่เข้า Git กับสิ่งที่เข้าไปในห้องเก็บของ",
+      "nodes": [
+        {
+          "hash": "b906ef9",
+          "message": "Data round 1"
+        }
+      ],
+      "head": 1,
+      "moves": [
+        [
+          1,
+          2,
+          "ticket:V1"
+        ]
+      ]
+    }
+  ],
+  "topic": 2
+}

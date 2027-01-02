@@ -1,0 +1,46 @@
+{
+  "type": "commits",
+  "title": "ทำไมต้องบันทึกที่อยู่ก่อนตั้ง tag แรก?",
+  "tracks": [
+    {
+      "title": "ตั้งก่อน · ที่อยู่ใน .dvc/config อยู่ใน Git ตั้งแต่ b3b4595 รุ่นที่ตั้งชื่อหลังจากนี้จึงมีที่อยู่",
+      "head": 2,
+      "nodes": [
+        {
+          "hash": "b906ef9",
+          "message": "Data round 1"
+        },
+        {
+          "hash": "b3b4595",
+          "message": "Add remote storage",
+          "tag": "data-v1"
+        }
+      ]
+    },
+    {
+      "title": "ถ้าตั้งทีหลัง · เมื่อย้อนกลับไปยัง tag เก่าในเครื่องใหม่ DVC จะหาแหล่งรับข้อมูลไม่พบ",
+      "head": 1,
+      "nodes": [
+        {
+          "hash": "b906ef9",
+          "message": "Data round 1",
+          "tag": "data-v1"
+        },
+        {
+          "message": "Add remote storage"
+        }
+      ]
+    }
+  ],
+  "path": "เครื่องใหม่ · กรณีตั้งทีหลัง",
+  "run": "0/02a",
+  "keep": [
+    1,
+    2
+  ],
+  "focus": [
+    "No remote provided and no default remote set."
+  ],
+  "hint": "เปรียบเทียบตำแหน่ง data-v1 กับจุดบันทึกที่อยู่ b3b4595 ในแถวบน แถวล่างเป็นกรณีสมมติที่ติดชื่อรุ่นไว้ก่อน",
+  "topic": 3
+}

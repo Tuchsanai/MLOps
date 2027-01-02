@@ -1,0 +1,92 @@
+{
+  "type": "pipeline",
+  "id": "accuracy",
+  "title": "คะแนนรวม 91.9% ซ่อนอะไรไว้",
+  "topic": 2,
+  "path": "min",
+  "nodes": [
+    {
+      "message": "Declare k"
+    }
+  ],
+  "head": 1,
+  "steps": [
+    {
+      "title": "เพิ่มขั้น evaluate",
+      "note": "ใช้ -o ให้ DVC เก็บผลในห้องเก็บของ ส่วน -M ระบุไฟล์คะแนนขนาดเล็กให้ Git เก็บ",
+      "status": [
+        "wait",
+        "wait",
+        "wait"
+      ],
+      "cause": [
+        "test.csv",
+        "model.joblib",
+        "metrics.json"
+      ],
+      "run": "7/01a:1,2",
+      "keep": [
+        1,
+        2,
+        3
+      ],
+      "focus": [
+        "-n evaluate",
+        "-M metrics.json",
+        "Added stage 'evaluate'"
+      ],
+      "hint": "เทียบชื่อไฟล์หลัง -d กับเส้นที่เข้าสู่ evaluate คำสั่ง stage add เพิ่มขั้นไว้ในสูตร ยังไม่ได้วัดผล"
+    },
+    {
+      "title": "วัดทุกภาพ",
+      "note": "evaluate ใช้โมเดลอ่านภาพใน test.csv ถูก 331 จาก 360 ภาพ คิดเป็นคะแนนรวม (accuracy) 91.9%",
+      "hint": "ตามเส้นจาก test.csv ไปยัง evaluate แล้วดูจำนวนภาพที่อ่านถูกหลัง correct",
+      "status": [
+        "skip",
+        "skip",
+        "run"
+      ],
+      "cause": [
+        "evaluate.py",
+        "metrics.json"
+      ],
+      "run": "7/01a:3",
+      "focus": [
+        "Running stage 'evaluate'",
+        "'correct': 331",
+        "0.9194"
+      ],
+      "keep": [
+        1,
+        5,
+        7
+      ]
+    },
+    {
+      "as": "story",
+      "title": "นับเฉพาะเลข 8 จริง",
+      "note": "มินเพิ่มการนับเลข 8 ใน evaluate.py จากเลข 8 จริงทั้ง 35 ภาพ โมเดลอ่านถูกเพียง 7 ภาพ",
+      "hint": "ดูคำตอบใต้ภาพ เครื่องหมายเท่ากับหมายถึงอ่านถูก ลูกศรชี้ไปยังคำตอบที่อ่านผิด",
+      "image": "eights-model-a.png",
+      "alt": "ภาพเลข 8 จริงทั้ง 35 ภาพ พร้อมคำตอบของโมเดล A ใต้แต่ละภาพ"
+    },
+    {
+      "as": "story",
+      "title": "7 / 35 = 20%",
+      "note": "recall ของเลข 8 ใช้จำนวนภาพเลข 8 จริงเป็นตัวหาร ส่วน accuracy ใช้จำนวนภาพทดสอบทั้งหมด",
+      "hint": "เทียบจำนวนภาพที่เป็นตัวหารของแต่ละอัตรา โดยใช้โมเดลตัวเดียวกัน",
+      "caption": "สัดส่วนที่อ่านถูกในชุดทดสอบ",
+      "unit": "%",
+      "bars": [
+        [
+          "accuracy  ·  331 / 360",
+          91.9
+        ],
+        [
+          "recall เลข 8  ·  7 / 35",
+          20
+        ]
+      ]
+    }
+  ]
+}

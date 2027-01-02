@@ -1,0 +1,100 @@
+{
+  "type": "files",
+  "id": "records",
+  "title": "ใครเขียนสูตร ใครบันทึกผลที่เกิดขึ้นจริง",
+  "topic": 1,
+  "nodes": [
+    {
+      "message": "Data round 2",
+      "hash": "911c65c",
+      "tag": "data-v2"
+    },
+    {
+      "message": "Add pipeline"
+    }
+  ],
+  "head": 2,
+  "files": [
+    {
+      "title": "dvc.yaml",
+      "author": "คนเขียนสูตร",
+      "run": "5/02a:2",
+      "keep": [
+        1,
+        2,
+        3,
+        8,
+        9,
+        10
+      ],
+      "caption": "prepare  ·  LAB 5",
+      "continuation": {
+        "caption": "train  ·  LAB 6 ก่อนเพิ่ม k",
+        "run": "6/02a:2",
+        "keep": [
+          1,
+          7,
+          8,
+          9,
+          12,
+          13
+        ]
+      }
+    },
+    {
+      "title": "dvc.lock",
+      "author": "DVC บันทึกผล",
+      "run": "5/03b",
+      "keep": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "caption": "รหัสแรกเป็นของ train.csv ที่ prepare สร้าง"
+    }
+  ],
+  "steps": [
+    {
+      "matches": [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            7
+          ],
+          "train.csv"
+        ]
+      ],
+      "note": "ใน dvc.yaml ชื่อ train.csv ใต้ outs ของ prepare ตรงกับชื่อใต้ deps ของ train จึงรู้ว่า train ต้องรอ prepare",
+      "hint": "ตามเส้นที่เชื่อมสองบรรทัดในสูตรเดียวกัน ด้านล่างใช้บรรทัดเดิมจาก git diff ใน LAB 6"
+    },
+    {
+      "matches": [
+        [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            9
+          ],
+          "c41067983494a9a34eb7883beeb59840"
+        ]
+      ],
+      "note": "รหัส md5 ของ train.csv ที่ prepare สร้างตรงกับที่ train อ่าน เก็บทั้ง dvc.yaml และ dvc.lock ใน Git",
+      "hint": "คำสั่ง tail ใน LAB 5 เริ่มกลางรายการไฟล์ ป้ายเหนือรหัสแรกจึงบอกชื่อไฟล์ไว้ให้ เทียบรหัสนี้กับรหัสใต้ path ของ train.csv"
+    }
+  ]
+}

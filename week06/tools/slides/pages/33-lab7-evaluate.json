@@ -1,0 +1,101 @@
+{
+  "type": "lab",
+  "id": "lab7-evaluate",
+  "title": "เพิ่มขั้นวัดผลแล้วอ่านคะแนนรวม",
+  "lab": 7,
+  "path": "min",
+  "nodes": [
+    {
+      "message": "Declare k"
+    }
+  ],
+  "head": 1,
+  "steps": [
+    {
+      "step": "1ก",
+      "role": "มิน",
+      "title": "เพิ่มขั้น evaluate",
+      "note": "ระบุชุดทดสอบและโมเดลที่ใช้วัด แล้วใช้ -M เพื่อให้ Git เก็บคะแนนใน metrics.json",
+      "hint": "จับคู่เส้นที่เข้าสู่ evaluate กับชื่อไฟล์หลัง -d และผลวัดหลัง -M",
+      "run": "7/01a:1,2",
+      "focus": [
+        "-d test.csv",
+        "-d model.joblib",
+        "-M metrics.json"
+      ],
+      "keep": [
+        1,
+        2,
+        3
+      ],
+      "status": [
+        "wait",
+        "wait",
+        "wait"
+      ],
+      "cause": [
+        "test.csv",
+        "model.joblib",
+        "metrics.json"
+      ],
+      "directory": 1
+    },
+    {
+      "step": "1ก",
+      "role": "มิน",
+      "title": "รันสูตรที่มีขั้นวัดผล",
+      "note": "DVC ใช้ผลเดิมของสองขั้นแรกแล้วรัน evaluate เพื่อวัดผลโมเดล",
+      "hint": "เทียบบรรทัดที่ระบุว่า skipping กับบรรทัดที่เริ่มด้วย Running stage",
+      "label": "สังเกต",
+      "run": "7/01a:3",
+      "focus": [
+        "Running stage 'evaluate'",
+        "'correct': 331"
+      ],
+      "keep": [
+        1,
+        3,
+        4,
+        5,
+        7
+      ],
+      "status": [
+        "skip",
+        "skip",
+        "run"
+      ],
+      "cause": [
+        "evaluate.py",
+        "metrics.json"
+      ]
+    },
+    {
+      "step": "1ข",
+      "role": "มิน",
+      "title": "อ่านผังจาก dvc dag",
+      "note": "ผังที่มีทิศทางและไม่วนกลับเรียกว่า DAG จาก prepare เส้นหนึ่งผ่าน train อีกเส้นส่งชุดทดสอบตรงไปที่ evaluate",
+      "hint": "อ่านจากบนลงล่าง สังเกตจุดแยกใต้ prepare และจุดที่เส้นทั้งสองมาพบกัน",
+      "label": "สังเกต",
+      "run": "7/01b",
+      "focus": [
+        "prepare",
+        "train",
+        "evaluate"
+      ],
+      "diagramOutput": true
+    },
+    {
+      "step": "1ค",
+      "role": "มิน",
+      "title": "รายงานนี้ตอบเรื่องเลข 8 ได้ไหม",
+      "note": "โมเดลอ่านถูก 331 จาก 360 ภาพ หรือ 91.9% เกินเกณฑ์รวมแล้ว แต่รายงานยังไม่แยกผลของเลข 8",
+      "hint": "พิจารณาชื่อคอลัมน์ที่มีอยู่เทียบกับเกณฑ์ทั้งสองข้อ",
+      "label": "สังเกต",
+      "run": "7/01c",
+      "focus": [
+        "0.9194",
+        "331"
+      ]
+    }
+  ]
+}

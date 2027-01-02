@@ -1,0 +1,46 @@
+{
+  "type": "compare",
+  "id": "recover",
+  "title": "เมื่อ Git อยู่ที่ A แต่ไฟล์ยังเป็น B จะทำอย่างไร",
+  "topic": 3,
+  "path": "auditor",
+  "nodes": [
+    {
+      "message": "Model A",
+      "hash": "5ef81f5",
+      "tag": "model-a"
+    },
+    {
+      "message": "Model B",
+      "hash": "1522049",
+      "tag": "model-b"
+    }
+  ],
+  "head": 1,
+  "options": [
+    {
+      "title": "สั่ง dvc repro",
+      "points": [
+        "DVC ใช้ข้อมูลรุ่น B ที่ยังอยู่ในโฟลเดอร์ แล้วแก้รายงานให้ตรงกับผลใหม่",
+        "audit.py ได้ 355/360 และผ่านเกณฑ์ ส่วน dvc status ก็ขึ้น up to date"
+      ],
+      "result": "มีเพียง git status ที่จับได้ว่า dvc.lock, metrics.json และ raw.csv.dvc ขึ้น modified",
+      "verdict": "ผิด"
+    },
+    {
+      "title": "กู้รุ่น A ด้วย dvc pull",
+      "points": [
+        "ดึงไฟล์รุ่น A จากที่เก็บส่วนกลาง ถ้ามี A ในห้องเก็บของแล้ว ใช้ dvc checkout ได้",
+        "วัดซ้ำได้ 331/360 ตรงกับรายงานเดิม"
+      ],
+      "run": "9/03a",
+      "focus": [
+        "working tree clean",
+        "up to date"
+      ],
+      "verdict": "ถูก"
+    }
+  ],
+  "note": "เลือกวิธีกู้ไฟล์ตาม tag แล้วใช้ git status ยืนยันว่ารายงานและบันทึกยังตรงกับ commit เดิม",
+  "hint": "พิจารณาว่ารายงานหลังทำแต่ละวิธียังตรงกับรายงานใน commit เดิมหรือไม่"
+}

@@ -1,0 +1,91 @@
+{
+  "type": "pipeline",
+  "id": "train",
+  "title": "DVC รู้ได้อย่างไรว่า train ต้องมาทีหลัง",
+  "topic": 1,
+  "path": "min",
+  "steps": [
+    {
+      "title": "ทำขั้นแรก",
+      "note": "มินสั่ง dvc repro ครั้งแรก DVC แยกข้อมูลแล้วจดผลรอบนี้ไว้ใน dvc.lock",
+      "hint": "ดูชื่อขั้นหลัง Running stage แล้วสังเกตชื่อไฟล์บันทึกที่เพิ่งเกิดขึ้น",
+      "status": [
+        "run"
+      ],
+      "cause": [
+        "train.csv",
+        "test.csv"
+      ],
+      "aside": [
+        "ผลจาก prepare",
+        "ตอนนี้มี train.csv พร้อมให้ขั้นถัดไปอ่านแล้ว"
+      ],
+      "run": "5/02b",
+      "focus": [
+        "Running stage",
+        "Generating lock file"
+      ],
+      "keep": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "title": "เพิ่มขั้น train",
+      "note": "มินระบุให้ train อ่าน train.csv ซึ่งเป็นผลจาก prepare ชื่อไฟล์เดียวกันจึงเชื่อมสองขั้น",
+      "hint": "ตามเส้นประผ่าน train.csv แล้วแยกไฟล์โค้ดออกจากข้อมูลฝึก",
+      "status": [
+        "wait",
+        "wait"
+      ],
+      "cause": [
+        "train.csv"
+      ],
+      "aside": [
+        "จุดเชื่อม",
+        "ชื่อใน outs ของ prepare ตรงกับชื่อใน deps ของ train"
+      ],
+      "params": false,
+      "run": "5/03a:1",
+      "focus": [
+        "-d train.csv",
+        "-o model.joblib"
+      ],
+      "keep": [
+        1,
+        2
+      ]
+    },
+    {
+      "title": "รันอีกครั้ง",
+      "note": "ข้อมูลที่ prepare อ่านยังเหมือนเดิม DVC จึงข้ามขั้นนี้ แล้วฝึกโมเดลตามสูตรที่เพิ่งเพิ่ม",
+      "hint": "เปรียบเทียบคำกริยาหลังชื่อ prepare กับข้อความหน้าชื่อ train",
+      "status": [
+        "skip",
+        "run"
+      ],
+      "cause": [
+        "train.csv",
+        "model.joblib"
+      ],
+      "aside": [
+        "ผลจาก train",
+        "DVC เก็บไฟล์ model.joblib ที่สร้างขึ้นให้เอง"
+      ],
+      "params": false,
+      "run": "5/03a:2",
+      "focus": [
+        "didn't change, skipping",
+        "Running stage 'train'"
+      ],
+      "keep": [
+        1,
+        3,
+        4,
+        6
+      ]
+    }
+  ]
+}

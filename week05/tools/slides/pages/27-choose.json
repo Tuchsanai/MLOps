@@ -1,0 +1,45 @@
+{
+  "type": "decision",
+  "title": "สรุปคำสั่งสำหรับตรวจ กู้ ส่ง รับ และย้อนรุ่นข้อมูล",
+  "nodes": [
+    {
+      "hash": "b906ef9",
+      "message": "Data round 1"
+    },
+    {
+      "hash": "b3b4595",
+      "message": "Add remote storage",
+      "tag": "data-v1"
+    },
+    {
+      "hash": "911c65c",
+      "message": "Data round 2",
+      "tag": "data-v2"
+    }
+  ],
+  "head": 3,
+  "rows": [
+    [
+      "ไฟล์เปลี่ยนไปจากที่ฝากไว้หรือไม่",
+      "dvc status"
+    ],
+    [
+      "เก็บไฟล์ที่แก้ผิดไว้ แล้วกู้ของเดิม",
+      "mv raw.csv ../broken.csv → dvc checkout"
+    ],
+    [
+      "ส่งข้อมูลและบัตรที่บันทึกแล้วให้ทีม",
+      "dvc push → git push origin main --tags"
+    ],
+    [
+      "รับบัตรและข้อมูลใหม่จากทีม",
+      "git pull → dvc pull"
+    ],
+    [
+      "ย้อนรุ่นที่มีอยู่ในห้องเก็บของ",
+      "git switch --detach <tag> → dvc checkout"
+    ]
+  ],
+  "hint": "พิจารณาว่าต้องเปลี่ยนบัตรรับฝากด้วยหรือไม่ แล้วเลือกแหล่งข้อมูลจากห้องเก็บของหรือที่เก็บส่วนกลาง",
+  "topic": 4
+}

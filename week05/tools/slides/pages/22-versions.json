@@ -1,0 +1,22 @@
+{
+  "type": "divider",
+  "title": "รุ่นใหม่มา รุ่นเดิมยังอยู่ไหม?",
+  "subtitle": "มินกับก้องจะกลับไปเปิด data-v1 หลังรับภาพรอบใหม่ได้อย่างไร?",
+  "hint": "พิจารณาตำแหน่ง HEAD ก่อนรับข้อมูลรอบใหม่ แล้วเปรียบเทียบป้ายชื่อบนกระเป๋ากับบัตรในมือมิน",
+  "id": "versions",
+  "nodes": [
+    {
+      "hash": "b906ef9",
+      "message": "Data round 1"
+    },
+    {
+      "hash": "b3b4595",
+      "message": "Add remote storage",
+      "tag": "data-v1"
+    }
+  ],
+  "head": 2,
+  "image": "two-versions.jpg",
+  "alt": "มินเปิดสมุดบัตรรับฝาก ก้องวางกระเป๋า data-v1 และ data-v2 แยกชั้น",
+  "topic": 4
+}

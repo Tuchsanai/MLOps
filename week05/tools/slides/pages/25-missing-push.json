@@ -1,0 +1,262 @@
+{
+  "type": "walk",
+  "title": "ก้องรับข้อมูลไม่ได้ ใครลืมส่งอะไร?",
+  "path": "kong",
+  "panels": [
+    {
+      "label": "มิน · เครื่องผู้ส่ง",
+      "theme": "work",
+      "symbol": "folder",
+      "states": {
+        "both": {
+          "file": "data-v2",
+          "stat": "มีบัตรและข้อมูล",
+          "items": [
+            "ticket:V2",
+            "bag:V2"
+          ]
+        }
+      }
+    },
+    {
+      "label": "dev2 · ที่เก็บส่วนกลาง",
+      "theme": "dvc",
+      "symbol": "box",
+      "states": {
+        "missing": {
+          "file": "data-v2",
+          "stat": "มีบัตรใหม่ ข้อมูลเดิม",
+          "items": [
+            "ticket:V2",
+            "bag:V1"
+          ]
+        },
+        "ready": {
+          "file": "data-v2",
+          "stat": "บัตรและข้อมูลครบ",
+          "items": [
+            "ticket:V2",
+            "bag:V1",
+            "bag:V2"
+          ]
+        }
+      }
+    },
+    {
+      "label": "ก้อง · โฟลเดอร์งาน",
+      "theme": "work",
+      "symbol": "folder",
+      "states": {
+        "new": {
+          "file": "data-v2",
+          "stat": "มีบัตรใหม่ ข้อมูลเดิม",
+          "items": [
+            "ticket:V2",
+            "bag:V1"
+          ]
+        },
+        "missing": {
+          "file": "raw.csv.dvc",
+          "stat": "มีเพียงบัตรใหม่",
+          "items": [
+            "ticket:V2"
+          ]
+        }
+      }
+    },
+    {
+      "label": "ก้อง · ห้องเก็บของ",
+      "theme": "dvc",
+      "symbol": "box",
+      "states": {
+        "v1": {
+          "file": ".dvc/cache",
+          "stat": "ยังมีข้อมูล V1",
+          "items": [
+            "bag:V1"
+          ]
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "phase": "รับบัตร",
+      "title": "ก้องได้บัตรรุ่นใหม่",
+      "note": "git pull รับประวัติที่มินส่งมา บัตรในเครื่องก้องเปลี่ยนเป็น V2 ส่วนข้อมูลยังเป็น V1",
+      "run": "4/02a:1",
+      "locations": [
+        "both",
+        "missing",
+        "new",
+        "v1"
+      ],
+      "io": [
+        "-",
+        "r",
+        "w",
+        "-"
+      ],
+      "hint": "เปรียบเทียบป้ายรุ่นบนบัตรและกระเป๋าของก้องหลังรับประวัติจาก Git",
+      "head": 3
+    },
+    {
+      "phase": "รับข้อมูล",
+      "title": "ก้องหาข้อมูลรอบใหม่ไม่พบ",
+      "note": "WARNING ระบุว่าไม่มี V2 ทั้งในเครื่องก้องและบน dev2 ส่วน V1 ยังอยู่ในห้องเก็บของของก้อง",
+      "run": "4/02a:2",
+      "keep": [
+        1,
+        2,
+        3
+      ],
+      "focus": [
+        "WARNING",
+        "neither locally nor on remote",
+        "53e972"
+      ],
+      "locations": [
+        "both",
+        "missing",
+        "missing",
+        "v1"
+      ],
+      "io": [
+        "-",
+        "r",
+        "rw",
+        "cache"
+      ],
+      "hint": "อ่านขอบเขตของคำว่า locally และ remote ในบรรทัดคำเตือน แล้วเทียบรหัสกับบัตรที่มินแก้ไข",
+      "head": 3
+    },
+    {
+      "phase": "รับข้อมูล",
+      "title": "อ่านให้ถึงบรรทัด ERROR",
+      "note": "ในผลเดิม แม้จะเห็น Everything is up to date. แต่ ERROR ยืนยันว่า DVC วาง raw.csv ไม่สำเร็จ",
+      "run": "4/02a:2",
+      "keep": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "focus": [
+        "ERROR:",
+        "Checkout failed",
+        "raw.csv"
+      ],
+      "locations": [
+        "both",
+        "missing",
+        "missing",
+        "v1"
+      ],
+      "io": [
+        "-",
+        "r",
+        "rw",
+        "cache"
+      ],
+      "hint": "ตรวจบรรทัดที่ตามหลังข้อความ up to date. แล้วระบุชื่อไฟล์ที่นำกลับมาวางไม่ได้",
+      "head": 3
+    },
+    {
+      "phase": "ตรวจ",
+      "title": "ก้องยังมีรอบแรกในเครื่อง",
+      "note": "DVC นำ raw.csv เดิมออกก่อนวางรุ่นใหม่ ตอนนี้เหลือแค่บัตรในโฟลเดอร์งาน ส่วนข้อมูลเก่ายังอยู่ในห้องเก็บของ",
+      "run": "4/02b",
+      "focus": [
+        "raw.csv.dvc",
+        "f7/20b6"
+      ],
+      "locations": [
+        "both",
+        "missing",
+        "missing",
+        "v1"
+      ],
+      "io": [
+        "-",
+        "-",
+        "r",
+        "r"
+      ],
+      "hint": "เทียบสิ่งที่ ls แสดงในโฟลเดอร์งานกับรหัสที่ find พบในห้องเก็บของ",
+      "head": 3
+    },
+    {
+      "phase": "ตรวจ",
+      "title": "มินตรวจพบว่ายังไม่ได้ส่งข้อมูล",
+      "note": "มินกลับมาตรวจจากฝั่งผู้ส่ง คำว่า new บอกว่าข้อมูลรุ่นที่เปิดอยู่ยังขาดบน dev2",
+      "run": "4/03a:1",
+      "focus": [
+        "new:",
+        "raw.csv"
+      ],
+      "locations": [
+        "both",
+        "missing",
+        "missing",
+        "v1"
+      ],
+      "io": [
+        "r",
+        "r",
+        "-",
+        "-"
+      ],
+      "hint": "สังเกตชื่อโฟลเดอร์ min และตัวเลือก -c ก่อนอ่านชื่อไฟล์ที่ยังขาดบนที่เก็บส่วนกลาง",
+      "path": "min",
+      "head": 3
+    },
+    {
+      "phase": "ส่งข้อมูล",
+      "title": "มินส่งข้อมูลที่ขาดขึ้น dev2",
+      "note": "มินใช้ dvc push ส่ง V2 คราวนี้ที่เก็บส่วนกลางมีข้อมูลทั้งสองรุ่น ก้องจึงขอรับข้อมูลอีกครั้งได้",
+      "run": "4/03a:2",
+      "focus": [
+        "1 file pushed"
+      ],
+      "locations": [
+        "both",
+        "ready",
+        "missing",
+        "v1"
+      ],
+      "io": [
+        "r",
+        "w",
+        "-",
+        "-"
+      ],
+      "hint": "ติดตามกระเป๋า V2 ไปยังเครื่องปลายทาง แล้วพิจารณาว่าเครื่องของก้องได้รับไฟล์แล้วหรือยัง",
+      "path": "min",
+      "head": 3,
+      "moves": [
+        [
+          1,
+          2,
+          "bag:V2"
+        ]
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "hash": "b906ef9",
+      "message": "Data round 1"
+    },
+    {
+      "hash": "b3b4595",
+      "message": "Add remote storage",
+      "tag": "data-v1"
+    },
+    {
+      "hash": "911c65c",
+      "message": "Data round 2",
+      "tag": "data-v2"
+    }
+  ],
+  "topic": 4
+}

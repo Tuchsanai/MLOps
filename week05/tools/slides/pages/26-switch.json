@@ -1,0 +1,292 @@
+{
+  "type": "walk",
+  "topic": 4,
+  "title": "ทำไมต้องย้อนบัตรก่อนย้อนข้อมูล?",
+  "path": "kong",
+  "nodes": [
+    {
+      "hash": "b906ef9",
+      "message": "Data round 1"
+    },
+    {
+      "hash": "b3b4595",
+      "message": "Add remote storage",
+      "tag": "data-v1"
+    },
+    {
+      "hash": "911c65c",
+      "message": "Data round 2",
+      "tag": "data-v2"
+    }
+  ],
+  "panels": [
+    {
+      "label": "Git · ประวัติ",
+      "theme": "git",
+      "symbol": "branch",
+      "states": {
+        "both": {
+          "items": [
+            "ticket:V1",
+            "ticket:V2"
+          ],
+          "file": "2 tags",
+          "stat": "บัตรรับฝาก"
+        }
+      }
+    },
+    {
+      "label": "บัตรในโฟลเดอร์งาน",
+      "theme": "git",
+      "symbol": "ticket",
+      "states": {
+        "v2": {
+          "items": [
+            "ticket:V2"
+          ],
+          "file": "raw.csv.dvc",
+          "stat": "ข้อมูลรอบ 2"
+        },
+        "v1": {
+          "items": [
+            "ticket:V1"
+          ],
+          "file": "raw.csv.dvc",
+          "stat": "ข้อมูลรอบ 1"
+        },
+        "remote": {
+          "title": "dev2 · ที่เก็บส่วนกลาง",
+          "symbol": "box",
+          "file": "/srv/dvc/digit8",
+          "stat": "มี 2 รุ่น",
+          "items": [
+            "bag:V1",
+            "bag:V2"
+          ],
+          "theme": "dvc"
+        }
+      }
+    },
+    {
+      "label": "ห้องเก็บของ",
+      "theme": "dvc",
+      "symbol": "box",
+      "states": {
+        "both": {
+          "items": [
+            "bag:V1",
+            "bag:V2"
+          ],
+          "file": ".dvc/cache",
+          "stat": "มี 2 รุ่น"
+        }
+      }
+    },
+    {
+      "label": "ข้อมูลในโฟลเดอร์งาน",
+      "theme": "work",
+      "symbol": "folder",
+      "states": {
+        "v2": {
+          "items": [
+            "bag:V2"
+          ],
+          "file": "raw.csv",
+          "number": "1,667",
+          "stat": "บรรทัด"
+        },
+        "v1": {
+          "items": [
+            "bag:V1"
+          ],
+          "file": "raw.csv",
+          "number": 861,
+          "stat": "บรรทัด"
+        },
+        "ready": {
+          "title": "ก้อง · โฟลเดอร์งาน",
+          "file": "raw.csv",
+          "stat": "บรรทัด",
+          "number": "1,667",
+          "items": [
+            "ticket:V2",
+            "bag:V2"
+          ]
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "phase": "รับข้อมูล",
+      "title": "ก้องรับข้อมูล V2 จาก dev2",
+      "note": "dvc pull รับ V2 จาก dev2 เข้าห้องเก็บของของก้อง แล้ววาง raw.csv ตามบัตร V2 ในโฟลเดอร์งาน",
+      "head": 3,
+      "locations": [
+        "both",
+        "remote",
+        "both",
+        "ready"
+      ],
+      "io": [
+        "-",
+        "r",
+        "rw",
+        "rw"
+      ],
+      "run": "4/04a",
+      "hint": "ติดตามข้อมูลจาก dev2 เข้าห้องเก็บของของก้องแล้วตรวจจำนวนบรรทัดของ raw.csv ในโฟลเดอร์งาน",
+      "focus": [
+        "1 file fetched",
+        "1667 raw.csv"
+      ]
+    },
+    {
+      "phase": "ย้อนบัตร",
+      "title": "Git เปลี่ยนบัตรรับฝาก",
+      "note": "HEAD กลับไปที่ data-v1 แล้ว แต่ raw.csv ยังมี 1,667 บรรทัดเท่าเดิม",
+      "head": 2,
+      "locations": [
+        "both",
+        "v1",
+        "both",
+        "v2"
+      ],
+      "io": [
+        "r",
+        "w",
+        "-",
+        "r"
+      ],
+      "moves": [
+        [
+          1,
+          2,
+          "ticket:V1"
+        ]
+      ],
+      "run": "4/04b:1,2",
+      "hint": "เปรียบเทียบเลขรุ่นบนบัตรในโฟลเดอร์งานกับกระเป๋าที่อยู่ขวาสุด",
+      "focus": [
+        "b3b4595",
+        "1667 raw.csv"
+      ]
+    },
+    {
+      "phase": "ตรวจ",
+      "title": "บัตรกับข้อมูลคนละรุ่น",
+      "note": "DVC อ่านบัตรในโฟลเดอร์งานแล้วพบว่าเนื้อหาของ raw.csv ไม่ตรงกับบัตร",
+      "head": 2,
+      "locations": [
+        "both",
+        "v1",
+        "both",
+        "v2"
+      ],
+      "io": [
+        "-",
+        "card",
+        "cache",
+        "r"
+      ],
+      "run": "4/04b:3",
+      "hint": "อ่านชื่อไฟล์หลัง modified และแยกแยะระหว่างบัตรรับฝากกับตัวข้อมูล",
+      "focus": [
+        "modified:"
+      ]
+    },
+    {
+      "phase": "ย้อนข้อมูล",
+      "title": "DVC หยิบข้อมูลตามบัตร",
+      "note": "ตัว M หมายถึงเปลี่ยนไฟล์ที่มีอยู่ คราวนี้ DVC เปลี่ยน raw.csv จาก V2 เป็น V1 จึงเหลือ 861 บรรทัด",
+      "head": 2,
+      "locations": [
+        "both",
+        "v1",
+        "both",
+        "v1"
+      ],
+      "io": [
+        "-",
+        "card",
+        "r",
+        "w"
+      ],
+      "moves": [
+        [
+          3,
+          4,
+          "bag:V1"
+        ]
+      ],
+      "run": "4/04c",
+      "hint": "เทียบเลขรุ่นบนบัตรกับกระเป๋าอีกครั้ง สังเกตว่า HEAD ยังอยู่ที่เดิม",
+      "focus": [
+        "M       raw.csv",
+        "861 raw.csv"
+      ]
+    },
+    {
+      "phase": "กลับ main",
+      "title": "ก้องสลับบัตรกลับมาที่ main",
+      "note": "Git เปลี่ยนบัตรกลับเป็น V2 แต่ไฟล์งานยังเป็น V1 จึงต้องวางข้อมูลให้ตรงกับบัตรอีกครั้ง",
+      "run": "4/04d:1",
+      "focus": [
+        "Switched to branch 'main'"
+      ],
+      "locations": [
+        "both",
+        "v2",
+        "both",
+        "v1"
+      ],
+      "io": [
+        "r",
+        "w",
+        "-",
+        "-"
+      ],
+      "hint": "เทียบตำแหน่ง HEAD กับรุ่นของไฟล์งานหลังกลับมาสาขาหลัก ก่อนให้ DVC วางข้อมูล",
+      "head": 3,
+      "moves": [
+        [
+          1,
+          2,
+          "ticket:V2"
+        ]
+      ]
+    },
+    {
+      "phase": "กลับ main",
+      "title": "ไฟล์กลับมาครบ 1,667 บรรทัด",
+      "note": "ตัว M บอกว่า DVC เปลี่ยนไฟล์ที่มีอยู่จาก V1 กลับเป็น V2 แล้ว ข้อมูลจึงตรงกับบัตร data-v2",
+      "run": "4/04d:2,3,4",
+      "focus": [
+        "M       raw.csv",
+        "1667 raw.csv",
+        "up to date."
+      ],
+      "locations": [
+        "both",
+        "v2",
+        "both",
+        "v2"
+      ],
+      "io": [
+        "-",
+        "card",
+        "r",
+        "rw"
+      ],
+      "hint": "เทียบจำนวนบรรทัดกับตอนเริ่มต้น แล้วตรวจข้อความจาก dvc status ประกอบกัน",
+      "head": 3,
+      "moves": [
+        [
+          3,
+          4,
+          "bag:V2"
+        ]
+      ]
+    }
+  ]
+}

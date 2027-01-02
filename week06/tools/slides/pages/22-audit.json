@@ -1,0 +1,276 @@
+{
+  "type": "walk",
+  "id": "audit",
+  "title": "ทำไมรายงานบอก 331 แต่โมเดลได้ 355",
+  "topic": 3,
+  "path": "auditor",
+  "nodes": [
+    {
+      "message": "Model A",
+      "hash": "5ef81f5",
+      "tag": "model-a"
+    },
+    {
+      "message": "Model B",
+      "hash": "1522049",
+      "tag": "model-b"
+    }
+  ],
+  "head": 2,
+  "lead": {
+    "title": "ผลวัดไม่ตรงกับรายงาน",
+    "note": "รายงานกับไฟล์โมเดลอยู่ในโฟลเดอร์เดียวกัน จะตรวจได้อย่างไรว่ามาจากรุ่นเดียวกัน",
+    "hint": "แยกตัวเลขที่มาจากรายงานออกจากตัวเลขที่วัดได้จากโมเดลจริง",
+    "image": "auditor.jpg",
+    "alt": "ผู้ตรวจสอบเทียบรายงาน 331 กับผลวัดโมเดล 355"
+  },
+  "panels": [
+    {
+      "label": "Git · รายงานและบันทึก",
+      "theme": "git",
+      "symbol": "branch",
+      "states": {
+        "a": {
+          "file": "metrics.json",
+          "stat": "รุ่น A · 331/360",
+          "items": [
+            "ticket:A"
+          ]
+        },
+        "b": {
+          "file": "metrics.json",
+          "stat": "รุ่น B · 355/360",
+          "items": [
+            "ticket:B"
+          ]
+        },
+        "lock": {
+          "file": "dvc.lock",
+          "stat": "ต้องใช้โมเดลรุ่น A",
+          "items": [
+            "ticket:A"
+          ]
+        }
+      }
+    },
+    {
+      "label": "โมเดลในโฟลเดอร์งาน",
+      "theme": "work",
+      "symbol": "folder",
+      "states": {
+        "restored": {
+          "file": "model.joblib",
+          "stat": "รุ่น A · 331/360",
+          "items": [
+            "bag:A"
+          ]
+        },
+        "b": {
+          "file": "model.joblib",
+          "stat": "รุ่น B · 355/360",
+          "items": [
+            "bag:B"
+          ]
+        },
+        "short": {
+          "file": "model.joblib",
+          "stat": "รุ่น B · 355/360",
+          "items": [
+            "bag:B"
+          ]
+        }
+      }
+    },
+    {
+      "label": "ห้องเก็บของในเครื่อง",
+      "theme": "dvc",
+      "symbol": "box",
+      "states": {
+        "b": {
+          "file": ".dvc/cache",
+          "stat": "มี B · ยังไม่มี A",
+          "items": [
+            "bag:B"
+          ]
+        },
+        "both": {
+          "file": ".dvc/cache",
+          "stat": "มี A และ B",
+          "items": [
+            "bag:A",
+            "bag:B"
+          ]
+        }
+      }
+    },
+    {
+      "label": "ที่เก็บส่วนกลาง · dev2",
+      "theme": "dvc",
+      "symbol": "box",
+      "states": {
+        "both": {
+          "file": "model.joblib",
+          "stat": "มี A และ B",
+          "items": [
+            "bag:A",
+            "bag:B"
+          ]
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "phase": "เริ่มที่ B",
+      "title": "ตรวจรุ่น B หลังรับไฟล์",
+      "note": "ผู้ตรวจสอบรับรุ่น B มาแล้ว คะแนนตรงกับรายงาน ตอนนี้ในห้องเก็บของของเครื่องนี้มีเฉพาะรุ่น B",
+      "hint": "เทียบป้ายรุ่นของรายงานและโมเดลกับตำแหน่ง HEAD",
+      "head": 2,
+      "locations": [
+        "b",
+        "b",
+        "b",
+        "both"
+      ],
+      "io": [
+        "r",
+        "r",
+        "-",
+        "-"
+      ],
+      "run": "9/01b:1",
+      "focus": [
+        "355/360",
+        "same scores : YES"
+      ],
+      "keep": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "phase": "ย้อน Git",
+      "title": "Git เปลี่ยนรายงานเป็นรุ่น A",
+      "note": "HEAD ย้อนมาที่ model-a แล้ว แต่ไฟล์โมเดลยังเป็นรุ่น B คะแนนจึงไม่ตรงกัน",
+      "hint": "เทียบ report says กับ this model หลังเปลี่ยน tag ใน Git",
+      "head": 1,
+      "locations": [
+        "a",
+        "short",
+        "b",
+        "both"
+      ],
+      "io": [
+        "rw",
+        "r",
+        "-",
+        "-"
+      ],
+      "run": "9/02a",
+      "focus": [
+        "331/360",
+        "355/360",
+        "same scores : NO"
+      ],
+      "keep": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "phase": "ตรวจไฟล์",
+      "title": "เครื่องนี้ยังขาดไฟล์ของรุ่น A",
+      "note": "DVC อ่าน dvc.lock ของรุ่น A แล้วตรวจห้องเก็บของในเครื่อง คำว่า not in cache บอกว่ายังขาดไฟล์ของ A",
+      "hint": "ตามลูกศรจาก Git และห้องเก็บของในเครื่อง แล้วเทียบกับที่เก็บส่วนกลางซึ่งมีไฟล์ทั้งสองรุ่น",
+      "head": 1,
+      "locations": [
+        "lock",
+        "short",
+        "b",
+        "both"
+      ],
+      "io": [
+        "lock",
+        "r",
+        "cache",
+        "-"
+      ],
+      "run": "9/02b",
+      "focus": [
+        "not in cache:"
+      ],
+      "keep": [
+        1,
+        4,
+        9,
+        14
+      ]
+    },
+    {
+      "phase": "รับ A",
+      "title": "รับโมเดลรุ่น A ให้ตรงกับรายงาน",
+      "note": "dvc pull อ่าน dvc.lock แล้วรับ A จากที่เก็บส่วนกลางมาเติมในห้องเก็บของ ก่อนวาง A ในโฟลเดอร์งาน",
+      "hint": "ดูว่าห้องเก็บของมีครบทั้ง A และ B แล้ว ส่วนโฟลเดอร์งานมีโมเดล A ตามที่ dvc.lock ระบุ",
+      "head": 1,
+      "locations": [
+        "lock",
+        "restored",
+        "both",
+        "both"
+      ],
+      "io": [
+        "lock",
+        "w",
+        "rw",
+        "r"
+      ],
+      "run": "9/02c:1",
+      "focus": [
+        "model.joblib",
+        "3 files fetched"
+      ],
+      "moves": [
+        [
+          4,
+          3,
+          "bag:A"
+        ],
+        [
+          3,
+          2,
+          "bag:A"
+        ]
+      ]
+    },
+    {
+      "phase": "วัดซ้ำ",
+      "title": "คะแนนตรงกันแล้ว แต่รุ่น A ยังไม่ผ่าน",
+      "note": "ผู้ตรวจสอบกู้โมเดลได้ตรงรุ่น แม้ผลเรื่องเลข 8 ยังต่ำกว่าเกณฑ์",
+      "hint": "อ่าน same scores และ good enough แยกกัน แล้วเทียบกับผลเดิมที่มินบันทึก",
+      "head": 1,
+      "locations": [
+        "a",
+        "restored",
+        "both",
+        "both"
+      ],
+      "io": [
+        "r",
+        "r",
+        "-",
+        "-"
+      ],
+      "run": "9/02c:2",
+      "focus": [
+        "331/360",
+        "YES",
+        "NO"
+      ]
+    }
+  ]
+}

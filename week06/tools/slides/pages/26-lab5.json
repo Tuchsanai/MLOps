@@ -1,0 +1,29 @@
+{
+  "type": "divider",
+  "id": "lab5",
+  "title": "ให้ DVC จำลำดับงานแทนเรา",
+  "lab": 5,
+  "nodes": [
+    {
+      "message": "Data round 2",
+      "hash": "911c65c",
+      "tag": "data-v2"
+    }
+  ],
+  "head": 1,
+  "subtitle": "คุณคือมิน เริ่มใน PowerShell แล้วเข้า devtools ด้วยรหัสผ่าน passwd",
+  "hint": "เปิดทั้งสองคอนเทนเนอร์ก่อนเข้า devtools เมื่อล็อกอินแล้วจึงใช้คำสั่งของแล็บได้",
+  "agenda": [
+    "รันด้วยมือ แล้วดูไฟล์ที่ Git เห็น",
+    "เขียนสูตร prepare แล้วลองสั่งซ้ำ",
+    "เพิ่ม train และอ่านบันทึกของ DVC",
+    "ให้ Git เก็บโค้ดกับสูตร"
+  ],
+  "path": "PowerShell",
+  "snippet": "5/powershell/1",
+  "before": "docker start devtools dev2",
+  "catchup": [
+    "ถ้าขาดเรียน ให้รันใน devtools ก่อนเริ่ม LAB 5",
+    "bash /workspace/digit8-lab/files/catchup.sh 5"
+  ]
+}

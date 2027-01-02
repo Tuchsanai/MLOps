@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101e2c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>@@title@@</title>
+<style>@@css@@</style>
+</head>
+<body>
+<div id="viewer">
+  <div id="viewport">
+    <main id="stage" aria-label="สไลด์บทเรียน"></main>
+  </div>
+  <aside id="hint" aria-live="polite" hidden></aside>
+</div>
+<dialog id="popup" aria-labelledby="dialog-title"></dialog>
+<script type="application/json" id="deck">@@data@@</script>
+<script>@@js@@</script>
+<template id="font-licenses">@@licenses@@</template>
+</body>
+</html>

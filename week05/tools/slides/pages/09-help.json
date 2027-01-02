@@ -1,0 +1,57 @@
+{
+  "type": "resources",
+  "title": "หาวิธีใช้ DVC ได้ที่ไหน?",
+  "steps": [
+    {
+      "title": "ในเครื่อง · ใส่ --help หลัง dvc เพื่อดูภาพรวม หรือหลัง add เพื่อดูวิธีติดตามไฟล์",
+      "path": "เครื่องที่ติดตั้ง DVC",
+      "run": "0/01a",
+      "keep": [
+        1,
+        4,
+        9,
+        14,
+        15,
+        16,
+        17,
+        21,
+        22,
+        24,
+        25
+      ],
+      "focus": [
+        "dvc command --help",
+        "Track data files or directories with DVC.",
+        "Input files/directories to add."
+      ],
+      "hint": "ดูรูปแบบใต้ Available Commands แล้วเทียบกับ dvc add --help คำว่า targets ระบุไฟล์หรือโฟลเดอร์ที่จะให้ DVC ติดตาม"
+    },
+    {
+      "title": "บนเว็บ · เลือกลิงก์ตามคำถามที่ต้องการตอบ",
+      "links": [
+        [
+          "เริ่มใช้ DVC ครั้งแรก",
+          "https://dvc.org/doc/start"
+        ],
+        [
+          "ค้นความหมายของคำสั่ง",
+          "https://dvc.org/doc/command-reference"
+        ],
+        [
+          "อ่านคำถามและถามชุมชน",
+          "https://discuss.dvc.org"
+        ],
+        [
+          "สนทนากับผู้ใช้ DVC",
+          "https://dvc.org/chat"
+        ],
+        [
+          "ดูโค้ดหรือแจ้งปัญหา",
+          "https://github.com/treeverse/dvc"
+        ]
+      ],
+      "hint": "แยกคู่มือเริ่มต้นกับคู่มือรายคำสั่งออกจากช่องทางถามชุมชนและแจ้งปัญหา ลิงก์เหล่านี้ต้องใช้อินเทอร์เน็ต"
+    }
+  ],
+  "topic": 1
+}

@@ -1,0 +1,250 @@
+{
+  "type": "walk",
+  "title": "ส่งด้วย Git แล้ว ข้อมูลถึง dev2 หรือยัง?",
+  "path": "min",
+  "panels": [
+    {
+      "label": "devtools · เครื่องของมิน",
+      "theme": "work",
+      "symbol": "folder",
+      "states": {
+        "address": {
+          "file": ".dvc/config",
+          "stat": "ระบุที่อยู่แล้ว",
+          "items": [
+            "ticket:V1",
+            "bag:V1"
+          ]
+        },
+        "ready": {
+          "file": "data-v1",
+          "stat": "มีบัตรและข้อมูล",
+          "items": [
+            "ticket:V1",
+            "bag:V1"
+          ]
+        },
+        "git": {
+          "file": "/srv/git/digit8.git",
+          "stat": "เก็บประวัติโค้ดและบัตรรับฝาก",
+          "title": "dev2 · ที่เก็บของ Git",
+          "symbol": "branch",
+          "theme": "git"
+        }
+      }
+    },
+    {
+      "label": "dev2 · ที่เก็บส่วนกลาง",
+      "theme": "dvc",
+      "symbol": "box",
+      "states": {
+        "empty": [
+          "dev2",
+          "ยังไม่ได้รับไฟล์"
+        ],
+        "card": {
+          "file": "data-v1",
+          "stat": "มีเพียงบัตรรับฝาก",
+          "items": [
+            "ticket:V1"
+          ]
+        },
+        "ready": {
+          "file": "data-v1",
+          "stat": "มีบัตรและข้อมูล",
+          "items": [
+            "ticket:V1",
+            "bag:V1"
+          ]
+        },
+        "dvc": {
+          "file": "/srv/dvc/digit8",
+          "stat": "ที่สำหรับเก็บตัวข้อมูล",
+          "title": "dev2 · ที่เก็บของ DVC"
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "phase": "ที่เก็บ",
+      "title": "dev2 มีที่เก็บแยกกันสองแห่ง",
+      "note": "มินสร้างที่เก็บ Git แบบ --bare ซึ่งมีแต่ประวัติ ไม่มีไฟล์งานให้แก้ แล้วตั้งชื่อปลายทางว่า origin",
+      "run": "2/02a",
+      "focus": [
+        "--bare",
+        "origin",
+        "/srv/git/digit8.git"
+      ],
+      "locations": [
+        "git",
+        "dvc"
+      ],
+      "io": [
+        "w",
+        "-"
+      ],
+      "count": 1,
+      "head": 1,
+      "hint": "ดูที่อยู่หลังคำสั่ง git init และ git remote add แล้วเทียบกับสองกล่องบน dev2 ส่วนที่เก็บของ DVC จะตั้งค่าในจังหวะถัดไป"
+    },
+    {
+      "phase": "ที่อยู่",
+      "title": "มินระบุที่เก็บส่วนกลาง",
+      "note": "มินตั้งชื่อที่เก็บว่า storage แล้วใช้ -d เลือกเป็นที่เก็บหลัก DVC จดที่อยู่ไว้ใน .dvc/config",
+      "run": "2/03a",
+      "keep": [
+        1,
+        2,
+        3,
+        5,
+        7
+      ],
+      "focus": [
+        "remote = storage",
+        "url = ssh://dev2/srv/dvc/digit8"
+      ],
+      "locations": [
+        "address",
+        "empty"
+      ],
+      "io": [
+        "rw",
+        "-"
+      ],
+      "hint": "เปรียบเทียบชื่อหลัง -d กับค่า remote แล้วตรวจว่าส่วนท้ายของคำสั่งตรงกับค่า url",
+      "count": 1,
+      "head": 1
+    },
+    {
+      "phase": "บันทึก",
+      "title": "บันทึกที่อยู่ก่อนตั้งชื่อรุ่น",
+      "note": "มินบันทึก .dvc/config ใน Git แล้วติด tag ชื่อ data-v1 ให้ commit ที่มีที่อยู่แล้ว",
+      "run": "2/03b",
+      "focus": [
+        "b3b4595",
+        "tag: data-v1"
+      ],
+      "locations": [
+        "ready",
+        "empty"
+      ],
+      "io": [
+        "rw",
+        "-"
+      ],
+      "hint": "อ่านประวัติจาก git log โดยดูตำแหน่ง HEAD และชื่อรุ่นที่กำกับ commit เดียวกัน",
+      "head": 2
+    },
+    {
+      "phase": "ส่งบัตร",
+      "title": "Git ส่งบัตรและชื่อรุ่น",
+      "note": "มินส่งประวัติจากสาขาหลัก main พร้อม tag ไปยังที่เก็บของ Git บน dev2 ตัวข้อมูลยังอยู่ที่เครื่องมิน",
+      "run": "2/04a",
+      "keep": [
+        1,
+        8,
+        9,
+        10
+      ],
+      "focus": [
+        "/srv/git/digit8.git",
+        "data-v1 -> data-v1"
+      ],
+      "locations": [
+        "ready",
+        "card"
+      ],
+      "io": [
+        "r",
+        "w"
+      ],
+      "hint": "ตรวจเส้นทางปลายทางของ Git และชื่อรุ่นในบรรทัด new tag",
+      "head": 2,
+      "moves": [
+        [
+          1,
+          2,
+          "ticket:V1"
+        ]
+      ]
+    },
+    {
+      "phase": "ตรวจ",
+      "title": "บน dev2 ยังขาด raw.csv",
+      "note": "เมื่อเทียบกับที่เก็บส่วนกลาง คำว่า new หมายถึงข้อมูลรุ่นนี้มีในเครื่องมิน แต่ยังไม่มีที่ปลายทาง",
+      "run": "2/04b",
+      "focus": [
+        "new:",
+        "raw.csv"
+      ],
+      "locations": [
+        "ready",
+        "card"
+      ],
+      "io": [
+        "r",
+        "r"
+      ],
+      "hint": "อ่านชื่อไฟล์หลัง new แล้วเทียบกับสิ่งที่ Git ส่งในจังหวะก่อน",
+      "head": 2
+    },
+    {
+      "phase": "ส่งข้อมูล",
+      "title": "DVC ส่งตัวข้อมูลตามไป",
+      "note": "มินใช้ dvc push ส่งข้อมูลจากห้องเก็บของไปยังที่เก็บของ DVC บน dev2",
+      "run": "2/04c:1",
+      "focus": [
+        "1 file pushed"
+      ],
+      "locations": [
+        "ready",
+        "ready"
+      ],
+      "io": [
+        "r",
+        "w"
+      ],
+      "hint": "ติดตามกระเป๋า V1 จากเครื่องมินไปยัง dev2 แล้วอ่านจำนวนไฟล์ที่ส่ง",
+      "head": 2,
+      "moves": [
+        [
+          1,
+          2,
+          "bag:V1"
+        ]
+      ]
+    },
+    {
+      "phase": "ยืนยัน",
+      "title": "ตรวจอีกครั้ง ข้อมูลตรงกันแล้ว",
+      "note": "คำว่า in sync ยืนยันว่าข้อมูลของรุ่นที่เปิดอยู่ตรงกับที่เก็บส่วนกลางชื่อ storage",
+      "run": "2/04c:2",
+      "focus": [
+        "in sync"
+      ],
+      "locations": [
+        "ready",
+        "ready"
+      ],
+      "io": [
+        "r",
+        "r"
+      ],
+      "hint": "เปรียบเทียบผลของคำสั่งเดิมก่อนและหลังส่งข้อมูล โดยสังเกตชื่อที่เก็บที่นำมาเทียบ",
+      "head": 2
+    }
+  ],
+  "nodes": [
+    {
+      "hash": "b906ef9",
+      "message": "Data round 1"
+    },
+    {
+      "hash": "b3b4595",
+      "message": "Add remote storage",
+      "tag": "data-v1"
+    }
+  ],
+  "topic": 3
+}
