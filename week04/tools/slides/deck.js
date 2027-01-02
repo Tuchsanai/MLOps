@@ -27,7 +27,26 @@
       if (prior && (effect === 'reveal' || prior.isEqualNode(el))) continue;
       let ms = 225;
       let keys = [{opacity:0}, {opacity:1}];
-      if (effect === 'move' && prior) {
+      let easing = 'cubic-bezier(.2,.7,.25,1)';
+      if (effect === 'fly' && prior) {
+        // A file is carried along a low arc, slowly enough to follow with the eyes.
+        const a = prior.firstElementChild.dataset, b = el.firstElementChild.dataset;
+        const dx = a.x-b.x, dy = a.y-b.y, span = Math.hypot(dx,dy);
+        if (!span) continue;
+        keys = Array.from({length:11}, (_,i) => {
+          const t = i/10, lift = Math.min(60,span*.12)*4*t*(1-t);
+          return {transform:'translate('+dx*(1-t)+'px,'+(dy*(1-t)-lift)+'px)'};
+        });
+        ms = clamp(span*1.1,600,950);
+        easing = 'ease-in-out';
+      } else if (effect === 'type' || effect === 'wipe' || effect === 'wipe-left') {
+        // type: a command appears letter by letter. wipe: an arrow or a line is drawn from its start.
+        const letters = el.textContent.trim().length;
+        const hidden = effect === 'wipe-left' ? 'inset(-20% -2% -20% 100%)' : 'inset(-20% 100% -20% -2%)';
+        keys = [{clipPath:hidden},{clipPath:'inset(-20% -2% -20% -2%)'}];
+        ms = effect === 'type' ? letters*24 : 420;
+        easing = effect === 'type' ? 'steps('+letters+')' : 'ease-in-out';
+      } else if (effect === 'move' && prior) {
         const a = prior.firstElementChild.dataset, b = el.firstElementChild.dataset;
         const angle = Number(a.angle||0) - Number(b.angle||0);
         if (a.x===b.x && a.y===b.y && !angle) continue;
@@ -45,7 +64,7 @@
         keys[0].transform='translateY(-15px)';
         keys[1].transform='none';
       }
-      el.animate(keys,{duration:ms,delay:+delay,fill:'backwards',easing:'cubic-bezier(.2,.7,.25,1)'});
+      el.animate(keys,{duration:ms,delay:+delay,fill:'backwards',easing});
     }
   }
 
@@ -222,11 +241,16 @@
       case 'escape': panel(''); break;
       case 'home': go(0); break;
       case 'end': go(frames.length-1); break;
-      case 'arrowleft': go(pos-1); break;
-      case 'arrowright': case ' ': go(pos+1); break;
+      // A presentation remote sends Page Up and Page Down.
+      case 'arrowleft': case 'pageup': go(pos-1); break;
+      case 'arrowright': case 'pagedown': case ' ': go(pos+1); break;
       default: return;
     }
     e.preventDefault();
+  });
+  // A click on the slide goes on, as in PowerPoint. Links and selecting a command still work.
+  $('canvas').addEventListener('click',e=>{
+    if(!e.target.closest('a') && !getSelection().toString()) go(pos+1);
   });
   $('canvas').addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
   $('canvas').addEventListener('touchend',e=>{

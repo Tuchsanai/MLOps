@@ -168,6 +168,28 @@ nothing to commit, working tree clean
 $ python reader.py
 Letter: 10520 Lat Krabang
 Wrong: 6 of 540 digits
+=== 6ง
+$ git restore --source=HEAD~3 .
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git diff --stat
+ README.md     | 1 -
+ postcodes.txt | 2 --
+ 2 files changed, 3 deletions(-)
+=== 6จ
+$ git restore .
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ git log --oneline -1
+22034dd (HEAD -> main) Add Phaya Thai
 === p1
 $ echo 'oops' >> clean.py
 $ git add clean.py

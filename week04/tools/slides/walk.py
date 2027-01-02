@@ -18,7 +18,6 @@ from zones import Change, GOLD, MINT, cancel_mark
 
 TOP, BOTTOM = 311, 618
 LEFT, RIGHT = 216, 1550
-W, S = 418, 823
 DASH = 'stroke-dasharray="9 8"'
 
 
@@ -86,9 +85,10 @@ def walkthrough(title, page, topic, rows, captions, reminder='', *, first=1, ste
     return render
 
 
-def heading(title, page, count, ex):
+def heading(title, page, count, ex, fit=True):
+    """fit=False keeps a short title at its own width."""
     a = header(title, page, 650 if ex.topic != 'tag' else 584, 49, count,
-               width=595 if ex.topic != 'tag' else 0)
+               width=595 if fit and ex.topic != 'tag' else 0)
     a += path('M708 11H1257L1239 135H684Z', base)
     a += path('M693 22H703L684 129H674Z', hot)
     a += txt(723, 60, 'รูปแบบที่', 30, 1, NAVY, 'start')
@@ -143,9 +143,7 @@ def columns(ex):
         return [(WORK, 579), (STAGE, 810), ('stash', 1166), (REPO, RIGHT)]
     if ex.topic == 'revert':
         return [(WORK, 586), (STAGE, 952), (REPO, RIGHT)]
-    if ex.topic == 'reset':
-        return [(WORK, 604), (STAGE, 984), (REPO, RIGHT)]
-    return [(WORK, 621), (STAGE, 1026), (REPO, RIGHT)]
+    return [(WORK, 604), (STAGE, 984), (REPO, RIGHT)]
 
 
 def grid(ex):
@@ -283,13 +281,6 @@ def travel(key, body, start, end, trail, ghost=True):
     return a + part(key, group(body, *end), 55)
 
 
-def history(key):
-    nodes = [Commit(str(i), x, 13, 29, 22) for i, x in enumerate((1115, 1288, 1461), 4)]
-    branch = Branch('main', '6', 1461, -58, 124, 40, 27)
-    head = Head('main', 1288, -58, 114, 45, 29)
-    return graph(key, nodes, [branch], head)
-
-
 def changes(ex, after):
     """Read tracked file diffs from [start] / [end], including spaces in lines."""
     rows = SECTIONS[ex.section]
@@ -304,36 +295,9 @@ def changes(ex, after):
     return files(edits), files(stage), new
 
 
-def restore(ex, after, key):
-    n = ex.number
-    work, stage, _ = changes(ex, False)
-    a = history(key)
-    targets = [(W, 376)]
-    if n == 1:
-        a += discarded('test', work[0], W) if after else group(card(work[0]), W)
-        a += group(card(stage[0]), S)
-    elif n == 2:
-        for change, y in zip(reversed(work), (-45, 42)):
-            if after:
-                a += discarded(change.filename, change, W, y, True)
-            else:
-                a += group(card(change, small=True, width=322), W, y)
-        a += empty(S)
-        targets = [(W+176, 371)]
-    else:
-        targets = [(S, 376)]
-        paper = card(stage[0], width=324)
-        if after:
-            a += travel('memo', paper, (S, 0), (W, 0), flow(S-118, W+172))
-        else:
-            a += empty(W) + group(paper, S)
-    return a, targets
-
-
 def state(ex, after):
     key = 'result' if after else 'start'
-    draw = {'restore': restore, 'tag': tags, 'stash': stash,
-            'reset': reset, 'revert': revert}[ex.topic]
+    draw = {'tag': tags, 'stash': stash, 'reset': reset, 'revert': revert}[ex.topic]
     return draw(ex, after, key)
 
 

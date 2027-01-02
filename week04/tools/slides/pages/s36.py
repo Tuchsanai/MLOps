@@ -13,7 +13,7 @@ HINT_STEPS = [
     'W1, W2 และ W3 เป็นงานเรื่องเดียวกันที่แยกเป็นสาม commit ให้พิจารณาจำนวน commit ที่ต้องย้อนกลับเพื่อไปถึง commit 10',
     '`HEAD~3` ระบุ commit 10 เป็นเป้าหมาย ส่วน `--soft` คงการเปลี่ยนแปลงไว้ใน Staging Area จึงสร้าง commit 11 แทนทั้งสามรายการได้',
 ]
-GUIDE = ['1ข', '1ค–1ง', '2ก', '2ข–2ค']
+GUIDE = ['1ข–1ง', '1จ–1ฉ', '2ก', '2ข–2ค']
 STEPS = len(GUIDE)
 CAPTIONS = ['จะเพิ่มไฟล์ที่ขาดใน commit นี้ได้อย่างไร',
             'ถอย commit เพิ่มไฟล์ที่ขาด แล้ว commit ใหม่',
@@ -26,12 +26,12 @@ def console(step):
     t = Terminal(2, 98, 746, 34, 30)
     if step == 1:
         a = t.run(260, '1ข', 'git add README.md')
-        a += t.run(373, '1ข', COMMIT, (0, 1), fs=32, gap=54)
-        a += t.run(552, '1ข', 'git status', (1, 3), colors=(base, WARN), gap=52, leading=48)
+        a += t.run(373, '1ง', COMMIT, (0, 1), fs=32, gap=54)
+        a += t.run(552, '1ง', 'git status', (1, 3), colors=(base, WARN), gap=52, leading=48)
     elif step == 2:
-        a = t.run(231, '1ค', 'git reset --soft HEAD~1', mark='--soft')
-        a += t.run(302, '1ง', 'git add check.py')
-        a += t.run(373, '1ง', COMMIT, (0, 1, 2), fs=32, colors=(base, OK, OK), gap=54)
+        a = t.run(231, '1จ', 'git reset --soft HEAD~1', mark='--soft')
+        a += t.run(302, '1ฉ', 'git add check.py')
+        a += t.run(373, '1ฉ', COMMIT, (0, 1, 2), fs=32, colors=(base, OK, OK), gap=54)
     elif step == 3:
         a = t.run(302, '2ก', 'git log --oneline -4', range(4), gap=94,
                   leading=60, size=33, colors=(WARN, WARN, WARN, base))
@@ -58,7 +58,7 @@ def snapshot(step):
     a += sheet(1087 if step == 1 else 1334, 309 if step == 1 else 498, 'check.py',
                227, 30, '#ffe3a2', -8 if step == 1 else 0, 'missing')
     a += use('paw', 1259, 404, .96, -14) + use('paw', 1428, 402, .94, 8)
-    section = '1ข' if step == 1 else '1ง'
+    section = '1ง' if step == 1 else '1ฉ'
     sha = output('lab2 ' + section, COMMIT)[0].split(']')[0].split()[-1]
     a += part('commit-id', code(1056, 631, sha, 33, MAIN), 130)
     a += path('M1160 619H1420', stroke=MAIN, w=5)

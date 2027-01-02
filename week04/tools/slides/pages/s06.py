@@ -1,73 +1,70 @@
-from art import (NAVY, base, boxdraw, cat, chevron, code, header, hot, ink,
-                 light, part, path, rayburst, slant, sparkle, takeaway, txt, use)
-from inspect_areas import (COLORS, COMMANDS, DIFF, GROUPS, SHOW, STAT,
-                           folder, marker, panels)
-from zones import GOLD, MINT
+from art import header, light, takeaway
+from cases import CLEAN, after_add, every_file, one_file, page, printed, project, scopes, strip
+from divider import subject
+from resets import typed
+from zones import MINT
 
-TITLE = 'จะทราบสถานะของไฟล์ในโฟลเดอร์ได้อย่างไร?'
-QUESTION = 'หากต้องการดูเนื้อหาที่ stage แล้ว ควรใช้คำสั่งใด'
-ANSWER = 'git diff --staged ซึ่งเปรียบเทียบ Staging Area กับ commit ล่าสุด ส่วน git diff ที่ไม่ระบุตัวเลือกแสดงเฉพาะส่วนที่ยังไม่ได้ stage'
-HINT_ABOUT = 'เริ่มจากภาพรวมของไฟล์ในโฟลเดอร์ แล้วใช้ `git status` ตรวจสอบสถานะ จากนั้นดูเนื้อหาที่เปลี่ยนด้วย `git diff` และ `git show`'
+TITLE = 'การยกเลิกการแก้ไขไฟล์'
+QUESTION = 'git restore postcodes.txt กับ git restore . ต่างกันอย่างไร'
+ANSWER = 'แบบแรกยกเลิกการแก้ไขเฉพาะไฟล์ที่ระบุ แบบที่สองยกเลิกทุกไฟล์ใน directory ปัจจุบัน'
+HINT_ABOUT = 'สองแถวแรกของตาราง: เริ่มจากไฟล์ของ commit 6 เกิดการแก้ไขผิด แล้วใช้ `git restore` ให้ไฟล์กลับมาเหมือนเดิม'
 HINT_STEPS = [
-    'ในภาพแสดงเฉพาะไฟล์ที่กำลังทำงานอยู่ จากชื่อไฟล์เพียงอย่างเดียว ยังไม่ทราบว่าไฟล์ใดถูกแก้ไข หรือไฟล์ใดพร้อม commit',
-    '`git add` เก็บสำเนาของ `postcodes.txt` ไว้ใน Staging Area โดยไฟล์ในโฟลเดอร์ยังอยู่ ส่วน commit 6 ยังเป็นเนื้อหาก่อนแก้ไข',
-    '`Changes to be committed` คือ stage แล้ว `Changes not staged` คือแก้ไขแต่ยังไม่ stage `Untracked files` คือไฟล์ใหม่ที่ Git ยังไม่ติดตาม',
-    'เครื่องหมาย `+` คือบรรทัดที่เพิ่ม ผลแสดงเฉพาะ `README.md` เนื่องจาก `postcodes.txt` ผ่าน `git add` แล้ว และ `memo.txt` ยังไม่ถูกติดตาม',
-    'ระบุรหัส commit ต่อท้ายเพื่อดูว่า commit นั้นแก้ไขบรรทัดใด ใช้ยืนยันสาเหตุเมื่อพบ commit ที่ผิดพลาด',
-    '`1 file changed` คือจำนวนไฟล์ และ `1 insertion(+)` คือจำนวนบรรทัดที่เพิ่ม ตัวเลือกนี้ใช้กับ `git diff` ได้เช่นกัน',
+    'หน้ากั้น: หัวข้อ git restore แบ่งเป็นสามเรื่องตามพื้นที่ที่เกี่ยวข้อง แถบด้านล่างแสดงเรื่องที่กำลังศึกษา',
+    'ตรงกับขั้นแรกของหน้า 3 คือโครงการมี 6 commit ที่ก้องสร้างไว้ `HEAD` ชี้ `main` และ `main` ชี้ commit 6',
+    'commit ล่าสุดเก็บไฟล์ชุดนี้ไว้ เมื่อยังไม่มีการแก้ไขใหม่ ทั้งสามพื้นที่จึงเหมือนกัน นี่คือความหมายของป้าย เหมือน commit 6',
+    'หลัง commit แล้ว Staging Area ยังมีสำเนาของไฟล์อยู่ เมื่อยังไม่มีการแก้ไขใหม่ ไฟล์ทั้งสามพื้นที่จึงเหมือนกัน',
+    'สองบรรทัดสุดท้ายเป็นข้อมูลผิดและยังไม่ได้ `git add` ใช้ `git diff` ดูบรรทัดที่เพิ่ม เครื่องหมาย `+` คือบรรทัดใหม่',
+    'คำสั่งนี้ไม่ได้ระบุ `--source` Git จึงนำไฟล์มาจาก Staging Area (กรอบสีเหลือง) ไฟล์อื่นไม่เปลี่ยนแปลง',
+    'ไฟล์ใน Staging Area ยังเหมือน commit 6 จึงเห็นผลเหมือนนำไฟล์มาจาก commit โดยตรง',
+    'commit 6 มี 3 บรรทัด ส่วน Staging Area มี `10110 Khlong Toei` เพิ่มมา บรรทัด `99999 Test` อยู่ใน Working Directory เท่านั้น',
+    '`git restore` คงบรรทัดที่ stage ไว้และลบเฉพาะบรรทัดที่เพิ่มภายหลัง ทดลองได้ใน LAB 1 ขั้น 5',
+    'เริ่มจาก commit 6 อีกครั้ง คราวนี้พิจารณาสองไฟล์พร้อมกัน',
+    '`git status` แสดงว่า `README.md` ถูกแก้ไข (modified) และ `postcodes.txt` ถูกลบ (deleted)',
+    'เครื่องหมายจุดแทนทุกไฟล์ที่ Git ติดตามใน directory ปัจจุบันและ directory ย่อย จึงไม่ต้องพิมพ์ชื่อทีละไฟล์',
+    'ไฟล์ที่ถูกลบกลับมาด้วย ส่วนไฟล์ใหม่ที่ไม่เคย `git add` จะไม่เปลี่ยนแปลง ควรใช้ `git status` ตรวจสอบก่อนทุกครั้ง',
 ]
 CAPTIONS = [
-    'โฟลเดอร์ digit-lab มีไฟล์ที่กำลังทำงานอยู่สามไฟล์',
-    'สถานะต่างกัน เพราะการเปลี่ยนแปลงของแต่ละไฟล์อยู่คนละพื้นที่',
-    'git status บอกสถานะของแต่ละไฟล์ และพื้นที่ที่ไฟล์อยู่',
-    'git diff แสดงบรรทัดที่แก้ไขแต่ยังไม่ได้ stage',
-    'git show แสดงสิ่งที่ commit นั้นเปลี่ยนแปลง',
-    '--stat แสดงเฉพาะชื่อไฟล์และจำนวนบรรทัดที่เปลี่ยน',
+    'ก่อนเริ่มตัวอย่าง: โครงการมาถึง commit 6 แล้ว',
+    'ยังไม่ได้แก้ไขอะไร ไฟล์ทั้งสามแห่งจึงเหมือน commit 6',
+    'เริ่มต้น: postcodes.txt เหมือนกับที่เก็บไว้ใน commit 6',
+    'แก้ไฟล์ผิดไปสองบรรทัด ต้องการให้กลับเป็นเหมือนเดิม',
+    'ใช้ git restore ตามด้วยชื่อไฟล์ เพื่อนำไฟล์มาจาก Staging Area',
+    'ไฟล์ที่กลับมา นำมาจาก Staging Area ไม่ใช่ Local Repository',
+    'คราวนี้เพิ่ม Khlong Toei แล้ว git add จากนั้นจึงเพิ่มบรรทัดที่ผิด',
+    'git restore คืนฉบับที่ git add ไว้ จึงยังมี Khlong Toei แต่ไม่มี Test',
+    'เริ่มตัวอย่างใหม่ที่ commit 6 โดยไม่มีงานค้าง',
+    'คราวนี้ผิดหลายไฟล์: README.md แก้ผิด และ postcodes.txt ถูกลบ',
+    'ใช้จุดแทนชื่อไฟล์ หมายถึงทุกไฟล์',
+    'ทุกไฟล์กลับมาครบ โดยนำมาจาก Staging Area เช่นกัน',
 ]
-STEPS = 6
+STEPS = 13
 
 
-def status():
-    a = ''
-    labels = ('stage แล้ว', 'แก้ไข ยังไม่ stage', 'ไฟล์ใหม่')
-    for n, (heading, filename) in enumerate(GROUPS, 1):
-        y = 508 + (n-1)*76
-        width = 14.5 * len(heading)
-        a += marker(n, 808, y+5)
-        a += code(857, y, heading, 28, COLORS[n-1], anchor='start', width=width)
-        a += txt(857+width+16, y, labels[n-1], 27, fill=COLORS[n-1], anchor='start')
-        a += code(887, y+33, filename.strip(), 29, base, anchor='start')
-    return a
-
-
-def contents(step):
-    # Only the lines that answer the question: the patch without Git's file header.
-    rows = {2: DIFF[-3:], 3: [SHOW[4].strip(), SHOW[-1]], 4: STAT}[step]
-    size, gap = (31, 53) if step == 4 else (38, 62)
-    a = ''
-    for i, row in enumerate(rows):
-        color = MINT if row.startswith('+') else GOLD if step != 2 and not i else base
-        y = 588 + (i-(len(rows)-1)/2)*gap
-        a += code(798, y, row, size, color, anchor='start', maxw=734)
-    return a
-
-
-def console(step):
-    command = COMMANDS[step-1]
-    a = path('M29 449H732L707 710H29Z', NAVY) + chevron(700, 579, light)
-    a += rayburst(384, 553, 178, 111, 17, hot, inner=.75)
-    a += cat(384, 549, .54, -5, 'inspect' if step == 1 else 'check', key='reader')
-    a += sparkle(257, 529, 25, GOLD) + sparkle(234, 561, 15, base)
-    a += path('M33 608H719L707 710H33Z', NAVY)
-    a += use('paw', 321, 604, .54, -14)
-    a += part('command', code(379, 668, command, 30 if step == 4 else 39, base, maxw=620))
-    a += part('result', status() if step == 1 else contents(step), delay=105 if step == 1 else 0)
-    return boxdraw(slant(32, 457, 1521, 244), a, 'content-console', ink, shadow=7)
+def terminal(row, beat):
+    if row == 1 and beat == 5:
+        return typed("echo '10110 Khlong Toei' >> postcodes.txt", 'git add postcodes.txt',
+                     "echo '99999 Test' >> postcodes.txt")
+    if beat > 2:
+        return strip(*scopes(row))
+    section = ('use file', 'use dot')[row-1]
+    if beat == 1:
+        return strip('git status', rows=printed(section, 'git status', CLEAN), colors=(MINT,), out=420)
+    if row == 1:
+        return strip('git diff', rows=printed(section, 'git diff', '+0', '+9'), colors=(light, light), out=420)
+    return strip('git status', rows=printed(section, 'git status', 'modified', 'deleted', occurrence=2),
+                 colors=(light, light), out=420)
 
 
 def render(step):
-    a = header(TITLE, int(__name__[-2:]), 1188, 56, f'{step}/{STEPS}')
-    if step >= 3:
-        a += console(step - 2)
-    a += folder() if step == 1 else panels(step)
-    return a + takeaway(CAPTIONS[step-1], 1380, 36, .76)
+    if step == 1:
+        return subject(1, int(__name__[-2:]))
+    if step <= 3:
+        a = header('ตอนนี้โครงการอยู่ที่ commit ใด?', int(__name__[-2:]), 1010, 62, f'{step}/{STEPS}')
+        return a + project(step-1) + takeaway(CAPTIONS[step-2], 1400, 36, .78)
+    if step <= 9:
+        row, beat = 1, step-3
+        body = one_file(beat) if beat <= 4 else after_add(beat-4)
+    else:
+        row, beat = 2, step-9
+        body = every_file(beat)
+    return page(TITLE, int(__name__[-2:]), step, STEPS, row, body + terminal(row, beat), CAPTIONS[step-2])

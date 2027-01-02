@@ -214,3 +214,85 @@ def divider(number, page, title, question, topics):
         a += group(label, 236, 58, rot=-4)
     a += _route(current, theme(page))
     return a + badge(page)
+
+
+# The subjects inside a command, each opening its own page: 6-8 and 11-14.
+RESTORE = (
+    ('ไฟล์ในโฟลเดอร์', 'ยกเลิกการแก้ไขไฟล์', 92, 'แก้ไฟล์ผิด จะให้กลับเป็นเหมือนเดิมได้อย่างไร',
+     ('git restore <file>', 'git restore .'), 'file-oops'),
+    ('Staging Area', 'นำออกจาก Staging Area', 70, 'git add ผิดไฟล์ จะนำออกได้อย่างไร',
+     ('git restore --staged <file>',), 'staged-oops'),
+    ('commit เก่า', 'นำไฟล์จาก commit เก่า', 78, 'จะนำไฟล์จาก commit เก่ากลับมาได้อย่างไร',
+     ('git restore --source=HEAD~N <file>', 'git restore --source=HEAD~N .'), 'source-look'),
+)
+
+
+RESET = (
+    ('แก้และรวม', 'แก้ไขและรวม commit', 78, 'commit ไปแล้ว จะแก้ไขใหม่ได้อย่างไร',
+     ('git reset --soft <commit>',), 'soft-oops'),
+    ('แยก', 'แยก commit', 104, 'หนึ่ง commit มีสองเรื่อง จะแยกได้อย่างไร',
+     ('git reset <commit>',), 'split-mixed'),
+    ('ทิ้งและย้าย', 'ทิ้งและย้าย commit', 86, 'commit ผิด จะนำออกจาก main ได้อย่างไร',
+     ('git reset --hard <commit>',), 'hard-oops'),
+    ('กู้คืน', 'กู้คืน commit', 104, 'ถอยเกินไป จะนำ commit กลับมาได้อย่างไร',
+     ('git reset --hard origin/main', 'git reflog'), 'lost'),
+)
+REVERT = (
+    ('ยกเลิก', 'ยกเลิก commit ที่ผิด', 84, 'โปรแกรมอ่านผิด จะหาและยกเลิกได้อย่างไร',
+     ('git revert <commit>',), 'letter-wrong'),
+    ('เทียบ reset', 'เหตุใดไม่ใช้ git reset', 78, 'commit ที่ push แล้ว ใช้ git reset ได้หรือไม่',
+     ('git reset --hard <commit>', 'git push'), 'push-denied'),
+    ('นำกลับมา', 'นำกลับมาและตรวจสอบ', 76, 'ยกเลิกไปแล้ว จะนำกลับมาได้อย่างไร',
+     ('git revert <commit R>', 'git revert --no-commit <commit>'), 'rev-plus'),
+    ('conflict', 'แก้ไข conflict', 100, 'git revert แล้วเกิด conflict ทำอย่างไร',
+     ('git revert --continue', 'git revert --abort'), 'conflict'),
+)
+TAG = (
+    ('กำหนด', 'กำหนด version', 100, 'จะเรียกชื่องานที่พร้อมส่งมอบว่าอะไร',
+     ('git tag -a v1.0 -m "..."', 'git tag -n'), 'tag-ready'),
+    ('เทียบ', 'เปรียบเทียบ version', 84, 'version ใหม่ต่างจากเดิมอย่างไร',
+     ('git log v0.1..v1.0', 'git diff v0.1 v1.0'), 'tag-compare'),
+    ('ส่ง', 'ส่ง tag ไปยัง GitHub', 78, 'git push ส่ง tag ไปด้วยหรือไม่',
+     ('git push origin <name>', 'git push origin --tags'), 'tag-sent'),
+    ('พักงาน', 'พักงานที่ยังไม่เสร็จ', 84, 'มีงานค้าง แต่ต้องไปแก้ version เดิม',
+     ('git stash', 'git stash pop'), 'stash-phone'),
+    ('แก้ไข', 'แก้ไข version เดิม', 86, 'version ที่ส่งมอบแล้วมีข้อผิดพลาด',
+     ('git switch -c fix-v1.0 v1.0', 'git merge fix-v1.0'), 'fix-old'),
+)
+SUBJECTS = {'restore': (RESTORE, '#ffcf54'), 'reset': (RESET, '#b6a2ff'), 'revert': (REVERT, '#ff83b2'),
+            'tag': (TAG, '#8fbaff')}
+
+
+def subject(number, page, topic='restore'):
+    """A card before each subject, so the class sees that the topic changes."""
+    subjects, paper_color = SUBJECTS[topic]
+    _, title, size, question, commands, scene = subjects[number-1]
+    a = _background(paper_color)
+    photo = rect(-292, -268, 584, 546, ink) + rect(-302, -280, 604, 560, base, ink, 7)
+    photo += clip(f'subject-{number}', 'M-284 -262H284V262H-284Z',
+                  group(use('pic-'+scene), -284, -264, 1.2)) + rect(-284, -262, 568, 524, 'none', ink, 6)
+    a += group(photo, 1222, 408, rot=3)
+    a += _lettering(page, title, size, 226, question, 838, ())
+    for i, command in enumerate(commands):
+        y = 470 + 104*i
+        a += path(slant(62, y, 800, 84, 14), ink)
+        a += path(f'M100 {y+26}l16 16-16 16', stroke=hot, w=7)
+        a += code(134, y+55, command, 34 if max(map(len, commands)) > 30 else 40, base, anchor='start')
+    tab = path(slant(-262, -31, 524, 62, 12), ink)
+    tab += txt(0, 14, f'git {topic} · เรื่องที่ {number} จาก {len(subjects)}', 38, 1, base)
+    a += group(tab, 322, 58, rot=-4)
+    a += path('M-5 743L1605 716V906H-5Z', base, ink, 7)
+    stride = 1500//len(subjects)
+    for i, (name, *_) in enumerate(subjects, 1):
+        x, y, active, done = 34+stride*(i-1), 809, i == number, i < number
+        color = ink if active else MAIN if done else '#595765'
+        h = 108 if active else 90
+        d = slant(x, y-h/2, stride-50, h, 15)
+        if active:
+            a += group(path(d, ink), 6, 7)
+        a += path(d, hot if active else light if done else '#fffdf7', ink if active else color, 5 if active else 3.5)
+        a += circle(x+54, y, 29, GOLD if active else base, color, 4) + code(x+54, y+13, str(i), 37, color)
+        a += txt(x+(stride+24)/2, y+15, name, 36 if name == 'เทียบ reset' else 44 if active else 41, 1, color)
+        if i < len(subjects):
+            a += arrow(x+stride-43, y, x+stride-6, y, MAIN if done else '#797682', 6, 21)
+    return a + badge(page)

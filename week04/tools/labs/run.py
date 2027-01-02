@@ -16,7 +16,9 @@ SSH login, typing, cleaning and drawing come from week03/tools/labs/run_lab.py. 
 empty private repository. The token only goes to the throwaway container; the account name is written as OWNER everywhere.
 
 LAB 1 downloads the starter project from main on GitHub: push starter/digit-lab.tar.gz before running when it changes.
-Commit dates are fixed, so the hashes stay the same every time the guides are run.
+Commit dates are fixed (clock.json: command -> dates, one for each time it is typed), so the hashes stay the same every time
+the guides are run, also when new commands are put between the old ones. A command that is not listed gets the date before it
+plus one second. write() stops when a hash changes, because the GitHub steps were recorded with the old ones.
 """
 import argparse, concurrent.futures, json, os, re, secrets, sys, time
 
@@ -29,6 +31,7 @@ import run_lab as w3  # noqa: E402
 FOLDER = {1: '00_LAB1', 2: '01_LAB2', 3: '02_LAB3', 4: '03_LAB4'}
 REPO = '/workspace/digit-lab'
 START = {1: 1798509600, 2: 1798520400, 3: 1798596000, 4: 1798682400}      # 29 Dec 2026 09:00 and 12:00, 30 Dec 09:00, 31 Dec 09:00 (+07:00)
+CLOCK = json.load(open(os.path.join(HERE, 'clock.json'), encoding='utf-8'))
 WAIT = '> ⏳ ภาพและผลรันของช่วงนี้จะเพิ่มหลังรันกับ GitHub จริง'
 # GitHub adds this when the case of GIT_USER_NAME differs from the real account name; a reader never sees it
 MOVED = re.compile(r'remote: This repository moved\. Please use the new location:[^\n]*\n[^\n]*remote:   https://github\.com/OWNER/digit-lab\.git[^\n]*\n')
@@ -56,15 +59,15 @@ def blocks_of(text):
 
 
 def spec_of(n, blocks):
-    spec, t = [], START[n]
+    spec, t, known = [], START[n], {c: list(x) for c, x in CLOCK[str(n)].items()}
     for i, b in enumerate(blocks):
         for c in b['cmds']:
-            t += 60
             if b.get('key'):
                 spec[-1]['editor'] = True
                 spec.append({'cmd': c, 'key': c, 'block': i})
                 continue
             if DATED.match(c):
+                t = known[c].pop(0) if known.get(c) else t + 1
                 spec.append({'cmd': f' export GIT_AUTHOR_DATE="{t} +0700" GIT_COMMITTER_DATE="{t} +0700"', 'hide': True, 'block': i})
             spec.append({'cmd': c, 'block': i})
     return spec
@@ -96,7 +99,12 @@ def write(n, text, blocks, res, names, real, pool):
     os.makedirs(os.path.join(folder, 'images'), exist_ok=True)
     out, at, prompt, jobs, recs = '', 0, res['prompt'], [], {}
     rec = os.path.join(WEEK, 'tools', 'slides', 'rec', f'lab{n}.rec.json')
-    before = {x['n']: x['cmds'] for x in json.load(open(rec, encoding='utf-8'))['steps']} if os.path.exists(rec) else {}
+    old = json.load(open(rec, encoding='utf-8')) if os.path.exists(rec) else {'names': {}, 'steps': []}
+    moved = {m: (h, names[m]) for m, h in old['names'].items() if m in names and names[m] != h}
+    assert real or not moved, f'LAB {n}: these hashes changed, so the GitHub recordings no longer fit: {moved}'
+    before = {}                       # a recorded GitHub step is found by its commands, so steps may get new letters
+    for x in old['steps']:
+        before.setdefault(tuple(c['cmd'] for c in x['cmds']), []).append(x['cmds'])
     for i, b in enumerate(blocks):
         cmds = [c for c in res['cmds'] if c['block'] == i]
         block = '' if b.get('key') else '```bash\n' + '\n'.join(c['cmd'] for c in cmds) + '\n```'
@@ -106,11 +114,13 @@ def write(n, text, blocks, res, names, real, pool):
         out += head + block
         at = b['end']
         key, live = f"{b['step'] or 'p' + str(b['practice'])}{b['letter']}", not b['mark'] or real
-        if not live and [c['cmd'] for c in before.get(key, [])] != [c['cmd'] for c in cmds]:
+        same = before.get(tuple(c['cmd'] for c in cmds))
+        seen = same.pop(0) if same else None
+        if not live and not seen:
             out += '\n\n' + WAIT
         else:
             if not live:
-                cmds = before[key]
+                cmds = seen
             if b['step']:
                 name = f"lab{n}-{b['id'] if b['letter'] else b['id'] + 'a'}.gif"
                 title = re.sub('[`*]', '', b['title'])

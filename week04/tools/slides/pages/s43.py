@@ -15,7 +15,7 @@ HINT_STEPS = [
     'ผลการอ่านถูกต้องเช่นเดียวกัน แต่ข้อมูลทั้งสองพื้นที่ยังอยู่ เนื่องจาก commit 17 ยกเลิกเฉพาะผลของ commit 14',
     'ส่วนบนคือคำสั่งของมิน ส่วนล่างคือคำสั่งของก้อง `Fast-forward` หมายถึงการรับ commit ต่อจาก history เดิมโดยตรง',
 ]
-GUIDE = ['5ก', '5ข–5ค', '6ก–6ค', '6ง–6จ']
+GUIDE = ['5ก', '5ข–5ค', '6ค–6จ', '6ฉ–6ช']
 STEPS = len(GUIDE)
 CAPTIONS = ['หากใช้ git push ต่อ จะเกิดผลอย่างไร',
             'GitHub ปฏิเสธ จึงกลับไปให้ตรงกับ origin/main ก่อน',
@@ -32,9 +32,9 @@ def console(step):
                       gap=52, size=28, key='change')
             a += cover_panel(slant(86, 586, 784, 85, 13), 478, 629, .28)
         else:
-            a = t.run(236, '6ก', 'git revert '+BAD_ID, mark=BAD_ID, key='change')
-            a += editor_result('inverse', '6ข', 131, 288, 28)
-        section = '5ก' if step == 1 else '6ค'
+            a = t.run(236, '6ค', 'git revert '+BAD_ID, mark=BAD_ID, key='change')
+            a += editor_result('inverse', '6ง', 131, 288, 28)
+        section = '5ก' if step == 1 else '6จ'
         a += t.run(350, section, READER, (0,), gap=53, colors=(OK,), key='reader')
         a += t.run(467, section, TAIL, (0, 1), gap=49, leading=42,
                    colors=(WARN, WARN) if step == 1 else (OK, OK))
@@ -45,10 +45,10 @@ def console(step):
         a += t.run(523, '5ค', 'git reset --hard origin/main', (0,), gap=72,
                    colors=(OK,), mark='origin/main')
     else:
-        a = t.run(236, '6ง', 'git push', (-1,), colors=(OK,), gap=59, key='push')
+        a = t.run(236, '6ฉ', 'git push', (-1,), colors=(OK,), gap=59, key='push')
         a += part('break', path('M95 354H875', stroke=base, w=3, extra='stroke-dasharray="8 11" opacity=".5"'))
-        a += t.run(432, '6จ', 'git pull', (8,), gap=57, colors=(OK,))
-        a += t.run(557, '6จ', READER, (0,), gap=58, colors=(OK,), key='kong-reader')
+        a += t.run(432, '6ช', 'git pull', (8,), gap=57, colors=(OK,))
+        a += t.run(557, '6ช', READER, (0,), gap=58, colors=(OK,), key='kong-reader')
         for name, y in [('มิน', 222), ('ก้อง', 418)]:
             a += path(slant(718, y-29, 144, 56, 11), light)
             a += txt(790, y+11, name, 31, 1)
@@ -88,7 +88,7 @@ def evidence(step):
     a += rect(1185, 205, 350, 191, base, ink, 5, 5)
     a += code(1365, 248, 'postcodes.txt', 30)
     a += path('M1212 261H1517', stroke=ink, w=3)
-    for i, row in enumerate(output('lab3 6ค', TAIL)):
+    for i, row in enumerate(output('lab3 6จ', TAIL)):
         y = 304+48*i
         shade = light if step == 1 else '#c5f5de'
         badge = cross if step == 1 else check

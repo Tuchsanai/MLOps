@@ -28,17 +28,21 @@ def references():
         return name, titles[first], titles[last or first]
 
     return (
-        (span('status, diff และ show', 'จะทราบสถานะของไฟล์ในโฟลเดอร์ได้อย่างไร?'),
-         span('ตัวอย่าง git restore', 'ตัวอย่างการใช้ git restore', 'การนำไฟล์มาจาก commit เก่า')),
-        (span('git reset', 'ตัวอย่างการใช้ git reset'),
-         span('รวม แยก ย้าย', 'จะรวมหรือแยก commit ได้อย่างไร?', 'หาก commit ผิด branch ควรแก้ไขอย่างไร?'),
-         span('git reflog', 'หากถอยเกินไป จะกู้คืน commit ได้อย่างไร?')),
-        (span('หา commit ที่ผิด', 'commit ใดทำให้ผลการอ่านเปลี่ยนไป?'),
-         span('git revert', 'ตัวอย่างการใช้ git revert', 'เหตุใด commit ที่ push แล้วจึงไม่ควรใช้ git reset?'),
-         span('conflict', 'เมื่อ git revert เกิด conflict ควรดำเนินการอย่างไร?')),
-        (span('git tag', 'การกำหนดและแสดง git tag', 'การส่ง tag ไปยัง GitHub'),
+        (span('ยกเลิกการแก้ไข', 'การยกเลิกการแก้ไขไฟล์'),
+         span('--staged', 'การนำไฟล์ออกจาก Staging Area'),
+         span('--source', 'การนำไฟล์มาจาก commit เก่า')),
+        (span('แก้และรวม', 'การแก้ไขและรวม commit'),
+         span('แยก', 'การแยก commit'),
+         span('ทิ้งและย้าย', 'การทิ้งและย้าย commit'),
+         span('กู้คืน', 'การกู้คืน commit')),
+        (span('ยกเลิก', 'การยกเลิก commit ที่ผิด'),
+         span('เทียบ reset', 'การเปรียบเทียบ git reset กับ git revert'),
+         span('นำกลับมา', 'การนำกลับมาและตรวจสอบ'),
+         span('conflict', 'การแก้ไข conflict')),
+        (span('กำหนด', 'การกำหนด version', 'การเปรียบเทียบสอง version'),
+         span('ส่ง tag', 'การส่ง tag ไปยัง GitHub'),
          span('git stash', 'การพักงานด้วย git stash'),
-         span('แก้ไข version เดิม', 'จะแก้ไขข้อผิดพลาดใน version ที่ส่งมอบแล้วได้อย่างไร?')),
+         span('แก้ version', 'การแก้ไข version ที่ส่งมอบแล้ว')),
     )
 
 

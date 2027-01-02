@@ -11,7 +11,7 @@ HINT_STEPS = [
     'แต่ละบรรทัดประกอบด้วยรหัส ลำดับ `HEAD@{n}` และการดำเนินการ บรรทัดที่เน้นคือการสร้าง commit 13 รหัส `cefd48a`',
     '`main` กลับมาชี้ commit 13 ส่วน commit T ยังไม่อยู่ใน history ซึ่งตรงตามวัตถุประสงค์เดิม',
 ]
-GUIDE = ['5ก', '5ข', '5ค']
+GUIDE = ['5ก–5ข', '5ค', '5ง']
 STEPS = len(GUIDE)
 CAPTIONS = ['commit ใดหายไปโดยไม่ได้ตั้งใจ',
             'ค้นหารหัสของ commit 13 จากตำแหน่งที่ HEAD เคยชี้',
@@ -23,12 +23,12 @@ def console(step):
     t = Terminal(2, 89, 1078, 34, 30, indent=0)
     if step == 1:
         a = t.run(241, '5ก', 'git commit -m "Add temp area"', (0,), gap=52)
-        a += t.run(367, '5ก', 'git reset --hard HEAD~2', (0,), colors=(WARN,), mark='HEAD~2', gap=52)
+        a += t.run(367, '5ข', 'git reset --hard HEAD~2', (0,), colors=(WARN,), mark='HEAD~2', gap=52)
     elif step == 2:
-        a = t.run(226, '5ข', 'git reflog -5', range(5), gap=47, leading=37, size=26, highlight=4)
+        a = t.run(226, '5ค', 'git reflog -5', range(5), gap=47, leading=37, size=26, highlight=4)
     else:
-        a = t.run(241, '5ค', 'git reset --hard ' + RECOVER, (0,), mark=RECOVER, gap=52)
-        a += t.run(367, '5ค', 'python check.py', (1,), colors=(OK,), gap=52)
+        a = t.run(241, '5ง', 'git reset --hard ' + RECOVER, (0,), mark=RECOVER, gap=52)
+        a += t.run(367, '5ง', 'python check.py', (1,), colors=(OK,), gap=52)
     return rect(22, 162, 1228, 286, ink) + a
 
 

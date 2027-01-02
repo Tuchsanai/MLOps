@@ -1,48 +1,51 @@
-# LAB 1 · กู้ไฟล์ที่พังด้วย git restore
+# LAB 1 · กู้คืนไฟล์ด้วย git restore
 
 [Week 04](../README.md) · [LAB 2 →](../01_LAB2/README.md)
 
 ## วัตถุประสงค์
 
-มินรับช่วงโปรแกรมอ่านรหัสไปรษณีย์จากลายมือต่อจากก้อง วันแรกก็เผลอลบไฟล์ เขียนทับไฟล์ และเลือกไฟล์ผิดเข้า commit ทุกเรื่องนี้เกิดขึ้น**ก่อน commit** จึงแก้ได้ด้วยคำสั่งเดียวคือ `git restore`
+มินรับช่วงโปรแกรมอ่านรหัสไปรษณีย์จากลายมือต่อจากก้อง วันแรกก็เผลอลบไฟล์ เขียนทับไฟล์ และเลือกไฟล์ผิด ทุกเรื่องนี้เกิดขึ้น**ก่อน commit** จึงแก้ได้ด้วยคำสั่งเดียวคือ `git restore`
 
 ![มินตกใจที่ postcodes.txt ตกลงถังขยะ ก้องชี้ให้ดูว่ากู้กลับมาได้](images/lab1-scene.png)
 
 เมื่อจบแล็บ ผู้เรียนจะสามารถ
 
-1. กู้ไฟล์ที่ลบหรือเขียนทับกลับมาได้ ทั้งไฟล์เดียวและทุกไฟล์
-2. ถอนไฟล์ที่ `git add` ผิด โดยไม่เสียสิ่งที่แก้ไว้
-3. บอกได้ว่า `git restore` คืนไฟล์จาก staging ไม่ใช่จาก commit ล่าสุดเสมอไป
-4. ดึงไฟล์เดียวจากรุ่นเก่ามาดู โดยไฟล์อื่นไม่เปลี่ยน
+1. กู้คืนไฟล์ที่ลบหรือเขียนทับ ทั้งไฟล์เดียวและทุกไฟล์
+2. นำไฟล์ที่ `git add` ผิดออกจาก Staging Area โดยตัวไฟล์ไม่หาย
+3. อธิบายได้ว่า `git restore` คืนไฟล์จาก Staging Area ไม่ใช่จาก commit ล่าสุดเสมอไป
+4. นำไฟล์จาก commit เก่ามาดู ทั้งไฟล์เดียวและทุกไฟล์ โดย history ไม่เปลี่ยน
 
 ## ทฤษฎีที่ใช้ในแล็บนี้
 
-ไฟล์หนึ่งไฟล์มีได้ถึง 3 รุ่นในเวลาเดียวกัน คือรุ่นใน**โฟลเดอร์** รุ่นใน **staging** (หลัง `git add`) และรุ่นใน **commit** `git restore` คือการหยิบรุ่นหนึ่งมาทับอีกรุ่นหนึ่ง
+ไฟล์หนึ่งไฟล์มีได้ถึง 3 ฉบับในเวลาเดียวกัน คือฉบับใน **Working Directory** (ไฟล์ที่เห็นในโฟลเดอร์) ฉบับใน **Staging Area** (หลัง `git add`) และฉบับใน **commit** ส่วน `git restore` คือการหยิบฉบับหนึ่งไปแทนอีกฉบับหนึ่ง
 
-| คำสั่ง | หยิบจาก | ไปทับที่ | ใช้เมื่อ | ฝึกในขั้น |
-|---|---|---|---|---|
-| `git restore ไฟล์` | staging | โฟลเดอร์ | แก้หรือลบไฟล์ผิด ยังไม่ `add` | 2, 5 |
-| `git restore .` | staging | ทุกไฟล์ในโฟลเดอร์ | พังหลายไฟล์พร้อมกัน | 3 |
-| `git restore --staged ไฟล์` | commit ล่าสุด | staging | `add` ผิดไฟล์ | 4 |
-| `git restore --source=HEAD~3 ไฟล์` | commit ที่ระบุ | โฟลเดอร์ | อยากได้ไฟล์เดียวจากรุ่นเก่า | 6 |
+ทุกรูปแบบในตารางนี้มีขั้นให้ฝึกครบ
 
-ถ้ายังไม่ได้ `add` อะไรเลย รุ่นใน staging จะเหมือน commit ล่าสุด จึงดูเหมือนว่าไฟล์กลับไปเป็น commit ล่าสุด
+| รูปแบบคำสั่ง | หยิบจาก | ไปแทนที่ | ใช้เมื่อ | สไลด์ | ฝึกในขั้น |
+|---|---|---|---|---|---|
+| `git restore <file>` | Staging Area | Working Directory | แก้หรือลบไฟล์ผิด ยังไม่ `git add` | [6](../Week04_Git_Slides.html#6) | 2, 5 |
+| `git restore .` | Staging Area | ทุกไฟล์ใน Working Directory | ผิดหลายไฟล์พร้อมกัน | [6](../Week04_Git_Slides.html#6) | 3 |
+| `git restore --staged <file>` | `HEAD` | Staging Area | `git add` ผิดไฟล์ | [7](../Week04_Git_Slides.html#7) | 4 |
+| `git restore --source=HEAD~N <file>` | commit ที่ระบุ | ไฟล์เดียวใน Working Directory | ต้องการไฟล์เดียวจาก commit เก่า | [8](../Week04_Git_Slides.html#8) | 6ก |
+| `git restore --source=HEAD~N .` | commit ที่ระบุ | ทุกไฟล์ใน Working Directory | ต้องการทุกไฟล์จาก commit เก่า | [8](../Week04_Git_Slides.html#8) | 6ง |
 
-> ⚠️ สิ่งที่แก้ไว้แต่ยังไม่เคย `add` หรือ commit เมื่อถูก `git restore` ทับแล้ว**กู้คืนไม่ได้** ก่อนสั่งให้ดูด้วย `git status` หรือ `git diff` ทุกครั้ง
+ถ้ายังไม่ได้ `git add` อะไรเลย ฉบับใน Staging Area จะเหมือน commit ล่าสุด จึงดูเหมือนว่าไฟล์กลับไปเป็น commit ล่าสุด
+
+> ⚠️ การแก้ไขที่ไม่เคย `git add` หรือ commit เมื่อถูก `git restore` แทนที่แล้ว**กู้คืนไม่ได้** ให้ตรวจด้วย `git status` หรือ `git diff` ก่อนทุกครั้ง
 
 ## ภาพรวมของแล็บ
 
-![ภาพรวม LAB 1 แบ่งเป็น 5 ส่วน: 1 เริ่มแล็บ · 2 ไฟล์หายและถูกทับ · 3 กู้และถอนไฟล์ · 4 เลือกรุ่นที่จะคืน · 5 ตรวจผล](images/lab1-overview.png)
+![ภาพรวม LAB 1 แบ่งเป็น 5 ส่วน: 1 เริ่มแล็บ · 2 ไฟล์หายและถูกทับ · 3 นำออกจาก Staging Area · 4 เลือก version ที่จะคืน · 5 ตรวจผล](images/lab1-overview.png)
 
 ภาพแบ่งงานเป็น 5 ส่วน ให้เดินตามถนนตามเลข 1–5 คู่มือนี้แบ่งงานในภาพเป็น 6 ขั้น
 
 | ส่วนในภาพ | ทำอะไร | ทำในขั้น |
 |---|---|---|
-| 1 · เริ่มแล็บ | ล็อกอินผ่าน SSH แล้วรับโปรเจกต์จากก้อง | เริ่มแล็บ, 1 |
-| 2 · ไฟล์หายและถูกทับ | เผลอลบไฟล์ และพิมพ์ `>` แทน `>>` | 2ก, 3ก |
-| 3 · กู้และถอนไฟล์ | กู้ด้วย `git restore` และถอนไฟล์ที่ `add` ผิด | 2ข–4 |
-| 4 · เลือกรุ่นที่จะคืน | `add` แล้วแก้ต่อ และดึงไฟล์จากรุ่นเก่า | 5–6 |
-| 5 · ตรวจผล | ประวัติมี 9 commit และไม่มีงานค้าง | 6ค |
+| 1 · เริ่มแล็บ | ล็อกอินผ่าน SSH แล้วรับโครงการจากก้อง | เริ่มแล็บ, 1 |
+| 2 · ไฟล์หายและถูกทับ | กู้คืนไฟล์เดียว แล้วกู้คืนทุกไฟล์ | 2–3 |
+| 3 · นำออกจาก Staging Area | `git add` ผิดไฟล์ แล้วนำออกด้วย `--staged` | 4 |
+| 4 · เลือก version ที่จะคืน | แก้ต่อหลัง `git add` และนำไฟล์มาจาก commit เก่า | 5–6 |
+| 5 · ตรวจผล | `HEAD` ยังอยู่ที่ commit 9 และไม่มีงานค้าง | 6จ |
 
 ## เริ่มแล็บ · ล็อกอินเข้า devtools
 
@@ -58,13 +61,15 @@ ssh -p 2222 root@localhost
 
 ในบทนี้**คุณคือมิน** commit ที่คุณทำจะขึ้นชื่อที่ตั้งไว้ตั้งแต่ Week 02 ตรวจได้ด้วย `git config --get user.name` ถ้าไม่ขึ้นอะไร ให้ตั้งด้วย `git config --global user.name "ชื่อของคุณ"` และ `git config --global user.email "อีเมลของคุณ"` ก่อน
 
-> รหัส commit ของคุณจะตรงกับคู่มือเฉพาะ 6 commit แรกที่ก้องทำไว้ ส่วน commit ที่คุณทำเองจะได้รหัสต่างจากคู่มือ ให้เทียบ**ข้อความและลำดับ**แทน และเวลาคำสั่งมีรหัส commit ให้ใช้รหัสจากเครื่องของคุณ
+> รหัส commit ของคุณจะตรงกับคู่มือเฉพาะ 6 commit แรกที่ก้องทำไว้ ส่วน commit ที่คุณทำเองจะได้รหัสต่างจากคู่มือ ให้เทียบ**ข้อความและลำดับ**แทน และเมื่อคำสั่งมีรหัส commit ให้ใช้รหัสจากเครื่องของคุณ
 
-## 1. รับโปรเจกต์ต่อจากก้อง
+## 1. รับโครงการต่อจากก้อง
 
-**ก. ดาวน์โหลดโปรเจกต์**
+**ก. ดาวน์โหลดโครงการ**
 
-โปรเจกต์นี้มีประวัติติดมาแล้ว จึงไม่ต้องสั่ง `git init` คำสั่ง `curl` ดาวน์โหลดไฟล์ และ `tar xz` แตกไฟล์ออกเป็นโฟลเดอร์ `digit-lab`
+> ⚠️ ถ้ามีโฟลเดอร์ `/workspace/digit-lab` อยู่แล้ว ให้เปลี่ยนชื่อเก็บไว้ก่อนด้วย `mv /workspace/digit-lab /workspace/digit-lab-old` มิฉะนั้นไฟล์เดิมจะถูกเขียนทับ
+
+โครงการนี้มี history ติดมาแล้ว จึงไม่ต้องใช้ `git init` คำสั่ง `curl` ดาวน์โหลดไฟล์ และ `tar xz` แตกไฟล์ออกเป็นโฟลเดอร์ `digit-lab`
 
 ```bash
 cd /workspace
@@ -72,7 +77,7 @@ curl -sL https://github.com/Tuchsanai/MLOps/raw/main/week04/starter/digit-lab.ta
 ls
 ```
 
-![LAB 1 ขั้น 1ก ดาวน์โหลดโปรเจกต์](images/lab1-01a.gif)
+![LAB 1 ขั้น 1ก ดาวน์โหลดโครงการ](images/lab1-01a.gif)
 
 ```text
 $ curl -sL https://github.com/Tuchsanai/MLOps/raw/main/week04/starter/digit-lab.tar.gz | tar xz
@@ -80,9 +85,7 @@ $ ls
 digit-lab
 ```
 
-> ⚠️ ถ้ามีโฟลเดอร์ `digit-lab` อยู่แล้ว ให้เปลี่ยนชื่อเก็บไว้ก่อนด้วย `mv digit-lab digit-lab-old`
-
-**ข. ดูไฟล์และประวัติ**
+**ข. ดูไฟล์และ history**
 
 ```bash
 cd digit-lab
@@ -90,7 +93,7 @@ ls
 git log --oneline
 ```
 
-![LAB 1 ขั้น 1ข ดูไฟล์และประวัติ](images/lab1-01b.gif)
+![LAB 1 ขั้น 1ข ดูไฟล์และ history](images/lab1-01b.gif)
 
 ```text
 $ ls
@@ -104,29 +107,29 @@ e2c0658 Scale pixels to 0-1
 c52faaa Add digit reader
 ```
 
-ก้องทำไว้ 6 commit ภาพนี้คือประวัติชุดเดียวกับที่เห็นในหน้าจอ แต่ละโนดคือ commit หนึ่งตัว ใต้โนดบอกว่าทำอะไรและแก้ไฟล์ไหน
+ก้องทำไว้ 6 commit ภาพนี้คือ history ชุดเดียวกับที่เห็นในหน้าจอ แต่ละโหนดคือ commit หนึ่งตัว ใต้โหนดบอกว่าทำอะไรและแก้ไฟล์ใด
 
-![ประวัติ 6 commit ของก้อง เรียงจากเก่าไปใหม่: 1 c52faaa Add digit reader สร้างโปรแกรมอ่านตัวเลข · 2 2be8021 Read postcode from a letter อ่านรหัสจากซองแล้วบอกเขต · 3 e2c0658 Scale pixels to 0-1 ปรับความเข้มของภาพ · 4 fb272e4 Add README เพิ่มไฟล์อธิบายโปรเจกต์ · 5 5687d52 Add Bang Rak เพิ่มเขตบางรัก · 6 e39464d Explain how to run เพิ่มวิธีรันโปรแกรม โดย HEAD ชี้ main และ main ชี้ commit 6](images/lab1-history.png)
+![history 6 commit ของก้อง เรียงจากเก่าไปใหม่: 1 c52faaa Add digit reader สร้างโปรแกรมอ่านตัวเลข · 2 2be8021 Read postcode from a letter อ่านรหัสจากซองแล้วบอกเขต · 3 e2c0658 Scale pixels to 0-1 ปรับความเข้มของภาพ · 4 fb272e4 Add README เพิ่มไฟล์อธิบายโครงการ · 5 5687d52 Add Bang Rak เพิ่มเขตบางรัก · 6 e39464d Explain how to run เพิ่มวิธีรันโปรแกรม โดย HEAD ชี้ main และ main ชี้ commit 6](images/lab1-history.png)
 
-- ในภาพเรียงจาก**เก่าไปใหม่** (1 → 6) แต่ `git log` แสดง**ตัวใหม่สุดไว้บรรทัดแรก** ให้เทียบด้วยรหัส เช่น `e39464d` บรรทัดแรกคือโนด 6
-- `HEAD -> main` ในหน้าจอ คือป้าย `HEAD` กับ `main` ในภาพ แปลว่าตอนนี้เราอยู่ที่ commit 6
+- ในภาพเรียงจาก**เก่าไปใหม่** (1 → 6) แต่ `git log` แสดง**ตัวใหม่สุดไว้บรรทัดแรก** ให้เทียบด้วยรหัส เช่น `e39464d` บรรทัดแรกคือโหนด 6
+- `HEAD -> main` ในหน้าจอ คือป้าย `HEAD` กับ `main` ในภาพ แปลว่าตอนนี้อยู่ที่ commit 6
 
-ตอนนี้ในโฟลเดอร์มี 4 ไฟล์
+คำสั่ง `ls` แสดง 4 ไฟล์ ส่วน `.gitignore` ไม่แสดง เพราะชื่อขึ้นต้นด้วยจุด
 
 | ไฟล์ | หน้าที่ |
 |---|---|
-| `reader.py` | อ่านตัวเลขลายมือ แล้วบอกว่าจดหมายต้องไปเขตไหน |
+| `reader.py` | อ่านตัวเลขลายมือ แล้วบอกว่าจดหมายต้องไปเขตใด |
 | `clean.py` | ปรับภาพก่อนอ่าน |
 | `postcodes.txt` | รหัสไปรษณีย์กับชื่อเขต |
 | `README.md` | วิธีใช้ |
 
-**ค. ลองรัน**
+**ค. ทดลองรัน**
 
 ```bash
 python reader.py
 ```
 
-![LAB 1 ขั้น 1ค ลองรัน](images/lab1-01c.gif)
+![LAB 1 ขั้น 1ค ทดลองรัน](images/lab1-01c.gif)
 
 ```text
 $ python reader.py
@@ -134,22 +137,22 @@ Letter: 10520 Lat Krabang
 Wrong: 6 of 540 digits
 ```
 
-บรรทัดแรกคือจดหมายหนึ่งซอง อ่านได้ `10520` ต้องส่งไป**ลาดกระบัง** บรรทัดที่สองคือการทดสอบกับตัวเลขอีก 540 ตัว อ่านผิด 6 ตัว จำสองบรรทัดนี้ไว้ เพราะใช้ตรวจว่าโปรแกรมยังดีอยู่ไหมตลอดทั้งบท
+บรรทัดแรกคือจดหมายหนึ่งซอง อ่านได้ `10520` ต้องส่งไป**ลาดกระบัง** บรรทัดที่สองคือการทดสอบกับตัวเลขอีก 540 ตัว อ่านผิด 6 ตัว จำสองบรรทัดนี้ไว้ เพราะใช้ตรวจว่าโปรแกรมยังทำงานถูกต้องตลอดทั้งบท
 
-หลังรันครั้งแรกจะมีโฟลเดอร์ `__pycache__` เพิ่มขึ้นมา Python สร้างไว้เอง และก้องใส่ใน `.gitignore` แล้ว Git จึงไม่สนใจ
+หลังรันครั้งแรกจะมีโฟลเดอร์ `__pycache__` เพิ่มขึ้นมา Python สร้างไว้เอง และก้องใส่ใน `.gitignore` แล้ว Git จึงไม่ติดตาม
 
-## 2. เผลอลบไฟล์
+## 2. กู้คืนไฟล์เดียวที่ลบไป
 
-**ก. ลบไฟล์ผิด แล้วโปรแกรมพัง**
+**สถานการณ์:** มินตั้งใจจะลบไฟล์อื่น แต่พิมพ์ชื่อผิด
 
-มินตั้งใจจะลบไฟล์อื่น แต่พิมพ์ชื่อผิด
+**ก. ลบไฟล์ผิด แล้วโปรแกรมหยุดทำงาน**
 
 ```bash
 rm postcodes.txt
 python reader.py
 ```
 
-![LAB 1 ขั้น 2ก ลบไฟล์ผิด แล้วโปรแกรมพัง](images/lab1-02a.gif)
+![LAB 1 ขั้น 2ก ลบไฟล์ผิด แล้วโปรแกรมหยุดทำงาน](images/lab1-02a.gif)
 
 ```text
 $ rm postcodes.txt
@@ -161,15 +164,15 @@ Traceback (most recent call last):
 FileNotFoundError: [Errno 2] No such file or directory: 'postcodes.txt'
 ```
 
-บรรทัดสุดท้ายบอกสาเหตุ คือหา `postcodes.txt` ไม่เจอ
+บรรทัดสุดท้ายบอกสาเหตุ คือไม่พบ `postcodes.txt`
 
-**ข. ถาม Git ว่าอะไรหายไป**
+**ข. ตรวจว่าไฟล์ใดหายไป**
 
 ```bash
 git status
 ```
 
-![LAB 1 ขั้น 2ข ถาม Git ว่าอะไรหายไป](images/lab1-02b.gif)
+![LAB 1 ขั้น 2ข ตรวจว่าไฟล์ใดหายไป](images/lab1-02b.gif)
 
 ```text
 $ git status
@@ -182,9 +185,9 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-`deleted: postcodes.txt` แปลว่าไฟล์หายจากโฟลเดอร์ แต่ Git ยังมีรุ่นที่เก็บไว้ และบอกคำสั่งกู้ให้ในวงเล็บด้วย
+`deleted: postcodes.txt` แปลว่าไฟล์หายจาก Working Directory แต่ใน Staging Area ยังมีฉบับเดิมอยู่ และ Git แนะนำคำสั่งกู้คืนไว้ในวงเล็บด้วย
 
-**ค. กู้ไฟล์กลับมา**
+**ค. กู้คืนไฟล์**
 
 ```bash
 git restore postcodes.txt
@@ -192,7 +195,7 @@ ls
 python reader.py
 ```
 
-![LAB 1 ขั้น 2ค กู้ไฟล์กลับมา](images/lab1-02c.gif)
+![LAB 1 ขั้น 2ค กู้คืนไฟล์](images/lab1-02c.gif)
 
 ```text
 $ git restore postcodes.txt
@@ -203,15 +206,19 @@ Letter: 10520 Lat Krabang
 Wrong: 6 of 540 digits
 ```
 
-`git restore` สำเร็จแล้วไม่พิมพ์อะไร ให้ดูผลจาก `ls` และการรัน
+`git restore` ทำสำเร็จแล้วไม่แสดงข้อความ ให้ดูผลจาก `ls` และการรัน
 
 **ตรวจผล** `postcodes.txt` กลับมา และโปรแกรมอ่านได้ `10520 Lat Krabang` เหมือนเดิม
 
-## 3. เขียนทับสองไฟล์พร้อมกัน
+**ทบทวนทฤษฎี** [สไลด์หน้า 6 ขั้น 3–7](../Week04_Git_Slides.html#6.3)
 
-**ก. พิมพ์ > แทน >>**
+## 3. กู้คืนทุกไฟล์ที่ถูกเขียนทับ
 
-มินจะเพิ่มเขตคลองเตย และเพิ่มคำอธิบายใน README แต่พิมพ์ `>` ตัวเดียว ซึ่งแปลว่า**เขียนทับทั้งไฟล์** (ต้องใช้ `>>` จึงจะต่อท้าย)
+**สถานการณ์:** มินจะเพิ่มเขตคลองเตย และเพิ่มคำอธิบายใน README แต่พิมพ์ `>` ตัวเดียวแทน `>>`
+
+![ซ้าย: เครื่องหมาย > เขียนทับทั้งไฟล์ บรรทัดเดิมหายหมด · ขวา: เครื่องหมาย >> ต่อท้ายไฟล์ บรรทัดเดิมอยู่ครบ](images/lab1-write.jpg)
+
+**ก. เขียนทับสองไฟล์โดยไม่ตั้งใจ**
 
 ```bash
 echo '10110 Khlong Toei' > postcodes.txt
@@ -220,7 +227,7 @@ python reader.py
 git diff --stat
 ```
 
-![LAB 1 ขั้น 3ก พิมพ์ > แทน >>](images/lab1-03a.gif)
+![LAB 1 ขั้น 3ก เขียนทับสองไฟล์โดยไม่ตั้งใจ](images/lab1-03a.gif)
 
 ```text
 $ echo '10110 Khlong Toei' > postcodes.txt
@@ -234,11 +241,11 @@ $ git diff --stat
  2 files changed, 2 insertions(+), 5 deletions(-)
 ```
 
-จดหมายกลายเป็น `unknown` เพราะรายชื่อเขตเดิมหายหมด และ `git diff --stat` บอกว่าพังสองไฟล์
+จดหมายกลายเป็น `unknown` เพราะรายชื่อเขตเดิมหายหมด และ `git diff --stat` แสดงว่ามีสองไฟล์ที่เปลี่ยน
 
-**ข. กู้ทุกไฟล์ในครั้งเดียว**
+**ข. กู้คืนทุกไฟล์ในครั้งเดียว**
 
-จุด `.` แปลว่าทุกไฟล์ในโฟลเดอร์นี้
+จุด `.` หมายถึงทุกไฟล์ในโฟลเดอร์นี้
 
 ```bash
 git restore .
@@ -246,7 +253,7 @@ git status
 cat postcodes.txt
 ```
 
-![LAB 1 ขั้น 3ข กู้ทุกไฟล์ในครั้งเดียว](images/lab1-03b.gif)
+![LAB 1 ขั้น 3ข กู้คืนทุกไฟล์ในครั้งเดียว](images/lab1-03b.gif)
 
 ```text
 $ git restore .
@@ -279,13 +286,17 @@ $ git commit -m "Add Khlong Toei"
  1 file changed, 1 insertion(+)
 ```
 
-`1 insertion(+)` แปลว่าเพิ่มหนึ่งบรรทัด ไม่มีบรรทัดไหนถูกลบ
+**ตรวจผล** `1 insertion(+)` แปลว่าเพิ่มหนึ่งบรรทัด ไม่มีบรรทัดใดถูกลบ นี่คือ commit 7
 
-## 4. add ไฟล์ผิด
+**ทบทวนทฤษฎี** [สไลด์หน้า 6 ขั้น 10–13](../Week04_Git_Slides.html#6.10)
 
-**ก. เลือกทั้งโฟลเดอร์ แล้วมีไฟล์ส่วนตัวติดมา**
+## 4. นำไฟล์ที่ไม่ต้องการออกจาก Staging Area
 
-`memo.txt` เป็นโน้ตของมินเอง ไม่ควรอยู่ในโปรเจกต์ แต่ `git add .` เลือกมาทั้งหมด
+**สถานการณ์:** `memo.txt` เป็นบันทึกส่วนตัวของมิน ไม่ควรอยู่ในโครงการ แต่ `git add .` เลือกมาทุกไฟล์
+
+![มินหยิบ memo.txt ออกจากถาด Staging Area ส่วน memo.txt บนโต๊ะ Working Directory ยังอยู่ที่เดิม และ README.md ยังอยู่ในถาด](images/lab1-tray.jpg)
+
+**ก. เลือกทุกไฟล์ แล้วมีไฟล์ส่วนตัวติดมา**
 
 ```bash
 echo 'call the post office on Monday' > memo.txt
@@ -294,7 +305,7 @@ git add .
 git status
 ```
 
-![LAB 1 ขั้น 4ก เลือกทั้งโฟลเดอร์ แล้วมีไฟล์ส่วนตัวติดมา](images/lab1-04a.gif)
+![LAB 1 ขั้น 4ก เลือกทุกไฟล์ แล้วมีไฟล์ส่วนตัวติดมา](images/lab1-04a.gif)
 
 ```text
 $ echo 'call the post office on Monday' > memo.txt
@@ -309,9 +320,9 @@ Changes to be committed:
 
 ```
 
-ใต้ `Changes to be committed` มีทั้ง `README.md` ที่ตั้งใจ และ `memo.txt` ที่ไม่ได้ตั้งใจ
+ใต้ `Changes to be committed` มีทั้ง `README.md` ที่ต้องการ และ `memo.txt` ที่ไม่ต้องการ
 
-**ข. ถอนเฉพาะ memo.txt**
+**ข. นำเฉพาะ memo.txt ออก**
 
 ```bash
 git restore --staged memo.txt
@@ -319,7 +330,7 @@ git status
 cat memo.txt
 ```
 
-![LAB 1 ขั้น 4ข ถอนเฉพาะ memo.txt](images/lab1-04b.gif)
+![LAB 1 ขั้น 4ข นำเฉพาะ memo.txt ออก](images/lab1-04b.gif)
 
 ```text
 $ git restore --staged memo.txt
@@ -337,9 +348,16 @@ $ cat memo.txt
 call the post office on Monday
 ```
 
-`memo.txt` ย้ายไปอยู่ใต้ `Untracked files` แต่ตัวไฟล์และข้อความข้างในยังอยู่ครบ `--staged` ถอนออกจากรายการที่จะ commit เท่านั้น
+| ไฟล์ | Working Directory | Staging Area |
+|---|---|---|
+| `memo.txt` | อยู่ที่เดิม ข้อความครบ | นำออกแล้ว |
+| `README.md` | ไม่เปลี่ยน | ยังรอ commit |
+
+`memo.txt` จึงย้ายไปอยู่ใต้ `Untracked files`
 
 **ค. commit เฉพาะที่ต้องการ**
+
+เมื่อ commit แล้ว ให้ลบ `memo.txt` เพราะเป็นไฟล์สำหรับฝึกเท่านั้น ไฟล์นี้ไม่เคยอยู่ใน commit จึงใช้ `git restore` กู้คืนไม่ได้
 
 ```bash
 git commit -m "Explain postcodes file"
@@ -359,11 +377,15 @@ On branch main
 nothing to commit, working tree clean
 ```
 
-commit นี้มีไฟล์เดียวคือ `README.md`
+**ตรวจผล** commit 8 มีไฟล์เดียวคือ `README.md`
 
-## 5. add แล้วแก้ต่อ: restore คืนจากไหน
+**ทบทวนทฤษฎี** [สไลด์หน้า 7](../Week04_Git_Slides.html#7)
 
-**ก. add หนึ่งบรรทัด แล้วเพิ่มอีกบรรทัดที่ผิด**
+## 5. แก้ต่อหลัง git add: ไฟล์คืนจากที่ใด
+
+**สถานการณ์:** มินเพิ่มเขตพญาไทแล้ว `git add` ไว้ จากนั้นเผลอเพิ่มบรรทัดที่ผิดต่อท้าย
+
+**ก. ให้สองพื้นที่มีเนื้อหาต่างกัน**
 
 ```bash
 echo '10400 Phaya Thai' >> postcodes.txt
@@ -372,7 +394,7 @@ echo '99999 Test' >> postcodes.txt
 git status
 ```
 
-![LAB 1 ขั้น 5ก add หนึ่งบรรทัด แล้วเพิ่มอีกบรรทัดที่ผิด](images/lab1-05a.gif)
+![LAB 1 ขั้น 5ก ให้สองพื้นที่มีเนื้อหาต่างกัน](images/lab1-05a.gif)
 
 ```text
 $ echo '10400 Phaya Thai' >> postcodes.txt
@@ -391,18 +413,24 @@ Changes not staged for commit:
 
 ```
 
-`postcodes.txt` ขึ้น**สองที่** ใน staging มีบรรทัดพญาไท ส่วนในโฟลเดอร์มีทั้งพญาไทและ `99999 Test`
+`postcodes.txt` ขึ้น**สองที่** เพราะสองพื้นที่เก็บคนละฉบับ
 
-**ข. คืนไฟล์ แล้วดูว่าได้รุ่นไหน**
+| พื้นที่ | `10400 Phaya Thai` | `99999 Test` |
+|---|---|---|
+| Working Directory | มี | มี |
+| Staging Area | มี | ไม่มี |
+| commit ล่าสุด | ไม่มี | ไม่มี |
 
-ลองทายก่อนกด Enter ว่าบรรทัดพญาไทจะหายไปด้วยไหม
+**ข. คืนไฟล์ แล้วดูว่าได้ฉบับใด**
+
+ลองทายก่อนกด Enter ว่าบรรทัดพญาไทจะหายไปด้วยหรือไม่
 
 ```bash
 git restore postcodes.txt
 cat postcodes.txt
 ```
 
-![LAB 1 ขั้น 5ข คืนไฟล์ แล้วดูว่าได้รุ่นไหน](images/lab1-05b.gif)
+![LAB 1 ขั้น 5ข คืนไฟล์ แล้วดูว่าได้ฉบับใด](images/lab1-05b.gif)
 
 ```text
 $ git restore postcodes.txt
@@ -414,7 +442,9 @@ $ cat postcodes.txt
 10400 Phaya Thai
 ```
 
-`99999 Test` หายไป แต่**พญาไทยังอยู่** เพราะ `git restore` คืนจาก staging ซึ่งเป็นรุ่นที่ `add` ไว้ ไม่ใช่จาก commit ล่าสุด
+`99999 Test` หายไป แต่**พญาไทยังอยู่** เพราะ `git restore` คืนจาก Staging Area ซึ่งเป็นฉบับที่ `git add` ไว้ ไม่ใช่จาก commit ล่าสุด
+
+![ลูกศรจากถาด Staging Area ที่มี 10400 Phaya Thai ไปยังแผ่นกระดาษใน Working Directory ส่วนแถบ 99999 Test ตกลงถังขยะ](images/lab1-source.jpg)
 
 **ค. commit งานที่ถูกต้อง**
 
@@ -441,11 +471,17 @@ e2c0658 Scale pixels to 0-1
 c52faaa Add digit reader
 ```
 
-## 6. ดึงไฟล์เดียวจากรุ่นเก่า
+**ตรวจผล** history มี 9 commit ตัวบนสุดคือ `Add Phaya Thai`
 
-**ก. ย้อนเฉพาะ postcodes.txt ไป 3 commit**
+**ทบทวนทฤษฎี** [สไลด์หน้า 6 ขั้น 8–9](../Week04_Git_Slides.html#6.8)
 
-ก้องอยากดูว่าก่อนมินมาแก้ มีเขตอะไรบ้าง `HEAD~3` แปลว่านับถอยหลังจาก commit ล่าสุดไป 3 ตัว คือ `Explain how to run`
+## 6. นำไฟล์มาจาก commit เก่า
+
+**สถานการณ์:** ก้องต้องการดูว่าก่อนมินมาแก้ มีเขตใดบ้าง `HEAD~3` หมายถึงนับย้อนจาก commit ล่าสุดไป 3 ตัว คือ commit 6
+
+![กราฟ commit 6 ถึง 9 HEAD และ main ชี้ commit 9 ส่วน HEAD~3 คือ commit 6 ไฟล์ถูกคัดลอกจาก commit 6 มาที่ Working Directory](images/lab1-graph6.png)
+
+**ก. นำ postcodes.txt มาไฟล์เดียว**
 
 ```bash
 git restore --source=HEAD~3 postcodes.txt
@@ -453,7 +489,7 @@ cat postcodes.txt
 cat README.md
 ```
 
-![LAB 1 ขั้น 6ก ย้อนเฉพาะ postcodes.txt ไป 3 commit](images/lab1-06a.gif)
+![LAB 1 ขั้น 6ก นำ postcodes.txt มาไฟล์เดียว](images/lab1-06a.gif)
 
 ```text
 $ git restore --source=HEAD~3 postcodes.txt
@@ -467,16 +503,16 @@ Run: python reader.py
 Area names: postcodes.txt
 ```
 
-`postcodes.txt` เหลือ 3 เขตเหมือนตอนที่ก้องส่งงาน แต่ `README.md` ยังเป็นรุ่นล่าสุด เพราะเราระบุแค่ไฟล์เดียว
+`postcodes.txt` เหลือ 3 เขตเหมือนตอนที่ก้องส่งงาน แต่ `README.md` ยังเป็นฉบับล่าสุด เพราะระบุแค่ไฟล์เดียว
 
-**ข. ตรวจว่าประวัติไม่เปลี่ยน**
+**ข. ตรวจว่า history ไม่เปลี่ยน**
 
 ```bash
 git status
 git log --oneline -3
 ```
 
-![LAB 1 ขั้น 6ข ตรวจว่าประวัติไม่เปลี่ยน](images/lab1-06b.gif)
+![LAB 1 ขั้น 6ข ตรวจว่า history ไม่เปลี่ยน](images/lab1-06b.gif)
 
 ```text
 $ git status
@@ -493,9 +529,9 @@ a0b5544 Explain postcodes file
 ce1bbec Add Khlong Toei
 ```
 
-Git มองว่าไฟล์ถูก**แก้** (`modified`) ส่วนประวัติยังอยู่ครบ ถ้าอยากใช้รุ่นนี้จริงก็ `add` แล้ว commit ได้
+Git แสดงว่าไฟล์ถูก**แก้** (`modified`) ส่วน history ยังอยู่ครบ หากต้องการใช้ฉบับนี้ต่อ ให้ `git add` แล้ว commit
 
-**ค. ดูเสร็จแล้ว กลับมารุ่นล่าสุด**
+**ค. กลับมาเป็นฉบับล่าสุด**
 
 ```bash
 git restore postcodes.txt
@@ -503,7 +539,7 @@ git status
 python reader.py
 ```
 
-![LAB 1 ขั้น 6ค ดูเสร็จแล้ว กลับมารุ่นล่าสุด](images/lab1-06c.gif)
+![LAB 1 ขั้น 6ค กลับมาเป็นฉบับล่าสุด](images/lab1-06c.gif)
 
 ```text
 $ git restore postcodes.txt
@@ -515,13 +551,65 @@ Letter: 10520 Lat Krabang
 Wrong: 6 of 540 digits
 ```
 
-**ตรวจผล** ขึ้น `working tree clean` และอ่านได้ `10520 Lat Krabang` อ่านผิด 6 ตัวเท่าเดิม
+**ง. นำทุกไฟล์มาจาก commit 6**
+
+คราวนี้ใช้จุด `.` แทนชื่อไฟล์
+
+```bash
+git restore --source=HEAD~3 .
+git status
+git diff --stat
+```
+
+![LAB 1 ขั้น 6ง นำทุกไฟล์มาจาก commit 6](images/lab1-06d.gif)
+
+```text
+$ git restore --source=HEAD~3 .
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git diff --stat
+ README.md     | 1 -
+ postcodes.txt | 2 --
+ 2 files changed, 3 deletions(-)
+```
+
+เปลี่ยนสองไฟล์คือ `README.md` และ `postcodes.txt` เครื่องหมาย `-` คือบรรทัดที่มินเพิ่มไว้หลัง commit 6 ซึ่งตอนนี้ไม่อยู่ในไฟล์
+
+**จ. กลับมาเป็นฉบับล่าสุดทุกไฟล์**
+
+```bash
+git restore .
+git status
+git log --oneline -1
+```
+
+![LAB 1 ขั้น 6จ กลับมาเป็นฉบับล่าสุดทุกไฟล์](images/lab1-06e.gif)
+
+```text
+$ git restore .
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ git log --oneline -1
+22034dd (HEAD -> main) Add Phaya Thai
+```
+
+**ตรวจผล** ขึ้น `working tree clean` และ `HEAD` ยังอยู่ที่ `Add Phaya Thai` ตลอดขั้นนี้
+
+**ทบทวนทฤษฎี** [สไลด์หน้า 8](../Week04_Git_Slides.html#8)
 
 ## โจทย์ฝึก
 
 ลองตอบเองก่อนเปิดเฉลย
 
-**ข้อ 1** แก้ `clean.py` ผิด แล้ว `git add clean.py` ไปแล้ว อยากให้ไฟล์กลับเป็นรุ่นของ commit ล่าสุด ต้องพิมพ์อะไรบ้าง
+**ข้อ 1** แก้ `clean.py` ผิด แล้ว `git add clean.py` ไปแล้ว ต้องการให้ไฟล์กลับเป็นฉบับของ commit ล่าสุด ต้องพิมพ์คำสั่งใดบ้าง
 
 <details><summary>ดูเฉลย</summary>
 
@@ -543,11 +631,11 @@ On branch main
 nothing to commit, working tree clean
 ```
 
-ถ้าสั่ง `git restore clean.py` อย่างเดียวจะไม่เปลี่ยน เพราะรุ่นใน staging ก็ผิดเหมือนกัน ต้องถอนออกจาก staging ก่อน แล้วค่อยคืนไฟล์
+ถ้าใช้ `git restore clean.py` อย่างเดียวจะไม่เปลี่ยน เพราะฉบับใน Staging Area ก็ผิดเหมือนกัน ต้องนำออกจาก Staging Area ก่อน แล้วจึงคืนไฟล์
 
 </details>
 
-**ข้อ 2** สร้างไฟล์ใหม่ `draft.txt` ที่ยังไม่เคย `add` แล้วสั่ง `git restore .` ไฟล์นี้จะหายไปไหม
+**ข้อ 2** สร้างไฟล์ใหม่ `draft.txt` ที่ไม่เคย `git add` แล้วใช้ `git restore .` ไฟล์นี้จะหายไปหรือไม่
 
 <details><summary>ดูเฉลย</summary>
 
@@ -566,15 +654,15 @@ README.md  __pycache__  clean.py  draft.txt  postcodes.txt  reader.py
 $ rm draft.txt
 ```
 
-ไม่หาย เพราะ Git ยังไม่เคยรู้จักไฟล์นี้ `git restore` จึงไม่แตะ
+ไม่หาย เพราะ Git ยังไม่ติดตามไฟล์นี้ `git restore` จึงไม่เปลี่ยนแปลงไฟล์
 
 </details>
 
 ## สรุป
 
-- แก้หรือลบผิด ยังไม่ `add` → `git restore ไฟล์` หรือ `git restore .`
-- `add` ผิดไฟล์ → `git restore --staged ไฟล์` ตัวไฟล์ไม่เปลี่ยน
-- อยากได้ไฟล์เดียวจากรุ่นเก่า → `git restore --source=รุ่น ไฟล์`
-- ทั้งหมดนี้**ไม่เปลี่ยนประวัติ** แต่งานที่ยังไม่เคย `add` หรือ commit เมื่อถูกทับแล้วกู้ไม่ได้
+- แก้หรือลบผิด ยังไม่ `git add` → `git restore <file>` หรือ `git restore .`
+- `git add` ผิดไฟล์ → `git restore --staged <file>` ตัวไฟล์ไม่เปลี่ยน
+- ต้องการไฟล์จาก commit เก่า → `git restore --source=<commit>` ตามด้วยชื่อไฟล์หรือ `.`
+- ทุกรูปแบบ**ไม่เปลี่ยน history** แต่งานที่ไม่เคย `git add` หรือ commit เมื่อถูกแทนที่แล้วกู้คืนไม่ได้
 
-[LAB 2 · จัด commit ให้เรียบร้อยด้วย git reset →](../01_LAB2/README.md)
+[LAB 2 · จัดระเบียบ commit ด้วย git reset →](../01_LAB2/README.md)

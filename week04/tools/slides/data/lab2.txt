@@ -14,6 +14,25 @@ Postcodes OK
 $ echo 'Check codes: python check.py' >> README.md
 === 1ข
 $ git add README.md
+$ git commit -m "Add postcode chek"
+[main c639df5] Add postcode chek
+ 1 file changed, 1 insertion(+)
+$ git log --oneline -2
+c639df5 (HEAD -> main) Add postcode chek
+22034dd Add Phaya Thai
+=== 1ค
+$ git reset --soft HEAD~1
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   README.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	check.py
+
+=== 1ง
 $ git commit -m "Add postcode check"
 [main 3b308dd] Add postcode check
  1 file changed, 1 insertion(+)
@@ -24,7 +43,7 @@ Untracked files:
 	check.py
 
 nothing added to commit but untracked files present (use "git add" to track)
-=== 1ค
+=== 1จ
 $ git reset --soft HEAD~1
 $ git status
 On branch main
@@ -39,7 +58,7 @@ Untracked files:
 $ git log --oneline -2
 22034dd (HEAD -> main) Add Phaya Thai
 a0b5544 Explain postcodes file
-=== 1ง
+=== 1ฉ
 $ git add check.py
 $ git commit -m "Add postcode check"
 [main 68884da] Add postcode check
@@ -146,6 +165,9 @@ $ git log --oneline -2
 0952b96 (HEAD -> main, many-letters) Start reading many letters
 cefd48a Count areas in check
 === 4ค
+$ git status
+On branch main
+nothing to commit, working tree clean
 $ git reset --hard HEAD~1
 HEAD is now at cefd48a Count areas in check
 $ ls
@@ -160,19 +182,32 @@ $ git add postcodes.txt
 $ git commit -m "Add temp area"
 [main 027a41d] Add temp area
  1 file changed, 1 insertion(+)
+$ echo '99999 Test' >> postcodes.txt
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+=== 5ข
 $ git reset --hard HEAD~2
 HEAD is now at fb2dd8b Add Bang Na
+$ git status
+On branch main
+nothing to commit, working tree clean
 $ git log --oneline -2
 fb2dd8b (HEAD -> main) Add Bang Na
 35a5f36 Add three more areas
-=== 5ข
+=== 5ค
 $ git reflog -5
 fb2dd8b (HEAD -> main) HEAD@{0}: reset: moving to HEAD~2
 027a41d HEAD@{1}: commit: Add temp area
 cefd48a HEAD@{2}: reset: moving to HEAD~1
 0952b96 (many-letters) HEAD@{3}: commit: Start reading many letters
 cefd48a HEAD@{4}: commit: Count areas in check
-=== 5ค
+=== 5ง
 $ git reset --hard cefd48a
 HEAD is now at cefd48a Count areas in check
 $ git log --oneline -3
@@ -182,6 +217,18 @@ fb2dd8b Add Bang Na
 $ python check.py
 Postcodes OK
 9 areas
+=== 5จ
+$ git show --oneline 027a41d
+027a41d Add temp area
+diff --git a/postcodes.txt b/postcodes.txt
+index f9b963a..d36a797 100644
+--- a/postcodes.txt
++++ b/postcodes.txt
+@@ -7,3 +7,4 @@
+ 10900 Chatuchak
+ 10300 Dusit
+ 10260 Bang Na
++00000 Temp
 === p1
 $ echo '10100 Pom Prap' >> postcodes.txt
 $ git add postcodes.txt
@@ -196,10 +243,12 @@ $ git log --oneline -2
 c823580 (HEAD -> main) Add Pom Prap
 cefd48a Count areas in check
 === p2
-$ git reset --hard HEAD~1
-HEAD is now at cefd48a Count areas in check
 $ git status
 On branch main
 nothing to commit, working tree clean
+$ git log --oneline -1
+c823580 (HEAD -> main) Add Pom Prap
+$ git reset --hard HEAD~1
+HEAD is now at cefd48a Count areas in check
 $ git log --oneline -1
 cefd48a (HEAD -> main) Count areas in check

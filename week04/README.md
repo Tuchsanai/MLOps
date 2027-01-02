@@ -1,31 +1,31 @@
-# Week 04 · กู้ ถอย ย้อน และตั้งชื่อรุ่น
+# Week 04 · Undoing Changes และ Versioning ใน Git
 
 มินรับช่วงโปรแกรมอ่านรหัสไปรษณีย์จากลายมือต่อจากก้อง ระหว่างทางเผลอลบไฟล์ commit ผิด และส่งงานที่พังให้ทีม แต่ละเรื่องแก้ด้วยคำสั่งคนละตัว บทนี้สอนให้เลือกคำสั่งได้ถูก โดยถามตัวเองข้อเดียวว่า **งานที่พลาดไปถึงไหนแล้ว**
 
-![จดหมายจ่าหน้า 10520 ไปอยู่ใต้ป้าย 10530 มินกับก้องช่วยกันหาสาเหตุ](02_LAB3/images/lab3-scene.png)
+![ซองจดหมายจ่าหน้า 10520 แต่ไปอยู่ใต้ป้าย 10530 มินกับก้องช่วยกันหาสาเหตุ](02_LAB3/images/lab3-scene.png)
 
 ## วัตถุประสงค์
 
 เมื่อจบสัปดาห์นี้ ผู้เรียนจะสามารถ
 
-1. กู้ไฟล์ที่ลบ เขียนทับ หรือ `add` ผิดด้วย `git restore` (LAB 1)
-2. แก้ รวม แยก และย้าย commit ที่ยังไม่ได้ push ด้วย `git reset` (LAB 2)
-3. หา commit ที่ทำให้พัง แล้วย้อนด้วย `git revert` โดยงานของเพื่อนไม่หาย (LAB 3)
-4. ตั้งชื่อรุ่นด้วย `git tag` และ commit ต่อจากรุ่นเก่าได้ถูกวิธี (LAB 4)
+1. กู้คืนไฟล์ที่ลบ เขียนทับ หรือ `git add` ผิดด้วย `git restore` (LAB 1)
+2. แก้ รวม แยก ย้าย และกู้คืน commit ที่ยังไม่ได้ push ด้วย `git reset` และ `git reflog` (LAB 2)
+3. หา commit ที่เป็นสาเหตุ แล้วยกเลิกด้วย `git revert` โดยงานของผู้ร่วมงานไม่หาย (LAB 3)
+4. กำหนด version ด้วย `git tag` พักงานด้วย `git stash` และแก้ไข version เก่าได้ถูกวิธี (LAB 4)
 
 ## เลือกคำสั่งจากคำถามเดียว
 
-| งานที่พลาดไปถึงไหนแล้ว | ใช้ | ประวัติเปลี่ยนไหม | ฝึกใน |
+| งานที่พลาดไปถึงไหนแล้ว | ใช้ | history เปลี่ยนหรือไม่ | ฝึกใน |
 |---|---|---|---|
 | แก้หรือลบไฟล์ ยังไม่ `add` | `git restore ไฟล์` | ไม่ | LAB 1 |
 | `add` แล้ว ยังไม่ commit | `git restore --staged ไฟล์` | ไม่ | LAB 1 |
-| commit แล้ว ยังไม่ push | `git reset` | commit หลุดออกไป | LAB 2 |
+| commit แล้ว ยังไม่ push | `git reset` | commit ไม่อยู่ใน branch แล้ว | LAB 2 |
 | push แล้ว เพื่อนดึงไปแล้ว | `git revert` | มี commit เพิ่มหนึ่งตัว | LAB 3 |
-| พลาดในรุ่นที่ส่งมอบแล้ว | แตก branch จาก tag แล้วออกรุ่นแก้ไข | มี commit และ tag เพิ่ม | LAB 4 |
+| ผิดใน version ที่ส่งมอบแล้ว | สร้าง branch จาก tag แล้วออก version แก้ไข | มี commit และ tag เพิ่ม | LAB 4 |
 
 ## เรียนตามลำดับนี้
 
-เปิดสไลด์ [Week04_Git_Slides.html](Week04_Git_Slides.html) ในเบราว์เซอร์ ใช้ลูกศรซ้ายขวาเปลี่ยนขั้นและเปลี่ยนหน้า กด `H` หรือปุ่ม **Hint** เปิดปิดคำอธิบายของหน้านั้น กด `O` ดูสารบัญ และกด `N` ดูคำถามกับแนวตอบ ในส่วน LAB หลายหน้าปิดคำตอบไว้ก่อน ให้ลองทายแล้วค่อยกดต่อ
+เปิดสไลด์ [Week04_Git_Slides.html](Week04_Git_Slides.html) ในเบราว์เซอร์ คลิกบนสไลด์หรือใช้ลูกศรซ้ายขวาเปลี่ยนขั้นและเปลี่ยนหน้า กด `H` หรือปุ่ม **Hint** เปิดปิดคำอธิบายของหน้านั้น กด `O` ดูสารบัญ และกด `N` ดูคำถามกับแนวตอบ ในส่วน LAB หลายหน้าปิดคำตอบไว้ก่อน ให้ลองทายแล้วค่อยกดต่อ
 
 สไลด์แบ่งเป็นสองส่วนที่ใช้สีต่างกัน
 
@@ -36,12 +36,14 @@
 
 | ทฤษฎี (สไลด์) | เดินตาม LAB (สไลด์) | คู่มือ | ขั้น | เรื่อง | จดหมายถูกอ่านเป็น | อ่านผิดจาก 540 ตัว |
 |---|---|---|---|---|---|---|
-| [4–7](Week04_Git_Slides.html#4) | [31–34](Week04_Git_Slides.html#31) | [LAB 1](00_LAB1/README.md) | 6 | กู้ไฟล์ที่พังด้วย `git restore` | 10520 ลาดกระบัง | 6 |
-| [9–14](Week04_Git_Slides.html#9) | [35–39](Week04_Git_Slides.html#35) | [LAB 2](01_LAB2/README.md) | 5 | จัด commit ก่อนส่งด้วย `git reset` | 10520 ลาดกระบัง | 6 |
-| [15–20](Week04_Git_Slides.html#15) | [40–45](Week04_Git_Slides.html#40) | [LAB 3](02_LAB3/README.md) | 8 | ย้อนงานที่ส่งแล้วด้วย `git revert` | 10530 หนองจอก → 10520 ลาดกระบัง | 56 → 5 |
-| [21–27](Week04_Git_Slides.html#21) | [46–49](Week04_Git_Slides.html#46) | [LAB 4](03_LAB4/README.md) | 7 | ตั้งชื่อรุ่นด้วย `git tag` แล้วแก้บั๊กในรุ่นเก่า | 10520 ลาดกระบัง | 5 |
+| [4–8](Week04_Git_Slides.html#4) | [31–34](Week04_Git_Slides.html#31) | [LAB 1](00_LAB1/README.md) | 6 | กู้คืนไฟล์ด้วย `git restore` | 10520 ลาดกระบัง | 6 |
+| [9–14](Week04_Git_Slides.html#9) | [35–39](Week04_Git_Slides.html#35) | [LAB 2](01_LAB2/README.md) | 5 | จัดระเบียบ commit ด้วย `git reset` | 10520 ลาดกระบัง | 6 |
+| [15–20](Week04_Git_Slides.html#15) | [40–45](Week04_Git_Slides.html#40) | [LAB 3](02_LAB3/README.md) | 8 | ยกเลิก commit ที่ push แล้วด้วย `git revert` | 10530 หนองจอก → 10520 ลาดกระบัง | 56 → 5 |
+| [21–27](Week04_Git_Slides.html#21) | [46–49](Week04_Git_Slides.html#46) | [LAB 4](03_LAB4/README.md) | 8 | กำหนด version ด้วย `git tag` แล้วแก้ไข version เก่า | 10520 ลาดกระบัง | 5 |
 
-ตารางรูปแบบการใช้งานของแต่ละคำสั่ง: [git restore](Week04_Git_Slides.html#5) · [git reset](Week04_Git_Slides.html#10) · [git revert](Week04_Git_Slides.html#16) · [git tag](Week04_Git_Slides.html#22) · [git stash](Week04_Git_Slides.html#26) · [ควรใช้คำสั่งใดในแต่ละสถานะ](Week04_Git_Slides.html#28)
+ตารางรูปแบบการใช้งานของแต่ละคำสั่ง: [git restore](Week04_Git_Slides.html#5) · [git reset](Week04_Git_Slides.html#10) · [git revert](Week04_Git_Slides.html#16) · [git tag](Week04_Git_Slides.html#22) · [git stash](Week04_Git_Slides.html#26) · [การเลือกคำสั่งตามสถานะของงาน](Week04_Git_Slides.html#28)
+
+ต้นคู่มือทุก LAB มีตารางบอกว่ารูปแบบคำสั่งแต่ละแถวของทฤษฎีฝึกในขั้นใด และท้ายขั้นมีลิงก์กลับไปยังสไลด์ที่เกี่ยวข้อง
 
 ทุก LAB เริ่มด้วยการล็อกอินเข้า `devtools` จาก Windows PowerShell
 
@@ -59,11 +61,11 @@ ssh -p 2222 root@localhost
 
 แต่ละข้อไม่บอกคำสั่ง (มีในสไลด์[หน้า 51](Week04_Git_Slides.html#51) ด้วย) ให้ถามก่อนว่า **งานที่พลาดไปถึงไหนแล้ว** แล้วเลือกเอง
 
-1. แก้ `reader.py` ไปหลายบรรทัดแล้วรันไม่ได้ ยังไม่ได้ `add` อยากเริ่มใหม่จากของเดิม
+1. แก้ `reader.py` ไปหลายบรรทัดแล้วรันไม่ได้ ยังไม่ได้ `git add` ต้องการเริ่มใหม่จากของเดิม
 2. สั่ง `git add .` แล้วเห็น `password.txt` อยู่ใต้ `Changes to be committed`
-3. commit ไป 4 ครั้งในเครื่อง ข้อความเป็น `test` ทั้งหมด อยากส่งให้ทีมเป็น commit เดียว
+3. commit ไป 4 ครั้งในเครื่อง ข้อความเป็น `test` ทั้งหมด ต้องการส่งให้ทีมเป็น commit เดียว
 4. commit เมื่อวานทำให้โปรแกรมอ่านผิด push ไปแล้ว และเพื่อนทำงานต่อไปอีก 2 commit
-5. กำลังแก้ไฟล์ค้างอยู่ แล้วต้องไปแก้บั๊กใน `v1.0` ที่ลูกค้าใช้
+5. กำลังแก้ไฟล์ค้างอยู่ แล้วต้องไปแก้ไขข้อผิดพลาดใน `v1.0` ที่ลูกค้าใช้
 
 <details><summary>เฉลย</summary>
 
@@ -73,7 +75,7 @@ ssh -p 2222 root@localhost
 | 2 | อยู่ใน staging | `git restore --staged password.txt` แล้วใส่ชื่อไฟล์ใน `.gitignore` |
 | 3 | commit แล้ว ยังไม่ push | `git reset --soft HEAD~4` แล้ว `git commit` ครั้งเดียว |
 | 4 | push แล้ว | `git log` หารหัส แล้ว `git revert รหัส` และ `git push` |
-| 5 | รุ่นที่ส่งมอบแล้ว และมีงานค้าง | `git stash` → `git switch --detach v1.0` → `git switch -c fix-v1.0` → แก้และ commit → `git tag -a v1.0.1` → merge เข้า `main` → `git stash pop` |
+| 5 | version ที่ส่งมอบแล้ว และมีงานค้าง | `git stash` → `git switch --detach v1.0` → `git switch -c fix-v1.0` → แก้และ commit → `git tag -a v1.0.1` → merge เข้า `main` → `git stash pop` |
 
 </details>
 

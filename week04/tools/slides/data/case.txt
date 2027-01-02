@@ -10,6 +10,10 @@ $ git log --oneline -3
 7e34082 Add Phaya Thai
 7b804db Keep dark ink only
 f25d8a7 Add Khlong Toei
+$ cat clean.py
+def clean(X):
+    X = X * (X >= 14)  # keep dark ink only
+    return X / 16
 $ python reader.py
 Letter: 10530 Nong Chok
 Wrong: 56 of 540 digits
@@ -57,6 +61,12 @@ $ git log --oneline -4
 f25d8a7 Add Khlong Toei
 $ tail -1 postcodes.txt
 10400 Phaya Thai
+$ cat clean.py
+def clean(X):
+    return X / 16
+$ git status
+On branch main
+nothing to commit, working tree clean
 === case reapply
 $ git revert 9fd20f3
 [main 4167e84] Reapply "Keep dark ink only"
@@ -71,6 +81,14 @@ $ git log --oneline -5
 7e34082 Add Phaya Thai
 7b804db Keep dark ink only
 f25d8a7 Add Khlong Toei
+$ git log --oneline -3
+4167e84 Reapply "Keep dark ink only"
+9fd20f3 Revert "Keep dark ink only"
+7e34082 Add Phaya Thai
+$ cat clean.py
+def clean(X):
+    X = X * (X >= 14)  # keep dark ink only
+    return X / 16
 === case no-commit
 $ git revert --no-commit 7b804db
 $ git status --short
@@ -85,6 +103,29 @@ index f5f8cd3..3f0f025 100644
 -    X = X * (X >= 14)  # keep dark ink only
      return X / 16
 $ git log --oneline -1
+7e34082 Add Phaya Thai
+$ cat clean.py
+def clean(X):
+    return X / 16
+$ git show :clean.py
+def clean(X):
+    return X / 16
+$ git status
+On branch main
+You are currently reverting commit 7b804db.
+  (all conflicts fixed: run "git revert --continue")
+  (use "git revert --skip" to skip this patch)
+  (use "git revert --abort" to cancel the revert operation)
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   clean.py
+
+$ git commit
+[main 9fd20f3] Revert "Keep dark ink only"
+ 1 file changed, 1 deletion(-)
+$ git log --oneline -2
+9fd20f3 Revert "Keep dark ink only"
 7e34082 Add Phaya Thai
 === case push
 $ git reset --hard f25d8a7
@@ -122,6 +163,20 @@ $ python reader.py
 Letter: 10520 Lat Krabang
 Wrong: 6 of 540 digits
 === case conflict
+$ git log --oneline -5
+7e34082 Add Phaya Thai
+7b804db Keep dark ink only
+f25d8a7 Add Khlong Toei
+e39464d Explain how to run
+5687d52 Add Bang Rak
+$ git log --oneline -1 5687d52
+5687d52 Add Bang Rak
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+10400 Phaya Thai
 $ git revert 5687d52
 Auto-merging postcodes.txt
 CONFLICT (content): Merge conflict in postcodes.txt
@@ -155,6 +210,12 @@ $ git revert --abort
 $ git status --short
 $ git log --oneline -1
 7e34082 Add Phaya Thai
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+10400 Phaya Thai
 === case continue
 $ cat postcodes.txt
 10520 Lat Krabang

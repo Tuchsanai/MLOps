@@ -1,25 +1,47 @@
-from walk import walkthrough
+from art import header, takeaway
+from cases import page, project
+from divider import subject
+from pages.s10 import ROWS
+from resets import amend, join
 
-TITLE = 'ตัวอย่างการใช้ git reset'
-QUESTION = 'หากไม่ระบุตัวเลือก ผลจะเหมือนกับรูปแบบใด'
-ANSWER = '--mixed ซึ่งเป็นค่าเริ่มต้นของ git reset การเปลี่ยนแปลงจึงอยู่ใน Working Directory'
-HINT_ABOUT = 'เปรียบเทียบ `git reset` สามรูปแบบ ทุกรูปแบบย้าย `main` กลับไปยัง commit 5 และต่างกันที่ตำแหน่งของการเปลี่ยนแปลง'
+TITLE = 'การแก้ไขและรวม commit'
+QUESTION = 'เหตุใดหลังใช้ git reset --soft จึง commit ใหม่ได้ทันทีโดยไม่ต้อง git add'
+ANSWER = 'เพราะ --soft ถอยเฉพาะ main งานของ commit ที่ถอยออกยังอยู่ใน Staging Area ครบ'
+HINT_ABOUT = 'แถวแรกของตาราง: `--soft` ถอย commit โดยเก็บงานไว้ใน Staging Area ใช้แก้ไข commit ล่าสุด หรือรวมหลาย commit เป็นหนึ่ง'
 HINT_STEPS = [
-    '`HEAD~1` คือ commit ก่อนหน้าหนึ่งลำดับ การ์ดย้อนกลับมายัง Staging Area จึงใช้ `git commit` ได้ทันที',
-    'ข้อความ `Unstaged changes` ระบุว่าการแก้ไขอยู่ใน Working Directory จึงเลือก `git add` ใหม่ทีละไฟล์ได้',
-    'commit 6 กู้คืนได้ด้วย `git reflog` แต่ `99999 Test` กู้คืนไม่ได้ เนื่องจากไม่เคยบันทึกใน Git',
+    'หน้ากั้น: หัวข้อ git reset แบ่งเป็นสี่เรื่อง แถบด้านล่างแสดงเรื่องที่กำลังศึกษา',
+    'เริ่มจากจุดเดียวกับ git restore คือ commit 6 ทุกตัวอย่างในหน้า 11–13 เป็น commit ที่ยังอยู่เฉพาะในเครื่อง',
+    'commit 6 มีชื่อว่า `Explain how to run` เนื้อหาไฟล์ถูกต้องแล้ว ต้องการเปลี่ยนเฉพาะข้อความของ commit',
+    '`HEAD~1` คือ commit ก่อนหน้าหนึ่งลำดับ ในที่นี้คือ commit 5 ซึ่งเป็นปลายทางที่ `main` จะย้ายไป',
+    'แถบสีเขียวคือบรรทัดที่ commit 5 ยังไม่มี จึงกลายเป็นงานที่รอ commit อีกครั้ง ส่วนไฟล์ในโฟลเดอร์ไม่เปลี่ยน',
+    'commit 6′ มีไฟล์เหมือน commit 6 แต่ข้อความใหม่ทำให้รหัสเปลี่ยนจาก `e39464d` เป็น `d149735`',
+    'ตัวอย่างนี้เริ่มจาก commit 6 เดิม (`e39464d`) เพิ่มพื้นที่ทีละแห่งแล้ว commit ทุกครั้ง จึงได้ W1, W2 และ W3',
+    '`HEAD~3` คือย้อนไปสามลำดับ ปลายทางคือ commit 6 ซึ่งเป็น commit ก่อนเริ่มงานนี้',
+    'ทั้งสามบรรทัดรออยู่ใน Staging Area พร้อมกัน จึงสร้างเป็น commit เดียวได้',
+    'สาม commit กลายเป็น commit S เพียงตัวเดียว ผู้อื่นอ่าน history แล้วเข้าใจได้ทันที',
 ]
 CAPTIONS = [
-    'อยู่ใน Staging Area ใช้เมื่อต้องการแก้ไขหรือรวม commit',
-    'อยู่ใน Working Directory ใช้เมื่อต้องการแยก commit โดยเลือก stage ใหม่',
-    'ทั้ง commit 6 และงานที่ยังไม่ได้ commit ถูกนำออก จึงต้องตรวจสอบก่อนใช้',
+    'git reset ใช้กับ commit ที่ยังไม่ได้ push',
+    'ต้องการแก้ข้อความของ commit 6 ที่เพิ่งสร้าง',
+    'ใช้ --soft ถอย main กลับไปหนึ่ง commit โดยเก็บงานไว้',
+    'commit 6 หลุดออกไป แต่งานยังรออยู่ใน Staging Area',
+    'commit อีกครั้งด้วยข้อความใหม่ ได้ commit 6′ โดยไม่ต้อง git add',
+    'เริ่มตัวอย่างใหม่จาก commit 6 เดิม มีสาม commit ย่อยที่เป็นเรื่องเดียวกัน',
+    'ถอยสาม commit ด้วย --soft',
+    'งานของทั้งสาม commit มารวมกันใน Staging Area',
+    'commit ครั้งเดียว สาม commit รวมเป็นหนึ่ง',
 ]
-STEPS = 3
+STEPS = 10
 
-ROWS = [
-    ('git reset --soft <commit>', 'git reset --soft HEAD~1', 'แก้ไขหรือรวม commit'),
-    ('git reset <commit>', 'git reset 5687d52', 'แยก commit\nโดยเลือก stage ใหม่'),
-    ('git reset --hard <commit>', 'git reset --hard 5687d52', 'ยกเลิก commit\nและการแก้ไขทั้งหมด'),
-]
 
-render = walkthrough(TITLE, int(__name__[-2:]), 'reset', ROWS, CAPTIONS)
+def render(step):
+    number = int(__name__[-2:])
+    if step == 1:
+        return subject(1, number, 'reset')
+    if step == 2:
+        a = header('ตอนนี้โครงการอยู่ที่ commit ใด?', number, 1010, 62, f'{step}/{STEPS}')
+        a += project(1, ('กลับมาเริ่มที่ commit 6 อีกครั้ง', 'HEAD อยู่ที่ commit 6 ซึ่งเป็น commit ล่าสุด',
+                         'งานทั้งหมดยังอยู่ในเครื่อง ยังไม่ได้ push'))
+        return a + takeaway(CAPTIONS[0], 1400, 36, .78)
+    body = amend(step-2) if step < 7 else join(step-6)
+    return page(TITLE, number, step, STEPS, 1, body, CAPTIONS[step-2], 'reset', ROWS)

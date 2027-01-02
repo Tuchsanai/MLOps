@@ -31,9 +31,18 @@ HISTORY = {
     # theory: join, split and move a commit (data/theory3.txt)
     'S': ('2eb3b30', '4', SIDE),        # A1, A2 and A3 joined on add-area
     'U@6': ('0006140', '6', MAIN),      # two subjects in one commit ...
-    '7@split': ('044765d', '6', MAIN),  # ... split into two
-    '8@split': ('b0dfb28', '7@split', MAIN),
+    'U1@split': ('044765d', '6', MAIN),  # ... split into two
+    'U2@split': ('b0dfb28', 'U1@split', MAIN),
     'D@6': ('cd028e5', '6', SIDE),      # made on main by mistake
+}
+HISTORY |= {
+    # theory: git reset from commit 6 (data/theory4.txt)
+    '6′@new': ('d149735', '5', MAIN),    # commit 6 again with a better message
+    'W1@6': ('9e36ba7', '6', MAIN), 'W2@6': ('eebb2fe', 'W1@6', MAIN), 'W3@6': ('cdc7cfd', 'W2@6', MAIN),
+    'S@6': ('3f32a89', '6', MAIN),      # the three joined
+    'T@6': ('29bb96e', '6', MAIN),      # to be thrown away
+    # theory: tag and hotfix after the revert (data/theory5.txt)
+    'N': ('9c54d44', 'R@9', MAIN), 'F@R': ('21ab2fe', 'R@9', SIDE), 'M@N': ('8abe621', ('N', 'F@R'), MAIN),
 }
 # LAB commits on main, in order (rec/lab1-4.rec.json)
 LAB_MAIN = ['ce1bbec', 'a0b5544', '22034dd',                                  # LAB 1: 7-9

@@ -10,14 +10,20 @@ base(){ git reset -q --hard; git clean -fdq; git switch -q main; git reset -q --
 # the history of the theory part: add-area leaves main at commit 4
 git switch -qc add-area fb272e4; for l in '10110 Khlong Toei' '10900 Chatuchak' '10300 Dusit'; do echo "$l" >> postcodes.txt; git commit -qam "Add ${l#* }"; done
 base
-echo "=== read status"; r "echo '10110 Khlong Toei' >> postcodes.txt"; r git add postcodes.txt; r "echo 'Draft' >> README.md"; r "echo 'call the post office' > memo.txt"; r git status; r git status --short
-echo "=== read files"; for f in README.md memo.txt postcodes.txt; do r cat $f; done
-echo "=== read content"; r git diff; r git diff --staged; r git diff --stat; r git show e39464d; r git show --stat --oneline e39464d
-base
 echo "=== file versions"; for f in postcodes.txt README.md; do for n in 2 1 0; do r git show HEAD~$n:$f; done; done
 echo "=== source file"; r git restore --source=HEAD~2 postcodes.txt; r git status --short; r cat README.md; r cat postcodes.txt; r git log --oneline -1
 base
 echo "=== source dot"; r cat README.md; r cat postcodes.txt; r git restore --source=HEAD~2 .; r git status --short; r cat README.md; r cat postcodes.txt; r git log --oneline -1
+base
+echo "=== use file"; r git status; r cat postcodes.txt; r "echo '00000 Temp' >> postcodes.txt"; r "echo '99999 Test' >> postcodes.txt"; r cat postcodes.txt; r git show :postcodes.txt; r git status; r git diff; r git restore postcodes.txt; r git status; r cat postcodes.txt
+base
+echo "=== use index"; r "echo '10110 Khlong Toei' >> postcodes.txt"; r git add postcodes.txt; r "echo '99999 Test' >> postcodes.txt"; r git status --short; r git diff; r cat postcodes.txt; r git show :postcodes.txt; r git show HEAD:postcodes.txt; r git restore postcodes.txt; r git status --short; r cat postcodes.txt; r git show :postcodes.txt
+base
+echo "=== use dot"; r git status; r ls; r cat README.md; r cat postcodes.txt; r "echo 'Draft' >> README.md"; r rm postcodes.txt; r ls; r cat README.md; r git status; r git restore .; r git status; r ls; r cat README.md; r cat postcodes.txt
+base
+echo "=== use staged"; r "echo '10110 Khlong Toei' >> postcodes.txt"; r "echo 'call the post office' > memo.txt"; r git status; r git add .; r git status; r git show :postcodes.txt; r git show :memo.txt; r git restore --staged memo.txt; r git status; r cat postcodes.txt; r cat memo.txt; r git show :postcodes.txt; r git ls-files
+base
+echo "=== use source"; r git log --oneline -3; r git show --stat --oneline HEAD~1; r git restore --source=HEAD~2 postcodes.txt; r git status; r git log --oneline -3
 base
 echo "=== join commits"; r git switch add-area; r git log --oneline -4; r git reset --soft HEAD~3; r git status --short; r git diff --staged --stat; r 'git commit -m "Add three areas"'; r git log --oneline -2; r git show --stat --oneline HEAD
 base

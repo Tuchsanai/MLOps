@@ -4,12 +4,12 @@ from art import (NAVY, band, base, boxdraw, cat, circle, exclaim, footer,
 from release import label
 
 SECTION = 'สรุป'
-TITLE = 'ควรใช้คำสั่งใดในแต่ละสถานะ?'
+TITLE = 'การเลือกคำสั่งตามสถานะของงาน'
 QUESTION = 'เหตุใดการเปลี่ยนแปลงที่ push แล้วจึงใช้คำสั่งต่างจากงานที่อยู่ในเครื่อง'
 ANSWER = 'ผู้ร่วมงานอาจมี commit นั้นแล้ว การลบออกจาก history จะทำให้ repository ของแต่ละคนไม่ตรงกัน'
 HINT_ABOUT = 'สรุปหลักการเลือกคำสั่งตามสถานะของการเปลี่ยนแปลง ตั้งแต่ Working Directory จนถึง Remote Repository'
 HINT_STEPS = [
-    'สามช่องแรกเป็นงานที่ยังอยู่ในเครื่อง จึงแก้ไขได้โดยไม่กระทบผู้อื่น ช่องสุดท้าย push แล้ว จึงเพิ่ม commit แทนการปรับ history เมื่อผลถูกต้องแล้วจึงกำหนด version ด้วย `git tag`',
+    'สามช่องแรกเป็นงานในเครื่อง ส่วนช่องสุดท้าย push แล้ว จึงใช้ `git revert` เพื่อรักษา history เมื่อพร้อมส่งมอบจึงใช้ `git tag`',
 ]
 STEPS = 1
 
@@ -42,7 +42,7 @@ def illustrations():
 
 
 def render(step):
-    a = header(TITLE, int(__name__[-2:]), 987, 68)
+    a = header(TITLE, int(__name__[-2:]), 987, 62)
     cases = (
         (224, 352, 'Working Directory', 'แก้ไขไฟล์ ยังไม่ได้ stage', 'git restore'),
         (598, 366, 'Staging Area', 'stage แล้ว ยังไม่ได้ commit', 'git restore --staged'),

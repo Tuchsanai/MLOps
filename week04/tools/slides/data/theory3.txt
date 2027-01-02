@@ -1,80 +1,3 @@
-=== read status
-$ echo '10110 Khlong Toei' >> postcodes.txt
-$ git add postcodes.txt
-$ echo 'Draft' >> README.md
-$ echo 'call the post office' > memo.txt
-$ git status
-On branch main
-Changes to be committed:
-  (use "git restore --staged <file>..." to unstage)
-	modified:   postcodes.txt
-
-Changes not staged for commit:
-  (use "git add <file>..." to update what will be committed)
-  (use "git restore <file>..." to discard changes in working directory)
-	modified:   README.md
-
-Untracked files:
-  (use "git add <file>..." to include in what will be committed)
-	memo.txt
-
-$ git status --short
- M README.md
-M  postcodes.txt
-?? memo.txt
-=== read files
-$ cat README.md
-# Digit reader
-Run: python reader.py
-Draft
-$ cat memo.txt
-call the post office
-$ cat postcodes.txt
-10520 Lat Krabang
-10530 Nong Chok
-10500 Bang Rak
-10110 Khlong Toei
-=== read content
-$ git diff
-diff --git a/README.md b/README.md
-index 376c346..38eaea2 100644
---- a/README.md
-+++ b/README.md
-@@ -1,2 +1,3 @@
- # Digit reader
- Run: python reader.py
-+Draft
-$ git diff --staged
-diff --git a/postcodes.txt b/postcodes.txt
-index 45bb6ee..c19b7a8 100644
---- a/postcodes.txt
-+++ b/postcodes.txt
-@@ -1,3 +1,4 @@
- 10520 Lat Krabang
- 10530 Nong Chok
- 10500 Bang Rak
-+10110 Khlong Toei
-$ git diff --stat
- README.md | 1 +
- 1 file changed, 1 insertion(+)
-$ git show e39464d
-commit e39464d407104fabc80235e19d26294472fd1d5c
-Author: Kong <kong@example.com>
-Date:   Mon Dec 28 18:00:00 2026 +0700
-
-    Explain how to run
-
-diff --git a/README.md b/README.md
-index 655b96e..376c346 100644
---- a/README.md
-+++ b/README.md
-@@ -1 +1,2 @@
- # Digit reader
-+Run: python reader.py
-$ git show --stat --oneline e39464d
-e39464d Explain how to run
- README.md | 1 +
- 1 file changed, 1 insertion(+)
 === file versions
 $ git show HEAD~2:postcodes.txt
 10520 Lat Krabang
@@ -125,6 +48,229 @@ $ cat postcodes.txt
 10530 Nong Chok
 $ git log --oneline -1
 e39464d Explain how to run
+=== use file
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ echo '00000 Temp' >> postcodes.txt
+$ echo '99999 Test' >> postcodes.txt
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+00000 Temp
+99999 Test
+$ git show :postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git diff
+diff --git a/postcodes.txt b/postcodes.txt
+index 45bb6ee..00da4dd 100644
+--- a/postcodes.txt
++++ b/postcodes.txt
+@@ -1,3 +1,5 @@
+ 10520 Lat Krabang
+ 10530 Nong Chok
+ 10500 Bang Rak
++00000 Temp
++99999 Test
+$ git restore postcodes.txt
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+=== use index
+$ echo '10110 Khlong Toei' >> postcodes.txt
+$ git add postcodes.txt
+$ echo '99999 Test' >> postcodes.txt
+$ git status --short
+MM postcodes.txt
+$ git diff
+diff --git a/postcodes.txt b/postcodes.txt
+index c19b7a8..55300b8 100644
+--- a/postcodes.txt
++++ b/postcodes.txt
+@@ -2,3 +2,4 @@
+ 10530 Nong Chok
+ 10500 Bang Rak
+ 10110 Khlong Toei
++99999 Test
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+99999 Test
+$ git show :postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+$ git show HEAD:postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ git restore postcodes.txt
+$ git status --short
+M  postcodes.txt
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+$ git show :postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+=== use dot
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ ls
+README.md
+clean.py
+postcodes.txt
+reader.py
+$ cat README.md
+# Digit reader
+Run: python reader.py
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ echo 'Draft' >> README.md
+$ rm postcodes.txt
+$ ls
+README.md
+clean.py
+reader.py
+$ cat README.md
+# Digit reader
+Run: python reader.py
+Draft
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+	deleted:    postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git restore .
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ ls
+README.md
+clean.py
+postcodes.txt
+reader.py
+$ cat README.md
+# Digit reader
+Run: python reader.py
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+=== use staged
+$ echo '10110 Khlong Toei' >> postcodes.txt
+$ echo 'call the post office' > memo.txt
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	memo.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git add .
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	new file:   memo.txt
+	modified:   postcodes.txt
+
+$ git show :postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+$ git show :memo.txt
+call the post office
+$ git restore --staged memo.txt
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   postcodes.txt
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	memo.txt
+
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+$ cat memo.txt
+call the post office
+$ git show :postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+$ git ls-files
+.gitignore
+README.md
+clean.py
+postcodes.txt
+reader.py
+=== use source
+$ git log --oneline -3
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+$ git show --stat --oneline HEAD~1
+5687d52 Add Bang Rak
+ postcodes.txt | 1 +
+ 1 file changed, 1 insertion(+)
+$ git restore --source=HEAD~2 postcodes.txt
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git log --oneline -3
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
 === join commits
 $ git switch add-area
 Switched to branch 'add-area'

@@ -1,0 +1,274 @@
+=== back soft
+$ git log --oneline -3
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+$ git log --oneline -2
+e39464d Explain how to run
+5687d52 Add Bang Rak
+$ git show :README.md
+# Digit reader
+Run: python reader.py
+$ git reset --soft HEAD~1
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   README.md
+
+$ cat README.md
+# Digit reader
+Run: python reader.py
+$ git show :README.md
+# Digit reader
+Run: python reader.py
+$ git show HEAD:README.md
+# Digit reader
+$ git commit -m "Add run command"
+[main d149735] Add run command
+ 1 file changed, 1 insertion(+)
+$ git log --oneline -2
+d149735 Add run command
+5687d52 Add Bang Rak
+$ git status
+On branch main
+nothing to commit, working tree clean
+=== back join
+$ echo '10110 Khlong Toei' >> postcodes.txt
+$ git add postcodes.txt
+$ git commit -m "wip"
+[main 9e36ba7] wip
+ 1 file changed, 1 insertion(+)
+$ echo '10900 Chatuchak' >> postcodes.txt
+$ git add postcodes.txt
+$ git commit -m "wip 2"
+[main eebb2fe] wip 2
+ 1 file changed, 1 insertion(+)
+$ echo '10300 Dusit' >> postcodes.txt
+$ git add postcodes.txt
+$ git commit -m "wip 3"
+[main cdc7cfd] wip 3
+ 1 file changed, 1 insertion(+)
+$ git log --oneline -4
+cdc7cfd wip 3
+eebb2fe wip 2
+9e36ba7 wip
+e39464d Explain how to run
+$ git log --oneline -3
+cdc7cfd wip 3
+eebb2fe wip 2
+9e36ba7 wip
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+10900 Chatuchak
+10300 Dusit
+$ git reset --soft HEAD~3
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   postcodes.txt
+
+$ git show :postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10110 Khlong Toei
+10900 Chatuchak
+10300 Dusit
+$ git show HEAD:postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ git commit -m "Add three areas"
+[main 3f32a89] Add three areas
+ 1 file changed, 3 insertions(+)
+$ git log --oneline -2
+3f32a89 Add three areas
+e39464d Explain how to run
+=== back split
+$ echo '10400 Phaya Thai' >> postcodes.txt
+$ echo 'Areas: postcodes.txt' >> README.md
+$ git add .
+$ git commit -m "Update"
+[main 0006140] Update
+ 2 files changed, 2 insertions(+)
+$ git log --oneline -2
+0006140 Update
+e39464d Explain how to run
+$ git show --stat --oneline HEAD
+0006140 Update
+ README.md     | 1 +
+ postcodes.txt | 1 +
+ 2 files changed, 2 insertions(+)
+$ git reset HEAD~1
+Unstaged changes after reset:
+M	README.md
+M	postcodes.txt
+$ git status
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+	modified:   postcodes.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ cat README.md
+# Digit reader
+Run: python reader.py
+Areas: postcodes.txt
+$ git show :README.md
+# Digit reader
+Run: python reader.py
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+10400 Phaya Thai
+$ git show :postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ git add postcodes.txt
+$ git commit -m "Add Phaya Thai"
+[main 044765d] Add Phaya Thai
+ 1 file changed, 1 insertion(+)
+$ git status --short
+ M README.md
+$ git add README.md
+$ git commit -m "Explain areas"
+[main b0dfb28] Explain areas
+ 1 file changed, 1 insertion(+)
+$ git log --oneline -3
+b0dfb28 Explain areas
+044765d Add Phaya Thai
+e39464d Explain how to run
+=== back hard
+$ echo '00000 Temp' >> postcodes.txt
+$ git add postcodes.txt
+$ git commit -m "Add temp area"
+[main 29bb96e] Add temp area
+ 1 file changed, 1 insertion(+)
+$ echo '99999 Test' >> postcodes.txt
+$ git log --oneline -3
+29bb96e Add temp area
+e39464d Explain how to run
+5687d52 Add Bang Rak
+$ git log --oneline -2
+29bb96e Add temp area
+e39464d Explain how to run
+$ git status --short
+ M postcodes.txt
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+00000 Temp
+99999 Test
+$ git show :postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+00000 Temp
+$ git reset --hard e39464d
+HEAD is now at e39464d Explain how to run
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ cat postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ git show :postcodes.txt
+10520 Lat Krabang
+10530 Nong Chok
+10500 Bang Rak
+$ git log --oneline -2
+e39464d Explain how to run
+5687d52 Add Bang Rak
+=== back branch
+$ echo 'Lat Krabang: east' > map.txt
+$ git add map.txt
+$ git commit -m "Start area map"
+[main cd028e5] Start area map
+ 1 file changed, 1 insertion(+)
+ create mode 100644 map.txt
+$ git log --oneline -2
+cd028e5 Start area map
+e39464d Explain how to run
+$ cat map.txt
+Lat Krabang: east
+$ git branch area-map
+$ git branch -v
+  area-map cd028e5 Start area map
+* main     cd028e5 Start area map
+$ git reset --hard HEAD~1
+HEAD is now at e39464d Explain how to run
+$ ls
+README.md
+clean.py
+postcodes.txt
+reader.py
+$ git ls-files
+.gitignore
+README.md
+clean.py
+postcodes.txt
+reader.py
+$ git log --oneline -2
+e39464d Explain how to run
+5687d52 Add Bang Rak
+$ git log --oneline -2 area-map
+cd028e5 Start area map
+e39464d Explain how to run
+=== back github
+$ git reset --hard HEAD~1
+HEAD is now at 5687d52 Add Bang Rak
+$ git log --oneline -2
+5687d52 Add Bang Rak
+fb272e4 Add README
+$ git status
+On branch main
+Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+
+nothing to commit, working tree clean
+$ cat README.md
+# Digit reader
+$ git reset --hard origin/main
+HEAD is now at e39464d Explain how to run
+$ git log --oneline -2
+e39464d Explain how to run
+5687d52 Add Bang Rak
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+$ cat README.md
+# Digit reader
+Run: python reader.py
+=== back reflog
+$ git reset --hard HEAD~1
+HEAD is now at 5687d52 Add Bang Rak
+$ git log --oneline -2
+5687d52 Add Bang Rak
+fb272e4 Add README
+$ git reflog -2
+5687d52 HEAD@{0}: reset: moving to HEAD~1
+e39464d HEAD@{1}: reset: moving to e39464d
+$ git reset --hard e39464d
+HEAD is now at e39464d Explain how to run
+$ git log --oneline -2
+e39464d Explain how to run
+5687d52 Add Bang Rak
+$ git status
+On branch main
+nothing to commit, working tree clean
+$ cat README.md
+# Digit reader
+Run: python reader.py

@@ -1,28 +1,43 @@
-from walk import walkthrough
+from art import header, takeaway
+from cases import page, project
+from divider import subject
+from pages.s22 import ROWS
+from tags import name_it
 
-TITLE = 'การกำหนดและแสดง git tag'
+TITLE = 'การกำหนด version'
 QUESTION = 'tag ต่างจาก branch อย่างไร'
 ANSWER = 'branch เลื่อนตาม commit ใหม่ แต่ tag คงอยู่ที่ commit เดิม จึงเหมาะกับการระบุ version ที่ส่งมอบแล้ว'
-HINT_ABOUT = 'ศึกษาการกำหนด tag ให้ commit ปัจจุบันและ commit เดิม และการแสดงรายชื่อ tag'
+HINT_ABOUT = 'สามแถวแรกของตาราง: กำหนดชื่อ version ให้ commit ปัจจุบันและ commit เดิม แล้วแสดงรายชื่อทั้งหมด'
 HINT_STEPS = [
-    '`-a` สร้าง tag ที่มีข้อมูลกำกับ และ `-m` ระบุข้อความ คำสั่งไม่ระบุ commit จึงกำหนด `v1.0` ที่ commit ปัจจุบัน',
-    '`main` เลื่อนไปที่ commit 7 แล้ว แต่ระบุรหัสต่อท้ายเพื่อกำหนด tag ให้ commit 6 ย้อนหลังได้โดยไม่ต้องย้าย HEAD',
-    'คำสั่งนี้แสดงข้อมูลเท่านั้น สถานะของ repository ไม่เปลี่ยนแปลง',
-    'ตัวเลือก `-n` แสดงข้อความกำกับของแต่ละ tag จึงทราบว่าแต่ละ version คืออะไร',
+    'หน้ากั้น: หัวข้อ git tag แบ่งเป็นห้าเรื่อง แถบด้านล่างแสดงเรื่องที่กำลังศึกษา',
+    'ต่อจากหัวข้อ git revert ซึ่ง commit R ยกเลิกผลของ commit 8 แล้ว จึงมีทั้งหมด 10 commit',
+    'ก่อนกำหนด version ควรตรวจว่าไม่มีงานค้างและโปรแกรมทำงานถูกต้อง',
+    '`-a` สร้าง tag ที่บันทึกผู้สร้างและวันที่ ส่วน `-m` คือข้อความอธิบาย version นั้น',
+    'tag เป็นชื่อที่ติดกับ commit เดียวและไม่เลื่อนตาม commit ใหม่ ต่างจาก `main`',
+    'commit 6 คือ commit สุดท้ายที่ก้องทำไว้ จึงกำหนดชื่อย้อนหลังได้โดยระบุรหัส',
+    '`main` และ HEAD ยังอยู่ที่ commit R ไฟล์ในโฟลเดอร์ไม่เปลี่ยน เพราะ tag เป็นเพียงชื่อ',
+    '`git tag` แสดงเฉพาะชื่อ ส่วน `-n` แสดงข้อความกำกับด้วย จึงทราบว่าแต่ละ version คืออะไร',
 ]
 CAPTIONS = [
-    'v1.0 อ้างอิง commit 6 ซึ่งเป็น commit ปัจจุบัน',
-    'v0.1 อ้างอิง commit 6 โดย main ยังชี้ commit 7',
-    'แสดงชื่อ tag ทั้งหมดใน repository',
-    '-n แสดงชื่อ tag พร้อมข้อความกำกับ',
+    'กลับมาที่ commit R จากหน้า 17 ซึ่ง push แล้วในหน้า 18',
+    'ตรวจก่อนส่งมอบ: โปรแกรมอ่านถูกต้อง',
+    'ใช้ git tag -a ตามด้วยชื่อ version และข้อความ',
+    'commit R มีชื่อว่า v1.0 แล้ว',
+    'ต้องการตั้งชื่อให้งานของก้องด้วย จึงระบุรหัสของ commit 6',
+    'commit 6 มีชื่อว่า v0.1 โดย main ไม่ย้ายไปไหน',
+    'ใช้ git tag -n ดูรายชื่อ version ทั้งหมด',
 ]
-STEPS = 4
+STEPS = 8
 
-ROWS = [
-    ('git tag -a <name> -m "<message>"', 'git tag -a v1.0 -m "First version"', 'กำหนด version ให้\ncommit ปัจจุบัน'),
-    ('git tag -a <name> -m "<message>" <commit>', 'git tag -a v0.1 -m "Version from Kong" e39464d', 'กำหนด version ให้\ncommit เดิม'),
-    ('git tag', '', 'แสดง tag ทั้งหมด'),
-    ('git tag -n', 'git tag -n', 'แสดง tag\nพร้อมข้อความ'),
-]
 
-render = walkthrough(TITLE, int(__name__[-2:]), 'tag', ROWS, CAPTIONS)
+def render(step):
+    number = int(__name__[-2:])
+    if step == 1:
+        return subject(1, number, 'tag')
+    if step == 2:
+        a = header('ตอนนี้โครงการอยู่ที่ commit ใด?', number, 1010, 62, f'{step}/{STEPS}')
+        a += project(1, ('ตอนนี้โครงการมี 10 commit', 'commit R ยกเลิกผลของ commit 8 แล้ว',
+                         'push ขึ้น GitHub แล้ว และพร้อมส่งมอบให้ลูกค้า'), count=10)
+        return a + takeaway(CAPTIONS[0], 1400, 36, .78)
+    row = 1 if step < 6 else 2 if step < 8 else 3
+    return page(TITLE, number, step, STEPS, row, name_it(step-2), CAPTIONS[step-2], 'tag', ROWS)

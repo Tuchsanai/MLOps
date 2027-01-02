@@ -1,0 +1,177 @@
+{
+ "1": {
+  "git commit -m \"Add Khlong Toei\"": [
+   1798510980
+  ],
+  "git commit -m \"Explain postcodes file\"": [
+   1798511460
+  ],
+  "git commit -m \"Add Phaya Thai\"": [
+   1798512000
+  ]
+ },
+ "2": {
+  "git commit -m \"Add postcode check\"": [
+   1798520820,
+   1798521180
+  ],
+  "git reset --soft HEAD~1": [
+   1798520940,
+   1798524240
+  ],
+  "git commit -m \"wip\"": [
+   1798521420
+  ],
+  "git commit -m \"wip 2\"": [
+   1798521600
+  ],
+  "git commit -m \"wip 3\"": [
+   1798521780
+  ],
+  "git reset --soft HEAD~3": [
+   1798521900
+  ],
+  "git commit -m \"Add three more areas\"": [
+   1798522080
+  ],
+  "git commit -m \"Update\"": [
+   1798522440
+  ],
+  "git reset HEAD~1": [
+   1798522560
+  ],
+  "git commit -m \"Add Bang Na\"": [
+   1798522740
+  ],
+  "git commit -m \"Count areas in check\"": [
+   1798522860
+  ],
+  "git commit -m \"Start reading many letters\"": [
+   1798523100
+  ],
+  "git reset --hard HEAD~1": [
+   1798523340,
+   1798524420
+  ],
+  "git commit -m \"Add temp area\"": [
+   1798523640
+  ],
+  "git reset --hard HEAD~2": [
+   1798523700
+  ],
+  "git reset --hard {{Count areas in check}}": [
+   1798523880
+  ],
+  "git commit -m \"Add areaa\"": [
+   1798524180
+  ],
+  "git commit -m \"Add Pom Prap\"": [
+   1798524300
+  ]
+ },
+ "3": {
+  "git commit -m \"Keep dark ink only\"": [
+   1798596780
+  ],
+  "git commit -m \"Add Thung Kru\"": [
+   1798596960
+  ],
+  "git pull": [
+   1798597140,
+   1798597500,
+   1798598820
+  ],
+  "git commit -m \"Add Bangkok Noi\"": [
+   1798597320
+  ],
+  "git switch --detach HEAD~3": [
+   1798597680
+  ],
+  "git switch --detach {{Keep dark ink only}}": [
+   1798597800
+  ],
+  "git switch main": [
+   1798597920
+  ],
+  "git reset --hard HEAD~3": [
+   1798598040
+  ],
+  "git reset --hard origin/main": [
+   1798598280
+  ],
+  "git revert {{Keep dark ink only}}": [
+   1798598400
+  ],
+  "git revert {{Explain postcodes file}}": [
+   1798599000,
+   1798599180
+  ],
+  "git revert --abort": [
+   1798599060
+  ],
+  "git revert --continue": [
+   1798599420
+  ],
+  "git revert {{Revert \"Keep dark ink only\"}}": [
+   1798599540
+  ],
+  "git commit -m \"Drop only very light ink\"": [
+   1798599840
+  ]
+ },
+ "4": {
+  "git tag -a v1.0 -m \"First version for the post office\"": [
+   1798682700
+  ],
+  "git tag -a v0.1 -m \"Version from Kong\" {{Explain how to run}}": [
+   1798682820
+  ],
+  "git pull": [
+   1798683240
+  ],
+  "git commit -m \"Add Bang Kapi\"": [
+   1798683540
+  ],
+  "git switch --detach v1.0": [
+   1798683720,
+   1798683960,
+   1798685520
+  ],
+  "git stash": [
+   1798683780,
+   1798686060
+  ],
+  "git stash list": [
+   1798683900
+  ],
+  "git switch -c fix-v1.0": [
+   1798684140
+  ],
+  "git commit -m \"Fix name of Thung Khru\"": [
+   1798684440
+  ],
+  "git tag -a v1.0.1 -m \"Fix name of Thung Khru\"": [
+   1798684500
+  ],
+  "git switch main": [
+   1798684680,
+   1798685760
+  ],
+  "git merge fix-v1.0": [
+   1798684800
+  ],
+  "git stash pop": [
+   1798684920,
+   1798686300
+  ],
+  "git commit -m \"Add Bang Khun Thian\"": [
+   1798685100
+  ],
+  "git commit -m \"Add opening days\"": [
+   1798685700
+  ],
+  "git stash -u": [
+   1798686180
+  ]
+ }
+}

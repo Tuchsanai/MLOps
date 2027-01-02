@@ -18,7 +18,8 @@ def part(job):
         for i,s in enumerate(steps):
             h=(g.evaluate('location.hash') or '#1.1')[1:]
             if h!=s: err.append(f'expected {s}, deck is at {h}')
-            q.goto('about:blank'); q.goto(u+'#'+s); q.wait_for_timeout(900)   # also lets g finish its motion
+            q.goto('about:blank'); q.goto(u+'#'+s); q.evaluate('document.fonts.ready.then(()=>1)'); q.wait_for_timeout(250)
+            g.evaluate('Promise.all(document.getAnimations().map(a=>a.finished)).then(()=>1)'); g.wait_for_timeout(60)
             a=g.screenshot(); open(f'{O}/{s.replace(".","-")}.png','wb').write(a)
             d=diff(Image.open(io.BytesIO(a)).convert('L'),Image.open(io.BytesIO(q.screenshot())).convert('L'))
             if d>1500: bad.append((s,d))

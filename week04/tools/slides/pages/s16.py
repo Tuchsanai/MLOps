@@ -5,7 +5,7 @@ QUESTION = 'รูปแบบใดไม่สร้าง commit ใหม่
 ANSWER = '--no-commit ซึ่งพักผลไว้ใน Staging Area และ --abort ซึ่งยกเลิกกระบวนการ'
 HINT_ABOUT = 'ภาพรวมรูปแบบของ `git revert` ก่อนศึกษาตัวอย่างทีละรูปแบบ และใช้อ้างอิงขณะทำ LAB 3'
 HINT_STEPS = [
-    'R คือ commit ใหม่ที่ยกเลิกผลของ commit เดิม สองแถวแรกสร้าง commit ใหม่ แถวที่สามพักผลไว้ใน Staging Area สองแถวสุดท้ายใช้เมื่อเกิด conflict',
+    'R คือ commit ใหม่ที่ยกเลิกผลของ commit เดิม สองแถวแรกสร้าง commit ใหม่ แถวที่สามแผ่นไฟล์คือผลที่รอ commit สองแถวสุดท้ายใช้เมื่อเกิด conflict',
 ]
 STEPS = 1
 

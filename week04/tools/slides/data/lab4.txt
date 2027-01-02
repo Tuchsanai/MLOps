@@ -227,6 +227,35 @@ $ git tag
 v0.1
 v1.0
 v1.0.1
+=== 8ก
+$ echo 'read many letters at once' > idea.txt
+$ git stash
+No local changes to save
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	idea.txt
+
+nothing added to commit but untracked files present (use "git add" to track)
+=== 8ข
+$ git stash -u
+Saved working directory and index state WIP on main: 3794896 Add Bang Khun Thian
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+$ git stash list
+stash@{0}: WIP on main: 3794896 Add Bang Khun Thian
+=== 8ค
+$ git stash drop
+Dropped refs/stash@{0} (b8e6e1b66d54f8d4551f4a0fbf7ba8a5de82bfb7)
+$ git stash list
+$ ls
+README.md  __pycache__  check.py  clean.py  postcodes.txt  reader.py
 === p1
 $ git switch --detach v1.0
 HEAD is now at 880d680 Drop only very light ink
@@ -254,25 +283,3 @@ $ git log --oneline -2 keep-days
 880d680 (tag: v1.0) Drop only very light ink
 $ git branch -D keep-days
 Deleted branch keep-days (was 602b66c).
-=== p2
-$ echo 'idea' > idea.txt
-$ git stash
-No local changes to save
-$ ls
-README.md  __pycache__  check.py  clean.py  idea.txt  postcodes.txt  reader.py
-$ git stash -u
-Saved working directory and index state WIP on main: 3794896 Add Bang Khun Thian
-$ ls
-README.md  __pycache__  check.py  clean.py  postcodes.txt  reader.py
-$ git stash pop
-Already up to date.
-On branch main
-Your branch is up to date with 'origin/main'.
-
-Untracked files:
-  (use "git add <file>..." to include in what will be committed)
-	idea.txt
-
-nothing added to commit but untracked files present (use "git add" to track)
-Dropped refs/stash@{0} (5467cbb5ad2aa51e365c4993717e37d4857fc6d1)
-$ rm idea.txt

@@ -2,10 +2,10 @@ import forms
 
 TITLE = 'รูปแบบการใช้งาน git restore'
 QUESTION = 'git restore postcodes.txt กับ git restore --staged postcodes.txt ต่างกันอย่างไร'
-ANSWER = 'คำสั่งแรกยกเลิกการแก้ไขใน Working Directory คำสั่งที่สองนำออกจาก Staging Area โดยการแก้ไขยังอยู่'
+ANSWER = 'คำสั่งแรกคืนไฟล์ใน Working Directory จาก Staging Area ส่วน --staged ปรับไฟล์ใน Staging Area ให้ตรงกับ HEAD โดยคงไฟล์ในโฟลเดอร์ไว้'
 HINT_ABOUT = 'ภาพรวมห้ารูปแบบของ `git restore` ก่อนศึกษาตัวอย่างทีละรูปแบบ และใช้อ้างอิงขณะทำ LAB 1'
 HINT_STEPS = [
-    'สองแถวสุดท้ายนำไฟล์มาจาก commit อื่น วงกลมสีเหลืองคือ commit ต้นทาง ในตัวอย่าง `HEAD~2` คือ commit 4 และใช้รหัส commit, branch หรือ tag แทนได้',
+    'ลูกศรชี้จากต้นทาง สองแถวแรกใช้ Staging Area แถวที่สามใช้ `HEAD` ปรับเฉพาะ Staging Area สองแถวสุดท้ายใช้ commit ในวงสีเหลือง',
 ]
 STEPS = 1
 

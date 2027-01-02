@@ -124,21 +124,6 @@ def _areas(pitch, active, *, skip=()):
                    if area not in skip)
 
 
-def _discard(pitch, places):
-    a = _areas(pitch, places)
-    for area, x in zip((WORK, STAGE, REPO), (-pitch, 0, pitch)):
-        if area in places:
-            a += _card(x+30, 10, 'cancel', 7)
-    return a
-
-
-def _back_to_work(pitch, source):
-    a = _areas(pitch, (WORK, source)) + _card(-pitch+29, 8, rotation=6)
-    if source == STAGE:
-        return a + _transfer(-37, -pitch+52)
-    return a + _over(pitch-39, -pitch+51)
-
-
 def _restore_source(pitch, all_files):
     source, middle, head = line((pitch-88, pitch-24, pitch+36), -14, r=20, first=4)
     a = group(_commit(middle) + _commit(head), extra='opacity=".8"')
@@ -155,26 +140,36 @@ def _restore_source(pitch, all_files):
 
 
 def restore(row, pitch):
+    # Rows 1 and 2 copy from the Staging Area to the folder.
     if row == 1:
-        return _discard(pitch, (WORK,))
+        return (_areas(pitch, (WORK, STAGE)) + _card(-pitch+30, 10, 'cancel', 7)
+                + _transfer(-35, -pitch+54))
     if row == 2:
-        a = _areas(pitch, (), skip=(WORK,)) + _prop(WORK, -pitch-6, -12)
+        a = _areas(pitch, (STAGE,), skip=(WORK,)) + _prop(WORK, -pitch-6, -12)
+        a += _transfer(-35, -pitch+54)
         for dx in (-34, 0, 34):
             a += group(_card(0, 0, 'cancel'), -pitch+dx, 16, .79, dx/5)
         return a
     if row == 3:
-        return _back_to_work(pitch, STAGE)
+        # HEAD has no memo.txt. Matching it removes the staged copy only.
+        return (_areas(pitch, (WORK, STAGE, REPO)) + _card(-pitch+29, 8, rotation=6)
+                + _transfer(pitch-35, 56) + _card(30, 10, 'cancel', 7))
     return _restore_source(pitch, all_files=row == 5)
 
 
 def reset(row, pitch):
-    if row == 1:
-        return (_areas(pitch, (STAGE, REPO)) + _card(23, 8, rotation=5)
-                + _transfer(pitch-35, 46))
-    if row == 2:
-        return _back_to_work(pitch, REPO)
-    if row == 3:
-        return _discard(pitch, (WORK, STAGE, REPO))
+    if row < 4:
+        # main goes back one commit, as in the examples. The card shows where the work is left.
+        old, new = (('5', '6'), ('6', 'U@6'), ('6', 'T@6'))[row-1]
+        five, six = Commit(old, pitch-34, 10, 21), Commit(new, pitch+34, 10, 21)
+        back = path(f'M{six.x} -14C{six.x-8} -36 {five.x+12} -36 {five.x+5} -18', stroke=hot, w=6)
+        back += path(f'M{five.x-7} -23L{five.x+1} -11L{five.x+14} -19Z', hot, hot, 3)
+        repo = group(_commit(six), extra='opacity=".35"') + _commit(five) + back
+        if row == 3:
+            a = _areas(pitch, (WORK, STAGE), skip=(REPO,))
+            return a + ''.join(_card(x+30, 10, 'cancel', 7) for x in (-pitch, 0)) + repo
+        area, x = ((STAGE, 23), (WORK, -pitch+29))[row-1]
+        return _areas(pitch, (area,), skip=(REPO,)) + _card(x, 8, rotation=6) + repo
     if row == 4:
         # The local pointer and GitHub now identify the very same commit.
         c = Commit('6', -9, 0, 28)
@@ -228,11 +223,13 @@ def revert(row, pitch):
     if row in (1, 2):
         old, new = ('9', 'R@9') if row == 1 else ('R@9', '+@R')
         left, right = Commit(old, pitch-43, 0, 23), Commit(new, pitch+38, 0, 26)
-        return (_areas(pitch, (), skip=(REPO,)) + _commit(left)
+        # The files change too, so both areas stay in full colour.
+        return (_areas(pitch, (WORK, STAGE), skip=(REPO,)) + _commit(left)
                 + connect(left, right, MAIN) + _commit(right))
     if row == 3:
-        return (_areas(pitch, (STAGE, REPO)) + _card(24, 7, 'minus', 5)
-                + _transfer(pitch-35, 48))
+        # No new commit yet: main stays at 9 and the inverse waits in the Staging Area.
+        return (_areas(pitch, (WORK, STAGE), skip=(REPO,)) + _card(24, 7, 'minus', 5)
+                + _commit(Commit('9', pitch, 0, 27)))
     if row == 4:
         return (_areas(pitch, (STAGE,), skip=(REPO,)) + _card(24, 7, 'done', 5)
                 + _transfer(49, pitch-30) + _commit(Commit('C', pitch, 0, 28)))
@@ -248,9 +245,9 @@ def tag(row, pitch):
         return (label(early, -79, 0, w=128, h=54, fs=28, angle=-5)
                 + label(current, 79, 0, w=128, h=54, fs=28, angle=-5))
     if row in (1, 2):
-        # v1.0 is created at 6, then 6 can be named by hash after 7 exists.
-        left, n = (-133, 5) if row == 1 else (15, 6)
-        older, tip = Commit(str(n), left, -8, 25), Commit(str(n+1), left+110, -8, 25)
+        # v1.0 names the current commit R. v0.1 names 6 by its hash, long after 7 exists.
+        left, old, new = (-133, '9', 'R@9') if row == 1 else (15, '6', '7')
+        older, tip = Commit(old, left, -8, 25), Commit(new, left+110, -8, 25)
         a = _commit(older, True) + connect(older, tip, MAIN) + _commit(tip, True)
         if row == 1:
             return a + tie('current', current, tip, 107, -4, w=120, h=48, fs=27)

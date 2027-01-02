@@ -1,4 +1,5 @@
 """Shared comic art and lettering, in 1600 × 900 SVG coordinates."""
+import base64
 from html import escape
 from functools import cache
 from importlib import import_module
@@ -87,6 +88,10 @@ def defs():
     for stem in ('cat','min-kong'):
         artdef=(IMG/(stem+'.svg')).read_text(encoding='utf-8').split('<defs>')[1].split('</defs>')[0]
         o+=artdef.replace('#ff5997',art).replace('#ffcedd',light).replace('#fffbef',base)
+    # Generated scenes are stored once and placed with use('pic-<name>').
+    for file in sorted((IMG/'scenes').glob('*.jpg')):
+        data=base64.b64encode(file.read_bytes()).decode('ascii')
+        o+=f'<image id="pic-{file.stem}" width="474" height="440" href="data:image/jpeg;base64,{data}"/>\n'
     return o+'</defs>\n'
 def cat(x,y,s,rot,pose='inspect',body=True,key=None):
     poses={'look':('gaze-l','smile'),'focus':('gaze-r','smile'),'shock':('wide','gasp','sweat'),

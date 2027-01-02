@@ -3,12 +3,13 @@ from parts import introduction
 PART = 1
 TITLE = 'ส่วนที่ 1: ทฤษฎี'
 QUESTION = 'ข้อผิดพลาดแต่ละแบบแก้ไขด้วยคำสั่งใด'
-ANSWER = 'เลือกคำสั่งตามสถานะของการเปลี่ยนแปลง คือยังไม่ได้ commit, commit แล้ว หรือ push แล้ว ส่วน version ที่ส่งมอบแล้วกำหนดชื่อด้วย tag'
+ANSWER = 'ยังไม่ได้ commit ใช้ git restore, commit แล้วแต่ยังไม่ได้ push ใช้ git reset, push แล้วใช้ git revert ส่วน version ที่พร้อมส่งมอบใช้ git tag'
 HINT_ABOUT = 'ส่วนนี้ศึกษาสี่คำสั่ง ได้แก่ `git restore`, `git reset`, `git revert` และ `git tag` ซึ่งตรงกับ LAB 1 ถึง LAB 4 ตามลำดับ'
 HINT_STEPS = [
-    'ทุกหัวข้อเดินเหมือนกัน คือเริ่มด้วยตารางรูปแบบการใช้งาน แล้วตามด้วยตัวอย่าง แถบสีชมพูระบุส่วนทฤษฎี ส่วน LAB ใช้สีเขียวอมฟ้า',
+    'เลือกคำสั่งตามสถานะของงาน ทุกหัวข้อมีหน้ากั้น ตารางรูปแบบการใช้งาน แล้วจึงเป็นตัวอย่างทีละเรื่อง ส่วน LAB ใช้สีเขียวอมฟ้า',
 ]
-TOPICS = ['git restore คืนไฟล์', 'git reset จัดระเบียบ commit', 'git revert ยกเลิก commit ที่ push แล้ว', 'git tag กำหนด version']
+TOPICS = ['git restore คืนไฟล์ที่ยังไม่ได้ commit', 'git reset ปรับ commit ที่ยังไม่ได้ push',
+          'git revert ยกเลิก commit ที่ push แล้ว', 'git tag กำหนด version ที่ส่งมอบ']
 STEPS = 1
 
 

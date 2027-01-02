@@ -140,9 +140,10 @@ def sheet(change, *, compact=False, cancelled=False):
     return a
 
 
-def moving(key, art, x, y, delay=0, angle=0):
+def moving(key, art, x, y, delay=0, angle=0, effect='move'):
+    """effect='fly' carries the art slowly along an arc, for a file the class should follow."""
     pos = f'data-x="{x}" data-y="{y}" data-angle="{angle}"'
-    return part(key, group(art, x, y, 1, angle, pos), delay, 'move')
+    return part(key, group(art, x, y, 1, angle, pos), delay, effect)
 
 
 def trail(start, end, y=ROW):

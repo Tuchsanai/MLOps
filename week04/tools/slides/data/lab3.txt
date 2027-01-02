@@ -168,13 +168,49 @@ f7bd365 (HEAD -> main, origin/main, origin/HEAD) Add Bangkok Noi
 71b141e Keep dark ink only
 cefd48a Count areas in check
 === 6ก
+$ git revert --no-commit 71b141e
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+You are currently reverting commit 71b141e.
+  (all conflicts fixed: run "git revert --continue")
+  (use "git revert --skip" to skip this patch)
+  (use "git revert --abort" to cancel the revert operation)
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   clean.py
+
+$ git diff --staged
+diff --git a/clean.py b/clean.py
+index f5f8cd3..3f0f025 100644
+--- a/clean.py
++++ b/clean.py
+@@ -1,3 +1,2 @@
+ def clean(X):
+-    X = X * (X >= 14)  # keep dark ink only
+     return X / 16
+=== 6ข
+$ python reader.py
+Letter: 10520 Lat Krabang
+Wrong: 6 of 540 digits
+$ git log --oneline -1
+f7bd365 (HEAD -> main, origin/main, origin/HEAD) Add Bangkok Noi
+$ git revert --abort
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+=== 6ค
 $ git revert 71b141e
 
-=== 6ข
+=== 6ง
 $ Ctrl+X
 [main bacf066] Revert "Keep dark ink only"
  1 file changed, 1 deletion(-)
-=== 6ค
+=== 6จ
 $ python reader.py
 Letter: 10520 Lat Krabang
 Wrong: 6 of 540 digits
@@ -187,7 +223,7 @@ f7bd365 (origin/main, origin/HEAD) Add Bangkok Noi
 933f8a6 Add Thung Kru
 71b141e Keep dark ink only
 cefd48a Count areas in check
-=== 6ง
+=== 6ฉ
 $ git push
 Enumerating objects: 5, done.
 Counting objects:  20% (1/5)Counting objects:  40% (2/5)Counting objects:  60% (3/5)Counting objects:  80% (4/5)Counting objects: 100% (5/5)Counting objects: 100% (5/5), done.
@@ -198,7 +234,7 @@ Total 3 (delta 1), reused 1 (delta 0), pack-reused 0 (from 0)
 remote: Resolving deltas:   0% (0/1)remote: Resolving deltas: 100% (1/1)remote: Resolving deltas: 100% (1/1), completed with 1 local object.
 To https://github.com/OWNER/digit-lab.git
    f7bd365..bacf066  main -> main
-=== 6จ
+=== 6ช
 $ cd /workspace/kong/digit-lab
 $ git pull
 remote: Enumerating objects: 5, done.
@@ -217,6 +253,24 @@ Letter: 10520 Lat Krabang
 Wrong: 6 of 540 digits
 === 7ก
 $ cd /workspace/digit-lab
+$ git log --oneline
+bacf066 (HEAD -> main, origin/main, origin/HEAD) Revert "Keep dark ink only"
+f7bd365 Add Bangkok Noi
+933f8a6 Add Thung Kru
+71b141e Keep dark ink only
+cefd48a Count areas in check
+fb2dd8b Add Bang Na
+35a5f36 Add three more areas
+68884da Add postcode check
+22034dd Add Phaya Thai
+a0b5544 Explain postcodes file
+ce1bbec Add Khlong Toei
+e39464d Explain how to run
+5687d52 Add Bang Rak
+fb272e4 Add README
+e2c0658 Scale pixels to 0-1
+2be8021 Read postcode from a letter
+c52faaa Add digit reader
 $ git revert a0b5544
 Auto-merging README.md
 CONFLICT (content): Merge conflict in README.md
